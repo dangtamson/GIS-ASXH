@@ -1,5 +1,5 @@
-import PovertyMapPage from "@/components/poverty/PovertyMapPage";
+import PovertyCommandDashboardPage from "@/components/poverty/PovertyCommandDashboardPage";
 
 export default function Page() {
-    return <PovertyMapPage />;
+    return <PovertyCommandDashboardPage />;
 }

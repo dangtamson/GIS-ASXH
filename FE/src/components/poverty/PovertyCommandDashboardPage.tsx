@@ -1,109 +1,146 @@
 "use client";
 
 import { api, ApiError } from "@/lib/api";
-import { getAccount } from "@/lib/auth";
 import { endpoints } from "@/lib/endpoints";
-import type { PovertyDashboard, PovertyMarker, PovertyReportRow, ProvinceOption, WardOption } from "@/types/poverty";
-import { formatNumber, getValidGeoPosition } from "@/components/poverty/poverty-utils";
+import type { PovertyArea, PovertyDashboard, PovertyMarker, WardOption } from "@/types/poverty";
+import type { SocialAssistanceProgram } from "@/types/social-assistance";
+import { formatNumber, povertyTypeColor, povertyTypeLabel } from "@/components/poverty/poverty-utils";
 import {
     buildPovertyDashboardQuery,
+    DEFAULT_CANTHO_PROVINCE_CODE,
+    DEFAULT_CANTHO_PROVINCE_NAME,
     resolvePovertyDashboardSelectedWardName,
-    shouldShowPovertyDashboardLocationSelect,
 } from "@/components/poverty/poverty-location-utils";
-import { App, Button, Select, Spin, Tag } from "antd";
-import { MapPinned, RefreshCw } from "lucide-react";
+import { filterCommandCenterResults } from "@/components/poverty/command-dashboard/command-center-utils";
+import { getSocialAssistanceCategoryLabel } from "@/lib/social-assistance-utils";
+import { usePermission } from "@/hooks/usePermission";
+import { TitleSpace } from "@/components/controller";
+import { App, Button, DatePicker, Empty, Form, Input, Modal, Select, Spin, Tabs, Tag } from "antd";
+import type { Dayjs } from "dayjs";
+import {
+    ArrowRight,
+    FolderHeart,
+    HandHeart,
+    HeartHandshake,
+    MapPin,
+    Plus,
+    RefreshCw,
+    Search,
+    Sparkles,
+} from "lucide-react";
 import dynamic from "next/dynamic";
-import { useCallback, useEffect, useMemo, useState } from "react";
-import CommandDashboardActions from "@/components/poverty/command-dashboard/CommandDashboardActions";
-import { useCommandDashboardStore } from "@/components/poverty/command-dashboard/useCommandDashboardStore";
-import SupportSummaryPanel from "@/components/poverty/command-dashboard/SupportSummaryPanel";
-import HouseholdRatioPanel from "@/components/poverty/command-dashboard/HouseholdRatioPanel";
+import { useRouter, useSearchParams } from "next/navigation";
+import { Suspense, useCallback, useEffect, useMemo, useState } from "react";
 
-const PovertyCommandMap = dynamic(() => import("@/components/poverty/command-dashboard/PovertyCommandMap"), {
+const PovertyLeafletMap = dynamic(() => import("@/components/poverty/PovertyLeafletMap"), {
     ssr: false,
     loading: () => (
-        <div className="absolute inset-0 flex items-center justify-center bg-orange-50 text-sm text-orange-700">
-            Đang tải bản đồ điều hành...
+        <div className="flex h-[680px] items-center justify-center rounded-xl border border-gray-200 bg-white text-sm text-gray-500">
+            Đang tải bản đồ số 2D...
         </div>
     ),
 });
 
-function buildMarkerQuery(filters: { provinceCode?: string; wardCode?: string }) {
+const PROGRAM_CATEGORY_OPTIONS = [
+    { value: "FOOD", label: "Lương thực, thực phẩm" },
+    { value: "HEALTHCARE", label: "Y tế" },
+    { value: "HOUSING", label: "Nhà ở" },
+    { value: "EDUCATION", label: "Giáo dục" },
+    { value: "LIVELIHOOD", label: "Sinh kế" },
+    { value: "CASH", label: "Tiền mặt" },
+    { value: "OTHER", label: "Khác" },
+];
+
+type QuickProgramFormValues = {
+    title: string;
+    category: string;
+    publicDescription: string;
+    eligibilitySummary: string;
+    startDate: Dayjs;
+    endDate: Dayjs;
+};
+
+function buildMarkerQuery(filters: { provinceCode?: string; wardCode?: string; areaId?: string }) {
     const params = new URLSearchParams();
     params.set("limit", "10000");
-    if (filters.provinceCode) {
-        params.set("provinceCode", filters.provinceCode);
-    }
-    if (filters.wardCode) {
-        params.set("wardCode", filters.wardCode);
-    }
+    if (filters.provinceCode) params.set("provinceCode", filters.provinceCode);
+    if (filters.wardCode) params.set("wardCode", filters.wardCode);
+    if (filters.areaId) params.set("areaId", filters.areaId);
     return params.toString();
 }
 
-export default function PovertyCommandDashboardPage() {
-    const { notification } = App.useApp();
-    const showPanels = useCommandDashboardStore((state) => state.mode);
-    const account = useMemo(() => getAccount(), []);
-    const showLocationSelect = shouldShowPovertyDashboardLocationSelect(account?.isSuperAdmin);
+function PovertyCommandCenterContent() {
+    const router = useRouter();
+    const searchParams = useSearchParams();
+    const { notification, message } = App.useApp();
+    const [programForm] = Form.useForm<QuickProgramFormValues>();
+
+    const { can: canCreateHousehold } = usePermission("poverty.household.create");
+    const { can: canUpdateHousehold } = usePermission("poverty.household.update");
+    const { can: canViewHouseholdDetail } = usePermission("poverty.household.detail.view");
+    const { can: canManagePrograms } = usePermission("social_assistance.program.manage");
+
     const [dashboard, setDashboard] = useState<PovertyDashboard>({});
     const [markers, setMarkers] = useState<PovertyMarker[]>([]);
-    const [provinceOptions, setProvinceOptions] = useState<ProvinceOption[]>([]);
+    const [programs, setPrograms] = useState<SocialAssistanceProgram[]>([]);
     const [wardOptions, setWardOptions] = useState<WardOption[]>([]);
-    const [selectedProvinceCode, setSelectedProvinceCode] = useState<string>();
+    const [areaOptions, setAreaOptions] = useState<PovertyArea[]>([]);
+
     const [selectedWardCode, setSelectedWardCode] = useState<string>();
+    const [selectedAreaId, setSelectedAreaId] = useState<string>();
+    const [searchInput, setSearchInput] = useState("");
+    const [submittedSearch, setSubmittedSearch] = useState("");
+    const [hasSearched, setHasSearched] = useState(false);
+    const [focusedMarkerId, setFocusedMarkerId] = useState<string | null>(searchParams.get("householdId"));
     const [loading, setLoading] = useState(false);
+
+    const [createProgramOpen, setCreateProgramOpen] = useState(false);
+    const [savingProgram, setSavingProgram] = useState(false);
+
+    const isWardLockedToSingleOption = wardOptions.length === 1;
 
     const loadData = useCallback(async () => {
         setLoading(true);
         try {
-            const query = buildPovertyDashboardQuery({
-                provinceCode: selectedProvinceCode,
+            const dashboardQuery = buildPovertyDashboardQuery({
+                provinceCode: DEFAULT_CANTHO_PROVINCE_CODE,
                 wardCode: selectedWardCode,
+                areaId: selectedAreaId,
             });
-            const [dashboardData, markerData] = await Promise.all([
-                api.get<PovertyDashboard>(query ? `${endpoints.poverty.dashboard}?${query}` : endpoints.poverty.dashboard),
-                api.get<{ items?: PovertyMarker[] }>(
-                    `${endpoints.poverty.gisMarkers}?${buildMarkerQuery({
-                        provinceCode: selectedProvinceCode,
-                        wardCode: selectedWardCode,
-                    })}`
+            const markerQuery = buildMarkerQuery({
+                provinceCode: DEFAULT_CANTHO_PROVINCE_CODE,
+                wardCode: selectedWardCode,
+                areaId: selectedAreaId,
+            });
+            const [dashboardResult, markerResult, programResult] = await Promise.all([
+                api.get<PovertyDashboard>(
+                    dashboardQuery ? `${endpoints.poverty.dashboard}?${dashboardQuery}` : endpoints.poverty.dashboard
                 ),
+                api.get<{ items?: PovertyMarker[] }>(`${endpoints.poverty.gisMarkers}?${markerQuery}`),
+                api
+                    .get<{ items?: SocialAssistanceProgram[] }>(`${endpoints.socialAssistance.programs}?status=PUBLISHED`)
+                    .catch(() => ({ items: [] as SocialAssistanceProgram[] })),
             ]);
-            setDashboard(dashboardData);
-            setMarkers(markerData.items ?? []);
+
+            setDashboard(dashboardResult);
+            setMarkers(markerResult.items ?? []);
+            setPrograms(programResult.items ?? []);
         } catch (error) {
             notification.error({
-                message: "Không thể tải dashboard điều hành",
+                message: "Không thể tải dữ liệu TT Điều hành",
                 description: error instanceof ApiError ? error.message : "Vui lòng thử lại",
             });
         } finally {
             setLoading(false);
         }
-    }, [notification, selectedProvinceCode, selectedWardCode]);
+    }, [notification, selectedAreaId, selectedWardCode]);
 
-    const loadProvinces = useCallback(async () => {
+    const loadWards = useCallback(async () => {
         try {
-            const data = await api.get<{ items?: ProvinceOption[] }>(endpoints.poverty.locationProvinces);
-            const items = data.items ?? [];
-            setProvinceOptions(items);
-            setSelectedProvinceCode((current) => {
-                if (current && items.some((item) => item.code === current)) {
-                    return current;
-                }
-                return items.length === 1 ? items[0]?.code : undefined;
-            });
-        } catch (error) {
-            notification.error({
-                message: "Không thể tải danh sách tỉnh/thành",
-                description: error instanceof ApiError ? error.message : "Vui lòng thử lại",
-            });
-        }
-    }, [notification]);
-
-    const loadWards = useCallback(async (provinceCode: string) => {
-        try {
-            const data = await api.get<{ items?: WardOption[] }>(endpoints.poverty.locationWards(provinceCode));
-            const items = data.items ?? [];
+            const result = await api.get<{ items?: WardOption[] }>(
+                endpoints.poverty.locationWards(DEFAULT_CANTHO_PROVINCE_CODE)
+            );
+            const items = result.items ?? [];
             setWardOptions(items);
             setSelectedWardCode((current) => {
                 if (current && items.some((item) => item.code === current)) {
@@ -111,261 +148,435 @@ export default function PovertyCommandDashboardPage() {
                 }
                 return items.length === 1 ? items[0]?.code : undefined;
             });
-        } catch (error) {
-            notification.error({
-                message: "Không thể tải danh sách xã/phường",
-                description: error instanceof ApiError ? error.message : "Vui lòng thử lại",
-            });
+        } catch {
+            // Ignore silently
         }
-    }, [notification]);
+    }, []);
+
+    const loadAreas = useCallback(async (wardCode: string) => {
+        try {
+            const result = await api.get<{ items?: PovertyArea[] }>(endpoints.poverty.locationAreas(wardCode));
+            const items = result.items ?? [];
+            setAreaOptions(items);
+            setSelectedAreaId((current) => (current && items.some((item) => item.id === current) ? current : undefined));
+        } catch {
+            setAreaOptions([]);
+        }
+    }, []);
+
+    useEffect(() => {
+        void loadWards();
+    }, [loadWards]);
+
+    useEffect(() => {
+        if (!selectedWardCode) {
+            setAreaOptions([]);
+            setSelectedAreaId(undefined);
+            return;
+        }
+        void loadAreas(selectedWardCode);
+    }, [loadAreas, selectedWardCode]);
 
     useEffect(() => {
         void loadData();
     }, [loadData]);
 
-    useEffect(() => {
-        void loadProvinces();
-    }, [loadProvinces]);
-
-    useEffect(() => {
-        if (!selectedProvinceCode) {
-            setWardOptions([]);
-            setSelectedWardCode(undefined);
-            return;
-        }
-        void loadWards(selectedProvinceCode);
-    }, [loadWards, selectedProvinceCode]);
-
-    const regions = useMemo<PovertyReportRow[]>(() => dashboard.byArea ?? [], [dashboard.byArea]);
-    const positionedMarkers = useMemo(
-        () => markers.filter((marker) => getValidGeoPosition(marker.latitude, marker.longitude)),
-        [markers]
+    const handleMarkerPositionChange = useCallback(
+        async (marker: PovertyMarker, latitude: number, longitude: number) => {
+            await api.patch(endpoints.poverty.gisMarkerPosition(marker.id), { latitude, longitude });
+            setMarkers((current) =>
+                current.map((item) => (item.id === marker.id ? { ...item, latitude, longitude } : item))
+            );
+            message.success("Đã cập nhật tọa độ hộ trên bản đồ.");
+        },
+        [message]
     );
+
+    const handleTriggerSearch = useCallback(() => {
+        setSubmittedSearch(searchInput.trim());
+        setHasSearched(true);
+    }, [searchInput]);
+
+    const handleResetSearch = useCallback(() => {
+        setSearchInput("");
+        setSubmittedSearch("");
+        setHasSearched(false);
+        if (!isWardLockedToSingleOption) {
+            setSelectedWardCode(undefined);
+        }
+        setSelectedAreaId(undefined);
+        setFocusedMarkerId(null);
+    }, [isWardLockedToSingleOption]);
+
+    const handleCreateQuickProgram = async () => {
+        try {
+            const values = await programForm.validateFields();
+            setSavingProgram(true);
+            await api.post(endpoints.socialAssistance.programs, {
+                title: values.title,
+                category: values.category,
+                publicDescription: values.publicDescription,
+                eligibilitySummary: values.eligibilitySummary,
+                startDate: values.startDate.format("YYYY-MM-DD"),
+                endDate: values.endDate.format("YYYY-MM-DD"),
+            });
+            message.success("Đã tạo chương trình ASXH mới (bản nháp).");
+            programForm.resetFields();
+            setCreateProgramOpen(false);
+            await loadData();
+        } catch (saveError) {
+            if (saveError instanceof Error && "errorFields" in saveError) return;
+            message.error(saveError instanceof Error ? saveError.message : "Không thể tạo chương trình ASXH.");
+        } finally {
+            setSavingProgram(false);
+        }
+    };
+
     const selectedWardName = useMemo(
-        () => resolvePovertyDashboardSelectedWardName({
-            selectedWardCode,
-            wardOptions,
-            markerWardNames: markers.map((item) => item.wardName),
-        }),
+        () =>
+            resolvePovertyDashboardSelectedWardName({
+                selectedWardCode,
+                wardOptions,
+                markerWardNames: markers.map((item) => item.wardName),
+            }),
         [markers, selectedWardCode, wardOptions]
     );
-    const visiblePositionedMarkers = positionedMarkers;
-    const total = Number(dashboard.totals?.total ?? 0);
-    const poor = Number(dashboard.totals?.poor ?? 0);
-    const nearPoor = Number(dashboard.totals?.nearPoor ?? 0);
-    const active = Number(dashboard.totals?.active ?? 0);
-    const totalHouseholds = Number(dashboard.overview?.totalHouseholds ?? 0);
-    const totalMembers = Number(dashboard.overview?.totalMembers ?? 0);
-    const targetedMemberTotal = Number(dashboard.memberTotals?.total ?? 0);
-    const poorMemberTotal = Number(dashboard.memberTotals?.poor ?? 0);
-    const nearPoorMemberTotal = Number(dashboard.memberTotals?.nearPoor ?? 0);
-    const overviewYear = dashboard.overview?.year;
+
+    const searchResults = useMemo(
+        () =>
+            filterCommandCenterResults({
+                markers,
+                programs,
+                searchText: submittedSearch,
+                wardCode: selectedWardCode,
+                areaId: selectedAreaId,
+                hasSearched,
+            }),
+        [hasSearched, markers, programs, selectedAreaId, selectedWardCode, submittedSearch]
+    );
+
+    const poorCount = Number(dashboard.totals?.poor ?? 0);
+    const nearPoorCount = Number(dashboard.totals?.nearPoor ?? 0);
+    const vulnerableCount = Number(dashboard.totals?.vulnerable ?? 0);
+
+    const rightActionPanel = (
+        <div className="space-y-4">
+            <div className="rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
+                <div className="mb-3 flex items-center gap-2">
+                    <span className="inline-flex h-8 w-8 items-center justify-center rounded-lg bg-red-50 text-red-600">
+                        <Sparkles size={17} />
+                    </span>
+                    <div>
+                        <h4 className="text-sm font-semibold text-slate-900">Tác nghiệp điều hành</h4>
+                        <p className="text-xs text-slate-500">Thao tác nhanh các luồng an sinh xã hội</p>
+                    </div>
+                </div>
+
+                <div className="space-y-2.5">
+                    <button
+                        type="button"
+                        onClick={() => router.push("/an-sinh/tiep-nhan")}
+                        className="group flex w-full items-center justify-between gap-3 rounded-xl border border-rose-200 bg-rose-50/70 px-3.5 py-3 text-left transition hover:border-rose-300 hover:bg-rose-50"
+                    >
+                        <div className="flex min-w-0 items-center gap-3">
+                            <span className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-rose-600 text-white">
+                                <HeartHandshake size={18} />
+                            </span>
+                            <div className="min-w-0">
+                                <p className="text-sm font-semibold text-rose-950">Đề nghị hỗ trợ khó khăn</p>
+                                <p className="text-xs text-rose-800/80">Tiếp nhận, xác minh &amp; phân công xã/phường</p>
+                            </div>
+                        </div>
+                        <ArrowRight size={16} className="shrink-0 text-rose-600 transition group-hover:translate-x-0.5" />
+                    </button>
+
+                    <button
+                        type="button"
+                        onClick={() => router.push("/an-sinh/tai-tro")}
+                        className="group flex w-full items-center justify-between gap-3 rounded-xl border border-amber-200 bg-amber-50/70 px-3.5 py-3 text-left transition hover:border-amber-300 hover:bg-amber-50"
+                    >
+                        <div className="flex min-w-0 items-center gap-3">
+                            <span className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-amber-500 text-white">
+                                <HandHeart size={18} />
+                            </span>
+                            <div className="min-w-0">
+                                <p className="text-sm font-semibold text-amber-950">Đăng ký ủng hộ (DN / MTQ)</p>
+                                <p className="text-xs text-amber-800/80">Theo dõi &amp; đối soát nguồn lực ủng hộ</p>
+                            </div>
+                        </div>
+                        <ArrowRight size={16} className="shrink-0 text-amber-600 transition group-hover:translate-x-0.5" />
+                    </button>
+
+                    <button
+                        type="button"
+                        onClick={() => router.push("/an-sinh/chuong-trinh")}
+                        className="group flex w-full items-center justify-between gap-3 rounded-xl border border-emerald-200 bg-emerald-50/70 px-3.5 py-3 text-left transition hover:border-emerald-300 hover:bg-emerald-50"
+                    >
+                        <div className="flex min-w-0 items-center gap-3">
+                            <span className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-emerald-600 text-white">
+                                <FolderHeart size={18} />
+                            </span>
+                            <div className="min-w-0">
+                                <p className="text-sm font-semibold text-emerald-950">
+                                    Chương trình ASXH đang triển khai
+                                </p>
+                                <p className="text-xs text-emerald-800/80">
+                                    Hiện có {formatNumber(programs.length)} chương trình công khai
+                                </p>
+                            </div>
+                        </div>
+                        <ArrowRight size={16} className="shrink-0 text-emerald-600 transition group-hover:translate-x-0.5" />
+                    </button>
+
+                    {canManagePrograms ? (
+                        <Button
+                            type="primary"
+                            size="large"
+                            block
+                            icon={<Plus size={16} />}
+                            onClick={() => setCreateProgramOpen(true)}
+                            className="mt-1 h-11 font-semibold"
+                        >
+                            Tạo chương trình ASXH
+                        </Button>
+                    ) : null}
+                </div>
+            </div>
+
+            <div className="rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
+                <div className="mb-2 flex items-center justify-between gap-2">
+                    <h4 className="text-sm font-semibold text-slate-900">Kết quả tìm kiếm</h4>
+                    {hasSearched ? (
+                        <button
+                            type="button"
+                            onClick={handleResetSearch}
+                            className="text-xs font-medium text-blue-600 hover:underline"
+                        >
+                            Xóa tìm kiếm
+                        </button>
+                    ) : null}
+                </div>
+
+                {!hasSearched ? (
+                    <div className="rounded-lg border border-dashed border-slate-200 bg-slate-50 px-3 py-5 text-center text-xs text-slate-500">
+                        Nhập từ khóa hoặc chọn xã/phường, ấp/khu vực trên thanh tìm kiếm rồi nhấn{" "}
+                        <strong className="text-slate-700">Tìm kiếm</strong> để xem danh sách hộ hoặc chương trình ASXH.
+                    </div>
+                ) : (
+                    <Tabs
+                        size="small"
+                        items={[
+                            {
+                                key: "households",
+                                label: `Hộ dân (${searchResults.households.length})`,
+                                children: searchResults.households.length > 0 ? (
+                                    <div className="max-h-[340px] space-y-2 overflow-y-auto pr-1">
+                                        {searchResults.households.slice(0, 50).map((item) => (
+                                            <button
+                                                key={item.id}
+                                                type="button"
+                                                onClick={() => setFocusedMarkerId(item.id)}
+                                                className={`block w-full rounded-lg border p-2.5 text-left transition ${
+                                                    focusedMarkerId === item.id
+                                                        ? "border-red-300 bg-red-50/70"
+                                                        : "border-slate-200 bg-white hover:border-blue-300 hover:bg-blue-50/40"
+                                                }`}
+                                            >
+                                                <div className="flex items-start justify-between gap-2">
+                                                    <span className="truncate text-sm font-semibold text-slate-900">
+                                                        {item.headFullName || item.code || "Hộ dân"}
+                                                    </span>
+                                                    <Tag color={povertyTypeColor(item.povertyType)} className="mr-0 shrink-0">
+                                                        {povertyTypeLabel(item.povertyType)}
+                                                    </Tag>
+                                                </div>
+                                                <p className="mt-1 flex items-center gap-1 truncate text-xs text-slate-500">
+                                                    <MapPin size={12} className="shrink-0" />
+                                                    <span>
+                                                        {[item.areaName, item.wardName, item.address].filter(Boolean).join(" · ") || "Chưa rõ địa chỉ"}
+                                                    </span>
+                                                </p>
+                                            </button>
+                                        ))}
+                                    </div>
+                                ) : (
+                                    <Empty image={Empty.PRESENTED_IMAGE_SIMPLE} description="Không tìm thấy hộ phù hợp" />
+                                ),
+                            },
+                            {
+                                key: "programs",
+                                label: `Chương trình (${searchResults.programs.length})`,
+                                children: searchResults.programs.length > 0 ? (
+                                    <div className="max-h-[340px] space-y-2 overflow-y-auto pr-1">
+                                        {searchResults.programs.map((program) => (
+                                            <button
+                                                key={program.id}
+                                                type="button"
+                                                onClick={() => router.push("/an-sinh/chuong-trinh")}
+                                                className="block w-full rounded-lg border border-slate-200 bg-white p-2.5 text-left transition hover:border-emerald-300 hover:bg-emerald-50/40"
+                                            >
+                                                <p className="line-clamp-2 text-sm font-semibold text-slate-900">{program.title}</p>
+                                                <div className="mt-1 flex items-center justify-between gap-2">
+                                                    <Tag color="green" className="mr-0">
+                                                        {getSocialAssistanceCategoryLabel(program.category)}
+                                                    </Tag>
+                                                    <span className="text-[11px] text-slate-500">
+                                                        {program.startDate} → {program.endDate}
+                                                    </span>
+                                                </div>
+                                            </button>
+                                        ))}
+                                    </div>
+                                ) : (
+                                    <Empty image={Empty.PRESENTED_IMAGE_SIMPLE} description="Không có chương trình phù hợp" />
+                                ),
+                            },
+                        ]}
+                    />
+                )}
+            </div>
+        </div>
+    );
 
     return (
-        <div className="min-w-0">
-            <Spin spinning={loading}>
-                <div className="relative min-h-[calc(100vh-112px)] overflow-hidden rounded-xl border border-orange-100 bg-orange-50">
-                    <PovertyCommandMap
-                        regions={regions}
-                        markers={visiblePositionedMarkers}
-                        selectedRegionName={selectedWardName}
-                        preferDeepFocus={!showLocationSelect && Boolean(selectedWardName)}
-                    />
-
-                    <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_center,rgba(255,255,255,0)_30%,rgba(255,247,237,0.78)_76%)]" />
-
-                    <div className="pointer-events-none relative z-10 flex min-h-[calc(100vh-112px)] flex-col p-4 pb-28 lg:p-5 lg:pb-28">
-                        <div className={[
-                            "pointer-events-auto flex flex-wrap items-center justify-between gap-3 rounded-lg border border-white/30 bg-white/88 px-4 py-3 shadow-lg shadow-orange-950/10 backdrop-blur transition-all duration-500",
-                            showPanels ? "translate-y-0 opacity-100" : "-translate-y-6 opacity-0 pointer-events-none",
-                        ].join(" ")}>
-                            <div>
-                                <p className="text-xl font-medium uppercase tracking-wide text-orange-700 md:text-2xl">Trung tâm điều hành</p>
-                            </div>
-                            <div className="flex flex-wrap items-center gap-2 text-sm text-gray-600">
-                                {showLocationSelect ? (
-                                    <>
-                                        <Select
-                                            allowClear
-                                            showSearch
-                                            optionFilterProp="label"
-                                            value={selectedProvinceCode}
-                                            options={provinceOptions.map((item) => ({
-                                                value: item.code,
-                                                label: item.fullName || item.name,
-                                            }))}
-                                            placeholder="Tất cả tỉnh/thành"
-                                            suffixIcon={<MapPinned size={16} />}
-                                            className="min-w-[220px]"
-                                            onChange={(value) => {
-                                                setSelectedProvinceCode(value);
-                                                setSelectedWardCode(undefined);
-                                            }}
-                                        />
-                                        <Select
-                                            allowClear
-                                            showSearch
-                                            optionFilterProp="label"
-                                            value={selectedWardCode}
-                                            options={wardOptions.map((item) => ({
-                                                value: item.code,
-                                                label: item.fullName || item.name,
-                                            }))}
-                                            placeholder="Tất cả xã/phường"
-                                            suffixIcon={<MapPinned size={16} />}
-                                            className="min-w-[220px]"
-                                            disabled={!selectedProvinceCode}
-                                            onChange={setSelectedWardCode}
-                                        />
-                                    </>
-                                ) : null}
-                                <Tag color="red">Hộ nghèo {formatNumber(poor)}</Tag>
-                                <Tag color="orange">Cận nghèo {formatNumber(nearPoor)}</Tag>
-                                <span className="inline-flex items-center gap-1 rounded-full bg-white px-2 py-1 text-xs text-gray-600">
-                                    <span className="h-2.5 w-2.5 rounded-full bg-rose-600 shadow-[0_0_8px_rgba(225,29,72,0.75)]" />
-                                    Điểm hộ nghèo
-                                </span>
-                                <span className="inline-flex items-center gap-1 rounded-full bg-white px-2 py-1 text-xs text-gray-600">
-                                    <span className="h-2.5 w-2.5 rounded-full bg-orange-500 shadow-[0_0_8px_rgba(249,115,22,0.75)]" />
-                                    Điểm cận nghèo
-                                </span>
-                                <Button icon={<RefreshCw size={16} />} loading={loading} onClick={loadData}>
-                                    Làm mới
-                                </Button>
-                            </div>
-                        </div>
-
-                        <div className="mt-4 grid flex-1 gap-4 xl:grid-cols-[400px_minmax(0,1fr)_400px]">
-                            <div className={[
-                                "pointer-events-auto space-y-3 transition-all duration-500",
-                                showPanels ? "translate-x-0 opacity-100" : "-translate-x-8 opacity-0 pointer-events-none",
-                            ].join(" ")}>
-                                <div className="overflow-hidden rounded-xl border border-blue-200/60 bg-gradient-to-br from-blue-50 via-white to-indigo-50 p-4 shadow-lg shadow-blue-900/10 backdrop-blur">
-                                    <p className="text-xs font-semibold uppercase tracking-wide text-blue-700">Quy mô dân cư</p>
-                                    <div className="mt-2 flex items-end justify-between gap-3">
-                                        <div>
-                                            <p className="text-[28px] font-bold leading-none text-blue-800">{formatNumber(totalHouseholds)}</p>
-                                            <p className="mt-1 text-xs text-blue-800/80">tổng số hộ {overviewYear ? `năm ${overviewYear}` : ""}</p>
-                                        </div>
-                                    </div>
-                                    <div className="mt-3 grid grid-cols-2 gap-2">
-                                        <div className="rounded-lg bg-white/85 p-2.5 ring-1 ring-blue-100">
-                                            <p className="text-[11px] text-gray-500">Tổng nhân khẩu</p>
-                                            <p className="mt-1 text-sm font-semibold text-indigo-700">{formatNumber(totalMembers)}</p>
-                                        </div>
-                                        <div className="rounded-lg bg-white/85 p-2.5 ring-1 ring-sky-100">
-                                            <p className="text-[11px] text-gray-500">Bình quân nhân khẩu/hộ</p>
-                                            <p className="mt-1 text-sm font-semibold text-sky-700">
-                                                {totalHouseholds > 0 ? (totalMembers / totalHouseholds).toFixed(1) : "0.0"}
-                                            </p>
-                                        </div>
-                                    </div>
-                                </div>
-
-                                <div className="overflow-hidden rounded-xl border border-rose-200/60 bg-gradient-to-br from-rose-50 via-white to-amber-50 p-4 shadow-lg shadow-rose-900/10 backdrop-blur">
-                                    <p className="text-xs font-semibold uppercase tracking-wide text-rose-700">Phân loại nghèo/cận nghèo</p>
-                                    <div className="mt-2 flex items-end justify-between gap-3">
-                                        <div>
-                                            <p className="text-[28px] font-bold leading-none text-rose-800">{formatNumber(total)}</p>
-                                            <p className="mt-1 text-xs text-rose-800/80">tổng hộ nghèo và cận nghèo</p>
-                                        </div>
-                                        <span className="rounded-full bg-rose-100 px-2.5 py-1 text-xs font-semibold text-rose-700">
-                                            {totalHouseholds > 0 ? Math.round((total / totalHouseholds) * 100) : 0}%
-                                        </span>
-                                    </div>
-                                    <div className="mt-3 grid grid-cols-3 gap-2">
-                                        <div className="rounded-lg bg-white/85 p-2.5 ring-1 ring-rose-100">
-                                            <p className="text-[11px] text-gray-500">Hộ nghèo</p>
-                                            <p className="mt-1 text-sm font-semibold text-rose-700">{formatNumber(poor)}</p>
-                                        </div>
-                                        <div className="rounded-lg bg-white/85 p-2.5 ring-1 ring-orange-100">
-                                            <p className="text-[11px] text-gray-500">Cận nghèo</p>
-                                            <p className="mt-1 text-sm font-semibold text-orange-700">{formatNumber(nearPoor)}</p>
-                                        </div>
-                                        <div className="rounded-lg bg-white/85 p-2.5 ring-1 ring-emerald-100">
-                                            <p className="text-[11px] text-gray-500">Đang hoạt động</p>
-                                            <p className="mt-1 text-sm font-semibold text-emerald-700">{formatNumber(active)}</p>
-                                        </div>
-                                    </div>
-                                </div>
-                                <HouseholdRatioPanel
-                                    poor={poor}
-                                    nearPoor={nearPoor}
-                                    totalHouseholds={totalHouseholds}
-                                />
-
-                                {/* <Panel title="Điểm hộ có tọa độ">
-                                    {latestMarkers.length > 0 ? (
-                                        <div className="max-h-[310px] space-y-2 overflow-y-auto pr-1">
-                                            {latestMarkers.map((marker) => (
-                                                <div key={marker.id} className="rounded-lg border border-gray-100 bg-white p-3">
-                                                    <div className="flex items-start gap-2">
-                                                        <span className="mt-0.5 inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-red-50 text-red-600">
-                                                            <MapPin size={15} />
-                                                        </span>
-                                                        <div className="min-w-0 flex-1">
-                                                            <p className="truncate text-sm font-semibold text-gray-900">{marker.headFullName || marker.code || "Chưa có chủ hộ"}</p>
-                                                            <p className="mt-0.5 truncate text-xs text-gray-500">{marker.areaName || marker.wardName || marker.address || "Chưa có khu vực"}</p>
-                                                            <div className="mt-2 flex flex-wrap items-center gap-1">
-                                                                <Tag color={marker.povertyType === "POOR" ? "red" : marker.povertyType === "NEAR_POOR" ? "orange" : "default"}>{povertyTypeLabel(marker.povertyType)}</Tag>
-                                                            </div>
-                                                        </div>
-                                                    </div>
-                                                </div>
-                                            ))}
-                                        </div>
-                                    ) : (
-                                        <Empty image={Empty.PRESENTED_IMAGE_SIMPLE} description="Chưa có hộ được cập nhật tọa độ" />
-                                    )}
-                                </Panel> */}
-                            </div>
-
-                            <div className="hidden xl:block" />
-
-                            <div className={[
-                                "pointer-events-auto space-y-3 transition-all duration-500",
-                                showPanels ? "translate-x-0 opacity-100" : "translate-x-8 opacity-0 pointer-events-none",
-                            ].join(" ")}>
-                                {/* <Panel title="Tọa độ bản đồ">
-                                    <div className="grid grid-cols-2 gap-2">
-                                        <div className="rounded-lg bg-gray-50 p-3">
-                                            <p className="text-xs text-gray-500">Có tọa độ</p>
-                                            <p className="mt-1 text-2xl font-semibold text-emerald-700">{formatNumber(visiblePositionedMarkers.length)}</p>
-                                        </div>
-                                        <div className="rounded-lg bg-gray-50 p-3">
-                                            <p className="text-xs text-gray-500">Tỷ lệ</p>
-                                            <p className="mt-1 text-2xl font-semibold text-blue-700">{coordinateRatio}%</p>
-                                        </div>
-                                    </div>
-                                </Panel> */}
-                                <div className="overflow-hidden rounded-xl border border-violet-200/60 bg-gradient-to-br from-violet-50 via-white to-fuchsia-50 p-4 shadow-lg shadow-violet-900/10 backdrop-blur">
-                                    <p className="text-xs font-semibold uppercase tracking-wide text-violet-700">Nhân khẩu nhóm hộ nghèo/cận nghèo</p>
-                                    <div className="mt-2">
-                                        <p className="text-[28px] font-bold leading-none text-violet-800">{formatNumber(targetedMemberTotal)}</p>
-                                        <p className="mt-1 text-xs text-violet-800/80">tổng nhân khẩu hộ nghèo và cận nghèo</p>
-                                    </div>
-                                    <div className="mt-3 grid grid-cols-3 gap-2">
-                                        <div className="rounded-lg bg-white/85 p-2.5 ring-1 ring-violet-100">
-                                            <p className="text-[11px] text-gray-500">Tổng</p>
-                                            <p className="mt-1 text-sm font-semibold text-violet-700">{formatNumber(targetedMemberTotal)}</p>
-                                        </div>
-                                        <div className="rounded-lg bg-white/85 p-2.5 ring-1 ring-rose-100">
-                                            <p className="text-[11px] text-gray-500">Nhân khẩu nghèo</p>
-                                            <p className="mt-1 text-sm font-semibold text-rose-700">{formatNumber(poorMemberTotal)}</p>
-                                        </div>
-                                        <div className="rounded-lg bg-white/85 p-2.5 ring-1 ring-orange-100">
-                                            <p className="text-[11px] text-gray-500">Nhân khẩu cận nghèo</p>
-                                            <p className="mt-1 text-sm font-semibold text-orange-700">{formatNumber(nearPoorMemberTotal)}</p>
-                                        </div>
-                                    </div>
-                                </div>
-                                <SupportSummaryPanel markers={visiblePositionedMarkers} />
-                            </div>
-                        </div>
+        <div className="min-w-0 space-y-4">
+            <TitleSpace
+                title="TT Điều hành"
+                actions={
+                    <div className="flex flex-wrap items-center gap-2">
+                        <Tag color="red">Hộ nghèo: {formatNumber(poorCount)}</Tag>
+                        <Tag color="orange">Cận nghèo: {formatNumber(nearPoorCount)}</Tag>
+                        {vulnerableCount > 0 ? <Tag color="purple">Yếu thế: {formatNumber(vulnerableCount)}</Tag> : null}
+                        <Tag color="green">Chương trình ASXH: {formatNumber(programs.length)}</Tag>
+                        <Button icon={<RefreshCw size={15} />} loading={loading} onClick={() => void loadData()}>
+                            Làm mới
+                        </Button>
                     </div>
-                    <CommandDashboardActions />
+                }
+            />
+
+            <section className="rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
+                <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+                    <h3 className="text-sm font-semibold text-slate-800">Tìm kiếm hộ / Chương trình ASXH</h3>
+                    <span className="text-xs text-slate-500">
+                        Bản đồ số 2D tích hợp cụm hộ, mật độ nhiệt và ranh giới hành chính TP. Cần Thơ
+                    </span>
                 </div>
+                <div className="grid gap-3 md:grid-cols-2 xl:grid-cols-[200px_220px_220px_minmax(0,1fr)_auto]">
+                    <Select
+                        disabled
+                        value={DEFAULT_CANTHO_PROVINCE_CODE}
+                        options={[{ value: DEFAULT_CANTHO_PROVINCE_CODE, label: DEFAULT_CANTHO_PROVINCE_NAME }]}
+                        aria-label="Tỉnh/Thành phố"
+                    />
+                    <Select
+                        allowClear={!isWardLockedToSingleOption}
+                        showSearch
+                        optionFilterProp="label"
+                        value={selectedWardCode}
+                        disabled={isWardLockedToSingleOption}
+                        placeholder="Tất cả xã/phường"
+                        options={wardOptions.map((item) => ({
+                            value: item.code,
+                            label: item.fullName || item.name,
+                        }))}
+                        onChange={(value) => {
+                            setSelectedWardCode(value);
+                            setSelectedAreaId(undefined);
+                        }}
+                    />
+                    <Select
+                        allowClear
+                        showSearch
+                        optionFilterProp="label"
+                        value={selectedAreaId}
+                        disabled={!selectedWardCode}
+                        placeholder="Tất cả ấp/khu vực"
+                        options={areaOptions.map((item) => ({
+                            value: item.id,
+                            label: item.name,
+                        }))}
+                        onChange={setSelectedAreaId}
+                    />
+                    <Input
+                        allowClear
+                        value={searchInput}
+                        prefix={<Search size={15} className="text-slate-400" />}
+                        placeholder="Nhập tên chủ hộ, mã hộ, địa chỉ hoặc tên chương trình ASXH..."
+                        onChange={(event) => setSearchInput(event.target.value)}
+                        onPressEnter={handleTriggerSearch}
+                    />
+                    <div className="flex items-center gap-2">
+                        <Button type="primary" icon={<Search size={15} />} onClick={handleTriggerSearch}>
+                            Tìm kiếm
+                        </Button>
+                        <Button onClick={handleResetSearch}>Đặt lại</Button>
+                    </div>
+                </div>
+            </section>
+
+            <Spin spinning={loading}>
+                <PovertyLeafletMap
+                    markers={markers}
+                    mode="admin"
+                    loading={loading}
+                    focusedMarkerId={focusedMarkerId}
+                    highlightedWardName={selectedWardName}
+                    hideLeftPanel
+                    hideHeader
+                    rightPanelContent={rightActionPanel}
+                    canCreateHousehold={canCreateHousehold}
+                    canCreateHouseholdOnMap={canCreateHousehold}
+                    canEditMarkerPosition={canUpdateHousehold}
+                    canViewAssessmentTimeline={canViewHouseholdDetail}
+                    canUpdateHousehold={canUpdateHousehold}
+                    canViewHouseholdDetail={canViewHouseholdDetail}
+                    onRefresh={loadData}
+                    onMarkerPositionChange={handleMarkerPositionChange}
+                />
             </Spin>
+
+            <Modal
+                title="Tạo chương trình ASXH mới"
+                open={createProgramOpen}
+                onCancel={() => setCreateProgramOpen(false)}
+                onOk={() => void handleCreateQuickProgram()}
+                confirmLoading={savingProgram}
+                okText="Tạo chương trình"
+                cancelText="Hủy"
+                destroyOnHidden
+            >
+                <Form form={programForm} layout="vertical">
+                    <Form.Item label="Tên chương trình" name="title" rules={[{ required: true, whitespace: true }]}>
+                        <Input maxLength={255} placeholder="VD: Hỗ trợ nhà Đại đoàn kết năm 2026" />
+                    </Form.Item>
+                    <Form.Item label="Nhóm hỗ trợ" name="category" rules={[{ required: true }]}>
+                        <Select options={PROGRAM_CATEGORY_OPTIONS} placeholder="Chọn nhóm hỗ trợ" />
+                    </Form.Item>
+                    <Form.Item label="Mô tả công khai" name="publicDescription" rules={[{ required: true, whitespace: true }]}>
+                        <Input.TextArea rows={3} maxLength={5000} />
+                    </Form.Item>
+                    <Form.Item label="Đối tượng & điều kiện thụ hưởng" name="eligibilitySummary" rules={[{ required: true, whitespace: true }]}>
+                        <Input.TextArea rows={2} maxLength={2000} />
+                    </Form.Item>
+                    <div className="grid gap-3 sm:grid-cols-2">
+                        <Form.Item label="Ngày bắt đầu" name="startDate" rules={[{ required: true }]}>
+                            <DatePicker className="w-full" format="DD/MM/YYYY" />
+                        </Form.Item>
+                        <Form.Item label="Ngày kết thúc" name="endDate" rules={[{ required: true }]}>
+                            <DatePicker className="w-full" format="DD/MM/YYYY" />
+                        </Form.Item>
+                    </div>
+                </Form>
+            </Modal>
         </div>
+    );
+}
+
+export default function PovertyCommandDashboardPage() {
+    return (
+        <Suspense fallback={<div className="p-6 text-sm text-gray-500">Đang tải TT Điều hành...</div>}>
+            <PovertyCommandCenterContent />
+        </Suspense>
     );
 }

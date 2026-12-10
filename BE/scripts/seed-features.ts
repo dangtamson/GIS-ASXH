@@ -139,6 +139,15 @@ async function seedFeatures() {
 
             // ===== POVERTY =====
             {
+                name: "TT Điều hành",
+                code: "poverty_command_center",
+                description: "Trung tâm điều hành bản đồ số an sinh xã hội 2D",
+                path: "/ho-ngheo/dashboard-dieu-hanh",
+                groupName: "poverty",
+                orderIndex: 0,
+                requiredPermissionCode: "poverty.dashboard.read",
+            },
+            {
                 name: "Hộ nghèo - Danh sách",
                 code: "poverty_households",
                 description: "Danh sách hộ nghèo và cận nghèo",
@@ -157,21 +166,12 @@ async function seedFeatures() {
                 requiredPermissionCode: "poverty.dashboard.read",
             },
             {
-                name: "Hộ nghèo - Bản đồ",
-                code: "poverty_map",
-                description: "Bản đồ hộ nghèo và cận nghèo",
-                path: "/ho-ngheo/ban-do",
-                groupName: "poverty",
-                orderIndex: 3,
-                requiredPermissionCode: "poverty.map.read",
-            },
-            {
                 name: "Hộ nghèo - Thông tin chung",
                 code: "poverty_year_overview",
                 description: "Quản lý thông tin chung hộ nghèo theo năm",
                 path: "/ho-ngheo/thong-tin-chung",
                 groupName: "poverty",
-                orderIndex: 4,
+                orderIndex: 3,
                 requiredPermissionCode: "poverty.report.read",
             },
 

@@ -31,6 +31,9 @@ type PovertyLeafletMapProps = {
     loading?: boolean;
     focusedMarkerId?: string | null;
     highlightedWardName?: string | null;
+    hideLeftPanel?: boolean;
+    hideHeader?: boolean;
+    rightPanelContent?: React.ReactNode;
     canCreateHousehold?: boolean;
     canCreateHouseholdOnMap?: boolean;
     canEditMarkerPosition?: boolean;
@@ -1663,6 +1666,9 @@ export default function PovertyLeafletMap({
     mode = "admin",
     loading,
     focusedMarkerId,
+    hideLeftPanel = false,
+    hideHeader = false,
+    rightPanelContent,
     canCreateHousehold,
     canCreateHouseholdOnMap,
     canEditMarkerPosition,
@@ -1921,8 +1927,9 @@ export default function PovertyLeafletMap({
         () => selectedDetailPhotos.map((photo) => photo.uuid).join("|"),
         [selectedDetailPhotos]
     );
-    const mapGridClassName = leftPanelCollapsed
-        ? "grid min-w-0 gap-4 bg-gray-50 p-4 2xl:grid-cols-[minmax(0,1fr)_320px]"
+    const isLeftPanelHidden = hideLeftPanel || leftPanelCollapsed;
+    const mapGridClassName = isLeftPanelHidden
+        ? "grid min-w-0 gap-4 bg-gray-50 p-4 xl:grid-cols-[minmax(0,1fr)_340px]"
         : "grid min-w-0 gap-4 bg-gray-50 p-4 2xl:grid-cols-[360px_minmax(0,1fr)_320px]";
     const listTabLabel = (
         <span
@@ -2143,13 +2150,16 @@ export default function PovertyLeafletMap({
     return (
         <>
             <div className="min-w-0 overflow-hidden rounded-lg border border-gray-200 bg-white">
-                <div className="flex flex-wrap items-center justify-between gap-3 border-b border-gray-100 px-4 py-3">
-                    <div className="min-w-0">
-                        <h3 className="text-base font-semibold text-gray-800">Bản đồ hộ nghèo/cận nghèo</h3>
+                {!hideHeader ? (
+                    <div className="flex flex-wrap items-center justify-between gap-3 border-b border-gray-100 px-4 py-3">
+                        <div className="min-w-0">
+                            <h3 className="text-base font-semibold text-gray-800">Bản đồ hộ nghèo/cận nghèo</h3>
+                        </div>
                     </div>
-                </div>
+                ) : null}
 
                 <div className={mapGridClassName}>
+                    {!hideLeftPanel ? (
                     <aside className={`order-2 min-w-0 space-y-4 xl:order-1 ${leftPanelCollapsed ? "xl:hidden" : ""}`}>
                         <div className="min-w-0 overflow-hidden rounded-lg border border-gray-200 bg-white">
                             <div className="flex items-center justify-between gap-3 border-b border-gray-100 px-4 py-3">
@@ -2383,6 +2393,7 @@ export default function PovertyLeafletMap({
                             />
                         </div>
                     </aside>
+                    ) : null}
 
                     <div className={`relative order-1 h-[500px] min-w-0 overflow-hidden rounded-lg border border-gray-200 bg-white md:h-[750px] xl:order-2 ${createSelectionMode ? "poverty-map--create-mode" : ""}`}>
                         {createSelectionMode ? (
@@ -2414,17 +2425,19 @@ export default function PovertyLeafletMap({
                             onOpenSupportTimeline={setSupportTimelineMarker}
                             onEditHousehold={openEditHousehold}
                         />
-                        <div className="pointer-events-none absolute left-2 top-1/2 z-[530] -translate-y-1/2">
-                            <Tooltip title={leftPanelCollapsed ? "Mở rộng danh sách bên trái" : "Thu gọn danh sách bên trái"}>
-                                <Button
-                                    type="default"
-                                    size="medium"
-                                    className="pointer-events-auto shadow-md"
-                                    icon={leftPanelCollapsed ? <ChevronRight size={14} /> : <ChevronLeft size={14} />}
-                                    onClick={() => setLeftPanelCollapsed((value) => !value)}
-                                />
-                            </Tooltip>
-                        </div>
+                        {!hideLeftPanel ? (
+                            <div className="pointer-events-none absolute left-2 top-1/2 z-[530] -translate-y-1/2">
+                                <Tooltip title={leftPanelCollapsed ? "Mở rộng danh sách bên trái" : "Thu gọn danh sách bên trái"}>
+                                    <Button
+                                        type="default"
+                                        size="medium"
+                                        className="pointer-events-auto shadow-md"
+                                        icon={leftPanelCollapsed ? <ChevronRight size={14} /> : <ChevronLeft size={14} />}
+                                        onClick={() => setLeftPanelCollapsed((value) => !value)}
+                                    />
+                                </Tooltip>
+                            </div>
+                        ) : null}
                         <MapContainer
                             center={DEFAULT_CENTER}
                             zoom={DEFAULT_ZOOM}
@@ -2529,11 +2542,13 @@ export default function PovertyLeafletMap({
                                 markerRefs={markerRefs}
                                 clusterGroupRef={clusterGroupRef}
                             />
-                            <MapResizeOnLayoutChange resizeKey={leftPanelCollapsed ? "collapsed" : "expanded"} />
+                            <MapResizeOnLayoutChange resizeKey={isLeftPanelHidden ? "collapsed" : "expanded"} />
                         </MapContainer>
                     </div>
 
                     <aside className="order-3 min-w-0 space-y-4">
+                        {rightPanelContent ?? (
+                        <>
                         <div className="overflow-hidden rounded-xl border border-indigo-100 bg-gradient-to-br from-indigo-50 via-blue-50 to-cyan-50 p-4 shadow-sm">
                             <div className="flex items-start justify-between gap-3">
                                 <div>
@@ -2631,7 +2646,8 @@ export default function PovertyLeafletMap({
                                 </div>
                             </div>
                         </div>
-
+                        </>
+                        )}
                     </aside>
                 </div>
             </div>
