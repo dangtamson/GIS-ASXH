@@ -6,13 +6,6 @@ DO $$
 DECLARE
   target_schema text;
 BEGIN
-  CREATE TEMP TABLE IF NOT EXISTS pg_temp.tt_dieu_hanh_features (
-    workspace_id uuid,
-    feature_uuid text
-  ) ON COMMIT DROP;
-
-  TRUNCATE pg_temp.tt_dieu_hanh_features;
-
   FOREACH target_schema IN ARRAY ARRAY['bandoansinhcongdong', 'gisasxh']
   LOOP
     IF to_regclass(format('%I.features', target_schema)) IS NOT NULL THEN
@@ -33,31 +26,28 @@ BEGIN
         target_schema
       );
 
-      EXECUTE format(
-        'INSERT INTO pg_temp.tt_dieu_hanh_features (workspace_id, feature_uuid)
-         SELECT workspace_id, uuid::text
-         FROM %I.features
-         WHERE path = ''/ho-ngheo/dashboard-dieu-hanh''
-           AND enabled = true',
-        target_schema
-      );
+      IF to_regclass(format('%I.system_configs', target_schema)) IS NOT NULL THEN
+        EXECUTE format(
+          'UPDATE %I.system_configs sc
+             SET general = jsonb_set(
+                   COALESCE(sc.general, ''{}''::jsonb),
+                   ''{defaultFeatureId}'',
+                   to_jsonb(tt.uuid::text),
+                   true
+                 ),
+                 updated_at = NOW()
+           FROM (
+             SELECT DISTINCT ON (workspace_id) workspace_id, uuid
+             FROM %I.features
+             WHERE path = ''/ho-ngheo/dashboard-dieu-hanh''
+               AND enabled = true
+           ) tt
+           WHERE sc.workspace_id = tt.workspace_id
+             AND NULLIF(TRIM(COALESCE(sc.general->>''defaultFeatureId'', '''')), '''') IS NULL',
+          target_schema,
+          target_schema
+        );
+      END IF;
     END IF;
   END LOOP;
-
-  IF to_regclass('public.system_configs') IS NOT NULL THEN
-    UPDATE public.system_configs sc
-    SET general = jsonb_set(
-          COALESCE(sc.general, '{}'::jsonb),
-          '{defaultFeatureId}',
-          to_jsonb(tt.feature_uuid),
-          true
-        ),
-        updated_at = NOW()
-    FROM (
-      SELECT DISTINCT ON (workspace_id) workspace_id, feature_uuid
-      FROM pg_temp.tt_dieu_hanh_features
-    ) tt
-    WHERE sc.workspace_id = tt.workspace_id
-      AND NULLIF(TRIM(COALESCE(sc.general->>'defaultFeatureId', '')), '') IS NULL;
-  END IF;
 END $$;
