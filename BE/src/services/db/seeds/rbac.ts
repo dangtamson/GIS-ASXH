@@ -18,10 +18,6 @@ const defaultPermissions = [
   { code: "document.create", name: "Create documents", description: "Create document records" },
   { code: "document.update", name: "Update documents", description: "Update document records" },
   { code: "document.delete", name: "Delete documents", description: "Delete document records" },
-  { code: "task.view", name: "View tasks", description: "View task records" },
-  { code: "task.create", name: "Create tasks", description: "Create task records" },
-  { code: "task.update", name: "Update tasks", description: "Update task records" },
-  { code: "task.delete", name: "Delete tasks", description: "Delete task records" },
   { code: "file.view", name: "View files", description: "View file metadata" },
   { code: "file.create", name: "Create files", description: "Upload file metadata" },
   { code: "file.update", name: "Update files", description: "Update file metadata" },
@@ -99,14 +95,13 @@ const defaultRolePermissionMatrix: ReadonlyArray<{ roleCode: string; permissionC
       "workspace.read",
       "workspace.member.read",
       "document.view",
-      "task.view",
       "file.view",
       "notification.view"
     ]
   },
   {
     roleCode: "owner",
-    permissionCodes: ["workspace.read", "document.view", "task.view", "file.view"]
+    permissionCodes: ["workspace.read", "document.view", "file.view"]
   }
 ];
 
