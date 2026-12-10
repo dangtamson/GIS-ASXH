@@ -1,7 +1,7 @@
 import { db } from "@/services/db/drizzle.ts";
 import type { Request, Response } from "express";
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { expandOrganizationDescendants, getAccountOrganizationIds } from "@/handlers/report/common.ts";
+import { expandOrganizationDescendants, getAccountOrganizationIds } from "@/services/organizationScope.ts";
 import {
   createOrganizationAdmin,
   ensureManagementLevelCombination,
@@ -25,7 +25,7 @@ vi.mock("@/services/auditLog.ts", () => ({
   }
 }));
 
-vi.mock("@/handlers/report/common.ts", () => ({
+vi.mock("@/services/organizationScope.ts", () => ({
   getAccountOrganizationIds: vi.fn(),
   expandOrganizationDescendants: vi.fn()
 }));

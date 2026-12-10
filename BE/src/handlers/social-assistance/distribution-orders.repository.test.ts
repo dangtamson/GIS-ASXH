@@ -3,7 +3,7 @@ import type { PovertyAccessScope } from "@/handlers/admin/resources/poverty/pove
 
 const { transaction, select, getPublicPortalBySlug } = vi.hoisted(() => ({ transaction: vi.fn(), select: vi.fn(), getPublicPortalBySlug: vi.fn() }));
 vi.mock("@/services/db/drizzle.ts", () => ({ db: { transaction, select } }));
-vi.mock("@/handlers/report/common.ts", () => ({ expandOrganizationDescendants: vi.fn() }));
+vi.mock("@/services/organizationScope.ts", () => ({ expandOrganizationDescendants: vi.fn() }));
 vi.mock("./requests.repository.ts", () => ({ getPublicPortalBySlug }));
 
 import { closeDistributionOrder, createDistributionOrder, listDistributionOrders, listPublicDistributionOrders, publishDistributionOrder, toPublicDistributionOrder, updateDraftDistributionOrder } from "./distribution-orders.repository.ts";

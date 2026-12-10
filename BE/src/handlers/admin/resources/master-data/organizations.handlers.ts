@@ -8,7 +8,7 @@ import type { SQL } from "drizzle-orm";
 import { and, asc, count, desc, eq, gte, ilike, inArray, lte, or, sql } from "drizzle-orm";
 import type { Request, Response } from "express";
 import { z } from "zod";
-import { expandOrganizationDescendants, getAccountOrganizationIds } from "@/handlers/report/common.ts";
+import { expandOrganizationDescendants, getAccountOrganizationIds } from "@/services/organizationScope.ts";
 import { sanitizeUpdatePayload } from "../shared/updatePayload.ts";
 
 const optionalEmailSchema = z.preprocess(

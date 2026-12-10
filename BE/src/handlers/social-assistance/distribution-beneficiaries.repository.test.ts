@@ -3,7 +3,7 @@ import type { PovertyAccessScope } from "@/handlers/admin/resources/poverty/pove
 
 const { transaction, select } = vi.hoisted(() => ({ transaction: vi.fn(), select: vi.fn() }));
 vi.mock("@/services/db/drizzle.ts", () => ({ db: { transaction, select } }));
-vi.mock("@/handlers/report/common.ts", () => ({ expandOrganizationDescendants: vi.fn() }));
+vi.mock("@/services/organizationScope.ts", () => ({ expandOrganizationDescendants: vi.fn() }));
 
 import { createDistributionBeneficiary, listDistributionBeneficiaries } from "./distribution-beneficiaries.repository.ts";
 

@@ -12,12 +12,12 @@ vi.mock("@/services/db/drizzle.ts", () => ({
   }
 }));
 
-vi.mock("@/handlers/report/common.ts", () => ({
+vi.mock("@/services/organizationScope.ts", () => ({
   expandOrganizationDescendants: vi.fn(),
   getAccountOrganizationIds: vi.fn()
 }));
 
-import { expandOrganizationDescendants } from "@/handlers/report/common.ts";
+import { expandOrganizationDescendants } from "@/services/organizationScope.ts";
 
 const VALID_WORKSPACE_ID = "11111111-1111-4111-8111-111111111111";
 const VALID_ACCOUNT_ID = "22222222-2222-4222-8222-222222222222";

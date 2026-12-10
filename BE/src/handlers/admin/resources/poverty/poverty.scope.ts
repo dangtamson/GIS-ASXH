@@ -1,4 +1,4 @@
-import { expandOrganizationDescendants } from "@/handlers/report/common.ts";
+import { expandOrganizationDescendants } from "@/services/organizationScope.ts";
 import { organizations, workspaceMemberships } from "@/schema.ts";
 import { db } from "@/services/db/drizzle.ts";
 import { and, eq, inArray } from "drizzle-orm";

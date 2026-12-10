@@ -2,7 +2,7 @@ import { describe, expect, it, vi } from "vitest";
 import type { PovertyAccessScope } from "@/handlers/admin/resources/poverty/poverty.scope.ts";
 
 vi.mock("@/services/db/drizzle.ts", () => ({ db: { select: vi.fn() } }));
-vi.mock("@/handlers/report/common.ts", () => ({ expandOrganizationDescendants: vi.fn() }));
+vi.mock("@/services/organizationScope.ts", () => ({ expandOrganizationDescendants: vi.fn() }));
 
 import { canAccessDistributionBeneficiary } from "./distribution-beneficiaries.scope.ts";
 
