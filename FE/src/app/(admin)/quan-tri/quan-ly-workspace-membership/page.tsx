@@ -6,10 +6,11 @@ import {getAccount, getWorkspaceId, resolveWorkspaceIdFromMePayload, setWorkspac
 import {extractList} from "@/lib/data-utils";
 import {Check, ChevronDown, ChevronRight} from "lucide-react";
 import type {TableColumnsType} from "antd";
-import {App, Col, ConfigProvider, Empty, Form, Row, Select, Spin, Table, Tag} from "antd";
+import {App, Col, ConfigProvider, Empty, Form, Row, Select, Spin, Table, Tabs, Tag} from "antd";
 import {useCallback, useEffect, useMemo, useState} from "react";
 import ActionIcon from "@/components/controller/ActionIcon";
 import {ActionButton, ActionModal, AppPagination, ConfirmModal, FilterSpace, SearchBox, TitleSpace} from "@/components/controller";
+import QuanLyNhomQuyenPage from "../quan-ly-nhom-quyen/QuanLyNhomQuyenPage";
 
 type Role = {
     id?: string | number;
@@ -1029,12 +1030,26 @@ export default function QuanLyWorkspaceMembershipPage() {
         },
     ];
 
+    const [activeManagementTab, setActiveManagementTab] = useState<"memberships" | "roles">("memberships");
+
     return (
+        <div className="space-y-4">
+            <Tabs
+                activeKey={activeManagementTab}
+                onChange={(key) => setActiveManagementTab(key as "memberships" | "roles")}
+                items={[
+                    { key: "memberships", label: "Phân quyền tài khoản & đơn vị" },
+                    { key: "roles", label: "Quản lý nhóm quyền (Vai trò & Quyền)" },
+                ]}
+            />
+            {activeManagementTab === "roles" ? (
+                <QuanLyNhomQuyenPage />
+            ) : (
         <Row gutter={[16, 16]}>
             <Col span={24}>
                 <TitleSpace
-                    title={"Quản lý phân quyền"}
-                    description={"Thiết lập role và đơn vị cho từng thành viên trong workspace"}
+                    title={"Phân quyền & Nhóm quyền"}
+                    description={"Thiết lập vai trò, đơn vị cho thành viên trong workspace và cấu hình nhóm quyền"}
                     actions={
                         <ActionButton
                             type="create"
@@ -1285,5 +1300,7 @@ export default function QuanLyWorkspaceMembershipPage() {
                 }
             />
         </Row>
+            )}
+        </div>
     );
 }

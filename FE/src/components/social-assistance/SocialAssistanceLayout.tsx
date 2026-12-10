@@ -2,7 +2,7 @@
 
 import { App, Breadcrumb, ConfigProvider } from "antd";
 import viVN from "antd/locale/vi_VN";
-import { ArrowDownToLine, ArrowLeft, ExternalLink, HandHeart, Lock, MapPinned, ShieldCheck, SlidersHorizontal, Sparkles, type LucideIcon } from "lucide-react";
+import { ArrowLeft, LogIn, MapPinned, ShieldCheck, SlidersHorizontal, Sparkles, type LucideIcon } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import type { ReactNode } from "react";
@@ -90,10 +90,9 @@ export function PublicAssistanceLayout({
     const basePath = `/an-sinh/${encodeURIComponent(slug)}`;
     const links = [
         { href: basePath, label: "Bản đồ địa lý" },
-        { href: `${basePath}/chuong-trinh`, label: "Chương trình" },
+        { href: `${basePath}/chuong-trinh`, label: "Chương trình đang triển khai" },
         { href: `${basePath}/phan-bo`, label: "Phân bổ hỗ trợ" },
-        { href: `${basePath}/ban-do`, label: "Kết quả hỗ trợ" },
-        { href: `${basePath}#privacy`, label: "Kiểm chứng & Minh bạch" }
+        { href: `${basePath}/ban-do`, label: "Kết quả hỗ trợ" }
     ];
     return (
         <ConfigProvider locale={viVN} theme={{
@@ -144,9 +143,9 @@ export function PublicAssistanceLayout({
                                 </span>
                                 <span className="min-w-0">
                                     <strong className="block text-sm font-bold uppercase tracking-tight text-slate-900 sm:text-base">
-                                        An sinh cộng đồng
+                                        Bản đồ an sinh xã hội số
                                     </strong>
-                                    <span className="block text-xs font-medium text-slate-500">Mặt trận Tổ quốc Việt Nam</span>
+                                    <span className="block text-xs font-medium text-slate-500">Ủy ban MTTQ Việt Nam TP. Cần Thơ</span>
                                 </span>
                             </Link>
 
@@ -172,20 +171,13 @@ export function PublicAssistanceLayout({
                                 })}
                             </nav>
 
-                            <div className="grid w-full grid-cols-2 gap-2 sm:flex sm:w-auto sm:items-center">
+                            <div className="flex items-center justify-end">
                                 <Link
-                                    href={`${basePath}/dang-ky?source=WEBSITE`}
-                                    className="inline-flex min-h-10 items-center justify-center gap-2 rounded-xl !bg-gradient-to-r !from-[#0b2f7a] !to-[#1346a8] px-3.5 text-center text-xs font-semibold !text-white shadow-sm shadow-blue-900/20 transition-all duration-150 hover:!from-[#08245e] hover:!to-[#0f3a8a] hover:shadow-md sm:px-4 sm:text-sm"
+                                    href="/signin"
+                                    className="inline-flex min-h-10 items-center justify-center gap-2 rounded-xl !bg-gradient-to-r !from-[#0b2f7a] !to-[#1346a8] px-4 text-center text-xs font-semibold !text-white shadow-sm shadow-blue-900/20 transition-all duration-150 hover:!from-[#08245e] hover:!to-[#0f3a8a] hover:shadow-md sm:px-5 sm:text-sm"
                                 >
-                                    <ArrowDownToLine size={15} />
-                                    <span>Gửi yêu cầu hỗ trợ</span>
-                                </Link>
-                                <Link
-                                    href={`${basePath}/chuong-trinh#pledge`}
-                                    className="inline-flex min-h-10 items-center justify-center gap-2 rounded-xl border border-teal-200 !bg-teal-50/90 px-3.5 text-center text-xs font-semibold !text-teal-800 transition-all duration-150 hover:border-teal-300 hover:!bg-teal-100/90 sm:px-4 sm:text-sm"
-                                >
-                                    <HandHeart size={15} />
-                                    <span>Ủng hộ quỹ</span>
+                                    <LogIn size={15} />
+                                    <span>Đăng nhập</span>
                                 </Link>
                             </div>
                         </div>
@@ -225,67 +217,6 @@ export function PublicAssistanceLayout({
                         ) : null}
                         {children}
                     </main>
-
-                    <footer className="mt-10 border-t border-slate-800 bg-slate-950 text-slate-300">
-                        <div className="h-1 w-full bg-gradient-to-r from-[#0b2f7a] via-[#1346a8] to-[#0d9488]" aria-hidden="true" />
-                        <div className="mx-auto grid max-w-[1600px] gap-8 px-4 py-10 text-sm sm:grid-cols-2 sm:px-6 lg:grid-cols-4 lg:px-8">
-                            <section className="space-y-3">
-                                <div className="flex items-center gap-2.5">
-                                    <span className="grid h-9 w-9 shrink-0 place-items-center rounded-lg bg-gradient-to-br from-[#1346a8] to-[#0d9488] text-white">
-                                        <MapPinned size={18} />
-                                    </span>
-                                    <h2 className="font-bold text-white">An sinh cộng đồng</h2>
-                                </div>
-                                <p className="leading-6 text-slate-400">
-                                    Nền tảng số hóa quản lý không gian an sinh cộng đồng thuộc Mặt trận Tổ quốc Việt Nam.
-                                </p>
-                            </section>
-
-                            <section className="space-y-2.5">
-                                <h2 className="flex items-center gap-2 font-bold text-white">
-                                    <ShieldCheck size={16} className="text-teal-400" />
-                                    Tiêu chuẩn dữ liệu
-                                </h2>
-                                <p className="leading-6 text-slate-400">
-                                    Dữ liệu tổng hợp được công khai sau khi duyệt; vị trí và thông tin cá nhân không hiển thị trên bản đồ.
-                                </p>
-                            </section>
-
-                            <section className="space-y-2">
-                                <h2 className="font-bold text-white">Kênh tương tác</h2>
-                                <div className="flex flex-col gap-1.5 pt-1">
-                                    <Link href={`${basePath}/dang-ky?source=WEBSITE`} className="inline-flex min-h-8 items-center gap-1.5 !text-sky-300 transition-colors hover:!text-white">
-                                        <span>Gửi nhu cầu hỗ trợ</span>
-                                        <ExternalLink size={13} />
-                                    </Link>
-                                    <Link href={`${basePath}/chuong-trinh#pledge`} className="inline-flex min-h-8 items-center gap-1.5 !text-teal-300 transition-colors hover:!text-white">
-                                        <span>Đăng ký cam kết ủng hộ</span>
-                                        <ExternalLink size={13} />
-                                    </Link>
-                                    <Link href={`${basePath}/phan-bo`} className="inline-flex min-h-8 items-center gap-1.5 !text-sky-300 transition-colors hover:!text-white">
-                                        <span>Chỉ tiêu phân bổ</span>
-                                        <ExternalLink size={13} />
-                                    </Link>
-                                </div>
-                            </section>
-
-                            <section id="privacy" className="scroll-mt-24 rounded-xl border border-slate-800 bg-slate-900/70 p-4">
-                                <h2 className="flex items-center gap-2 font-bold text-white">
-                                    <Lock size={15} className="text-teal-400" />
-                                    Cam kết dữ liệu
-                                </h2>
-                                <p className="mt-2 leading-6 text-slate-400">
-                                    Thông tin cá nhân được bảo mật và chỉ dùng để xem xét, phối hợp hỗ trợ theo quy định.
-                                </p>
-                            </section>
-                        </div>
-                        <div className="border-t border-slate-800/80">
-                            <div className="mx-auto flex max-w-[1600px] flex-wrap items-center justify-between gap-2 px-4 py-4 text-xs text-slate-500 sm:px-6 lg:px-8">
-                                <span>© Cổng công khai An sinh cộng đồng</span>
-                                <span>Minh bạch · Kịp thời · Bảo mật thông tin công dân</span>
-                            </div>
-                        </div>
-                    </footer>
                 </div>
             </App>
         </ConfigProvider>

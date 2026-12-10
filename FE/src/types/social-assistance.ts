@@ -337,3 +337,58 @@ export type SocialAssistancePublicationItem = {
     deliveredItemCount: number;
     status: "DRAFT" | "PUBLISHED" | "SUPERSEDED";
 };
+
+export type PublicPoorFundAccount = {
+    accountName: string;
+    bankName: string;
+    accountNumber: string;
+    transferNote: string;
+    qrImageUrl: string;
+};
+
+export type PublicWardOverviewSummary = {
+    wardCode: string;
+    wardName: string;
+    poorCount: number;
+    nearPoorCount: number;
+    vulnerableCount: number;
+    totalCount: number;
+    supportedCount: number;
+    unsupportedCount: number;
+    activeProgramsCount: number;
+};
+
+export type PublicMaskedHousehold = {
+    id: string;
+    fullName: string;
+    povertyType: string;
+    wardCode: string | null;
+    wardName: string | null;
+    areaName: string | null;
+    supported: boolean;
+};
+
+export type PublicMaskedBeneficiary = {
+    id: string;
+    fullName: string;
+    wardName: string | null;
+    areaName: string | null;
+    supportItemName: string | null;
+};
+
+export type PublicPortalOverviewResponse = {
+    totals: {
+        poor: number;
+        nearPoor: number;
+        vulnerable: number;
+        total: number;
+        supportedCount: number;
+        unsupportedCount: number;
+        totalSupportAmount: number;
+        activeProgramsCount: number;
+    };
+    availableYears: number[];
+    wardSummaries: PublicWardOverviewSummary[];
+    fundAccount: PublicPoorFundAccount;
+    maskedHouseholds: PublicMaskedHousehold[];
+};

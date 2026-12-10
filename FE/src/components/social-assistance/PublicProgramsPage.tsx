@@ -10,11 +10,17 @@ import {
 import { PublicAssistanceLayout } from "./SocialAssistanceLayout";
 import { endpoints } from "@/lib/endpoints";
 import { publicApiGet, publicApiPost } from "@/lib/public-api";
-import type { SocialAssistancePledgeType, SocialAssistanceProgram, SocialAssistancePublicMapItem } from "@/types/social-assistance";
-import { Alert, Button, Checkbox, Empty, Form, Input, InputNumber, Modal, Result, Segmented, Select, Spin, Tabs, Tag, Typography } from "antd";
+import type {
+    PublicMaskedBeneficiary,
+    SocialAssistancePledgeType,
+    SocialAssistanceProgram,
+    SocialAssistanceProgramDocument,
+    SocialAssistancePublicMapItem
+} from "@/types/social-assistance";
+import { Alert, Button, Checkbox, Empty, Form, Input, InputNumber, Modal, Result, Segmented, Select, Spin, Table, Tabs, Tag, Typography } from "antd";
 import type { FeatureCollection, Geometry } from "geojson";
 import dayjs from "dayjs";
-import { Banknote, Calendar, Eye, FolderHeart, HandCoins, MapPin, MapPinned, RotateCcw, Search, Send, UsersRound } from "lucide-react";
+import { Banknote, Calendar, Download, Eye, FileText, FolderHeart, HandCoins, MapPin, MapPinned, RotateCcw, Search, Send, UsersRound } from "lucide-react";
 import dynamic from "next/dynamic";
 import type { ReactNode } from "react";
 import { useEffect, useMemo, useRef, useState } from "react";
@@ -30,6 +36,7 @@ type FormValues = {
     programId: string;
     donorType: "INDIVIDUAL" | "ORGANIZATION";
     donorName: string;
+    donorAddress?: string;
     contactPhone: string;
     contactEmail?: string;
     pledgeType: SocialAssistancePledgeType;
@@ -54,6 +61,9 @@ export default function PublicProgramsPage({ slug }: Props) {
     const [categoryFilter, setCategoryFilter] = useState<string>();
     const [selectedWard, setSelectedWard] = useState<string>();
     const [detailProgram, setDetailProgram] = useState<SocialAssistanceProgram | null>(null);
+    const [detailDocuments, setDetailDocuments] = useState<SocialAssistanceProgramDocument[]>([]);
+    const [detailBeneficiaries, setDetailBeneficiaries] = useState<PublicMaskedBeneficiary[]>([]);
+    const [detailExtraLoading, setDetailExtraLoading] = useState(false);
     const [viewMode, setViewMode] = useState<"cards" | "table">("cards");
     const idempotencyKey = useRef(createSocialAssistanceIdempotencyKey());
     const failedSubmission = useRef(false);
@@ -111,6 +121,44 @@ export default function PublicProgramsPage({ slug }: Props) {
         detailProgram ? [detailProgram] : [],
         detailMapItems
     );
+
+    useEffect(() => {
+        if (!detailProgram) {
+            setDetailDocuments([]);
+            setDetailBeneficiaries([]);
+            return;
+        }
+        let active = true;
+        setDetailExtraLoading(true);
+        void Promise.allSettled([
+            publicApiGet<{ items?: SocialAssistanceProgramDocument[] }>(
+                endpoints.socialAssistance.publicProgramDocuments(slug, detailProgram.id)
+            ),
+            publicApiGet<{ items?: PublicMaskedBeneficiary[] }>(
+                endpoints.socialAssistance.publicProgramBeneficiaries(slug, detailProgram.id)
+            )
+        ]).then(([docsRes, benefRes]) => {
+            if (!active) return;
+            setDetailDocuments(docsRes.status === "fulfilled" ? (docsRes.value.items ?? []) : []);
+            setDetailBeneficiaries(benefRes.status === "fulfilled" ? (benefRes.value.items ?? []) : []);
+        }).finally(() => {
+            if (active) setDetailExtraLoading(false);
+        });
+        return () => { active = false; };
+    }, [detailProgram, slug]);
+
+    const openPublicDocument = async (programId: string, fileId: string) => {
+        try {
+            const response = await publicApiGet<{ downloadUrl?: string }>(
+                endpoints.socialAssistance.publicProgramDocumentDownload(slug, programId, fileId)
+            );
+            if (response.downloadUrl) {
+                window.open(response.downloadUrl, "_blank", "noopener,noreferrer");
+            }
+        } catch {
+            // ignore silently
+        }
+    };
 
     const handleValuesChange = () => {
         setPledgeError(null);
@@ -186,7 +234,7 @@ export default function PublicProgramsPage({ slug }: Props) {
                 </section>
 
                 <section aria-label="Tổng quan chương trình" className="grid grid-cols-2 gap-3.5 lg:grid-cols-4">
-                    <ProgramMetric icon={<FolderHeart size={18} />} iconTone="bg-blue-50 text-[#11409a] ring-blue-100" label="Chương trình công khai" value={overview.programCount.toLocaleString("vi-VN")} detail="Đang tiếp nhận ủng hộ" tone="text-[#11409a]" />
+                    <ProgramMetric icon={<FolderHeart size={18} />} iconTone="bg-blue-50 text-[#11409a] ring-blue-100" label="Chương trình đang triển khai" value={overview.programCount.toLocaleString("vi-VN")} detail="Đang tiếp nhận ủng hộ" tone="text-[#11409a]" />
                     <ProgramMetric icon={<UsersRound size={18} />} iconTone="bg-slate-100 text-slate-700 ring-slate-200" label="Lượt nhận hỗ trợ" value={overview.supportInstances.toLocaleString("vi-VN")} detail="Tổng hợp theo chương trình" tone="text-slate-900" />
                     <ProgramMetric icon={<Banknote size={18} />} iconTone="bg-teal-50 text-teal-700 ring-teal-100" label="Tiền mặt đã trao" value={formatCurrency(overview.deliveredCashAmount)} detail="Theo kết quả đã duyệt" tone="text-teal-700" />
                     <ProgramMetric icon={<MapPin size={18} />} iconTone="bg-sky-50 text-sky-700 ring-sky-100" label="Địa bàn có kết quả" value={overview.geographyCount.toLocaleString("vi-VN")} detail="Xã/phường có dữ liệu công khai" tone="text-sky-700" />
@@ -206,9 +254,9 @@ export default function PublicProgramsPage({ slug }: Props) {
 
                 <Spin spinning={loading}>
                     <div className="grid min-w-0 items-start gap-6 xl:grid-cols-[minmax(0,1.65fr)_minmax(360px,.9fr)]">
-                        <section aria-label="Chương trình đang công khai" className="min-w-0 space-y-4">
+                        <section aria-label="Chương trình đang triển khai" className="min-w-0 space-y-4">
                             <div className="flex flex-wrap items-center justify-between gap-3">
-                                <h3 className="text-lg font-bold text-slate-900">Chương trình công khai</h3>
+                                <h3 className="text-lg font-bold text-slate-900">Chương trình đang triển khai</h3>
                                 <span className="inline-flex items-center rounded-full bg-blue-50 px-3 py-1 text-xs font-semibold text-[#11409a] ring-1 ring-blue-100">
                                     {visiblePrograms.length} / {programs.length} chương trình
                                 </span>
@@ -229,7 +277,7 @@ export default function PublicProgramsPage({ slug }: Props) {
                                                         <Tag className="!m-0 !rounded-full !border-0 !bg-emerald-50 !px-3 !py-0.5 !font-semibold !text-emerald-700" color="green">{getSocialAssistanceCategoryLabel(program.category)}</Tag>
                                                         <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-50/70 px-2.5 py-0.5 text-xs font-semibold text-emerald-700">
                                                             <span className="h-2 w-2 rounded-full bg-emerald-500" />
-                                                            Đang công khai
+                                                            Đang triển khai
                                                         </span>
                                                     </div>
                                                     <h3 className="mt-3 text-base font-bold leading-snug text-slate-900 transition-colors group-hover:text-[#11409a]">{program.title}</h3>
@@ -334,12 +382,13 @@ export default function PublicProgramsPage({ slug }: Props) {
                                 <div className="grid gap-x-5 gap-y-2 md:grid-cols-2">
                                     <Form.Item label="Chương trình" name="programId" rules={[{ required: true, message: "Vui lòng chọn chương trình." }]}><Select options={programs.map((program) => ({ value: program.id, label: program.title }))} placeholder="Chọn chương trình" /></Form.Item>
                                     <Form.Item label="Loại nhà tài trợ" name="donorType" rules={[{ required: true }]}><Segmented block options={[{ value: "INDIVIDUAL", label: "Cá nhân" }, { value: "ORGANIZATION", label: "Tổ chức" }]} /></Form.Item>
-                                    <Form.Item label="Tên cá nhân/tổ chức" name="donorName" rules={[{ required: true, whitespace: true }]}><Input autoComplete="name" maxLength={255} placeholder="Nhập tên cá nhân hoặc đơn vị" /></Form.Item>
+                                    <Form.Item label="Nhà tài trợ" name="donorName" rules={[{ required: true, whitespace: true }]}><Input autoComplete="name" maxLength={255} placeholder="Nhập tên nhà tài trợ (cá nhân / đơn vị)" /></Form.Item>
+                                    <Form.Item label="Địa chỉ" name="donorAddress"><Input autoComplete="street-address" maxLength={500} placeholder="Nhập địa chỉ nhà tài trợ" /></Form.Item>
                                     <Form.Item label="Số điện thoại" name="contactPhone" rules={[{ required: true }, { min: 8, max: 20 }, { pattern: /^\+?[0-9][0-9\s().-]*$/ }]}><Input autoComplete="tel" inputMode="tel" maxLength={20} placeholder="Nhập số điện thoại liên hệ" /></Form.Item>
                                     <Form.Item label="Email (không bắt buộc)" name="contactEmail" rules={[{ type: "email" }]}><Input autoComplete="email" inputMode="email" maxLength={255} placeholder="example@domain.vn" /></Form.Item>
                                     <Form.Item label="Hình thức ủng hộ" name="pledgeType" rules={[{ required: true }]}><Segmented block options={[{ value: "CASH", label: "Tiền mặt" }, { value: "IN_KIND", label: "Hiện vật" }]} /></Form.Item>
                                     {pledgeType === "IN_KIND" ? <Form.Item className="md:col-span-2" label="Mô tả hiện vật" name="itemDescription" rules={[{ required: true, whitespace: true }]}><Input.TextArea autoSize={{ minRows: 2, maxRows: 5 }} maxLength={2000} placeholder="Mô tả chủng loại, số lượng hiện vật dự kiến ủng hộ..." /></Form.Item> : <Form.Item label="Số tiền dự kiến (đồng)" name="pledgedAmount" rules={[{ required: true }, { type: "number", min: 1 }]}><InputNumber className="!w-full" min={1} step={1000} placeholder="Nhập số tiền dự kiến" /></Form.Item>}
-                                    <Form.Item className="md:col-span-2" name="consent" valuePropName="checked" rules={[{ validator: (_, value) => value ? Promise.resolve() : Promise.reject(new Error("Bạn cần đồng ý để gửi cam kết.")) }]}><Checkbox>Tôi đồng ý để Mặt trận Tổ quốc sử dụng thông tin liên hệ để xác nhận cam kết.</Checkbox></Form.Item>
+                                    <Form.Item className="md:col-span-2" name="consent" valuePropName="checked" rules={[{ validator: (_, value) => value ? Promise.resolve() : Promise.reject(new Error("Bạn cần xác nhận trước khi gửi đăng ký.")) }]}><Checkbox>Tôi xác nhận thông tin đăng ký ủng hộ là chính xác và đồng ý để Ủy ban MTTQ Việt Nam TP. Cần Thơ liên hệ tiếp nhận, đối soát nguồn lực.</Checkbox></Form.Item>
                                 </div>
                                 <div className="flex justify-end border-t border-slate-100 pt-5">
                                     <Button type="primary" size="large" icon={<Send size={15} />} loading={submitting} onClick={() => void submitPledge()} className="!border-0 !bg-emerald-600 hover:!bg-emerald-700">Gửi cam kết</Button>
@@ -349,20 +398,153 @@ export default function PublicProgramsPage({ slug }: Props) {
                     </div>
                 </section>
 
-                <Modal title={detailProgram?.title} open={Boolean(detailProgram)} onCancel={() => setDetailProgram(null)} footer={detailProgram ? <Button type="primary" icon={<HandCoins size={15} />} onClick={() => { form.setFieldValue("programId", detailProgram.id); handleValuesChange(); setDetailProgram(null); formRef.current?.scrollIntoView({ behavior: "smooth", block: "start" }); }}>Ủng hộ chương trình</Button> : null} width="min(960px, calc(100vw - 24px))" destroyOnHidden>
+                <Modal
+                    title={detailProgram?.title}
+                    open={Boolean(detailProgram)}
+                    onCancel={() => setDetailProgram(null)}
+                    footer={detailProgram ? (
+                        <div className="flex flex-wrap items-center justify-between gap-2">
+                            {detailDocuments.length > 0 ? (
+                                <Button
+                                    icon={<FileText size={15} />}
+                                    onClick={() => void openPublicDocument(detailProgram.id, detailDocuments[0].uuid)}
+                                >
+                                    Văn bản ({detailDocuments.length})
+                                </Button>
+                            ) : <span />}
+                            <Button
+                                type="primary"
+                                icon={<HandCoins size={15} />}
+                                onClick={() => {
+                                    form.setFieldValue("programId", detailProgram.id);
+                                    handleValuesChange();
+                                    setDetailProgram(null);
+                                    formRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
+                                }}
+                            >
+                                Ủng hộ chương trình
+                            </Button>
+                        </div>
+                    ) : null}
+                    width="min(960px, calc(100vw - 24px))"
+                    destroyOnHidden
+                >
                     {detailProgram ? <>
-                        <div className="mb-4 flex flex-wrap items-center gap-2">
-                            <Tag className="!m-0 !rounded-full !border-0 !bg-blue-50 !px-3 !py-0.5 !font-semibold !text-[#11409a]" color="blue">{getSocialAssistanceCategoryLabel(detailProgram.category)}</Tag>
-                            <Tag className="!m-0 !rounded-full !border-0 !bg-emerald-50 !px-3 !py-0.5 !font-semibold !text-emerald-700" color="green">Đang công khai</Tag>
-                            <span className="inline-flex items-center gap-1 text-xs font-medium text-slate-500">
-                                <Calendar size={13} />
-                                {dayjs(detailProgram.startDate).format("DD/MM/YYYY")} – {dayjs(detailProgram.endDate).format("DD/MM/YYYY")}
-                            </span>
+                        <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
+                            <div className="flex flex-wrap items-center gap-2">
+                                <Tag className="!m-0 !rounded-full !border-0 !bg-blue-50 !px-3 !py-0.5 !font-semibold !text-[#11409a]" color="blue">{getSocialAssistanceCategoryLabel(detailProgram.category)}</Tag>
+                                <Tag className="!m-0 !rounded-full !border-0 !bg-emerald-50 !px-3 !py-0.5 !font-semibold !text-emerald-700" color="green">Đang triển khai</Tag>
+                                <span className="inline-flex items-center gap-1 text-xs font-medium text-slate-500">
+                                    <Calendar size={13} />
+                                    {dayjs(detailProgram.startDate).format("DD/MM/YYYY")} – {dayjs(detailProgram.endDate).format("DD/MM/YYYY")}
+                                </span>
+                            </div>
+                            {detailDocuments.length > 0 ? (
+                                <Button
+                                    size="small"
+                                    icon={<FileText size={14} />}
+                                    onClick={() => void openPublicDocument(detailProgram.id, detailDocuments[0].uuid)}
+                                >
+                                    Văn bản chính thức
+                                </Button>
+                            ) : null}
                         </div>
                         <Tabs items={[
-                            { key: "overview", label: "Tổng quan & mục tiêu", children: <div className="space-y-5 py-2"><section><h3 className="text-sm font-bold uppercase tracking-wide text-slate-700">Nội dung chương trình</h3><p className="mt-2 whitespace-pre-wrap text-sm leading-6 text-slate-600">{detailProgram.publicDescription}</p></section><section className="rounded-xl bg-slate-50 p-4 ring-1 ring-slate-200/70"><h3 className="text-sm font-bold text-slate-900">Tiêu chí & đối tượng tiếp nhận</h3><p className="mt-2 text-sm leading-6 text-slate-600">{detailProgram.eligibilitySummary}</p></section></div> },
-                            { key: "map", label: "Bản đồ không gian & địa bàn", children: <div className="space-y-3 py-2"><p className="text-sm text-slate-600">Vị trí hiển thị là kết quả tổng hợp đã được duyệt theo xã/phường.</p>{detailMapFeatures.features.length ? <div className="overflow-hidden rounded-xl border border-slate-200"><PublicResultsMap features={detailMapFeatures} items={detailMapItems} heightClassName="h-[320px] sm:h-[440px]" /></div> : <Empty description="Chưa có kết quả địa bàn đã duyệt cho chương trình này" />}</div> },
-                            { key: "results", label: "Kết quả đã công khai", children: <section aria-label="Kết quả đã duyệt" className="grid grid-cols-1 gap-3.5 py-3 sm:grid-cols-3"><ProgramMetric icon={<UsersRound size={18} />} iconTone="bg-blue-50 text-[#11409a] ring-blue-100" label="Lượt hỗ trợ" value={detailSummary.supportInstances.toLocaleString("vi-VN")} detail="Aggregate đã duyệt" tone="text-[#11409a]" /><ProgramMetric icon={<Banknote size={18} />} iconTone="bg-teal-50 text-teal-700 ring-teal-100" label="Tiền mặt đã trao" value={formatCurrency(detailSummary.deliveredCashAmount)} detail="Aggregate công khai" tone="text-teal-700" /><ProgramMetric icon={<HandCoins size={18} />} iconTone="bg-sky-50 text-sky-700 ring-sky-100" label="Lượt hiện vật" value={detailSummary.deliveredItemCount.toLocaleString("vi-VN")} detail="Aggregate công khai" tone="text-sky-700" /></section> }
+                            {
+                                key: "overview",
+                                label: "Tổng quan & văn bản",
+                                children: (
+                                    <div className="space-y-5 py-2">
+                                        <section>
+                                            <h3 className="text-sm font-bold uppercase tracking-wide text-slate-700">Nội dung chương trình</h3>
+                                            <p className="mt-2 whitespace-pre-wrap text-sm leading-6 text-slate-600">{detailProgram.publicDescription}</p>
+                                        </section>
+                                        <section className="rounded-xl bg-slate-50 p-4 ring-1 ring-slate-200/70">
+                                            <h3 className="text-sm font-bold text-slate-900">Tiêu chí &amp; đối tượng tiếp nhận</h3>
+                                            <p className="mt-2 text-sm leading-6 text-slate-600">{detailProgram.eligibilitySummary}</p>
+                                        </section>
+                                        <section className="rounded-xl border border-slate-200 p-4">
+                                            <div className="mb-2 flex items-center gap-2 text-sm font-bold text-slate-900">
+                                                <FileText size={15} className="text-[#11409a]" />
+                                                <span>Văn bản chính thức đính kèm</span>
+                                            </div>
+                                            {detailExtraLoading ? (
+                                                <Spin size="small" />
+                                            ) : detailDocuments.length > 0 ? (
+                                                <div className="space-y-2">
+                                                    {detailDocuments.map((doc) => (
+                                                        <div key={doc.uuid} className="flex items-center justify-between gap-2 rounded-lg bg-slate-50 px-3 py-2 text-sm">
+                                                            <span className="truncate font-medium text-slate-800">{doc.fileName}</span>
+                                                            <Button
+                                                                size="small"
+                                                                icon={<Download size={14} />}
+                                                                onClick={() => void openPublicDocument(detailProgram.id, doc.uuid)}
+                                                            >
+                                                                Xem / Tải
+                                                            </Button>
+                                                        </div>
+                                                    ))}
+                                                </div>
+                                            ) : (
+                                                <p className="text-xs text-slate-500">Chưa có văn bản đính kèm cho chương trình này.</p>
+                                            )}
+                                        </section>
+                                    </div>
+                                )
+                            },
+                            {
+                                key: "map",
+                                label: "Bản đồ & địa bàn",
+                                children: (
+                                    <div className="space-y-3 py-2">
+                                        <p className="text-sm text-slate-600">Bản đồ phân bổ theo xã/phường đã được duyệt công khai.</p>
+                                        {detailMapFeatures.features.length ? (
+                                            <div className="overflow-hidden rounded-xl border border-slate-200">
+                                                <PublicResultsMap features={detailMapFeatures} items={detailMapItems} heightClassName="h-[320px] sm:h-[440px]" />
+                                            </div>
+                                        ) : (
+                                            <Empty description="Chưa có kết quả địa bàn đã duyệt cho chương trình này" />
+                                        )}
+                                    </div>
+                                )
+                            },
+                            {
+                                key: "beneficiaries",
+                                label: `Danh sách thụ hưởng (${detailBeneficiaries.length})`,
+                                children: (
+                                    <div className="space-y-3 py-2">
+                                        <p className="text-xs text-slate-500">
+                                            Danh sách công khai đã ẩn thông tin định danh cá nhân (CCCD, số điện thoại, địa chỉ chi tiết) theo chính sách bảo mật.
+                                        </p>
+                                        <Table
+                                            rowKey="id"
+                                            size="small"
+                                            loading={detailExtraLoading}
+                                            dataSource={detailBeneficiaries}
+                                            pagination={{ pageSize: 10, hideOnSinglePage: true }}
+                                            locale={{ emptyText: <Empty description="Chưa có danh sách thụ hưởng được duyệt công khai" /> }}
+                                            columns={[
+                                                { title: "STT", width: 64, align: "center", render: (_v, _r, idx) => idx + 1 },
+                                                { title: "Họ và tên", dataIndex: "fullName", key: "fullName" },
+                                                { title: "Xã / Phường", dataIndex: "wardName", key: "wardName", render: (v?: string | null) => v || "—" },
+                                                { title: "Ấp / Khu vực", dataIndex: "areaName", key: "areaName", render: (v?: string | null) => v || "—" },
+                                                { title: "Nội dung hỗ trợ", dataIndex: "supportItemName", key: "supportItemName", render: (v?: string | null) => v || "—" }
+                                            ]}
+                                        />
+                                    </div>
+                                )
+                            },
+                            {
+                                key: "results",
+                                label: "Kết quả đã công khai",
+                                children: (
+                                    <section aria-label="Kết quả đã duyệt" className="grid grid-cols-1 gap-3.5 py-3 sm:grid-cols-3">
+                                        <ProgramMetric icon={<UsersRound size={18} />} iconTone="bg-blue-50 text-[#11409a] ring-blue-100" label="Lượt hỗ trợ" value={detailSummary.supportInstances.toLocaleString("vi-VN")} detail="Tổng hợp đã duyệt" tone="text-[#11409a]" />
+                                        <ProgramMetric icon={<Banknote size={18} />} iconTone="bg-teal-50 text-teal-700 ring-teal-100" label="Tiền mặt đã trao" value={formatCurrency(detailSummary.deliveredCashAmount)} detail="Tổng hợp công khai" tone="text-teal-700" />
+                                        <ProgramMetric icon={<HandCoins size={18} />} iconTone="bg-sky-50 text-sky-700 ring-sky-100" label="Lượt hiện vật" value={detailSummary.deliveredItemCount.toLocaleString("vi-VN")} detail="Tổng hợp công khai" tone="text-sky-700" />
+                                    </section>
+                                )
+                            }
                         ]} />
                     </> : null}
                 </Modal>

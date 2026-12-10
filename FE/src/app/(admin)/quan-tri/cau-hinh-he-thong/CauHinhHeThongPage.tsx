@@ -107,6 +107,8 @@ export default function CauHinhHeThongPage() {
             const openaiData = asSection(item.openaiConfig)
 
 
+            const poorFundData = asSection(generalData.poorFundAccount);
+
             generalForm.setFieldsValue(({
                 systemName: String(generalData.systemName ?? ""),
                 shortName: String(generalData.shortName ?? ""),
@@ -120,6 +122,13 @@ export default function CauHinhHeThongPage() {
                     ? generalData.defaultFeatureId
                     : undefined,
                 favicon: generalData.favicon || [],
+                poorFundAccount: {
+                    accountName: String(poorFundData.accountName ?? ""),
+                    bankName: String(poorFundData.bankName ?? ""),
+                    accountNumber: String(poorFundData.accountNumber ?? ""),
+                    transferNote: String(poorFundData.transferNote ?? ""),
+                    qrImageUrl: String(poorFundData.qrImageUrl ?? ""),
+                },
             }))
 
             ssoForm.setFieldsValue(({
@@ -368,6 +377,41 @@ export default function CauHinhHeThongPage() {
                         <Col md={24} lg={24} className={'w-full'}>
                             <Form.Item label='Favicon' name={'favicon'}>
                                 <AvatarUploadField size={120}/>
+                            </Form.Item>
+                        </Col>
+                        <Col span={24}>
+                            <div className="mt-2 border-t border-gray-200 pt-4">
+                                <h3 className="text-base font-semibold text-gray-800">
+                                    Thông tin Quỹ &ldquo;Vì người nghèo&rdquo; (Hiển thị trên Cổng Công khai)
+                                </h3>
+                                <p className="mt-1 text-xs text-gray-500">
+                                    Hiển thị trong hộp thoại khi người dân hoặc doanh nghiệp bấm nút &ldquo;Ủng hộ quỹ Vì người nghèo&rdquo;.
+                                </p>
+                            </div>
+                        </Col>
+                        <Col md={24} lg={12} className={'w-full'}>
+                            <Form.Item label='Tên tài khoản thụ hưởng' name={['poorFundAccount', 'accountName']}>
+                                <AppInput placeholder='Ủy ban MTTQ Việt Nam TP. Cần Thơ - Quỹ Vì người nghèo' />
+                            </Form.Item>
+                        </Col>
+                        <Col md={24} lg={12} className={'w-full'}>
+                            <Form.Item label='Ngân hàng / Kho bạc' name={['poorFundAccount', 'bankName']}>
+                                <AppInput placeholder='VD: Vietcombank Chi nhánh Cần Thơ' />
+                            </Form.Item>
+                        </Col>
+                        <Col md={24} lg={12} className={'w-full'}>
+                            <Form.Item label='Số tài khoản' name={['poorFundAccount', 'accountNumber']}>
+                                <AppInput placeholder='Nhập số tài khoản chính thức' />
+                            </Form.Item>
+                        </Col>
+                        <Col md={24} lg={12} className={'w-full'}>
+                            <Form.Item label='Nội dung chuyển khoản gợi ý' name={['poorFundAccount', 'transferNote']}>
+                                <AppInput placeholder='Ung ho Quy Vi nguoi ngheo TP Can Tho' />
+                            </Form.Item>
+                        </Col>
+                        <Col md={24} lg={24} className={'w-full'}>
+                            <Form.Item label='Đường dẫn ảnh mã QR (tùy chọn)' name={['poorFundAccount', 'qrImageUrl']}>
+                                <AppInput placeholder='https://...' />
                             </Form.Item>
                         </Col>
                     </Row>

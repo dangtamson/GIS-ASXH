@@ -979,8 +979,8 @@ export default function QuanLyNhomQuyenPage() {
                                     </div>
                                 </div>
 
-                                <div className="max-h-64 space-y-2 overflow-y-auto rounded-lg border border-gray-200 bg-gray-50 p-3 dark:border-gray-700 dark:bg-gray-800/40">
-                                    <div className="mb-2">
+                                <div className="max-h-[45vh] space-y-2 overflow-y-auto rounded-lg border border-gray-200 bg-gray-50 p-3 dark:border-gray-700 dark:bg-gray-800/40">
+                                    <div className="sticky top-0 z-10 mb-2 bg-gray-50 pb-2 dark:bg-gray-800/90">
                                         <SearchBox
                                             value={permissionSearch}
                                             onChange={setPermissionSearch}
@@ -1063,7 +1063,7 @@ export default function QuanLyNhomQuyenPage() {
                                     <p className="text-xs text-gray-500 dark:text-gray-400">Đã chọn: {selectedFeatures.size}</p>
                                 </div>
 
-                                <div className="max-h-64 space-y-2 overflow-y-auto rounded-lg border border-gray-200 bg-gray-50 p-3 dark:border-gray-700 dark:bg-gray-800/40">
+                                <div className="max-h-[45vh] space-y-2 overflow-y-auto rounded-lg border border-gray-200 bg-gray-50 p-3 dark:border-gray-700 dark:bg-gray-800/40">
                                     {features.length === 0 ? (
                                         <p className="text-sm text-gray-500 dark:text-gray-400">Không có chức năng khả dụng.</p>
                                     ) : (

@@ -88,10 +88,21 @@ export const endpoints = {
         programs: "/social-assistance/programs",
         program: (id: string) => `/social-assistance/programs/${encodeURIComponent(id)}`,
         publicPrograms: (slug: string) => `/public/social-assistance/${encodeURIComponent(slug)}/programs`,
+        publicOverview: (slug: string, filters?: { year?: number; wardCode?: string; programId?: string; search?: string }) => {
+            const query = new URLSearchParams();
+            if (filters?.year) query.set("year", String(filters.year));
+            if (filters?.wardCode) query.set("wardCode", filters.wardCode);
+            if (filters?.programId) query.set("programId", filters.programId);
+            if (filters?.search) query.set("search", filters.search);
+            const suffix = query.toString();
+            return `/public/social-assistance/${encodeURIComponent(slug)}/overview${suffix ? `?${suffix}` : ""}`;
+        },
         publicProgramDocuments: (slug: string, programId: string) =>
             `/public/social-assistance/${encodeURIComponent(slug)}/programs/${encodeURIComponent(programId)}/documents`,
         publicProgramDocumentDownload: (slug: string, programId: string, fileId: string) =>
             `/public/social-assistance/${encodeURIComponent(slug)}/programs/${encodeURIComponent(programId)}/documents/${encodeURIComponent(fileId)}/download`,
+        publicProgramBeneficiaries: (slug: string, programId: string) =>
+            `/public/social-assistance/${encodeURIComponent(slug)}/programs/${encodeURIComponent(programId)}/beneficiaries`,
         publicPledge: (slug: string) => `/public/social-assistance/${encodeURIComponent(slug)}/pledges`,
         pledges: "/social-assistance/pledges",
         pledgeReconcile: (id: string) => `/social-assistance/pledges/${encodeURIComponent(id)}/reconcile`,

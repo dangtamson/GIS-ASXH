@@ -463,6 +463,20 @@ const AppSidebar: React.FC = () => {
     return deduplicateNavSubItemsByPath(dynamicAdminFeatures);
   }, [dynamicFeatures, canAccessFeature]);
 
+  const categoryFeatureItems = useMemo(() => {
+    return dynamicFeatures
+      .filter((f) => f.groupName === "categories")
+      .filter((feature) => canAccessFeature(feature))
+      .sort((a, b) => (a.orderIndex ?? 0) - (b.orderIndex ?? 0));
+  }, [dynamicFeatures, canAccessFeature]);
+
+  const canViewCategoryMenu = useMemo(() => {
+    if (isSuperAdmin) {
+      return true;
+    }
+    return categoryFeatureItems.length > 0;
+  }, [isSuperAdmin, categoryFeatureItems]);
+
   const systemSubItems = useMemo(() => {
     const systemFeatures = dynamicFeatures
       .filter((f) => f.groupName === "system")
@@ -475,14 +489,36 @@ const AppSidebar: React.FC = () => {
         order: f.orderIndex ?? Number.MAX_SAFE_INTEGER,
       }));
 
-    return deduplicateNavSubItemsByPath(
-      systemFeatures.sort((a, b) => {
-        const aOrder = a.order ?? Number.MAX_SAFE_INTEGER;
-        const bOrder = b.order ?? Number.MAX_SAFE_INTEGER;
-        return aOrder - bOrder;
-      })
-    );
-  }, [dynamicFeatures, canAccessFeature]);
+    const sortedSystem = systemFeatures.sort((a, b) => {
+      const aOrder = a.order ?? Number.MAX_SAFE_INTEGER;
+      const bOrder = b.order ?? Number.MAX_SAFE_INTEGER;
+      return aOrder - bOrder;
+    });
+
+    if (!canViewCategoryMenu || categoryMenuItems.length === 0) {
+      return deduplicateNavSubItemsByPath(sortedSystem);
+    }
+
+    const mappedCategories = categoryMenuItems.map((item) => ({
+      name: item.name,
+      path: item.path,
+      pro: false,
+      order: 2,
+    }));
+
+    // Insert category entries directly beneath "Thông tin hệ thống" (/quan-tri/cau-hinh-he-thong)
+    const systemInfoIndex = sortedSystem.findIndex((item) => item.path === "/quan-tri/cau-hinh-he-thong");
+    if (systemInfoIndex >= 0) {
+      const merged = [
+        ...sortedSystem.slice(0, systemInfoIndex + 1),
+        ...mappedCategories,
+        ...sortedSystem.slice(systemInfoIndex + 1),
+      ];
+      return deduplicateNavSubItemsByPath(merged);
+    }
+
+    return deduplicateNavSubItemsByPath([...sortedSystem, ...mappedCategories]);
+  }, [dynamicFeatures, canAccessFeature, canViewCategoryMenu, categoryMenuItems]);
 
   const povertySubItems = useMemo(() => {
     return deduplicateNavSubItemsByPath(
@@ -534,20 +570,6 @@ const AppSidebar: React.FC = () => {
     return buildPrimaryNavOrder(groups, navItems);
   }, [navItems, povertySubItems, socialAssistanceSubItems]);
 
-  const categoryFeatureItems = useMemo(() => {
-    return dynamicFeatures
-      .filter((f) => f.groupName === "categories")
-      .filter((feature) => canAccessFeature(feature))
-      .sort((a, b) => (a.orderIndex ?? 0) - (b.orderIndex ?? 0));
-  }, [dynamicFeatures, canAccessFeature]);
-
-  const canViewCategoryMenu = useMemo(() => {
-    if (isSuperAdmin) {
-      return true;
-    }
-    return categoryFeatureItems.length > 0;
-  }, [isSuperAdmin, categoryFeatureItems]);
-
   const canViewAdminMenu = adminSubItems.length > 0;
 
   const othersItems = useMemo<NavItem[]>(
@@ -574,21 +596,7 @@ const AppSidebar: React.FC = () => {
     [adminSubItems, canViewAdminMenu, systemSubItems]
   );
 
-  const othersItemsWithCategories = useMemo<NavItem[]>(
-    () => [
-      ...(canViewCategoryMenu
-        ? [
-          {
-            name: "Danh mục",
-            icon: <PageIcon />,
-            subItems: categoryMenuItems,
-          },
-        ]
-        : []),
-      ...othersItems,
-    ],
-    [canViewCategoryMenu, categoryMenuItems, othersItems]
-  );
+  const othersItemsWithCategories = othersItems;
 
   const [openSubmenu, setOpenSubmenu] = useState<{
     type: MenuType;
