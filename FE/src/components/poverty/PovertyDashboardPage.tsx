@@ -1,20 +1,23 @@
 "use client";
 
 import { api, ApiError } from "@/lib/api";
-import { getAccount } from "@/lib/auth";
 import { endpoints } from "@/lib/endpoints";
-import type { PovertyDashboard, ProvinceOption, WardOption } from "@/types/poverty";
+import type { PovertyArea, PovertyDashboard, WardOption } from "@/types/poverty";
 import { formatNumber } from "@/components/poverty/poverty-utils";
 import {
+    buildHouseholdManageHref,
     buildPovertyDashboardQuery,
-    shouldShowPovertyDashboardLocationSelect,
+    DEFAULT_CANTHO_PROVINCE_CODE,
+    DEFAULT_CANTHO_PROVINCE_NAME,
+    resolveDashboardTopChartData,
 } from "@/components/poverty/poverty-location-utils";
 import { type DashboardTrendMode, resolveDefaultDashboardTrendYear } from "@/components/poverty/command-dashboard/poverty-trend-utils";
 import { TitleSpace } from "@/components/controller";
-import { App, Select, Spin } from "antd";
+import { App, Empty, Select, Spin } from "antd";
 import type { ApexOptions } from "apexcharts";
-import { Activity, Home, ShieldCheck, UsersRound } from "lucide-react";
+import { Activity, ArrowUpRight, Home, UsersRound } from "lucide-react";
 import dynamic from "next/dynamic";
+import { useRouter } from "next/navigation";
 import { type ReactNode, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import YearlyTrendPanel from "@/components/poverty/command-dashboard/YearlyTrendPanel";
 
@@ -25,6 +28,7 @@ type StatCardProps = {
     value: number;
     helper: string;
     icon: ReactNode;
+    onClick?: () => void;
     tone: {
         card: string;
         icon: string;
@@ -33,13 +37,20 @@ type StatCardProps = {
     };
 };
 
-function StatCard({ label, value, helper, icon, tone }: StatCardProps) {
-    return (
-        <div className={`relative min-w-0 overflow-hidden rounded-lg border p-5 ${tone.card}`}>
+function StatCard({ label, value, helper, icon, onClick, tone }: StatCardProps) {
+    const interactiveClass = onClick
+        ? "cursor-pointer transition-all duration-150 hover:-translate-y-0.5 hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-500/40"
+        : "";
+
+    const content = (
+        <>
             <div className={`absolute right-0 top-0 h-20 w-20 translate-x-7 -translate-y-7 rounded-full ${tone.accent}`} />
             <div className="relative flex items-start justify-between gap-3">
-                <div className="min-w-0">
-                    <p className="truncate text-sm font-medium text-gray-600">{label}</p>
+                <div className="min-w-0 text-left">
+                    <div className="flex items-center gap-1.5">
+                        <p className="truncate text-sm font-medium text-gray-600">{label}</p>
+                        {onClick ? <ArrowUpRight size={14} className="shrink-0 text-gray-400" /> : null}
+                    </div>
                     <p className={`mt-2 break-words text-3xl font-semibold ${tone.value}`}>{formatNumber(value)}</p>
                     <p className="mt-2 line-clamp-2 text-xs text-gray-500">{helper}</p>
                 </div>
@@ -47,6 +58,24 @@ function StatCard({ label, value, helper, icon, tone }: StatCardProps) {
                     {icon}
                 </span>
             </div>
+        </>
+    );
+
+    if (onClick) {
+        return (
+            <button
+                type="button"
+                onClick={onClick}
+                className={`relative block w-full min-w-0 overflow-hidden rounded-lg border p-5 text-left ${tone.card} ${interactiveClass}`}
+            >
+                {content}
+            </button>
+        );
+    }
+
+    return (
+        <div className={`relative min-w-0 overflow-hidden rounded-lg border p-5 ${tone.card}`}>
+            {content}
         </div>
     );
 }
@@ -76,26 +105,28 @@ function ChartPanel({
 }
 
 export default function PovertyDashboardPage() {
+    const router = useRouter();
     const { notification } = App.useApp();
-    const account = useMemo(() => getAccount(), []);
-    const showLocationSelect = shouldShowPovertyDashboardLocationSelect(account?.isSuperAdmin);
     const [data, setData] = useState<PovertyDashboard>({});
-    const [provinceOptions, setProvinceOptions] = useState<ProvinceOption[]>([]);
     const [wardOptions, setWardOptions] = useState<WardOption[]>([]);
-    const [selectedProvinceCode, setSelectedProvinceCode] = useState<string>();
+    const [areaOptions, setAreaOptions] = useState<PovertyArea[]>([]);
     const [selectedWardCode, setSelectedWardCode] = useState<string>();
+    const [selectedAreaId, setSelectedAreaId] = useState<string>();
     const [loading, setLoading] = useState(false);
     const [trendMode, setTrendMode] = useState<DashboardTrendMode>("yearly");
     const [selectedTrendYear, setSelectedTrendYear] = useState<number>();
     const latestDashboardRequestId = useRef(0);
+
+    const isWardLockedToSingleOption = wardOptions.length === 1;
 
     const loadData = useCallback(async () => {
         const requestId = ++latestDashboardRequestId.current;
         setLoading(true);
         try {
             const query = buildPovertyDashboardQuery({
-                provinceCode: selectedProvinceCode,
+                provinceCode: DEFAULT_CANTHO_PROVINCE_CODE,
                 wardCode: selectedWardCode,
+                areaId: selectedAreaId,
             });
             const result = await api.get<PovertyDashboard>(
                 query ? `${endpoints.poverty.dashboard}?${query}` : endpoints.poverty.dashboard
@@ -117,35 +148,21 @@ export default function PovertyDashboardPage() {
                 setLoading(false);
             }
         }
-    }, [notification, selectedProvinceCode, selectedWardCode]);
+    }, [notification, selectedAreaId, selectedWardCode]);
 
-    const loadProvinces = useCallback(async () => {
-        if (!showLocationSelect) return;
-
+    const loadWards = useCallback(async () => {
         try {
-            const data = await api.get<{ items?: ProvinceOption[] }>(endpoints.poverty.locationProvinces);
-            const items = data.items ?? [];
-            setProvinceOptions(items);
-            setSelectedProvinceCode((current) => {
+            const result = await api.get<{ items?: WardOption[] }>(
+                endpoints.poverty.locationWards(DEFAULT_CANTHO_PROVINCE_CODE)
+            );
+            const items = result.items ?? [];
+            setWardOptions(items);
+            setSelectedWardCode((current) => {
                 if (current && items.some((item) => item.code === current)) {
                     return current;
                 }
                 return items.length === 1 ? items[0]?.code : undefined;
             });
-        } catch (error) {
-            notification.error({
-                message: "Không thể tải danh sách tỉnh/thành",
-                description: error instanceof ApiError ? error.message : "Vui lòng thử lại",
-            });
-        }
-    }, [notification, showLocationSelect]);
-
-    const loadWards = useCallback(async (provinceCode: string) => {
-        try {
-            const data = await api.get<{ items?: WardOption[] }>(endpoints.poverty.locationWards(provinceCode));
-            const items = data.items ?? [];
-            setWardOptions(items);
-            setSelectedWardCode((current) => (current && items.some((item) => item.code === current) ? current : undefined));
         } catch (error) {
             notification.error({
                 message: "Không thể tải danh sách xã/phường",
@@ -154,23 +171,38 @@ export default function PovertyDashboardPage() {
         }
     }, [notification]);
 
+    const loadAreas = useCallback(async (wardCode: string) => {
+        try {
+            const result = await api.get<{ items?: PovertyArea[] }>(
+                endpoints.poverty.locationAreas(wardCode)
+            );
+            const items = result.items ?? [];
+            setAreaOptions(items);
+            setSelectedAreaId((current) => (current && items.some((item) => item.id === current) ? current : undefined));
+        } catch (error) {
+            notification.error({
+                message: "Không thể tải danh sách ấp/khu vực",
+                description: error instanceof ApiError ? error.message : "Vui lòng thử lại",
+            });
+        }
+    }, [notification]);
+
+    useEffect(() => {
+        void loadWards();
+    }, [loadWards]);
+
+    useEffect(() => {
+        if (!selectedWardCode) {
+            setAreaOptions([]);
+            setSelectedAreaId(undefined);
+            return;
+        }
+        void loadAreas(selectedWardCode);
+    }, [loadAreas, selectedWardCode]);
+
     useEffect(() => {
         void loadData();
     }, [loadData]);
-
-    useEffect(() => {
-        void loadProvinces();
-    }, [loadProvinces]);
-
-    useEffect(() => {
-        if (!showLocationSelect) return;
-        if (!selectedProvinceCode) {
-            setWardOptions([]);
-            setSelectedWardCode(undefined);
-            return;
-        }
-        void loadWards(selectedProvinceCode);
-    }, [loadWards, selectedProvinceCode, showLocationSelect]);
 
     useEffect(() => {
         const defaultYear = resolveDefaultDashboardTrendYear(data.trendAvailableYears, data.monthlyTrendByYear);
@@ -188,6 +220,10 @@ export default function PovertyDashboardPage() {
             return defaultYear;
         });
     }, [data.monthlyTrendByYear, data.trendAvailableYears]);
+
+    const poorCount = Number(data.totals?.poor ?? 0);
+    const nearPoorCount = Number(data.totals?.nearPoor ?? 0);
+    const totalPoorAndNearPoor = poorCount + nearPoorCount;
 
     const ratioOptions: ApexOptions = useMemo(() => ({
         labels: ["Hộ nghèo", "Hộ cận nghèo"],
@@ -217,7 +253,11 @@ export default function PovertyDashboardPage() {
                             fontSize: "14px",
                             fontWeight: 600,
                             color: "#1f2937",
-                            formatter: () => formatNumber(Number(data.totals?.poor ?? 0) + Number(data.totals?.nearPoor ?? 0)),
+                            formatter: (w) => {
+                                const totals = (w?.globals?.seriesTotals ?? []) as number[];
+                                const sum = totals.reduce((acc, value) => acc + Number(value ?? 0), 0);
+                                return formatNumber(sum || totalPoorAndNearPoor);
+                            },
                         },
                     },
                 },
@@ -228,58 +268,117 @@ export default function PovertyDashboardPage() {
             theme: "light",
             fillSeriesColor: false,
         },
-    }), [data.totals?.nearPoor, data.totals?.poor]);
+    }), [totalPoorAndNearPoor]);
 
-    const areaOptions: ApexOptions = useMemo(() => ({
-        chart: { toolbar: { show: false }, fontFamily: "Outfit, sans-serif" },
-        colors: ["#2563eb"],
-        plotOptions: { bar: { borderRadius: 5, horizontal: true, barHeight: "58%" } },
-        xaxis: { categories: (data.byArea ?? []).slice(0, 10).map((item) => item.area) },
-        dataLabels: { enabled: false },
+    const topChartData = useMemo(() => resolveDashboardTopChartData(data), [data]);
+
+    const areaOptionsChart: ApexOptions = useMemo(() => ({
+        chart: {
+            type: "bar",
+            stacked: true,
+            toolbar: { show: false },
+            fontFamily: "Outfit, sans-serif",
+        },
+        colors: ["#e63946", "#f77f00"],
+        plotOptions: {
+            bar: {
+                borderRadius: 4,
+                horizontal: true,
+                barHeight: "60%",
+                dataLabels: {
+                    total: {
+                        enabled: true,
+                        offsetX: 6,
+                        style: {
+                            fontSize: "12px",
+                            fontWeight: 600,
+                            color: "#1f2937",
+                        },
+                    },
+                },
+            },
+        },
+        xaxis: { categories: topChartData.categories },
+        dataLabels: {
+            enabled: true,
+            formatter: (value: number) => (Number(value) > 0 ? formatNumber(Number(value)) : ""),
+            style: {
+                fontSize: "11px",
+                fontWeight: 600,
+                colors: ["#ffffff"],
+            },
+        },
+        legend: {
+            position: "top",
+            horizontalAlign: "left",
+            fontSize: "12px",
+            labels: { colors: "#4b5563" },
+        },
         grid: { borderColor: "#eef2f7" },
-    }), [data.byArea]);
+        tooltip: {
+            shared: true,
+            intersect: false,
+            theme: "light",
+        },
+    }), [topChartData.categories]);
 
     const overviewYearLabel = data.overview?.year ? `năm ${data.overview.year}` : "năm đang chọn";
+
+    const handleDrilldown = useCallback((povertyType?: "POOR" | "NEAR_POOR") => {
+        router.push(
+            buildHouseholdManageHref({
+                povertyType,
+                wardCode: selectedWardCode,
+                areaId: selectedAreaId,
+            })
+        );
+    }, [router, selectedAreaId, selectedWardCode]);
 
     return (
         <div className="min-w-0 space-y-5">
             <TitleSpace title="Dashboard hộ nghèo" />
-            {showLocationSelect ? (
-                <div className="flex flex-wrap items-center gap-3 rounded-lg border border-gray-200 bg-white p-4 shadow-sm">
-                    <Select
-                        allowClear
-                        showSearch
-                        optionFilterProp="label"
-                        value={selectedProvinceCode}
-                        options={provinceOptions.map((item) => ({
-                            value: item.code,
-                            label: item.fullName || item.name,
-                        }))}
-                        placeholder="Tất cả tỉnh/thành"
-                        className="min-w-[220px]"
-                        onChange={(value) => {
-                            setSelectedProvinceCode(value);
-                            setSelectedWardCode(undefined);
-                        }}
-                    />
-                    <Select
-                        allowClear
-                        showSearch
-                        optionFilterProp="label"
-                        value={selectedWardCode}
-                        options={wardOptions.map((item) => ({
-                            value: item.code,
-                            label: item.fullName || item.name,
-                        }))}
-                        placeholder="Tất cả xã/phường"
-                        className="min-w-[240px]"
-                        disabled={!selectedProvinceCode}
-                        onChange={setSelectedWardCode}
-                    />
-                </div>
-            ) : null}
+            <div className="flex flex-wrap items-center gap-3 rounded-lg border border-gray-200 bg-white p-4 shadow-sm">
+                <Select
+                    disabled
+                    value={DEFAULT_CANTHO_PROVINCE_CODE}
+                    options={[{ value: DEFAULT_CANTHO_PROVINCE_CODE, label: DEFAULT_CANTHO_PROVINCE_NAME }]}
+                    className="min-w-[220px]"
+                    aria-label="Tỉnh/Thành phố"
+                />
+                <Select
+                    allowClear={!isWardLockedToSingleOption}
+                    showSearch
+                    optionFilterProp="label"
+                    value={selectedWardCode}
+                    options={wardOptions.map((item) => ({
+                        value: item.code,
+                        label: item.fullName || item.name,
+                    }))}
+                    placeholder="Tất cả xã/phường"
+                    className="min-w-[240px]"
+                    disabled={isWardLockedToSingleOption}
+                    onChange={(value) => {
+                        setSelectedWardCode(value);
+                        setSelectedAreaId(undefined);
+                    }}
+                />
+                <Select
+                    allowClear
+                    showSearch
+                    optionFilterProp="label"
+                    value={selectedAreaId}
+                    options={areaOptions.map((item) => ({
+                        value: item.id,
+                        label: item.name,
+                    }))}
+                    placeholder="Tất cả ấp/khu vực"
+                    className="min-w-[240px]"
+                    disabled={!selectedWardCode}
+                    onChange={setSelectedAreaId}
+                />
+            </div>
             <Spin spinning={loading}>
-                <div className="grid min-w-0 gap-4 md:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-6">
+                <div className="grid min-w-0 gap-4 md:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-5">
                     <StatCard
                         label="Tổng số hộ (toàn địa bàn)"
                         value={Number(data.overview?.totalHouseholds ?? 0)}
@@ -307,8 +406,9 @@ export default function PovertyDashboardPage() {
                     <StatCard
                         label="Tổng hộ nghèo/cận nghèo"
                         value={Number(data.totals?.total ?? 0)}
-                        helper="Tổng số hộ nghèo và cận nghèo trong hệ thống quản lý"
+                        helper="Nhấn để xem danh sách hộ nghèo và cận nghèo"
                         icon={<Home size={21} />}
+                        onClick={() => handleDrilldown(undefined)}
                         tone={{
                             card: "border-blue-100 bg-blue-50/70",
                             icon: "bg-blue-600 text-white",
@@ -318,9 +418,10 @@ export default function PovertyDashboardPage() {
                     />
                     <StatCard
                         label="Hộ nghèo"
-                        value={Number(data.totals?.poor ?? 0)}
-                        helper="Số hộ đang được phân loại hộ nghèo"
+                        value={poorCount}
+                        helper="Nhấn để lọc danh sách hộ nghèo"
                         icon={<UsersRound size={21} />}
+                        onClick={() => handleDrilldown("POOR")}
                         tone={{
                             card: "border-red-100 bg-red-50/70",
                             icon: "bg-red-600 text-white",
@@ -330,9 +431,10 @@ export default function PovertyDashboardPage() {
                     />
                     <StatCard
                         label="Hộ cận nghèo"
-                        value={Number(data.totals?.nearPoor ?? 0)}
-                        helper="Số hộ đang được phân loại cận nghèo"
+                        value={nearPoorCount}
+                        helper="Nhấn để lọc danh sách hộ cận nghèo"
                         icon={<Activity size={21} />}
+                        onClick={() => handleDrilldown("NEAR_POOR")}
                         tone={{
                             card: "border-amber-100 bg-amber-50/80",
                             icon: "bg-amber-500 text-white",
@@ -340,23 +442,23 @@ export default function PovertyDashboardPage() {
                             accent: "bg-amber-200/70",
                         }}
                     />
-                    <StatCard
-                        label="Đang hoạt động"
-                        value={Number(data.totals?.active ?? 0)}
-                        helper="Hồ sơ hộ còn hiệu lực quản lý"
-                        icon={<ShieldCheck size={21} />}
-                        tone={{
-                            card: "border-emerald-100 bg-emerald-50/70",
-                            icon: "bg-emerald-600 text-white",
-                            value: "text-emerald-700",
-                            accent: "bg-emerald-200/60",
-                        }}
-                    />
                 </div>
                 <div className="mt-5 grid min-w-0 gap-4 xl:grid-cols-5">
                     <ChartPanel title="Tỷ lệ loại hộ" description="So sánh cơ cấu hộ nghèo và hộ cận nghèo" className="sm:col-span-2 sm:grid-cols-2 xl:grid-cols-4">
-                        <div className="min-h-[300px] min-w-0">
-                            <Chart options={ratioOptions} series={[Number(data.totals?.poor ?? 0), Number(data.totals?.nearPoor ?? 0)]} type="donut" height={300} />
+                        <div className="flex min-h-[300px] min-w-0 items-center justify-center">
+                            {totalPoorAndNearPoor > 0 ? (
+                                <div className="w-full">
+                                    <Chart
+                                        key={`ratio-${poorCount}-${nearPoorCount}`}
+                                        options={ratioOptions}
+                                        series={[poorCount, nearPoorCount]}
+                                        type="donut"
+                                        height={300}
+                                    />
+                                </div>
+                            ) : (
+                                <Empty description="Chưa có dữ liệu hộ nghèo/cận nghèo theo bộ lọc" />
+                            )}
                         </div>
                     </ChartPanel>
                     <div className="rounded-lg border border-violet-100 bg-violet-50/40 p-4 shadow-sm xl:grid-cols-4 sm:col-span-1">
@@ -411,9 +513,24 @@ export default function PovertyDashboardPage() {
                     />
                 </div>
                 <div className="mt-5 grid min-w-0 gap-4">
-                    <ChartPanel title="Top khu vực theo tổng số hộ" description="10 khu vực có số hộ nghèo/cận nghèo cao nhất" className="">
+                    <ChartPanel title={topChartData.title} description={topChartData.description} className="">
                         <div className="min-h-[360px] min-w-0">
-                            <Chart options={areaOptions} series={[{ name: "Tổng số hộ", data: (data.byArea ?? []).slice(0, 10).map((item) => Number(item.total ?? 0)) }]} type="bar" height={360} />
+                            {topChartData.categories.length > 0 ? (
+                                <Chart
+                                    key={`top-${topChartData.level}-${topChartData.categories.join("|")}`}
+                                    options={areaOptionsChart}
+                                    series={[
+                                        { name: "Hộ nghèo", data: topChartData.poorSeries },
+                                        { name: "Hộ cận nghèo", data: topChartData.nearPoorSeries },
+                                    ]}
+                                    type="bar"
+                                    height={360}
+                                />
+                            ) : (
+                                <div className="flex min-h-[360px] items-center justify-center">
+                                    <Empty description="Chưa có dữ liệu thống kê theo địa bàn" />
+                                </div>
+                            )}
                         </div>
                     </ChartPanel>
                 </div>

@@ -3,7 +3,7 @@ import { readFileSync } from "node:fs";
 import path from "node:path";
 import { describe, it } from "node:test";
 
-import { buildPrimaryNavOrder } from "./sidebar-order.ts";
+import { buildPrimaryNavOrder, deduplicateNavSubItemsByPath } from "./sidebar-order.ts";
 
 describe("buildPrimaryNavOrder", () => {
   it("places poverty and social assistance groups before remaining main items", () => {
@@ -33,5 +33,21 @@ describe("buildPrimaryNavOrder", () => {
     const source = readFileSync(pagePath, "utf8");
 
     assert.equal(source.includes('value: "reports"'), false);
+  });
+});
+
+describe("deduplicateNavSubItemsByPath", () => {
+  it("removes duplicate sub-items sharing the same normalized path while preserving first entry", () => {
+    const items = [
+      { name: "An sinh - Phân bổ hỗ trợ", path: "/an-sinh/phan-bo" },
+      { name: "An sinh - Lệnh cấp phát", path: "/an-sinh/phan-bo/" },
+      { name: "An sinh - Người thụ hưởng", path: "/an-sinh/phan-bo" },
+      { name: "An sinh - Đăng ký ủng hộ", path: "/an-sinh/tai-tro" },
+    ];
+
+    assert.deepEqual(deduplicateNavSubItemsByPath(items), [
+      { name: "An sinh - Phân bổ hỗ trợ", path: "/an-sinh/phan-bo" },
+      { name: "An sinh - Đăng ký ủng hộ", path: "/an-sinh/tai-tro" },
+    ]);
   });
 });

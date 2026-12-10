@@ -1,12 +1,15 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import {
+    buildHouseholdManageHref,
     buildPovertyMapAreaSummaries,
     buildPovertyDashboardQuery,
     DEFAULT_CANTHO_PROVINCE_CODE,
     filterPovertyMarkersBySelectedArea,
     getInitialProvinceCode,
     hasUnresolvedStandardizedLocation,
+    parseHouseholdFiltersFromSearchParams,
+    resolveDashboardTopChartData,
     resolvePovertyDashboardSelectedWardName,
     shouldShowPovertyDashboardLocationSelect,
 } from "./poverty-location-utils.ts";
@@ -114,4 +117,74 @@ test("filterPovertyMarkersBySelectedArea narrows the marker set by the selected 
         ["3"]
     );
     assert.equal(filterPovertyMarkersBySelectedArea(markers, null).length, 3);
+});
+
+test("buildPovertyDashboardQuery serializes areaId alongside provinceCode and wardCode", () => {
+    assert.equal(
+        buildPovertyDashboardQuery({ provinceCode: "92", wardCode: "31117", areaId: "area-01" }),
+        "provinceCode=92&wardCode=31117&areaId=area-01"
+    );
+});
+
+test("buildHouseholdManageHref builds clickable drilldown URLs to household management", () => {
+    assert.equal(buildHouseholdManageHref({}), "/ho-ngheo?provinceCode=92");
+    assert.equal(
+        buildHouseholdManageHref({ povertyType: "POOR", wardCode: "31117", areaId: "area-01" }),
+        "/ho-ngheo?provinceCode=92&wardCode=31117&areaId=area-01&povertyType=POOR"
+    );
+    assert.equal(
+        buildHouseholdManageHref({ povertyType: "NEAR_POOR", year: 2026 }),
+        "/ho-ngheo?provinceCode=92&povertyType=NEAR_POOR&year=2026"
+    );
+});
+
+test("parseHouseholdFiltersFromSearchParams parses drilldown params and enforces Can Tho provinceCode", () => {
+    assert.deepEqual(
+        parseHouseholdFiltersFromSearchParams(
+            new URLSearchParams("povertyType=POOR&wardCode=31117&areaId=area-01&year=2025&provinceCode=01"),
+            { defaultYear: 2026 }
+        ),
+        {
+            year: 2025,
+            provinceCode: "92",
+            povertyType: "POOR",
+            wardCode: "31117",
+            areaId: "area-01",
+        }
+    );
+
+    assert.deepEqual(
+        parseHouseholdFiltersFromSearchParams(new URLSearchParams(""), { defaultYear: 2026 }),
+        {
+            year: 2026,
+            provinceCode: "92",
+        }
+    );
+});
+
+test("resolveDashboardTopChartData adapts title and stacked series by topGroupLevel", () => {
+    const wardChart = resolveDashboardTopChartData({
+        topGroupLevel: "ward",
+        topLocations: [
+            { label: "Phường An Khánh", poorCount: 12, nearPoorCount: 8, total: 20 },
+            { label: "Phường Hưng Lợi", poorCount: 5, nearPoorCount: 7, total: 12 },
+        ],
+    });
+
+    assert.equal(wardChart.title, "Top xã/phường theo tổng số hộ");
+    assert.deepEqual(wardChart.categories, ["Phường An Khánh", "Phường Hưng Lợi"]);
+    assert.deepEqual(wardChart.poorSeries, [12, 5]);
+    assert.deepEqual(wardChart.nearPoorSeries, [8, 7]);
+
+    const areaChart = resolveDashboardTopChartData({
+        topGroupLevel: "area",
+        byArea: [
+            { area: "Khu vực 1", year: 2026, poorCount: 4, nearPoorCount: 6, total: 10, totalHouseholds: 100, poorRatePercent: 4, nearPoorRatePercent: 6 },
+        ],
+    });
+
+    assert.equal(areaChart.title, "Top ấp/khu vực theo tổng số hộ");
+    assert.deepEqual(areaChart.categories, ["Khu vực 1"]);
+    assert.deepEqual(areaChart.poorSeries, [4]);
+    assert.deepEqual(areaChart.nearPoorSeries, [6]);
 });

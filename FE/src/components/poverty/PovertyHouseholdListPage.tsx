@@ -21,15 +21,21 @@ import PovertyHouseholdGridView from "@/components/poverty/PovertyHouseholdGridV
 import { getVisibleHouseholdExtraActions } from "@/components/poverty/poverty-household-action-utils";
 import { buildHouseholdAreaLabel } from "@/components/poverty/poverty-household-list-view-utils";
 import PovertySupportTimelineModal from "@/components/poverty/PovertySupportTimelineModal";
-import { DEFAULT_CANTHO_PROVINCE_CODE, getInitialProvinceCode, hasUnresolvedStandardizedLocation } from "@/components/poverty/poverty-location-utils";
+import {
+    DEFAULT_CANTHO_PROVINCE_CODE,
+    DEFAULT_CANTHO_PROVINCE_NAME,
+    getInitialProvinceCode,
+    hasUnresolvedStandardizedLocation,
+    parseHouseholdFiltersFromSearchParams,
+} from "@/components/poverty/poverty-location-utils";
 import { usePermission } from "@/hooks/usePermission";
 import { createInFlightRequestCache } from "@/lib/inflight-request-cache";
 import { Alert, App, Button, Col, Dropdown, Form, Input, InputNumber, Modal, Row, Select, Space, Table, Tag } from "antd";
 import type { MenuProps, TableColumnsType } from "antd";
 import { ChevronDown, ChevronUp, LayoutGrid, List, LocateFixed, MapPinned, SlidersHorizontal, Smartphone } from "lucide-react";
 import dynamic from "next/dynamic";
-import { useRouter } from "next/navigation";
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useRouter, useSearchParams } from "next/navigation";
+import { Suspense, useCallback, useEffect, useMemo, useRef, useState } from "react";
 
 type HouseholdForm = {
     code?: string;
@@ -69,11 +75,16 @@ function buildQuery(values: Record<string, unknown>, page: number, limit: number
     return params.toString();
 }
 
-export default function PovertyHouseholdListPage() {
+function PovertyHouseholdListContent() {
     const router = useRouter();
+    const searchParams = useSearchParams();
     const { notification } = App.useApp();
     const [filterForm] = Form.useForm();
     const [form] = Form.useForm<HouseholdForm>();
+    const initialFilters = useMemo(
+        () => parseHouseholdFiltersFromSearchParams(searchParams, { defaultYear: currentYear }),
+        [searchParams]
+    );
     const [items, setItems] = useState<PoorHousehold[]>([]);
     const [page, setPage] = useState(1);
     const [limit, setLimit] = useState(10);
@@ -84,7 +95,7 @@ export default function PovertyHouseholdListPage() {
     const [editing, setEditing] = useState<PoorHousehold | null>(null);
     const [timelineHousehold, setTimelineHousehold] = useState<PoorHousehold | null>(null);
     const [supportTimelineHousehold, setSupportTimelineHousehold] = useState<PoorHousehold | null>(null);
-    const [filters, setFilters] = useState<Record<string, unknown>>({ year: currentYear, provinceCode: DEFAULT_CANTHO_PROVINCE_CODE });
+    const [filters, setFilters] = useState<Record<string, unknown>>(initialFilters);
     const [filtersCollapsed, setFiltersCollapsed] = useState(false);
     const [viewMode, setViewMode] = useState<"table" | "grid">("table");
     const [coordinatePickerOpen, setCoordinatePickerOpen] = useState(false);
@@ -112,10 +123,13 @@ export default function PovertyHouseholdListPage() {
         () => Object.values(filters).filter((value) => String(value ?? "").trim()).length,
         [filters]
     );
-    const provinceSelectOptions = useMemo(
-        () => provinceOptions.map((item) => ({ value: item.code, label: item.fullName || item.name })),
-        [provinceOptions]
-    );
+    const provinceSelectOptions = useMemo(() => {
+        const mapped = provinceOptions.map((item) => ({ value: item.code, label: item.fullName || item.name }));
+        if (mapped.some((item) => item.value === DEFAULT_CANTHO_PROVINCE_CODE)) {
+            return mapped;
+        }
+        return [{ value: DEFAULT_CANTHO_PROVINCE_CODE, label: DEFAULT_CANTHO_PROVINCE_NAME }, ...mapped];
+    }, [provinceOptions]);
     const formWardSelectOptions = useMemo(
         () => formWardOptions.map((item) => ({ value: item.code, label: item.fullName || item.name })),
         [formWardOptions]
@@ -218,6 +232,12 @@ export default function PovertyHouseholdListPage() {
     }, [filters, limit, notification, page]);
 
     useEffect(() => {
+        filterForm.setFieldsValue(initialFilters);
+        setFilters(initialFilters);
+        setPage(1);
+    }, [filterForm, initialFilters]);
+
+    useEffect(() => {
         void loadProvinces();
     }, [loadProvinces]);
 
@@ -277,7 +297,7 @@ export default function PovertyHouseholdListPage() {
             year: record.year,
             povertyType: String(record.povertyType ?? "POOR"),
             status: String(record.status ?? "ACTIVE"),
-            provinceCode: record.provinceCode ?? undefined,
+            provinceCode: record.provinceCode ?? DEFAULT_CANTHO_PROVINCE_CODE,
             wardCode: record.wardCode ?? undefined,
             areaId: record.areaId ?? undefined,
             address: record.address ?? undefined,
@@ -293,7 +313,11 @@ export default function PovertyHouseholdListPage() {
     }, [form]);
 
     const saveHousehold = async () => {
-        const values = await form.validateFields();
+        const rawValues = await form.validateFields();
+        const values = {
+            ...rawValues,
+            provinceCode: rawValues.provinceCode || DEFAULT_CANTHO_PROVINCE_CODE,
+        };
         setSaving(true);
         try {
             if (editing) {
@@ -548,8 +572,11 @@ export default function PovertyHouseholdListPage() {
                         <Form
                             form={filterForm}
                             layout="vertical"
-                            initialValues={{ year: currentYear, provinceCode: DEFAULT_CANTHO_PROVINCE_CODE }}
-                            onFinish={(values) => { setPage(1); setFilters(values); }}
+                            initialValues={initialFilters}
+                            onFinish={(values) => {
+                                setPage(1);
+                                setFilters({ ...values, provinceCode: DEFAULT_CANTHO_PROVINCE_CODE });
+                            }}
                         >
                             <Row gutter={[16, 0]}>
                                 <Col xs={24} md={8} lg={6}><Form.Item name="search" label="Tìm kiếm"><Input placeholder="Mã hộ, địa chỉ, địa bàn" /></Form.Item></Col>
@@ -559,10 +586,8 @@ export default function PovertyHouseholdListPage() {
                                 <Col xs={12} md={4} lg={4}>
                                     <Form.Item name="provinceCode" label="Tỉnh/Thành phố">
                                         <Select
-                                            showSearch
-                                            optionFilterProp="label"
+                                            disabled
                                             options={provinceSelectOptions}
-                                            onChange={() => filterForm.setFieldsValue({ wardCode: undefined, areaId: undefined })}
                                         />
                                     </Form.Item>
                                 </Col>
@@ -594,6 +619,9 @@ export default function PovertyHouseholdListPage() {
                                         filterForm.setFieldsValue({ year: currentYear, provinceCode: DEFAULT_CANTHO_PROVINCE_CODE });
                                         setFilters({ year: currentYear, provinceCode: DEFAULT_CANTHO_PROVINCE_CODE });
                                         setPage(1);
+                                        if (searchParams.toString()) {
+                                            router.replace("/ho-ngheo");
+                                        }
                                     }}
                                 />
                             </div>
@@ -680,10 +708,8 @@ export default function PovertyHouseholdListPage() {
                                 <Col xs={24} sm={12} md={8}>
                                     <Form.Item name="provinceCode" label="Tỉnh/Thành phố" rules={[{ required: true }]}>
                                         <Select
-                                            showSearch
-                                            optionFilterProp="label"
+                                            disabled
                                             options={provinceSelectOptions}
-                                            onChange={() => form.setFieldsValue({ wardCode: undefined, areaId: undefined })}
                                         />
                                     </Form.Item>
                                 </Col>
@@ -751,5 +777,13 @@ export default function PovertyHouseholdListPage() {
                 onClose={() => setSupportTimelineHousehold(null)}
             />
         </div>
+    );
+}
+
+export default function PovertyHouseholdListPage() {
+    return (
+        <Suspense fallback={<div className="p-6 text-sm text-gray-500">Đang tải danh sách hộ...</div>}>
+            <PovertyHouseholdListContent />
+        </Suspense>
     );
 }

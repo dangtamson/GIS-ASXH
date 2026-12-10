@@ -1,6 +1,7 @@
-import type { PovertyMarker } from "@/types/poverty";
+import type { PovertyDashboard, PovertyMarker } from "@/types/poverty";
 
 export const DEFAULT_CANTHO_PROVINCE_CODE = "92";
+export const DEFAULT_CANTHO_PROVINCE_NAME = "Thành phố Cần Thơ";
 
 type HouseholdLocationLike = {
     provinceCode?: string | null;
@@ -32,6 +33,7 @@ export const hasUnresolvedStandardizedLocation = (value: HouseholdLocationLike):
 export const buildPovertyDashboardQuery = (filters: {
     provinceCode?: string | null;
     wardCode?: string | null;
+    areaId?: string | null;
 }): string => {
     const params = new URLSearchParams();
 
@@ -43,7 +45,107 @@ export const buildPovertyDashboardQuery = (filters: {
         params.set("wardCode", filters.wardCode);
     }
 
+    if (filters.areaId) {
+        params.set("areaId", filters.areaId);
+    }
+
     return params.toString();
+};
+
+export const buildHouseholdManageHref = (filters: {
+    povertyType?: string | null;
+    wardCode?: string | null;
+    areaId?: string | null;
+    year?: number | null;
+}): string => {
+    const params = new URLSearchParams();
+    params.set("provinceCode", DEFAULT_CANTHO_PROVINCE_CODE);
+
+    const wardCode = String(filters.wardCode ?? "").trim();
+    if (wardCode) {
+        params.set("wardCode", wardCode);
+    }
+
+    const areaId = String(filters.areaId ?? "").trim();
+    if (areaId) {
+        params.set("areaId", areaId);
+    }
+
+    const povertyType = String(filters.povertyType ?? "").trim();
+    if (povertyType) {
+        params.set("povertyType", povertyType);
+    }
+
+    if (typeof filters.year === "number" && Number.isInteger(filters.year) && filters.year > 0) {
+        params.set("year", String(filters.year));
+    }
+
+    return `/ho-ngheo?${params.toString()}`;
+};
+
+export const parseHouseholdFiltersFromSearchParams = (
+    searchParams: Pick<URLSearchParams, "get">,
+    defaults: { defaultYear: number }
+): Record<string, unknown> => {
+    const result: Record<string, unknown> = {
+        year: defaults.defaultYear,
+        provinceCode: DEFAULT_CANTHO_PROVINCE_CODE,
+    };
+
+    const rawYear = String(searchParams.get("year") ?? "").trim();
+    if (/^\d{4}$/.test(rawYear)) {
+        result.year = Number(rawYear);
+    }
+
+    const search = String(searchParams.get("search") ?? "").trim();
+    if (search) {
+        result.search = search;
+    }
+
+    const povertyType = String(searchParams.get("povertyType") ?? "").trim();
+    if (povertyType) {
+        result.povertyType = povertyType;
+    }
+
+    const status = String(searchParams.get("status") ?? "").trim();
+    if (status) {
+        result.status = status;
+    }
+
+    const wardCode = String(searchParams.get("wardCode") ?? "").trim();
+    if (wardCode) {
+        result.wardCode = wardCode;
+    }
+
+    const areaId = String(searchParams.get("areaId") ?? "").trim();
+    if (areaId) {
+        result.areaId = areaId;
+    }
+
+    return result;
+};
+
+export const resolveDashboardTopChartData = (dashboard: Pick<PovertyDashboard, "topGroupLevel" | "topLocations" | "byArea">) => {
+    const level = dashboard.topGroupLevel === "ward" ? "ward" : "area";
+    const rows = (dashboard.topLocations && dashboard.topLocations.length > 0)
+        ? dashboard.topLocations.slice(0, 10)
+        : (dashboard.byArea ?? []).slice(0, 10).map((item) => ({
+            label: item.area,
+            poorCount: Number(item.poorCount ?? 0),
+            nearPoorCount: Number(item.nearPoorCount ?? 0),
+            total: Number(item.total ?? 0),
+        }));
+
+    return {
+        level,
+        title: level === "ward" ? "Top xã/phường theo tổng số hộ" : "Top ấp/khu vực theo tổng số hộ",
+        description: level === "ward"
+            ? "10 xã/phường có số hộ nghèo và cận nghèo cao nhất"
+            : "10 ấp/khu vực có số hộ nghèo và cận nghèo cao nhất",
+        categories: rows.map((row) => row.label),
+        poorSeries: rows.map((row) => Number(row.poorCount ?? 0)),
+        nearPoorSeries: rows.map((row) => Number(row.nearPoorCount ?? 0)),
+    };
 };
 
 export const shouldShowPovertyDashboardLocationSelect = (isSuperAdmin?: boolean | null): boolean =>

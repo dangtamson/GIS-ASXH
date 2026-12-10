@@ -7,7 +7,7 @@ import { getAccount, getWorkspaceId } from "@/lib/auth";
 import { extractList, getCategoryLabel } from "@/lib/data-utils";
 import { endpoints } from "@/lib/endpoints";
 import { useSidebar } from "../context/SidebarContext";
-import { buildPrimaryNavOrder } from "./sidebar-order";
+import { buildPrimaryNavOrder, deduplicateNavSubItemsByPath } from "./sidebar-order";
 import { HandHeart } from "lucide-react";
 import {
   BoxCubeIcon,
@@ -460,7 +460,7 @@ const AppSidebar: React.FC = () => {
         order: f.orderIndex ?? Number.MAX_SAFE_INTEGER,
       }));
 
-    return dynamicAdminFeatures;
+    return deduplicateNavSubItemsByPath(dynamicAdminFeatures);
   }, [dynamicFeatures, canAccessFeature]);
 
   const systemSubItems = useMemo(() => {
@@ -475,37 +475,43 @@ const AppSidebar: React.FC = () => {
         order: f.orderIndex ?? Number.MAX_SAFE_INTEGER,
       }));
 
-    return systemFeatures.sort((a, b) => {
-      const aOrder = a.order ?? Number.MAX_SAFE_INTEGER;
-      const bOrder = b.order ?? Number.MAX_SAFE_INTEGER;
-      return aOrder - bOrder;
-    });
+    return deduplicateNavSubItemsByPath(
+      systemFeatures.sort((a, b) => {
+        const aOrder = a.order ?? Number.MAX_SAFE_INTEGER;
+        const bOrder = b.order ?? Number.MAX_SAFE_INTEGER;
+        return aOrder - bOrder;
+      })
+    );
   }, [dynamicFeatures, canAccessFeature]);
 
   const povertySubItems = useMemo(() => {
-    return dynamicFeatures
-      .filter((f) => f.groupName === "poverty")
-      .filter((feature) => canAccessFeature(feature))
-      .sort((a, b) => (a.orderIndex ?? 0) - (b.orderIndex ?? 0))
-      .map((feature) => ({
-        name: feature.name,
-        path: feature.path,
-        pro: false,
-        order: feature.orderIndex ?? Number.MAX_SAFE_INTEGER,
-      }));
+    return deduplicateNavSubItemsByPath(
+      dynamicFeatures
+        .filter((f) => f.groupName === "poverty")
+        .filter((feature) => canAccessFeature(feature))
+        .sort((a, b) => (a.orderIndex ?? 0) - (b.orderIndex ?? 0))
+        .map((feature) => ({
+          name: feature.name,
+          path: feature.path,
+          pro: false,
+          order: feature.orderIndex ?? Number.MAX_SAFE_INTEGER,
+        }))
+    );
   }, [dynamicFeatures, canAccessFeature]);
 
   const socialAssistanceSubItems = useMemo(() => {
-    return dynamicFeatures
-      .filter((feature) => feature.groupName === "social_assistance")
-      .filter((feature) => canAccessFeature(feature))
-      .sort((left, right) => (left.orderIndex ?? 0) - (right.orderIndex ?? 0))
-      .map((feature) => ({
-        name: feature.name,
-        path: feature.path,
-        pro: false,
-        order: feature.orderIndex ?? Number.MAX_SAFE_INTEGER
-      }));
+    return deduplicateNavSubItemsByPath(
+      dynamicFeatures
+        .filter((feature) => feature.groupName === "social_assistance")
+        .filter((feature) => canAccessFeature(feature))
+        .sort((left, right) => (left.orderIndex ?? 0) - (right.orderIndex ?? 0))
+        .map((feature) => ({
+          name: feature.name,
+          path: feature.path,
+          pro: false,
+          order: feature.orderIndex ?? Number.MAX_SAFE_INTEGER
+        }))
+    );
   }, [dynamicFeatures, canAccessFeature]);
 
   const primaryNavItems = useMemo<NavItem[]>(() => {

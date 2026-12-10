@@ -348,6 +348,13 @@ export type PovertyReportDetailRow = {
     year: number;
 };
 
+export type PovertyDashboardTopLocation = {
+    label: string;
+    poorCount: number;
+    nearPoorCount: number;
+    total: number;
+};
+
 export type PovertyDashboard = {
     totals?: {
         total?: number;
@@ -362,6 +369,8 @@ export type PovertyDashboard = {
     };
     overview?: PovertyDashboardOverview | null;
     byArea?: PovertyReportRow[];
+    topGroupLevel?: "ward" | "area";
+    topLocations?: PovertyDashboardTopLocation[];
     yearlyTrend?: {
         year: number;
         poor: number;
