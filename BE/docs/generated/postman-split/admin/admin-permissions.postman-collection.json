@@ -1,6 +1,6 @@
 {
   "info": {
-    "_postman_id": "032d5768-2c2a-42f0-af89-ee97e9587176",
+    "_postman_id": "52cb00a3-3813-4850-b547-bfaddb08e73f",
     "name": "Supabase Express API - Admin Permissions",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
     "description": {
@@ -10,7 +10,7 @@
   },
   "item": [
     {
-      "id": "fc66af46-edbe-4b6d-bd4c-b80e45789fcb",
+      "id": "90ef1085-7dd1-4d7c-ab9d-a0501d517e04",
       "name": "List permissions",
       "request": {
         "name": "List permissions",
@@ -74,7 +74,7 @@
       },
       "response": [
         {
-          "id": "dbb2fd1d-2803-46ab-8e9d-da2263b49c8c",
+          "id": "d706c6d2-d050-46ae-ba2e-1eb19a1b1b2b",
           "name": "Permission list fetched successfully",
           "originalRequest": {
             "url": {
@@ -134,7 +134,7 @@
               "value": "application/json"
             }
           ],
-          "body": "{\n  \"code\": 894.9404694291419,\n  \"message\": \"string\",\n  \"data\": {\n    \"items\": [\n      {\n        \"id\": 8144,\n        \"code\": \"string\",\n        \"name\": \"string\",\n        \"description\": \"string\"\n      },\n      {\n        \"id\": 9912,\n        \"code\": \"string\",\n        \"name\": \"string\",\n        \"description\": \"string\"\n      }\n    ],\n    \"pagination\": {\n      \"page\": 9882,\n      \"limit\": 2170,\n      \"total\": 5301,\n      \"pages\": 4438\n    },\n    \"filters\": {\n      \"search\": \"string\",\n      \"sortBy\": \"id\",\n      \"sortOrder\": \"asc\"\n    }\n  }\n}",
+          "body": "{\n  \"code\": 6244.483086081811,\n  \"message\": \"string\",\n  \"data\": {\n    \"items\": [\n      {\n        \"id\": 9591,\n        \"code\": \"string\",\n        \"name\": \"string\",\n        \"description\": \"string\"\n      },\n      {\n        \"id\": 4682,\n        \"code\": \"string\",\n        \"name\": \"string\",\n        \"description\": \"string\"\n      }\n    ],\n    \"pagination\": {\n      \"page\": 1578,\n      \"limit\": 8632,\n      \"total\": 4101,\n      \"pages\": 6282\n    },\n    \"filters\": {\n      \"search\": \"string\",\n      \"sortBy\": \"name\",\n      \"sortOrder\": \"asc\"\n    }\n  }\n}",
           "cookie": [],
           "_postman_previewlanguage": "json"
         }
@@ -145,7 +145,7 @@
       }
     },
     {
-      "id": "3568c163-97d2-4235-ae19-cad6755a7924",
+      "id": "fab119d2-9a7e-4500-b6c9-d490a2923db4",
       "name": "Create permission",
       "request": {
         "name": "Create permission",
@@ -196,7 +196,7 @@
       },
       "response": [
         {
-          "id": "51d88a54-f7ff-4179-ad80-a531fc282da5",
+          "id": "039cd8ae-7074-46f6-943e-5a016aabb2f6",
           "name": "Permission created successfully",
           "originalRequest": {
             "url": {
@@ -243,7 +243,7 @@
               "value": "application/json"
             }
           ],
-          "body": "{\n  \"code\": 6424.398026508371,\n  \"message\": \"string\",\n  \"data\": {\n    \"item\": {\n      \"id\": 9262,\n      \"code\": \"string\",\n      \"name\": \"string\",\n      \"description\": \"string\"\n    }\n  }\n}",
+          "body": "{\n  \"code\": 8605.802199648795,\n  \"message\": \"string\",\n  \"data\": {\n    \"item\": {\n      \"id\": 4347,\n      \"code\": \"string\",\n      \"name\": \"string\",\n      \"description\": \"string\"\n    }\n  }\n}",
           "cookie": [],
           "_postman_previewlanguage": "json"
         }
@@ -254,7 +254,7 @@
       }
     },
     {
-      "id": "14271a7f-3aa1-4ab9-867d-a2f616e351a4",
+      "id": "a73c6d9e-a1f3-40f7-864e-2b2724df2e38",
       "name": "Get permission by id",
       "request": {
         "name": "Get permission by id",
@@ -301,7 +301,7 @@
       },
       "response": [
         {
-          "id": "e194ff07-850d-4927-9e50-7e017f3b838b",
+          "id": "00c7501a-8460-452c-93df-55b5fa1de183",
           "name": "Permission fetched successfully",
           "originalRequest": {
             "url": {
@@ -349,7 +349,7 @@
               "value": "application/json"
             }
           ],
-          "body": "{\n  \"code\": 6424.398026508371,\n  \"message\": \"string\",\n  \"data\": {\n    \"item\": {\n      \"id\": 9262,\n      \"code\": \"string\",\n      \"name\": \"string\",\n      \"description\": \"string\"\n    }\n  }\n}",
+          "body": "{\n  \"code\": 8605.802199648795,\n  \"message\": \"string\",\n  \"data\": {\n    \"item\": {\n      \"id\": 4347,\n      \"code\": \"string\",\n      \"name\": \"string\",\n      \"description\": \"string\"\n    }\n  }\n}",
           "cookie": [],
           "_postman_previewlanguage": "json"
         }
@@ -360,7 +360,7 @@
       }
     },
     {
-      "id": "00c81279-eb5e-4bb0-8467-31f3efa01cd7",
+      "id": "dd6f8cea-c4af-4b7f-8a04-04c7c64d9abc",
       "name": "Update permission",
       "request": {
         "name": "Update permission",
@@ -420,7 +420,7 @@
       },
       "response": [
         {
-          "id": "a674ec65-89da-4d09-ab90-b1b4c3aa28e7",
+          "id": "2a3d78b4-d962-44ec-9ab5-752fd8e183d1",
           "name": "Permission updated successfully",
           "originalRequest": {
             "url": {
@@ -476,7 +476,7 @@
               "value": "application/json"
             }
           ],
-          "body": "{\n  \"code\": 6424.398026508371,\n  \"message\": \"string\",\n  \"data\": {\n    \"item\": {\n      \"id\": 9262,\n      \"code\": \"string\",\n      \"name\": \"string\",\n      \"description\": \"string\"\n    }\n  }\n}",
+          "body": "{\n  \"code\": 8605.802199648795,\n  \"message\": \"string\",\n  \"data\": {\n    \"item\": {\n      \"id\": 4347,\n      \"code\": \"string\",\n      \"name\": \"string\",\n      \"description\": \"string\"\n    }\n  }\n}",
           "cookie": [],
           "_postman_previewlanguage": "json"
         }
@@ -487,7 +487,7 @@
       }
     },
     {
-      "id": "fff864a8-1a19-4fb6-bcee-73ea8edae83a",
+      "id": "b03005e2-f7fe-4027-bcc4-0f78ddbc7a70",
       "name": "Delete permission",
       "request": {
         "name": "Delete permission",
@@ -534,7 +534,7 @@
       },
       "response": [
         {
-          "id": "00cca0ae-becc-4c20-b81f-dcfbe097b9c8",
+          "id": "d595d16d-8fcc-4373-9cab-d0fb5ace1acf",
           "name": "Permission deleted successfully",
           "originalRequest": {
             "url": {
@@ -582,7 +582,7 @@
               "value": "application/json"
             }
           ],
-          "body": "{\n  \"code\": 6424.398026508371,\n  \"message\": \"string\",\n  \"data\": {\n    \"item\": {\n      \"id\": 9262,\n      \"code\": \"string\",\n      \"name\": \"string\",\n      \"description\": \"string\"\n    }\n  }\n}",
+          "body": "{\n  \"code\": 8605.802199648795,\n  \"message\": \"string\",\n  \"data\": {\n    \"item\": {\n      \"id\": 4347,\n      \"code\": \"string\",\n      \"name\": \"string\",\n      \"description\": \"string\"\n    }\n  }\n}",
           "cookie": [],
           "_postman_previewlanguage": "json"
         }

@@ -1,6 +1,6 @@
 {
   "info": {
-    "_postman_id": "032d5768-2c2a-42f0-af89-ee97e9587176",
+    "_postman_id": "52cb00a3-3813-4850-b547-bfaddb08e73f",
     "name": "Supabase Express API - Admin Roles",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
     "description": {
@@ -10,7 +10,7 @@
   },
   "item": [
     {
-      "id": "0b18e157-be5e-493a-8b71-53094ad85979",
+      "id": "4813bc97-2666-43b2-a33b-6033f38d78b7",
       "name": "List roles",
       "request": {
         "name": "List roles",
@@ -74,7 +74,7 @@
       },
       "response": [
         {
-          "id": "e1a73e01-78aa-4a7d-850f-9f78ce06fba5",
+          "id": "b9b854d5-6a94-47a7-aaf9-1e59efd0c853",
           "name": "Role list fetched successfully",
           "originalRequest": {
             "url": {
@@ -134,7 +134,7 @@
               "value": "application/json"
             }
           ],
-          "body": "{\n  \"code\": 5658.978097248768,\n  \"message\": \"string\",\n  \"data\": {\n    \"items\": [\n      {\n        \"id\": 1756,\n        \"code\": \"string\",\n        \"name\": \"string\",\n        \"description\": \"string\",\n        \"createdAt\": \"2025-06-14T01:49:34.491Z\"\n      },\n      {\n        \"id\": 1657,\n        \"code\": \"string\",\n        \"name\": \"string\",\n        \"description\": \"string\",\n        \"createdAt\": \"2005-06-25T12:43:24.777Z\"\n      }\n    ],\n    \"pagination\": {\n      \"page\": 8086,\n      \"limit\": 9548,\n      \"total\": 8775,\n      \"pages\": 3093\n    },\n    \"filters\": {\n      \"search\": \"string\",\n      \"sortBy\": \"createdAt\",\n      \"sortOrder\": \"asc\"\n    }\n  }\n}",
+          "body": "{\n  \"code\": 2606.1731861328985,\n  \"message\": \"string\",\n  \"data\": {\n    \"items\": [\n      {\n        \"id\": 8617,\n        \"code\": \"string\",\n        \"name\": \"string\",\n        \"description\": \"string\",\n        \"createdAt\": \"1978-01-23T10:30:37.346Z\"\n      },\n      {\n        \"id\": 3670,\n        \"code\": \"string\",\n        \"name\": \"string\",\n        \"description\": \"string\",\n        \"createdAt\": \"2013-12-08T00:28:13.550Z\"\n      }\n    ],\n    \"pagination\": {\n      \"page\": 426,\n      \"limit\": 4116,\n      \"total\": 286,\n      \"pages\": 8414\n    },\n    \"filters\": {\n      \"search\": \"string\",\n      \"sortBy\": \"id\",\n      \"sortOrder\": \"asc\"\n    }\n  }\n}",
           "cookie": [],
           "_postman_previewlanguage": "json"
         }
@@ -145,7 +145,7 @@
       }
     },
     {
-      "id": "4a8b0c5d-9c8c-4f79-a9a5-d85bc5b7ead5",
+      "id": "f4729aa8-5c7c-410e-bcd5-4176f85c0b60",
       "name": "Create role",
       "request": {
         "name": "Create role",
@@ -196,7 +196,7 @@
       },
       "response": [
         {
-          "id": "c004d08c-8f08-47eb-985c-0c611199e133",
+          "id": "916121a6-32d0-4051-a8c8-2f29b2b874cc",
           "name": "Role created successfully",
           "originalRequest": {
             "url": {
@@ -243,7 +243,7 @@
               "value": "application/json"
             }
           ],
-          "body": "{\n  \"code\": 3733.1689114224578,\n  \"message\": \"string\",\n  \"data\": {\n    \"item\": {\n      \"id\": 3633,\n      \"code\": \"string\",\n      \"name\": \"string\",\n      \"description\": \"string\",\n      \"createdAt\": \"2020-01-21T22:33:41.885Z\"\n    }\n  }\n}",
+          "body": "{\n  \"code\": 2792.483360555453,\n  \"message\": \"string\",\n  \"data\": {\n    \"item\": {\n      \"id\": 9206,\n      \"code\": \"string\",\n      \"name\": \"string\",\n      \"description\": \"string\",\n      \"createdAt\": \"1991-04-11T17:39:22.484Z\"\n    }\n  }\n}",
           "cookie": [],
           "_postman_previewlanguage": "json"
         }
@@ -254,7 +254,7 @@
       }
     },
     {
-      "id": "a6ad3071-eb3e-45cf-9e96-88223cf168d9",
+      "id": "44b0a0bc-a3b9-4b82-85d3-68b548f870bc",
       "name": "Get role by id",
       "request": {
         "name": "Get role by id",
@@ -301,7 +301,7 @@
       },
       "response": [
         {
-          "id": "69e27a40-ec3a-4ba1-9c43-209dad295140",
+          "id": "14573651-03c6-482e-a433-36edcdd8ae4d",
           "name": "Role fetched successfully",
           "originalRequest": {
             "url": {
@@ -349,7 +349,7 @@
               "value": "application/json"
             }
           ],
-          "body": "{\n  \"code\": 3733.1689114224578,\n  \"message\": \"string\",\n  \"data\": {\n    \"item\": {\n      \"id\": 3633,\n      \"code\": \"string\",\n      \"name\": \"string\",\n      \"description\": \"string\",\n      \"createdAt\": \"2020-01-21T22:33:41.885Z\"\n    }\n  }\n}",
+          "body": "{\n  \"code\": 2792.483360555453,\n  \"message\": \"string\",\n  \"data\": {\n    \"item\": {\n      \"id\": 9206,\n      \"code\": \"string\",\n      \"name\": \"string\",\n      \"description\": \"string\",\n      \"createdAt\": \"1991-04-11T17:39:22.484Z\"\n    }\n  }\n}",
           "cookie": [],
           "_postman_previewlanguage": "json"
         }
@@ -360,7 +360,7 @@
       }
     },
     {
-      "id": "a2d78fea-7be1-4a7f-9363-fc1e29300431",
+      "id": "c9c329c6-8e00-4b18-8815-3aa34676c0ac",
       "name": "Update role",
       "request": {
         "name": "Update role",
@@ -420,7 +420,7 @@
       },
       "response": [
         {
-          "id": "7d8b458e-df0a-45b9-83f8-166d0a9ea278",
+          "id": "bfcf30c5-4f95-4455-b7cb-c038e7c40311",
           "name": "Role updated successfully",
           "originalRequest": {
             "url": {
@@ -476,7 +476,7 @@
               "value": "application/json"
             }
           ],
-          "body": "{\n  \"code\": 3733.1689114224578,\n  \"message\": \"string\",\n  \"data\": {\n    \"item\": {\n      \"id\": 3633,\n      \"code\": \"string\",\n      \"name\": \"string\",\n      \"description\": \"string\",\n      \"createdAt\": \"2020-01-21T22:33:41.885Z\"\n    }\n  }\n}",
+          "body": "{\n  \"code\": 2792.483360555453,\n  \"message\": \"string\",\n  \"data\": {\n    \"item\": {\n      \"id\": 9206,\n      \"code\": \"string\",\n      \"name\": \"string\",\n      \"description\": \"string\",\n      \"createdAt\": \"1991-04-11T17:39:22.484Z\"\n    }\n  }\n}",
           "cookie": [],
           "_postman_previewlanguage": "json"
         }
@@ -487,7 +487,7 @@
       }
     },
     {
-      "id": "6f4604c4-3481-4dba-bbab-3a053d9109ea",
+      "id": "0d833b0c-6123-46b1-a381-cb93b59f1ff1",
       "name": "Delete role",
       "request": {
         "name": "Delete role",
@@ -534,7 +534,7 @@
       },
       "response": [
         {
-          "id": "acd1248b-b897-4ed0-8638-a6235540feed",
+          "id": "a57518f9-1226-466d-8ae3-565501c39eac",
           "name": "Role deleted successfully",
           "originalRequest": {
             "url": {
@@ -582,7 +582,7 @@
               "value": "application/json"
             }
           ],
-          "body": "{\n  \"code\": 3733.1689114224578,\n  \"message\": \"string\",\n  \"data\": {\n    \"item\": {\n      \"id\": 3633,\n      \"code\": \"string\",\n      \"name\": \"string\",\n      \"description\": \"string\",\n      \"createdAt\": \"2020-01-21T22:33:41.885Z\"\n    }\n  }\n}",
+          "body": "{\n  \"code\": 2792.483360555453,\n  \"message\": \"string\",\n  \"data\": {\n    \"item\": {\n      \"id\": 9206,\n      \"code\": \"string\",\n      \"name\": \"string\",\n      \"description\": \"string\",\n      \"createdAt\": \"1991-04-11T17:39:22.484Z\"\n    }\n  }\n}",
           "cookie": [],
           "_postman_previewlanguage": "json"
         }

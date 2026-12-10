@@ -37,10 +37,6 @@
       "description": "Content domain operations"
     },
     {
-      "name": "Workflow",
-      "description": "Workflow domain operations"
-    },
-    {
       "name": "Admin",
       "description": "SuperAdmin operations"
     }
@@ -81,6 +77,10 @@
             "type": "boolean",
             "nullable": true
           },
+          "isAdmin": {
+            "type": "boolean",
+            "nullable": true
+          },
           "status": {
             "type": "string",
             "enum": [
@@ -88,6 +88,35 @@
               "inactive",
               "suspended"
             ]
+          },
+          "passwordChangeRequired": {
+            "type": "boolean",
+            "nullable": true
+          },
+          "lastPasswordChangedAt": {
+            "type": "string",
+            "nullable": true,
+            "format": "date"
+          },
+          "isLocked": {
+            "type": "boolean",
+            "nullable": true
+          },
+          "lockedUntil": {
+            "type": "string",
+            "nullable": true,
+            "format": "date"
+          },
+          "failedLoginAttempts": {
+            "type": "integer",
+            "nullable": true,
+            "minimum": -2147483648,
+            "maximum": 2147483647
+          },
+          "lastFailedLoginAt": {
+            "type": "string",
+            "nullable": true,
+            "format": "date"
           }
         },
         "required": [
@@ -97,7 +126,14 @@
           "createdAt",
           "email",
           "isSuperAdmin",
-          "status"
+          "isAdmin",
+          "status",
+          "passwordChangeRequired",
+          "lastPasswordChangedAt",
+          "isLocked",
+          "lockedUntil",
+          "failedLoginAttempts",
+          "lastFailedLoginAt"
         ]
       },
       "AccountCreate": {
@@ -114,6 +150,10 @@
           "email": {
             "type": "string"
           },
+          "isAdmin": {
+            "type": "boolean",
+            "nullable": true
+          },
           "status": {
             "type": "string",
             "enum": [
@@ -121,6 +161,35 @@
               "inactive",
               "suspended"
             ]
+          },
+          "passwordChangeRequired": {
+            "type": "boolean",
+            "nullable": true
+          },
+          "lastPasswordChangedAt": {
+            "type": "string",
+            "nullable": true,
+            "format": "date"
+          },
+          "isLocked": {
+            "type": "boolean",
+            "nullable": true
+          },
+          "lockedUntil": {
+            "type": "string",
+            "nullable": true,
+            "format": "date"
+          },
+          "failedLoginAttempts": {
+            "type": "integer",
+            "nullable": true,
+            "minimum": -2147483648,
+            "maximum": 2147483647
+          },
+          "lastFailedLoginAt": {
+            "type": "string",
+            "nullable": true,
+            "format": "date"
           },
           "password": {
             "type": "string",
@@ -287,6 +356,10 @@
             "minimum": -2147483648,
             "maximum": 2147483647
           },
+          "isAdmin": {
+            "type": "boolean",
+            "nullable": true
+          },
           "status": {
             "type": "boolean",
             "nullable": true
@@ -304,6 +377,7 @@
           "organizationId",
           "positionId",
           "roleId",
+          "isAdmin",
           "status",
           "joinedAt"
         ]
@@ -313,8 +387,8 @@
         "properties": {
           "email": {
             "type": "string",
-            "format": "email",
-            "description": "Email of existing account to add"
+            "minLength": 1,
+            "description": "Email or account alias of existing account to add"
           },
           "role": {
             "anyOf": [
@@ -340,6 +414,9 @@
           "profileName": {
             "type": "string",
             "description": "Profile name for the workspace"
+          },
+          "isAdmin": {
+            "type": "boolean"
           }
         },
         "required": [
@@ -670,8 +747,8 @@
         "properties": {
           "email": {
             "type": "string",
-            "format": "email",
-            "description": "User email address"
+            "minLength": 1,
+            "description": "User email address or account alias"
           },
           "password": {
             "type": "string",
@@ -689,8 +766,8 @@
         "properties": {
           "email": {
             "type": "string",
-            "format": "email",
-            "description": "User email address"
+            "minLength": 1,
+            "description": "User email address or account alias"
           },
           "password": {
             "type": "string",
@@ -736,6 +813,9 @@
             "type": "string",
             "format": "uuid",
             "description": "Organization unit ID in the workspace"
+          },
+          "isAdmin": {
+            "type": "boolean"
           }
         },
         "required": [
@@ -1005,6 +1085,10 @@
           "session": {
             "$ref": "#/components/schemas/LoginAuthSession"
           },
+          "token": {
+            "type": "string",
+            "description": "Application JWT access token"
+          },
           "account": {
             "$ref": "#/components/schemas/Account"
           },
@@ -1022,6 +1106,7 @@
         "required": [
           "user",
           "session",
+          "token",
           "account",
           "workspaces",
           "workspaceCount"
@@ -1879,6 +1964,43 @@
           "title"
         ]
       },
+      "DocumentUpdateAttachment": {
+        "type": "object",
+        "properties": {
+          "uuid": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "fileName": {
+            "type": "string",
+            "minLength": 1
+          },
+          "fileContentBase64": {
+            "type": "string",
+            "minLength": 1
+          },
+          "mimeType": {
+            "type": "string",
+            "maxLength": 150
+          },
+          "fileSize": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "storageBucket": {
+            "type": "string",
+            "minLength": 1
+          },
+          "storagePath": {
+            "type": "string",
+            "minLength": 1
+          },
+          "uploadedBy": {
+            "type": "string",
+            "format": "uuid"
+          }
+        }
+      },
       "DocumentUpdate": {
         "type": "object",
         "properties": {
@@ -1927,7 +2049,7 @@
           "attachments": {
             "type": "array",
             "items": {
-              "$ref": "#/components/schemas/FileAttachmentInput"
+              "$ref": "#/components/schemas/DocumentUpdateAttachment"
             },
             "maxItems": 20
           }
@@ -1952,6 +2074,13 @@
             "type": "string",
             "format": "uuid"
           },
+          "documentNumber": {
+            "type": "string",
+            "maxLength": 100
+          },
+          "summary": {
+            "type": "string"
+          },
           "organizationId": {
             "type": "string",
             "format": "uuid"
@@ -1959,6 +2088,14 @@
           "documentTypeId": {
             "type": "string",
             "format": "uuid"
+          },
+          "fieldId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "issuedDate": {
+            "type": "string",
+            "format": "date"
           },
           "search": {
             "type": "string"
@@ -1990,88 +2127,6 @@
             "default": "desc"
           }
         }
-      },
-      "DocumentsListResponseData": {
-        "type": "object",
-        "properties": {
-          "items": {
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/Document"
-            }
-          },
-          "pagination": {
-            "$ref": "#/components/schemas/Pagination"
-          },
-          "filters": {
-            "type": "object",
-            "properties": {
-              "workspaceId": {
-                "type": "string",
-                "format": "uuid"
-              },
-              "statusId": {
-                "type": "string",
-                "nullable": true,
-                "format": "uuid"
-              },
-              "organizationId": {
-                "type": "string",
-                "nullable": true,
-                "format": "uuid"
-              },
-              "documentTypeId": {
-                "type": "string",
-                "nullable": true,
-                "format": "uuid"
-              },
-              "search": {
-                "type": "string",
-                "nullable": true
-              },
-              "createdFrom": {
-                "type": "string",
-                "nullable": true
-              },
-              "createdTo": {
-                "type": "string",
-                "nullable": true
-              },
-              "sortBy": {
-                "type": "string",
-                "enum": [
-                  "createdAt",
-                  "updatedAt",
-                  "title",
-                  "issuedDate"
-                ]
-              },
-              "sortOrder": {
-                "type": "string",
-                "enum": [
-                  "asc",
-                  "desc"
-                ]
-              }
-            },
-            "required": [
-              "workspaceId",
-              "statusId",
-              "organizationId",
-              "documentTypeId",
-              "search",
-              "createdFrom",
-              "createdTo",
-              "sortBy",
-              "sortOrder"
-            ]
-          }
-        },
-        "required": [
-          "items",
-          "pagination",
-          "filters"
-        ]
       },
       "FileResource": {
         "type": "object",
@@ -2124,6 +2179,149 @@
           "createdAt"
         ]
       },
+      "DocumentListItem": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/Document"
+          },
+          {
+            "type": "object",
+            "properties": {
+              "issuingOrgName": {
+                "type": "string",
+                "nullable": true
+              },
+              "documentTypeName": {
+                "type": "string",
+                "nullable": true
+              },
+              "fieldName": {
+                "type": "string",
+                "nullable": true
+              },
+              "files": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/components/schemas/FileResource"
+                }
+              },
+              "attachmentsCount": {
+                "type": "integer",
+                "minimum": 0
+              }
+            },
+            "required": [
+              "issuingOrgName",
+              "documentTypeName",
+              "fieldName",
+              "files"
+            ]
+          }
+        ]
+      },
+      "DocumentsListResponseData": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/DocumentListItem"
+            }
+          },
+          "pagination": {
+            "$ref": "#/components/schemas/Pagination"
+          },
+          "filters": {
+            "type": "object",
+            "properties": {
+              "workspaceId": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "statusId": {
+                "type": "string",
+                "nullable": true,
+                "format": "uuid"
+              },
+              "documentNumber": {
+                "type": "string",
+                "nullable": true
+              },
+              "summary": {
+                "type": "string",
+                "nullable": true
+              },
+              "organizationId": {
+                "type": "string",
+                "nullable": true,
+                "format": "uuid"
+              },
+              "documentTypeId": {
+                "type": "string",
+                "nullable": true,
+                "format": "uuid"
+              },
+              "fieldId": {
+                "type": "string",
+                "nullable": true,
+                "format": "uuid"
+              },
+              "issuedDate": {
+                "type": "string",
+                "nullable": true
+              },
+              "search": {
+                "type": "string",
+                "nullable": true
+              },
+              "createdFrom": {
+                "type": "string",
+                "nullable": true
+              },
+              "createdTo": {
+                "type": "string",
+                "nullable": true
+              },
+              "sortBy": {
+                "type": "string",
+                "enum": [
+                  "createdAt",
+                  "updatedAt",
+                  "title",
+                  "issuedDate"
+                ]
+              },
+              "sortOrder": {
+                "type": "string",
+                "enum": [
+                  "asc",
+                  "desc"
+                ]
+              }
+            },
+            "required": [
+              "workspaceId",
+              "statusId",
+              "documentNumber",
+              "summary",
+              "organizationId",
+              "documentTypeId",
+              "fieldId",
+              "issuedDate",
+              "search",
+              "createdFrom",
+              "createdTo",
+              "sortBy",
+              "sortOrder"
+            ]
+          }
+        },
+        "required": [
+          "items",
+          "pagination",
+          "filters"
+        ]
+      },
       "DocumentDetailResponseData": {
         "type": "object",
         "properties": {
@@ -2142,420 +2340,27 @@
           "files"
         ]
       },
-      "Task": {
-        "type": "object",
-        "properties": {
-          "uuid": {
-            "type": "string",
-            "format": "uuid"
-          },
-          "workspaceId": {
-            "type": "string",
-            "format": "uuid"
-          },
-          "title": {
-            "type": "string"
-          },
-          "description": {
-            "type": "string",
-            "nullable": true
-          },
-          "documentId": {
-            "type": "string",
-            "nullable": true,
-            "format": "uuid"
-          },
-          "organizationId": {
-            "type": "string",
-            "nullable": true,
-            "format": "uuid"
-          },
-          "priority": {
-            "type": "string",
-            "enum": [
-              "low",
-              "medium",
-              "high",
-              "urgent"
-            ]
-          },
-          "status": {
-            "type": "string",
-            "enum": [
-              "new",
-              "in_progress",
-              "completed",
-              "overdue"
-            ]
-          },
-          "startDate": {
-            "type": "string",
-            "nullable": true
-          },
-          "dueDate": {
-            "type": "string",
-            "nullable": true
-          },
-          "completedAt": {
-            "type": "string",
-            "nullable": true,
-            "format": "date-time"
-          },
-          "createdBy": {
-            "type": "string",
-            "nullable": true,
-            "format": "uuid"
-          },
-          "createdAt": {
-            "type": "string",
-            "nullable": true,
-            "format": "date-time"
-          },
-          "updatedAt": {
-            "type": "string",
-            "nullable": true,
-            "format": "date-time"
-          },
-          "deletedAt": {
-            "type": "string",
-            "nullable": true,
-            "format": "date-time"
-          }
-        },
-        "required": [
-          "uuid",
-          "workspaceId",
-          "title",
-          "description",
-          "documentId",
-          "organizationId",
-          "priority",
-          "status",
-          "startDate",
-          "dueDate",
-          "completedAt",
-          "createdBy",
-          "createdAt",
-          "updatedAt",
-          "deletedAt"
-        ]
-      },
-      "TaskCreate": {
-        "type": "object",
-        "properties": {
-          "title": {
-            "type": "string",
-            "minLength": 1
-          },
-          "description": {
-            "type": "string"
-          },
-          "documentId": {
-            "type": "string",
-            "format": "uuid"
-          },
-          "organizationId": {
-            "type": "string",
-            "format": "uuid"
-          },
-          "priority": {
-            "type": "string",
-            "enum": [
-              "low",
-              "medium",
-              "high",
-              "urgent"
-            ],
-            "default": "medium"
-          },
-          "status": {
-            "type": "string",
-            "enum": [
-              "new",
-              "in_progress",
-              "completed",
-              "overdue"
-            ],
-            "default": "new"
-          },
-          "startDate": {
-            "type": "string",
-            "format": "date"
-          },
-          "dueDate": {
-            "type": "string",
-            "format": "date"
-          },
-          "completedAt": {
-            "type": "string",
-            "format": "date-time"
-          },
-          "createdBy": {
-            "type": "string",
-            "format": "uuid"
-          },
-          "attachments": {
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/FileAttachmentInput"
-            },
-            "maxItems": 20
-          }
-        },
-        "required": [
-          "title"
-        ]
-      },
-      "TaskUpdate": {
-        "type": "object",
-        "properties": {
-          "title": {
-            "type": "string",
-            "minLength": 1
-          },
-          "description": {
-            "type": "string"
-          },
-          "documentId": {
-            "type": "string",
-            "format": "uuid"
-          },
-          "organizationId": {
-            "type": "string",
-            "format": "uuid"
-          },
-          "priority": {
-            "type": "string",
-            "enum": [
-              "low",
-              "medium",
-              "high",
-              "urgent"
-            ]
-          },
-          "status": {
-            "type": "string",
-            "enum": [
-              "new",
-              "in_progress",
-              "completed",
-              "overdue"
-            ]
-          },
-          "startDate": {
-            "type": "string",
-            "format": "date"
-          },
-          "dueDate": {
-            "type": "string",
-            "format": "date"
-          },
-          "completedAt": {
-            "type": "string",
-            "format": "date-time"
-          }
-        }
-      },
-      "TaskListQuery": {
-        "type": "object",
-        "properties": {
-          "page": {
-            "type": "integer",
-            "minimum": 0,
-            "exclusiveMinimum": true,
-            "default": 1
-          },
-          "limit": {
-            "type": "integer",
-            "minimum": 1,
-            "maximum": 100,
-            "default": 20
-          },
-          "status": {
-            "type": "string",
-            "enum": [
-              "new",
-              "in_progress",
-              "completed",
-              "overdue"
-            ]
-          },
-          "priority": {
-            "type": "string",
-            "enum": [
-              "low",
-              "medium",
-              "high",
-              "urgent"
-            ]
-          },
-          "organizationId": {
-            "type": "string",
-            "format": "uuid"
-          },
-          "search": {
-            "type": "string"
-          },
-          "createdFrom": {
-            "type": "string",
-            "format": "date-time"
-          },
-          "createdTo": {
-            "type": "string",
-            "format": "date-time"
-          },
-          "dueFrom": {
-            "type": "string",
-            "format": "date"
-          },
-          "dueTo": {
-            "type": "string",
-            "format": "date"
-          },
-          "sortBy": {
-            "type": "string",
-            "enum": [
-              "createdAt",
-              "updatedAt",
-              "dueDate",
-              "startDate",
-              "title",
-              "priority",
-              "status"
-            ],
-            "default": "createdAt"
-          },
-          "sortOrder": {
-            "type": "string",
-            "enum": [
-              "asc",
-              "desc"
-            ],
-            "default": "desc"
-          }
-        }
-      },
-      "TasksListResponseData": {
-        "type": "object",
-        "properties": {
-          "items": {
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/Task"
-            }
-          },
-          "pagination": {
-            "$ref": "#/components/schemas/Pagination"
-          },
-          "filters": {
-            "type": "object",
-            "properties": {
-              "workspaceId": {
-                "type": "string",
-                "format": "uuid"
-              },
-              "status": {
-                "type": "string",
-                "nullable": true,
-                "enum": [
-                  "new",
-                  "in_progress",
-                  "completed",
-                  "overdue"
-                ]
-              },
-              "priority": {
-                "type": "string",
-                "nullable": true,
-                "enum": [
-                  "low",
-                  "medium",
-                  "high",
-                  "urgent"
-                ]
-              },
-              "organizationId": {
-                "type": "string",
-                "nullable": true,
-                "format": "uuid"
-              },
-              "search": {
-                "type": "string",
-                "nullable": true
-              },
-              "createdFrom": {
-                "type": "string",
-                "nullable": true
-              },
-              "createdTo": {
-                "type": "string",
-                "nullable": true
-              },
-              "dueFrom": {
-                "type": "string",
-                "nullable": true
-              },
-              "dueTo": {
-                "type": "string",
-                "nullable": true
-              },
-              "sortBy": {
-                "type": "string",
-                "enum": [
-                  "createdAt",
-                  "updatedAt",
-                  "dueDate",
-                  "startDate",
-                  "title",
-                  "priority",
-                  "status"
-                ]
-              },
-              "sortOrder": {
-                "type": "string",
-                "enum": [
-                  "asc",
-                  "desc"
-                ]
-              }
-            },
-            "required": [
-              "workspaceId",
-              "status",
-              "priority",
-              "organizationId",
-              "search",
-              "createdFrom",
-              "createdTo",
-              "dueFrom",
-              "dueTo",
-              "sortBy",
-              "sortOrder"
-            ]
-          }
-        },
-        "required": [
-          "items",
-          "pagination",
-          "filters"
-        ]
-      },
-      "TaskDetailResponseData": {
+      "DocumentFilesResponseData": {
         "type": "object",
         "properties": {
           "item": {
-            "$ref": "#/components/schemas/Task"
+            "$ref": "#/components/schemas/Document"
           },
           "files": {
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/FileResource"
             }
+          },
+          "attachmentsCount": {
+            "type": "integer",
+            "minimum": 0
           }
         },
         "required": [
           "item",
-          "files"
+          "files",
+          "attachmentsCount"
         ]
       },
       "Organization": {
@@ -2595,6 +2400,10 @@
           },
           "status": {
             "type": "boolean",
+            "nullable": true
+          },
+          "sortOrder": {
+            "type": "number",
             "nullable": true
           },
           "createdAt": {
@@ -2667,6 +2476,9 @@
           },
           "status": {
             "type": "boolean"
+          },
+          "sortOrder": {
+            "type": "integer"
           }
         },
         "required": [
@@ -2712,6 +2524,9 @@
           },
           "status": {
             "type": "boolean"
+          },
+          "sortOrder": {
+            "type": "integer"
           }
         }
       },
@@ -2727,8 +2542,8 @@
           "limit": {
             "type": "integer",
             "minimum": 1,
-            "maximum": 100,
-            "default": 20
+            "maximum": 1000,
+            "default": 1000
           },
           "parentId": {
             "type": "string",
@@ -2754,9 +2569,10 @@
               "createdAt",
               "updatedAt",
               "name",
-              "code"
+              "code",
+              "sortOrder"
             ],
-            "default": "createdAt"
+            "default": "sortOrder"
           },
           "sortOrder": {
             "type": "string",
@@ -2764,7 +2580,7 @@
               "asc",
               "desc"
             ],
-            "default": "desc"
+            "default": "asc"
           }
         }
       },
@@ -2782,9 +2598,60 @@
           },
           "filters": {
             "type": "object",
-            "additionalProperties": {
-              "nullable": true
-            }
+            "properties": {
+              "workspaceId": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "parentId": {
+                "type": "string",
+                "nullable": true,
+                "format": "uuid"
+              },
+              "status": {
+                "type": "boolean",
+                "nullable": true
+              },
+              "search": {
+                "type": "string",
+                "nullable": true
+              },
+              "createdFrom": {
+                "type": "string",
+                "nullable": true
+              },
+              "createdTo": {
+                "type": "string",
+                "nullable": true
+              },
+              "sortBy": {
+                "type": "string",
+                "enum": [
+                  "createdAt",
+                  "updatedAt",
+                  "name",
+                  "code",
+                  "sortOrder"
+                ]
+              },
+              "sortOrder": {
+                "type": "string",
+                "enum": [
+                  "asc",
+                  "desc"
+                ]
+              }
+            },
+            "required": [
+              "workspaceId",
+              "parentId",
+              "status",
+              "search",
+              "createdFrom",
+              "createdTo",
+              "sortBy",
+              "sortOrder"
+            ]
           }
         },
         "required": [
@@ -2949,6 +2816,121 @@
           "items",
           "pagination",
           "filters"
+        ]
+      },
+      "FileDownloadResponseData": {
+        "type": "object",
+        "properties": {
+          "item": {
+            "$ref": "#/components/schemas/FileResource"
+          },
+          "downloadUrl": {
+            "type": "string",
+            "format": "uri"
+          },
+          "expiresIn": {
+            "type": "integer",
+            "minimum": 60,
+            "maximum": 86400
+          }
+        },
+        "required": [
+          "item",
+          "downloadUrl",
+          "expiresIn"
+        ]
+      },
+      "FilePreviewResponseData": {
+        "type": "object",
+        "properties": {
+          "item": {
+            "$ref": "#/components/schemas/FileResource"
+          },
+          "previewType": {
+            "type": "string",
+            "enum": [
+              "pdf",
+              "image",
+              "file"
+            ]
+          },
+          "previewUrl": {
+            "type": "string",
+            "nullable": true
+          },
+          "htmlContent": {
+            "type": "string",
+            "nullable": true
+          },
+          "expiresIn": {
+            "type": "integer",
+            "minimum": 60,
+            "maximum": 86400
+          }
+        },
+        "required": [
+          "item",
+          "previewType",
+          "previewUrl",
+          "htmlContent",
+          "expiresIn"
+        ]
+      },
+      "FileSummaryRequest": {
+        "type": "object",
+        "properties": {
+          "details": {
+            "type": "boolean",
+            "default": true
+          }
+        }
+      },
+      "FileSummaryResponseData": {
+        "type": "object",
+        "properties": {
+          "item": {
+            "$ref": "#/components/schemas/FileResource"
+          },
+          "summary": {
+            "type": "string"
+          },
+          "summarySource": {
+            "type": "string",
+            "enum": [
+              "smart-reader"
+            ]
+          },
+          "smartReader": {
+            "type": "object",
+            "properties": {
+              "fileHash": {
+                "type": "string"
+              },
+              "scanTable": {
+                "type": "object",
+                "additionalProperties": {
+                  "nullable": true
+                }
+              },
+              "summary": {
+                "type": "object",
+                "additionalProperties": {
+                  "nullable": true
+                }
+              }
+            },
+            "required": [
+              "fileHash",
+              "scanTable",
+              "summary"
+            ]
+          }
+        },
+        "required": [
+          "item",
+          "summary",
+          "summarySource",
+          "smartReader"
         ]
       },
       "Notification": {
@@ -3752,506 +3734,6 @@
               "sortBy",
               "sortOrder"
             ]
-          }
-        },
-        "required": [
-          "items",
-          "pagination",
-          "filters"
-        ]
-      },
-      "TaskComment": {
-        "type": "object",
-        "properties": {
-          "uuid": {
-            "type": "string",
-            "format": "uuid"
-          },
-          "taskId": {
-            "type": "string",
-            "nullable": true,
-            "format": "uuid"
-          },
-          "accountId": {
-            "type": "string",
-            "nullable": true,
-            "format": "uuid"
-          },
-          "content": {
-            "type": "string",
-            "nullable": true
-          },
-          "createdAt": {
-            "type": "string",
-            "nullable": true,
-            "format": "date-time"
-          }
-        },
-        "required": [
-          "uuid",
-          "taskId",
-          "accountId",
-          "content",
-          "createdAt"
-        ]
-      },
-      "TaskCommentCreate": {
-        "type": "object",
-        "properties": {
-          "taskId": {
-            "type": "string",
-            "format": "uuid"
-          },
-          "accountId": {
-            "type": "string",
-            "format": "uuid"
-          },
-          "content": {
-            "type": "string"
-          }
-        }
-      },
-      "TaskCommentUpdate": {
-        "type": "object",
-        "properties": {
-          "taskId": {
-            "type": "string",
-            "format": "uuid"
-          },
-          "accountId": {
-            "type": "string",
-            "format": "uuid"
-          },
-          "content": {
-            "type": "string"
-          }
-        }
-      },
-      "TaskCommentListQuery": {
-        "type": "object",
-        "properties": {
-          "page": {
-            "type": "integer",
-            "minimum": 0,
-            "exclusiveMinimum": true,
-            "default": 1
-          },
-          "limit": {
-            "type": "integer",
-            "minimum": 1,
-            "maximum": 100,
-            "default": 20
-          },
-          "taskId": {
-            "type": "string",
-            "format": "uuid"
-          },
-          "accountId": {
-            "type": "string",
-            "format": "uuid"
-          },
-          "search": {
-            "type": "string"
-          },
-          "createdFrom": {
-            "type": "string",
-            "format": "date-time"
-          },
-          "createdTo": {
-            "type": "string",
-            "format": "date-time"
-          },
-          "sortBy": {
-            "type": "string",
-            "enum": [
-              "createdAt"
-            ],
-            "default": "createdAt"
-          },
-          "sortOrder": {
-            "type": "string",
-            "enum": [
-              "asc",
-              "desc"
-            ],
-            "default": "desc"
-          }
-        }
-      },
-      "TaskCommentsListResponseData": {
-        "type": "object",
-        "properties": {
-          "items": {
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/TaskComment"
-            }
-          },
-          "pagination": {
-            "$ref": "#/components/schemas/Pagination"
-          },
-          "filters": {
-            "type": "object",
-            "additionalProperties": {
-              "nullable": true
-            }
-          }
-        },
-        "required": [
-          "items",
-          "pagination",
-          "filters"
-        ]
-      },
-      "TaskProgress": {
-        "type": "object",
-        "properties": {
-          "uuid": {
-            "type": "string",
-            "format": "uuid"
-          },
-          "taskId": {
-            "type": "string",
-            "nullable": true,
-            "format": "uuid"
-          },
-          "progressPercent": {
-            "type": "number",
-            "nullable": true
-          },
-          "comment": {
-            "type": "string",
-            "nullable": true
-          },
-          "updatedBy": {
-            "type": "string",
-            "nullable": true,
-            "format": "uuid"
-          },
-          "createdAt": {
-            "type": "string",
-            "nullable": true,
-            "format": "date-time"
-          }
-        },
-        "required": [
-          "uuid",
-          "taskId",
-          "progressPercent",
-          "comment",
-          "updatedBy",
-          "createdAt"
-        ]
-      },
-      "TaskProgressCreate": {
-        "type": "object",
-        "properties": {
-          "taskId": {
-            "type": "string",
-            "format": "uuid"
-          },
-          "progressPercent": {
-            "type": "integer",
-            "minimum": 0,
-            "maximum": 100
-          },
-          "comment": {
-            "type": "string"
-          },
-          "updatedBy": {
-            "type": "string",
-            "format": "uuid"
-          }
-        }
-      },
-      "TaskProgressUpdate": {
-        "type": "object",
-        "properties": {
-          "taskId": {
-            "type": "string",
-            "format": "uuid"
-          },
-          "progressPercent": {
-            "type": "integer",
-            "minimum": 0,
-            "maximum": 100
-          },
-          "comment": {
-            "type": "string"
-          },
-          "updatedBy": {
-            "type": "string",
-            "format": "uuid"
-          }
-        }
-      },
-      "TaskProgressListQuery": {
-        "type": "object",
-        "properties": {
-          "page": {
-            "type": "integer",
-            "minimum": 0,
-            "exclusiveMinimum": true,
-            "default": 1
-          },
-          "limit": {
-            "type": "integer",
-            "minimum": 1,
-            "maximum": 100,
-            "default": 20
-          },
-          "taskId": {
-            "type": "string",
-            "format": "uuid"
-          },
-          "updatedBy": {
-            "type": "string",
-            "format": "uuid"
-          },
-          "progressMin": {
-            "type": "integer",
-            "minimum": 0,
-            "maximum": 100
-          },
-          "progressMax": {
-            "type": "integer",
-            "minimum": 0,
-            "maximum": 100
-          },
-          "createdFrom": {
-            "type": "string",
-            "format": "date-time"
-          },
-          "createdTo": {
-            "type": "string",
-            "format": "date-time"
-          },
-          "sortBy": {
-            "type": "string",
-            "enum": [
-              "createdAt",
-              "progressPercent"
-            ],
-            "default": "createdAt"
-          },
-          "sortOrder": {
-            "type": "string",
-            "enum": [
-              "asc",
-              "desc"
-            ],
-            "default": "desc"
-          }
-        }
-      },
-      "TaskProgressListResponseData": {
-        "type": "object",
-        "properties": {
-          "items": {
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/TaskProgress"
-            }
-          },
-          "pagination": {
-            "$ref": "#/components/schemas/Pagination"
-          },
-          "filters": {
-            "type": "object",
-            "additionalProperties": {
-              "nullable": true
-            }
-          }
-        },
-        "required": [
-          "items",
-          "pagination",
-          "filters"
-        ]
-      },
-      "TaskAssignment": {
-        "type": "object",
-        "properties": {
-          "uuid": {
-            "type": "string",
-            "format": "uuid"
-          },
-          "taskId": {
-            "type": "string",
-            "nullable": true,
-            "format": "uuid"
-          },
-          "assignedToAccountId": {
-            "type": "string",
-            "nullable": true,
-            "format": "uuid"
-          },
-          "assignedToOrgId": {
-            "type": "string",
-            "nullable": true,
-            "format": "uuid"
-          },
-          "assignedBy": {
-            "type": "string",
-            "nullable": true,
-            "format": "uuid"
-          },
-          "assignedAt": {
-            "type": "string",
-            "nullable": true,
-            "format": "date-time"
-          },
-          "statusId": {
-            "type": "string",
-            "nullable": true,
-            "format": "uuid"
-          }
-        },
-        "required": [
-          "uuid",
-          "taskId",
-          "assignedToAccountId",
-          "assignedToOrgId",
-          "assignedBy",
-          "assignedAt",
-          "statusId"
-        ]
-      },
-      "TaskAssignmentCreate": {
-        "type": "object",
-        "properties": {
-          "taskId": {
-            "type": "string",
-            "format": "uuid"
-          },
-          "assignedToAccountId": {
-            "type": "string",
-            "format": "uuid"
-          },
-          "assignedToOrgId": {
-            "type": "string",
-            "format": "uuid"
-          },
-          "assignedBy": {
-            "type": "string",
-            "format": "uuid"
-          },
-          "assignedAt": {
-            "type": "string",
-            "format": "date-time"
-          },
-          "statusId": {
-            "type": "string",
-            "format": "uuid"
-          }
-        }
-      },
-      "TaskAssignmentUpdate": {
-        "type": "object",
-        "properties": {
-          "taskId": {
-            "type": "string",
-            "format": "uuid"
-          },
-          "assignedToAccountId": {
-            "type": "string",
-            "format": "uuid"
-          },
-          "assignedToOrgId": {
-            "type": "string",
-            "format": "uuid"
-          },
-          "assignedBy": {
-            "type": "string",
-            "format": "uuid"
-          },
-          "assignedAt": {
-            "type": "string",
-            "format": "date-time"
-          },
-          "statusId": {
-            "type": "string",
-            "format": "uuid"
-          }
-        }
-      },
-      "TaskAssignmentListQuery": {
-        "type": "object",
-        "properties": {
-          "page": {
-            "type": "integer",
-            "minimum": 0,
-            "exclusiveMinimum": true,
-            "default": 1
-          },
-          "limit": {
-            "type": "integer",
-            "minimum": 1,
-            "maximum": 100,
-            "default": 20
-          },
-          "taskId": {
-            "type": "string",
-            "format": "uuid"
-          },
-          "assignedToAccountId": {
-            "type": "string",
-            "format": "uuid"
-          },
-          "assignedToOrgId": {
-            "type": "string",
-            "format": "uuid"
-          },
-          "assignedBy": {
-            "type": "string",
-            "format": "uuid"
-          },
-          "statusId": {
-            "type": "string",
-            "format": "uuid"
-          },
-          "assignedFrom": {
-            "type": "string",
-            "format": "date-time"
-          },
-          "assignedTo": {
-            "type": "string",
-            "format": "date-time"
-          },
-          "sortBy": {
-            "type": "string",
-            "enum": [
-              "assignedAt"
-            ],
-            "default": "assignedAt"
-          },
-          "sortOrder": {
-            "type": "string",
-            "enum": [
-              "asc",
-              "desc"
-            ],
-            "default": "desc"
-          }
-        }
-      },
-      "TaskAssignmentsListResponseData": {
-        "type": "object",
-        "properties": {
-          "items": {
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/TaskAssignment"
-            }
-          },
-          "pagination": {
-            "$ref": "#/components/schemas/Pagination"
-          },
-          "filters": {
-            "type": "object",
-            "additionalProperties": {
-              "nullable": true
-            }
           }
         },
         "required": [
@@ -6368,6 +5850,23 @@
           {
             "schema": {
               "type": "string",
+              "maxLength": 100
+            },
+            "required": false,
+            "name": "documentNumber",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string"
+            },
+            "required": false,
+            "name": "summary",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
               "format": "uuid"
             },
             "required": false,
@@ -6381,6 +5880,24 @@
             },
             "required": false,
             "name": "documentTypeId",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": false,
+            "name": "fieldId",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "format": "date"
+            },
+            "required": false,
+            "name": "issuedDate",
             "in": "query"
           },
           {
@@ -7873,489 +7390,6 @@
         }
       }
     },
-    "/workflow/tasks": {
-      "get": {
-        "summary": "List tasks",
-        "description": "Get tasks with filter/search/sort and pagination in the workspace context from x-workspace-id header (SuperAdmin only)",
-        "security": [
-          {
-            "bearerAuth": []
-          }
-        ],
-        "tags": [
-          "Workflow"
-        ],
-        "parameters": [
-          {
-            "schema": {
-              "type": "integer",
-              "minimum": 0,
-              "exclusiveMinimum": true,
-              "default": 1
-            },
-            "required": false,
-            "name": "page",
-            "in": "query"
-          },
-          {
-            "schema": {
-              "type": "integer",
-              "minimum": 1,
-              "maximum": 100,
-              "default": 20
-            },
-            "required": false,
-            "name": "limit",
-            "in": "query"
-          },
-          {
-            "schema": {
-              "type": "string",
-              "enum": [
-                "new",
-                "in_progress",
-                "completed",
-                "overdue"
-              ]
-            },
-            "required": false,
-            "name": "status",
-            "in": "query"
-          },
-          {
-            "schema": {
-              "type": "string",
-              "enum": [
-                "low",
-                "medium",
-                "high",
-                "urgent"
-              ]
-            },
-            "required": false,
-            "name": "priority",
-            "in": "query"
-          },
-          {
-            "schema": {
-              "type": "string",
-              "format": "uuid"
-            },
-            "required": false,
-            "name": "organizationId",
-            "in": "query"
-          },
-          {
-            "schema": {
-              "type": "string"
-            },
-            "required": false,
-            "name": "search",
-            "in": "query"
-          },
-          {
-            "schema": {
-              "type": "string",
-              "format": "date-time"
-            },
-            "required": false,
-            "name": "createdFrom",
-            "in": "query"
-          },
-          {
-            "schema": {
-              "type": "string",
-              "format": "date-time"
-            },
-            "required": false,
-            "name": "createdTo",
-            "in": "query"
-          },
-          {
-            "schema": {
-              "type": "string",
-              "format": "date"
-            },
-            "required": false,
-            "name": "dueFrom",
-            "in": "query"
-          },
-          {
-            "schema": {
-              "type": "string",
-              "format": "date"
-            },
-            "required": false,
-            "name": "dueTo",
-            "in": "query"
-          },
-          {
-            "schema": {
-              "type": "string",
-              "enum": [
-                "createdAt",
-                "updatedAt",
-                "dueDate",
-                "startDate",
-                "title",
-                "priority",
-                "status"
-              ],
-              "default": "createdAt"
-            },
-            "required": false,
-            "name": "sortBy",
-            "in": "query"
-          },
-          {
-            "schema": {
-              "type": "string",
-              "enum": [
-                "asc",
-                "desc"
-              ],
-              "default": "desc"
-            },
-            "required": false,
-            "name": "sortOrder",
-            "in": "query"
-          },
-          {
-            "schema": {
-              "type": "string",
-              "format": "uuid",
-              "description": "Workspace ID for context"
-            },
-            "required": true,
-            "description": "Workspace ID for context",
-            "name": "x-workspace-id",
-            "in": "header"
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "Task list fetched successfully",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "allOf": [
-                    {
-                      "$ref": "#/components/schemas/SuccessResponse"
-                    },
-                    {
-                      "type": "object",
-                      "properties": {
-                        "data": {
-                          "$ref": "#/components/schemas/TasksListResponseData"
-                        }
-                      },
-                      "required": [
-                        "data"
-                      ]
-                    }
-                  ]
-                }
-              }
-            }
-          }
-        }
-      },
-      "post": {
-        "summary": "Create task",
-        "description": "Create task in the workspace context from x-workspace-id header (SuperAdmin only)",
-        "security": [
-          {
-            "bearerAuth": []
-          }
-        ],
-        "tags": [
-          "Workflow"
-        ],
-        "parameters": [
-          {
-            "schema": {
-              "type": "string",
-              "format": "uuid",
-              "description": "Workspace ID for context"
-            },
-            "required": true,
-            "description": "Workspace ID for context",
-            "name": "x-workspace-id",
-            "in": "header"
-          }
-        ],
-        "requestBody": {
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/TaskCreate"
-              },
-              "examples": {
-                "default": {
-                  "value": {
-                    "title": "Review legal document",
-                    "dueDate": "2026-03-30",
-                    "description": "Review and finalize",
-                    "attachments": [
-                      {
-                        "fileName": "review-notes.txt",
-                        "fileContentBase64": "VHJhY2sgY2hhbmdlcyBiZWZvcmUgYXBwcm92YWwu",
-                        "mimeType": "text/plain"
-                      }
-                    ]
-                  }
-                }
-              }
-            }
-          }
-        },
-        "responses": {
-          "201": {
-            "description": "Task created successfully",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "allOf": [
-                    {
-                      "$ref": "#/components/schemas/SuccessResponse"
-                    },
-                    {
-                      "type": "object",
-                      "properties": {
-                        "data": {
-                          "$ref": "#/components/schemas/TaskDetailResponseData"
-                        }
-                      },
-                      "required": [
-                        "data"
-                      ]
-                    }
-                  ]
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "/workflow/tasks/{id}": {
-      "get": {
-        "summary": "Get task by id",
-        "description": "Get task detail by UUID in the workspace context from x-workspace-id header (SuperAdmin only)",
-        "security": [
-          {
-            "bearerAuth": []
-          }
-        ],
-        "tags": [
-          "Workflow"
-        ],
-        "parameters": [
-          {
-            "schema": {
-              "type": "string",
-              "format": "uuid"
-            },
-            "required": true,
-            "name": "id",
-            "in": "path"
-          },
-          {
-            "schema": {
-              "type": "string",
-              "format": "uuid",
-              "description": "Workspace ID for context"
-            },
-            "required": true,
-            "description": "Workspace ID for context",
-            "name": "x-workspace-id",
-            "in": "header"
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "Task fetched successfully",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "allOf": [
-                    {
-                      "$ref": "#/components/schemas/SuccessResponse"
-                    },
-                    {
-                      "type": "object",
-                      "properties": {
-                        "data": {
-                          "type": "object",
-                          "properties": {
-                            "item": {
-                              "$ref": "#/components/schemas/Task"
-                            }
-                          },
-                          "required": [
-                            "item"
-                          ]
-                        }
-                      },
-                      "required": [
-                        "data"
-                      ]
-                    }
-                  ]
-                }
-              }
-            }
-          }
-        }
-      },
-      "patch": {
-        "summary": "Update task",
-        "description": "Update task by UUID in the workspace context from x-workspace-id header (SuperAdmin only)",
-        "security": [
-          {
-            "bearerAuth": []
-          }
-        ],
-        "tags": [
-          "Workflow"
-        ],
-        "parameters": [
-          {
-            "schema": {
-              "type": "string",
-              "format": "uuid"
-            },
-            "required": true,
-            "name": "id",
-            "in": "path"
-          },
-          {
-            "schema": {
-              "type": "string",
-              "format": "uuid",
-              "description": "Workspace ID for context"
-            },
-            "required": true,
-            "description": "Workspace ID for context",
-            "name": "x-workspace-id",
-            "in": "header"
-          }
-        ],
-        "requestBody": {
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/TaskUpdate"
-              }
-            }
-          }
-        },
-        "responses": {
-          "200": {
-            "description": "Task updated successfully",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "allOf": [
-                    {
-                      "$ref": "#/components/schemas/SuccessResponse"
-                    },
-                    {
-                      "type": "object",
-                      "properties": {
-                        "data": {
-                          "type": "object",
-                          "properties": {
-                            "item": {
-                              "$ref": "#/components/schemas/Task"
-                            }
-                          },
-                          "required": [
-                            "item"
-                          ]
-                        }
-                      },
-                      "required": [
-                        "data"
-                      ]
-                    }
-                  ]
-                }
-              }
-            }
-          }
-        }
-      },
-      "delete": {
-        "summary": "Delete task",
-        "description": "Delete task by UUID in the workspace context from x-workspace-id header (SuperAdmin only)",
-        "security": [
-          {
-            "bearerAuth": []
-          }
-        ],
-        "tags": [
-          "Workflow"
-        ],
-        "parameters": [
-          {
-            "schema": {
-              "type": "string",
-              "format": "uuid"
-            },
-            "required": true,
-            "name": "id",
-            "in": "path"
-          },
-          {
-            "schema": {
-              "type": "string",
-              "format": "uuid",
-              "description": "Workspace ID for context"
-            },
-            "required": true,
-            "description": "Workspace ID for context",
-            "name": "x-workspace-id",
-            "in": "header"
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "Task deleted successfully",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "allOf": [
-                    {
-                      "$ref": "#/components/schemas/SuccessResponse"
-                    },
-                    {
-                      "type": "object",
-                      "properties": {
-                        "data": {
-                          "type": "object",
-                          "properties": {
-                            "item": {
-                              "$ref": "#/components/schemas/Task"
-                            }
-                          },
-                          "required": [
-                            "item"
-                          ]
-                        }
-                      },
-                      "required": [
-                        "data"
-                      ]
-                    }
-                  ]
-                }
-              }
-            }
-          }
-        }
-      }
-    },
     "/admin/organizations": {
       "get": {
         "summary": "List organizations",
@@ -8384,8 +7418,8 @@
             "schema": {
               "type": "integer",
               "minimum": 1,
-              "maximum": 100,
-              "default": 20
+              "maximum": 1000,
+              "default": 1000
             },
             "required": false,
             "name": "limit",
@@ -8441,9 +7475,10 @@
                 "createdAt",
                 "updatedAt",
                 "name",
-                "code"
+                "code",
+                "sortOrder"
               ],
-              "default": "createdAt"
+              "default": "sortOrder"
             },
             "required": false,
             "name": "sortBy",
@@ -8456,7 +7491,7 @@
                 "asc",
                 "desc"
               ],
-              "default": "desc"
+              "default": "asc"
             },
             "required": false,
             "name": "sortOrder",
@@ -9187,6 +8222,256 @@
                           "required": [
                             "item"
                           ]
+                        }
+                      },
+                      "required": [
+                        "data"
+                      ]
+                    }
+                  ]
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/content/documents/{id}/files": {
+      "get": {
+        "summary": "Get document files",
+        "description": "Get document attachments by UUID in the workspace context from x-workspace-id header (SuperAdmin only)",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "tags": [
+          "Content"
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "description": "Workspace ID for context"
+            },
+            "required": true,
+            "description": "Workspace ID for context",
+            "name": "x-workspace-id",
+            "in": "header"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Document files fetched successfully",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/SuccessResponse"
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "data": {
+                          "$ref": "#/components/schemas/DocumentFilesResponseData"
+                        }
+                      },
+                      "required": [
+                        "data"
+                      ]
+                    }
+                  ]
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/content/files/{id}/preview": {
+      "get": {
+        "summary": "Create file preview URL",
+        "description": "Create a signed preview URL for a file by UUID (SuperAdmin only, requires permission: file.view)",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "tags": [
+          "Content"
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          },
+          {
+            "schema": {
+              "type": "integer",
+              "minimum": 60,
+              "maximum": 86400,
+              "default": 300
+            },
+            "required": false,
+            "name": "expiresIn",
+            "in": "query"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Signed file preview URL created successfully",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/SuccessResponse"
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "data": {
+                          "$ref": "#/components/schemas/FilePreviewResponseData"
+                        }
+                      },
+                      "required": [
+                        "data"
+                      ]
+                    }
+                  ]
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/content/files/{id}/summary": {
+      "post": {
+        "summary": "Tóm tắt nội dung file",
+        "description": "Upload file sang Smart Reader, chạy OCR và lấy nội dung tóm tắt theo UUID file",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "tags": [
+          "Content"
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/FileSummaryRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Tóm tắt file thành công",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/SuccessResponse"
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "data": {
+                          "$ref": "#/components/schemas/FileSummaryResponseData"
+                        }
+                      },
+                      "required": [
+                        "data"
+                      ]
+                    }
+                  ]
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/content/files/{id}/download": {
+      "get": {
+        "summary": "Create file download URL",
+        "description": "Create a signed download URL for a file by UUID (SuperAdmin only, requires permission: file.view)",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "tags": [
+          "Content"
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          },
+          {
+            "schema": {
+              "type": "integer",
+              "minimum": 60,
+              "maximum": 86400,
+              "default": 300
+            },
+            "required": false,
+            "name": "expiresIn",
+            "in": "query"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Signed file download URL created successfully",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/SuccessResponse"
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "data": {
+                          "$ref": "#/components/schemas/FileDownloadResponseData"
                         }
                       },
                       "required": [
@@ -10028,1189 +9313,6 @@
                           "properties": {
                             "item": {
                               "$ref": "#/components/schemas/CategoryItem"
-                            }
-                          },
-                          "required": [
-                            "item"
-                          ]
-                        }
-                      },
-                      "required": [
-                        "data"
-                      ]
-                    }
-                  ]
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "/workflow/task-comments": {
-      "get": {
-        "summary": "List task-comments",
-        "description": "Get task-comments with filter/search/sort and pagination (SuperAdmin only)",
-        "security": [
-          {
-            "bearerAuth": []
-          }
-        ],
-        "tags": [
-          "Workflow"
-        ],
-        "parameters": [
-          {
-            "schema": {
-              "type": "integer",
-              "minimum": 0,
-              "exclusiveMinimum": true,
-              "default": 1
-            },
-            "required": false,
-            "name": "page",
-            "in": "query"
-          },
-          {
-            "schema": {
-              "type": "integer",
-              "minimum": 1,
-              "maximum": 100,
-              "default": 20
-            },
-            "required": false,
-            "name": "limit",
-            "in": "query"
-          },
-          {
-            "schema": {
-              "type": "string",
-              "format": "uuid"
-            },
-            "required": false,
-            "name": "taskId",
-            "in": "query"
-          },
-          {
-            "schema": {
-              "type": "string",
-              "format": "uuid"
-            },
-            "required": false,
-            "name": "accountId",
-            "in": "query"
-          },
-          {
-            "schema": {
-              "type": "string"
-            },
-            "required": false,
-            "name": "search",
-            "in": "query"
-          },
-          {
-            "schema": {
-              "type": "string",
-              "format": "date-time"
-            },
-            "required": false,
-            "name": "createdFrom",
-            "in": "query"
-          },
-          {
-            "schema": {
-              "type": "string",
-              "format": "date-time"
-            },
-            "required": false,
-            "name": "createdTo",
-            "in": "query"
-          },
-          {
-            "schema": {
-              "type": "string",
-              "enum": [
-                "createdAt"
-              ],
-              "default": "createdAt"
-            },
-            "required": false,
-            "name": "sortBy",
-            "in": "query"
-          },
-          {
-            "schema": {
-              "type": "string",
-              "enum": [
-                "asc",
-                "desc"
-              ],
-              "default": "desc"
-            },
-            "required": false,
-            "name": "sortOrder",
-            "in": "query"
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "task-comments list fetched successfully",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "allOf": [
-                    {
-                      "$ref": "#/components/schemas/SuccessResponse"
-                    },
-                    {
-                      "type": "object",
-                      "properties": {
-                        "data": {
-                          "$ref": "#/components/schemas/TaskCommentsListResponseData"
-                        }
-                      },
-                      "required": [
-                        "data"
-                      ]
-                    }
-                  ]
-                }
-              }
-            }
-          }
-        }
-      },
-      "post": {
-        "summary": "Create task-comment",
-        "description": "Create task-comment record (SuperAdmin only)",
-        "security": [
-          {
-            "bearerAuth": []
-          }
-        ],
-        "tags": [
-          "Workflow"
-        ],
-        "requestBody": {
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/TaskCommentCreate"
-              },
-              "examples": {
-                "default": {
-                  "value": {
-                    "taskId": "55555555-5555-5555-5555-555555555555",
-                    "accountId": "66666666-6666-6666-6666-666666666666",
-                    "content": "Need legal review before publish"
-                  }
-                }
-              }
-            }
-          }
-        },
-        "responses": {
-          "201": {
-            "description": "task-comment created successfully",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "allOf": [
-                    {
-                      "$ref": "#/components/schemas/SuccessResponse"
-                    },
-                    {
-                      "type": "object",
-                      "properties": {
-                        "data": {
-                          "type": "object",
-                          "properties": {
-                            "item": {
-                              "$ref": "#/components/schemas/TaskComment"
-                            }
-                          },
-                          "required": [
-                            "item"
-                          ]
-                        }
-                      },
-                      "required": [
-                        "data"
-                      ]
-                    }
-                  ]
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "/workflow/task-comments/{id}": {
-      "get": {
-        "summary": "Get task-comment by id",
-        "description": "Get task-comment detail by UUID (SuperAdmin only)",
-        "security": [
-          {
-            "bearerAuth": []
-          }
-        ],
-        "tags": [
-          "Workflow"
-        ],
-        "parameters": [
-          {
-            "schema": {
-              "type": "string",
-              "format": "uuid"
-            },
-            "required": true,
-            "name": "id",
-            "in": "path"
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "task-comment fetched successfully",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "allOf": [
-                    {
-                      "$ref": "#/components/schemas/SuccessResponse"
-                    },
-                    {
-                      "type": "object",
-                      "properties": {
-                        "data": {
-                          "type": "object",
-                          "properties": {
-                            "item": {
-                              "$ref": "#/components/schemas/TaskComment"
-                            }
-                          },
-                          "required": [
-                            "item"
-                          ]
-                        }
-                      },
-                      "required": [
-                        "data"
-                      ]
-                    }
-                  ]
-                }
-              }
-            }
-          }
-        }
-      },
-      "patch": {
-        "summary": "Update task-comment",
-        "description": "Update task-comment by UUID (SuperAdmin only)",
-        "security": [
-          {
-            "bearerAuth": []
-          }
-        ],
-        "tags": [
-          "Workflow"
-        ],
-        "parameters": [
-          {
-            "schema": {
-              "type": "string",
-              "format": "uuid"
-            },
-            "required": true,
-            "name": "id",
-            "in": "path"
-          }
-        ],
-        "requestBody": {
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/TaskCommentUpdate"
-              }
-            }
-          }
-        },
-        "responses": {
-          "200": {
-            "description": "task-comment updated successfully",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "allOf": [
-                    {
-                      "$ref": "#/components/schemas/SuccessResponse"
-                    },
-                    {
-                      "type": "object",
-                      "properties": {
-                        "data": {
-                          "type": "object",
-                          "properties": {
-                            "item": {
-                              "$ref": "#/components/schemas/TaskComment"
-                            }
-                          },
-                          "required": [
-                            "item"
-                          ]
-                        }
-                      },
-                      "required": [
-                        "data"
-                      ]
-                    }
-                  ]
-                }
-              }
-            }
-          }
-        }
-      },
-      "delete": {
-        "summary": "Delete task-comment",
-        "description": "Delete task-comment by UUID (SuperAdmin only)",
-        "security": [
-          {
-            "bearerAuth": []
-          }
-        ],
-        "tags": [
-          "Workflow"
-        ],
-        "parameters": [
-          {
-            "schema": {
-              "type": "string",
-              "format": "uuid"
-            },
-            "required": true,
-            "name": "id",
-            "in": "path"
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "task-comment deleted successfully",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "allOf": [
-                    {
-                      "$ref": "#/components/schemas/SuccessResponse"
-                    },
-                    {
-                      "type": "object",
-                      "properties": {
-                        "data": {
-                          "type": "object",
-                          "properties": {
-                            "item": {
-                              "$ref": "#/components/schemas/TaskComment"
-                            }
-                          },
-                          "required": [
-                            "item"
-                          ]
-                        }
-                      },
-                      "required": [
-                        "data"
-                      ]
-                    }
-                  ]
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "/workflow/task-progress": {
-      "get": {
-        "summary": "List task-progress",
-        "description": "Get task-progress with filter/search/sort and pagination (SuperAdmin only)",
-        "security": [
-          {
-            "bearerAuth": []
-          }
-        ],
-        "tags": [
-          "Workflow"
-        ],
-        "parameters": [
-          {
-            "schema": {
-              "type": "integer",
-              "minimum": 0,
-              "exclusiveMinimum": true,
-              "default": 1
-            },
-            "required": false,
-            "name": "page",
-            "in": "query"
-          },
-          {
-            "schema": {
-              "type": "integer",
-              "minimum": 1,
-              "maximum": 100,
-              "default": 20
-            },
-            "required": false,
-            "name": "limit",
-            "in": "query"
-          },
-          {
-            "schema": {
-              "type": "string",
-              "format": "uuid"
-            },
-            "required": false,
-            "name": "taskId",
-            "in": "query"
-          },
-          {
-            "schema": {
-              "type": "string",
-              "format": "uuid"
-            },
-            "required": false,
-            "name": "updatedBy",
-            "in": "query"
-          },
-          {
-            "schema": {
-              "type": "integer",
-              "minimum": 0,
-              "maximum": 100
-            },
-            "required": false,
-            "name": "progressMin",
-            "in": "query"
-          },
-          {
-            "schema": {
-              "type": "integer",
-              "minimum": 0,
-              "maximum": 100
-            },
-            "required": false,
-            "name": "progressMax",
-            "in": "query"
-          },
-          {
-            "schema": {
-              "type": "string",
-              "format": "date-time"
-            },
-            "required": false,
-            "name": "createdFrom",
-            "in": "query"
-          },
-          {
-            "schema": {
-              "type": "string",
-              "format": "date-time"
-            },
-            "required": false,
-            "name": "createdTo",
-            "in": "query"
-          },
-          {
-            "schema": {
-              "type": "string",
-              "enum": [
-                "createdAt",
-                "progressPercent"
-              ],
-              "default": "createdAt"
-            },
-            "required": false,
-            "name": "sortBy",
-            "in": "query"
-          },
-          {
-            "schema": {
-              "type": "string",
-              "enum": [
-                "asc",
-                "desc"
-              ],
-              "default": "desc"
-            },
-            "required": false,
-            "name": "sortOrder",
-            "in": "query"
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "task-progress list fetched successfully",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "allOf": [
-                    {
-                      "$ref": "#/components/schemas/SuccessResponse"
-                    },
-                    {
-                      "type": "object",
-                      "properties": {
-                        "data": {
-                          "$ref": "#/components/schemas/TaskProgressListResponseData"
-                        }
-                      },
-                      "required": [
-                        "data"
-                      ]
-                    }
-                  ]
-                }
-              }
-            }
-          }
-        }
-      },
-      "post": {
-        "summary": "Create task-progres",
-        "description": "Create task-progres record (SuperAdmin only)",
-        "security": [
-          {
-            "bearerAuth": []
-          }
-        ],
-        "tags": [
-          "Workflow"
-        ],
-        "requestBody": {
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/TaskProgressCreate"
-              },
-              "examples": {
-                "default": {
-                  "value": {
-                    "taskId": "55555555-5555-5555-5555-555555555555",
-                    "progressPercent": 70,
-                    "comment": "Waiting for stakeholder approval"
-                  }
-                }
-              }
-            }
-          }
-        },
-        "responses": {
-          "201": {
-            "description": "task-progres created successfully",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "allOf": [
-                    {
-                      "$ref": "#/components/schemas/SuccessResponse"
-                    },
-                    {
-                      "type": "object",
-                      "properties": {
-                        "data": {
-                          "type": "object",
-                          "properties": {
-                            "item": {
-                              "$ref": "#/components/schemas/TaskProgress"
-                            }
-                          },
-                          "required": [
-                            "item"
-                          ]
-                        }
-                      },
-                      "required": [
-                        "data"
-                      ]
-                    }
-                  ]
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "/workflow/task-progress/{id}": {
-      "get": {
-        "summary": "Get task-progres by id",
-        "description": "Get task-progres detail by UUID (SuperAdmin only)",
-        "security": [
-          {
-            "bearerAuth": []
-          }
-        ],
-        "tags": [
-          "Workflow"
-        ],
-        "parameters": [
-          {
-            "schema": {
-              "type": "string",
-              "format": "uuid"
-            },
-            "required": true,
-            "name": "id",
-            "in": "path"
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "task-progres fetched successfully",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "allOf": [
-                    {
-                      "$ref": "#/components/schemas/SuccessResponse"
-                    },
-                    {
-                      "type": "object",
-                      "properties": {
-                        "data": {
-                          "type": "object",
-                          "properties": {
-                            "item": {
-                              "$ref": "#/components/schemas/TaskProgress"
-                            }
-                          },
-                          "required": [
-                            "item"
-                          ]
-                        }
-                      },
-                      "required": [
-                        "data"
-                      ]
-                    }
-                  ]
-                }
-              }
-            }
-          }
-        }
-      },
-      "patch": {
-        "summary": "Update task-progres",
-        "description": "Update task-progres by UUID (SuperAdmin only)",
-        "security": [
-          {
-            "bearerAuth": []
-          }
-        ],
-        "tags": [
-          "Workflow"
-        ],
-        "parameters": [
-          {
-            "schema": {
-              "type": "string",
-              "format": "uuid"
-            },
-            "required": true,
-            "name": "id",
-            "in": "path"
-          }
-        ],
-        "requestBody": {
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/TaskProgressUpdate"
-              }
-            }
-          }
-        },
-        "responses": {
-          "200": {
-            "description": "task-progres updated successfully",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "allOf": [
-                    {
-                      "$ref": "#/components/schemas/SuccessResponse"
-                    },
-                    {
-                      "type": "object",
-                      "properties": {
-                        "data": {
-                          "type": "object",
-                          "properties": {
-                            "item": {
-                              "$ref": "#/components/schemas/TaskProgress"
-                            }
-                          },
-                          "required": [
-                            "item"
-                          ]
-                        }
-                      },
-                      "required": [
-                        "data"
-                      ]
-                    }
-                  ]
-                }
-              }
-            }
-          }
-        }
-      },
-      "delete": {
-        "summary": "Delete task-progres",
-        "description": "Delete task-progres by UUID (SuperAdmin only)",
-        "security": [
-          {
-            "bearerAuth": []
-          }
-        ],
-        "tags": [
-          "Workflow"
-        ],
-        "parameters": [
-          {
-            "schema": {
-              "type": "string",
-              "format": "uuid"
-            },
-            "required": true,
-            "name": "id",
-            "in": "path"
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "task-progres deleted successfully",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "allOf": [
-                    {
-                      "$ref": "#/components/schemas/SuccessResponse"
-                    },
-                    {
-                      "type": "object",
-                      "properties": {
-                        "data": {
-                          "type": "object",
-                          "properties": {
-                            "item": {
-                              "$ref": "#/components/schemas/TaskProgress"
-                            }
-                          },
-                          "required": [
-                            "item"
-                          ]
-                        }
-                      },
-                      "required": [
-                        "data"
-                      ]
-                    }
-                  ]
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "/workflow/task-assignments": {
-      "get": {
-        "summary": "List task-assignments",
-        "description": "Get task-assignments with filter/search/sort and pagination (SuperAdmin only)",
-        "security": [
-          {
-            "bearerAuth": []
-          }
-        ],
-        "tags": [
-          "Workflow"
-        ],
-        "parameters": [
-          {
-            "schema": {
-              "type": "integer",
-              "minimum": 0,
-              "exclusiveMinimum": true,
-              "default": 1
-            },
-            "required": false,
-            "name": "page",
-            "in": "query"
-          },
-          {
-            "schema": {
-              "type": "integer",
-              "minimum": 1,
-              "maximum": 100,
-              "default": 20
-            },
-            "required": false,
-            "name": "limit",
-            "in": "query"
-          },
-          {
-            "schema": {
-              "type": "string",
-              "format": "uuid"
-            },
-            "required": false,
-            "name": "taskId",
-            "in": "query"
-          },
-          {
-            "schema": {
-              "type": "string",
-              "format": "uuid"
-            },
-            "required": false,
-            "name": "assignedToAccountId",
-            "in": "query"
-          },
-          {
-            "schema": {
-              "type": "string",
-              "format": "uuid"
-            },
-            "required": false,
-            "name": "assignedToOrgId",
-            "in": "query"
-          },
-          {
-            "schema": {
-              "type": "string",
-              "format": "uuid"
-            },
-            "required": false,
-            "name": "assignedBy",
-            "in": "query"
-          },
-          {
-            "schema": {
-              "type": "string",
-              "format": "uuid"
-            },
-            "required": false,
-            "name": "statusId",
-            "in": "query"
-          },
-          {
-            "schema": {
-              "type": "string",
-              "format": "date-time"
-            },
-            "required": false,
-            "name": "assignedFrom",
-            "in": "query"
-          },
-          {
-            "schema": {
-              "type": "string",
-              "format": "date-time"
-            },
-            "required": false,
-            "name": "assignedTo",
-            "in": "query"
-          },
-          {
-            "schema": {
-              "type": "string",
-              "enum": [
-                "assignedAt"
-              ],
-              "default": "assignedAt"
-            },
-            "required": false,
-            "name": "sortBy",
-            "in": "query"
-          },
-          {
-            "schema": {
-              "type": "string",
-              "enum": [
-                "asc",
-                "desc"
-              ],
-              "default": "desc"
-            },
-            "required": false,
-            "name": "sortOrder",
-            "in": "query"
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "task-assignments list fetched successfully",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "allOf": [
-                    {
-                      "$ref": "#/components/schemas/SuccessResponse"
-                    },
-                    {
-                      "type": "object",
-                      "properties": {
-                        "data": {
-                          "$ref": "#/components/schemas/TaskAssignmentsListResponseData"
-                        }
-                      },
-                      "required": [
-                        "data"
-                      ]
-                    }
-                  ]
-                }
-              }
-            }
-          }
-        }
-      },
-      "post": {
-        "summary": "Create task-assignment",
-        "description": "Create task-assignment record (SuperAdmin only)",
-        "security": [
-          {
-            "bearerAuth": []
-          }
-        ],
-        "tags": [
-          "Workflow"
-        ],
-        "requestBody": {
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/TaskAssignmentCreate"
-              },
-              "examples": {
-                "default": {
-                  "value": {
-                    "taskId": "55555555-5555-5555-5555-555555555555",
-                    "assignedToAccountId": "66666666-6666-6666-6666-666666666666"
-                  }
-                }
-              }
-            }
-          }
-        },
-        "responses": {
-          "201": {
-            "description": "task-assignment created successfully",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "allOf": [
-                    {
-                      "$ref": "#/components/schemas/SuccessResponse"
-                    },
-                    {
-                      "type": "object",
-                      "properties": {
-                        "data": {
-                          "type": "object",
-                          "properties": {
-                            "item": {
-                              "$ref": "#/components/schemas/TaskAssignment"
-                            }
-                          },
-                          "required": [
-                            "item"
-                          ]
-                        }
-                      },
-                      "required": [
-                        "data"
-                      ]
-                    }
-                  ]
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "/workflow/task-assignments/{id}": {
-      "get": {
-        "summary": "Get task-assignment by id",
-        "description": "Get task-assignment detail by UUID (SuperAdmin only)",
-        "security": [
-          {
-            "bearerAuth": []
-          }
-        ],
-        "tags": [
-          "Workflow"
-        ],
-        "parameters": [
-          {
-            "schema": {
-              "type": "string",
-              "format": "uuid"
-            },
-            "required": true,
-            "name": "id",
-            "in": "path"
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "task-assignment fetched successfully",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "allOf": [
-                    {
-                      "$ref": "#/components/schemas/SuccessResponse"
-                    },
-                    {
-                      "type": "object",
-                      "properties": {
-                        "data": {
-                          "type": "object",
-                          "properties": {
-                            "item": {
-                              "$ref": "#/components/schemas/TaskAssignment"
-                            }
-                          },
-                          "required": [
-                            "item"
-                          ]
-                        }
-                      },
-                      "required": [
-                        "data"
-                      ]
-                    }
-                  ]
-                }
-              }
-            }
-          }
-        }
-      },
-      "patch": {
-        "summary": "Update task-assignment",
-        "description": "Update task-assignment by UUID (SuperAdmin only)",
-        "security": [
-          {
-            "bearerAuth": []
-          }
-        ],
-        "tags": [
-          "Workflow"
-        ],
-        "parameters": [
-          {
-            "schema": {
-              "type": "string",
-              "format": "uuid"
-            },
-            "required": true,
-            "name": "id",
-            "in": "path"
-          }
-        ],
-        "requestBody": {
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/TaskAssignmentUpdate"
-              }
-            }
-          }
-        },
-        "responses": {
-          "200": {
-            "description": "task-assignment updated successfully",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "allOf": [
-                    {
-                      "$ref": "#/components/schemas/SuccessResponse"
-                    },
-                    {
-                      "type": "object",
-                      "properties": {
-                        "data": {
-                          "type": "object",
-                          "properties": {
-                            "item": {
-                              "$ref": "#/components/schemas/TaskAssignment"
-                            }
-                          },
-                          "required": [
-                            "item"
-                          ]
-                        }
-                      },
-                      "required": [
-                        "data"
-                      ]
-                    }
-                  ]
-                }
-              }
-            }
-          }
-        }
-      },
-      "delete": {
-        "summary": "Delete task-assignment",
-        "description": "Delete task-assignment by UUID (SuperAdmin only)",
-        "security": [
-          {
-            "bearerAuth": []
-          }
-        ],
-        "tags": [
-          "Workflow"
-        ],
-        "parameters": [
-          {
-            "schema": {
-              "type": "string",
-              "format": "uuid"
-            },
-            "required": true,
-            "name": "id",
-            "in": "path"
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "task-assignment deleted successfully",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "allOf": [
-                    {
-                      "$ref": "#/components/schemas/SuccessResponse"
-                    },
-                    {
-                      "type": "object",
-                      "properties": {
-                        "data": {
-                          "type": "object",
-                          "properties": {
-                            "item": {
-                              "$ref": "#/components/schemas/TaskAssignment"
                             }
                           },
                           "required": [

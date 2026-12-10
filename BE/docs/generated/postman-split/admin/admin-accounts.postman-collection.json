@@ -1,6 +1,6 @@
 {
   "info": {
-    "_postman_id": "032d5768-2c2a-42f0-af89-ee97e9587176",
+    "_postman_id": "52cb00a3-3813-4850-b547-bfaddb08e73f",
     "name": "Supabase Express API - Admin Accounts",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
     "description": {
@@ -10,7 +10,7 @@
   },
   "item": [
     {
-      "id": "d9bde79f-004e-4210-b7eb-7459e46e9121",
+      "id": "41af9696-1519-4b5a-a6a5-b4aee97056e1",
       "name": "List all accounts (SuperAdmin only)",
       "request": {
         "name": "List all accounts (SuperAdmin only)",
@@ -61,7 +61,7 @@
       },
       "response": [
         {
-          "id": "96ad0676-c510-4024-ad15-5c5b0728851b",
+          "id": "7a4667ce-2af9-43e1-86f9-d7c0643d5ea3",
           "name": "List of accounts with pagination",
           "originalRequest": {
             "url": {
@@ -109,12 +109,12 @@
               "value": "application/json"
             }
           ],
-          "body": "{\n  \"code\": 8135.247605742322,\n  \"message\": \"string\",\n  \"data\": {\n    \"accounts\": [\n      {\n        \"uuid\": \"d0e31fcb-5fb4-6cfd-7323-9a2fc86cc479\",\n        \"fullName\": \"string\",\n        \"phone\": \"string\",\n        \"createdAt\": \"2002-08-06\",\n        \"email\": \"string\",\n        \"isSuperAdmin\": true,\n        \"status\": \"active\"\n      },\n      {\n        \"uuid\": \"640fc682-51ab-ed1d-771d-57ebddbdf737\",\n        \"fullName\": \"string\",\n        \"phone\": \"string\",\n        \"createdAt\": \"2022-02-27\",\n        \"email\": \"string\",\n        \"isSuperAdmin\": false,\n        \"status\": \"suspended\"\n      }\n    ],\n    \"pagination\": {\n      \"page\": 6634,\n      \"limit\": 1399,\n      \"total\": 723,\n      \"pages\": 9626\n    }\n  }\n}",
+          "body": "{\n  \"code\": 6514.745679775182,\n  \"message\": \"string\",\n  \"data\": {\n    \"accounts\": [\n      {\n        \"uuid\": \"49bb6ca3-d227-bf86-5c5b-5780bce869aa\",\n        \"fullName\": \"string\",\n        \"phone\": \"string\",\n        \"createdAt\": \"1983-06-30\",\n        \"email\": \"string\",\n        \"isSuperAdmin\": false,\n        \"isAdmin\": false,\n        \"status\": \"active\",\n        \"passwordChangeRequired\": true,\n        \"lastPasswordChangedAt\": \"1978-12-21\",\n        \"isLocked\": true,\n        \"lockedUntil\": \"1961-08-26\",\n        \"failedLoginAttempts\": -1494233141,\n        \"lastFailedLoginAt\": \"2014-09-08\"\n      },\n      {\n        \"uuid\": \"fe0d1852-9abe-6aee-6c66-f445ed294b7a\",\n        \"fullName\": \"string\",\n        \"phone\": \"string\",\n        \"createdAt\": \"2011-07-18\",\n        \"email\": \"string\",\n        \"isSuperAdmin\": true,\n        \"isAdmin\": false,\n        \"status\": \"inactive\",\n        \"passwordChangeRequired\": false,\n        \"lastPasswordChangedAt\": \"2009-05-17\",\n        \"isLocked\": false,\n        \"lockedUntil\": \"1956-10-24\",\n        \"failedLoginAttempts\": 850980344,\n        \"lastFailedLoginAt\": \"2023-07-17\"\n      }\n    ],\n    \"pagination\": {\n      \"page\": 9672,\n      \"limit\": 5340,\n      \"total\": 7688,\n      \"pages\": 9489\n    }\n  }\n}",
           "cookie": [],
           "_postman_previewlanguage": "json"
         },
         {
-          "id": "a1f5516c-87fd-421b-a6cf-23f26e548180",
+          "id": "8c70d25d-a722-47b1-994e-4e1d646c6f75",
           "name": "Forbidden - SuperAdmin access required",
           "originalRequest": {
             "url": {
@@ -162,7 +162,7 @@
               "value": "application/json"
             }
           ],
-          "body": "{\n  \"code\": 5572.8932934385075,\n  \"message\": \"string\",\n  \"error\": \"string\"\n}",
+          "body": "{\n  \"code\": 8091.169703435546,\n  \"message\": \"string\",\n  \"error\": \"string\"\n}",
           "cookie": [],
           "_postman_previewlanguage": "json"
         }
@@ -173,7 +173,7 @@
       }
     },
     {
-      "id": "73bf1f43-0f96-4f7c-951e-ffa0c4488379",
+      "id": "a0240ca7-472e-4c82-851b-01e8e9f5af85",
       "name": "Create account for user (SuperAdmin only)",
       "request": {
         "name": "Create account for user (SuperAdmin only)",
@@ -214,7 +214,7 @@
         },
         "body": {
           "mode": "raw",
-          "raw": "{\n  \"fullName\": \"<string>\",\n  \"email\": \"<string>\",\n  \"password\": \"<string>\",\n  \"phone\": \"<string>\",\n  \"status\": \"<string>\"\n}",
+          "raw": "{\n  \"fullName\": \"<string>\",\n  \"email\": \"<string>\",\n  \"password\": \"<string>\",\n  \"phone\": \"<string>\",\n  \"isAdmin\": \"<boolean>\",\n  \"status\": \"<string>\",\n  \"passwordChangeRequired\": \"<boolean>\",\n  \"lastPasswordChangedAt\": \"<date>\",\n  \"isLocked\": \"<boolean>\",\n  \"lockedUntil\": \"<date>\",\n  \"failedLoginAttempts\": \"<integer>\",\n  \"lastFailedLoginAt\": \"<date>\"\n}",
           "options": {
             "raw": {
               "language": "json"
@@ -224,7 +224,7 @@
       },
       "response": [
         {
-          "id": "191f076f-088f-483e-a012-52cc19854495",
+          "id": "13df8cc0-fe8f-44e9-bfa2-8a68bd31d9d5",
           "name": "Account created successfully",
           "originalRequest": {
             "url": {
@@ -255,7 +255,7 @@
             "method": "POST",
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"fullName\": \"<string>\",\n  \"email\": \"<string>\",\n  \"password\": \"<string>\",\n  \"phone\": \"<string>\",\n  \"status\": \"<string>\"\n}",
+              "raw": "{\n  \"fullName\": \"<string>\",\n  \"email\": \"<string>\",\n  \"password\": \"<string>\",\n  \"phone\": \"<string>\",\n  \"isAdmin\": \"<boolean>\",\n  \"status\": \"<string>\",\n  \"passwordChangeRequired\": \"<boolean>\",\n  \"lastPasswordChangedAt\": \"<date>\",\n  \"isLocked\": \"<boolean>\",\n  \"lockedUntil\": \"<date>\",\n  \"failedLoginAttempts\": \"<integer>\",\n  \"lastFailedLoginAt\": \"<date>\"\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -271,12 +271,12 @@
               "value": "application/json"
             }
           ],
-          "body": "{\n  \"code\": 6220.940562205306,\n  \"message\": \"string\",\n  \"data\": {\n    \"account\": {\n      \"uuid\": \"80f1e688-34cb-cdae-b824-ecf4e4334ba0\",\n      \"fullName\": \"string\",\n      \"phone\": \"string\",\n      \"createdAt\": \"1950-06-11\",\n      \"email\": \"string\",\n      \"isSuperAdmin\": true,\n      \"status\": \"suspended\"\n    }\n  }\n}",
+          "body": "{\n  \"code\": 5081.228489107337,\n  \"message\": \"string\",\n  \"data\": {\n    \"account\": {\n      \"uuid\": \"46f3882c-55ce-dd50-f21b-c5df80b87cdb\",\n      \"fullName\": \"string\",\n      \"phone\": \"string\",\n      \"createdAt\": \"1987-08-06\",\n      \"email\": \"string\",\n      \"isSuperAdmin\": true,\n      \"isAdmin\": false,\n      \"status\": \"inactive\",\n      \"passwordChangeRequired\": false,\n      \"lastPasswordChangedAt\": \"2026-01-13\",\n      \"isLocked\": false,\n      \"lockedUntil\": \"2004-10-31\",\n      \"failedLoginAttempts\": 282048703,\n      \"lastFailedLoginAt\": \"1963-01-03\"\n    }\n  }\n}",
           "cookie": [],
           "_postman_previewlanguage": "json"
         },
         {
-          "id": "b662ce9d-b179-4971-b469-2a37023df42b",
+          "id": "27c74c3b-17a7-4820-af2c-28966e863372",
           "name": "Forbidden - SuperAdmin access required",
           "originalRequest": {
             "url": {
@@ -307,7 +307,7 @@
             "method": "POST",
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"fullName\": \"<string>\",\n  \"email\": \"<string>\",\n  \"password\": \"<string>\",\n  \"phone\": \"<string>\",\n  \"status\": \"<string>\"\n}",
+              "raw": "{\n  \"fullName\": \"<string>\",\n  \"email\": \"<string>\",\n  \"password\": \"<string>\",\n  \"phone\": \"<string>\",\n  \"isAdmin\": \"<boolean>\",\n  \"status\": \"<string>\",\n  \"passwordChangeRequired\": \"<boolean>\",\n  \"lastPasswordChangedAt\": \"<date>\",\n  \"isLocked\": \"<boolean>\",\n  \"lockedUntil\": \"<date>\",\n  \"failedLoginAttempts\": \"<integer>\",\n  \"lastFailedLoginAt\": \"<date>\"\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -323,7 +323,7 @@
               "value": "application/json"
             }
           ],
-          "body": "{\n  \"code\": 5572.8932934385075,\n  \"message\": \"string\",\n  \"error\": \"string\"\n}",
+          "body": "{\n  \"code\": 8091.169703435546,\n  \"message\": \"string\",\n  \"error\": \"string\"\n}",
           "cookie": [],
           "_postman_previewlanguage": "json"
         }
@@ -334,7 +334,7 @@
       }
     },
     {
-      "id": "4d9abb37-7752-4706-9ee5-b62ce4eefb49",
+      "id": "89325ec6-f61a-47dd-81c8-a97cfca2d935",
       "name": "Update account SuperAdmin status",
       "request": {
         "name": "Update account SuperAdmin status",
@@ -395,7 +395,7 @@
       },
       "response": [
         {
-          "id": "8abf70c0-0fb2-4596-9fa5-477112e005c7",
+          "id": "3c49fa31-f9fb-4e69-8bab-2ee967a8786d",
           "name": "Account role updated successfully",
           "originalRequest": {
             "url": {
@@ -452,12 +452,12 @@
               "value": "application/json"
             }
           ],
-          "body": "{\n  \"code\": 6220.940562205306,\n  \"message\": \"string\",\n  \"data\": {\n    \"account\": {\n      \"uuid\": \"80f1e688-34cb-cdae-b824-ecf4e4334ba0\",\n      \"fullName\": \"string\",\n      \"phone\": \"string\",\n      \"createdAt\": \"1950-06-11\",\n      \"email\": \"string\",\n      \"isSuperAdmin\": true,\n      \"status\": \"suspended\"\n    }\n  }\n}",
+          "body": "{\n  \"code\": 5081.228489107337,\n  \"message\": \"string\",\n  \"data\": {\n    \"account\": {\n      \"uuid\": \"46f3882c-55ce-dd50-f21b-c5df80b87cdb\",\n      \"fullName\": \"string\",\n      \"phone\": \"string\",\n      \"createdAt\": \"1987-08-06\",\n      \"email\": \"string\",\n      \"isSuperAdmin\": true,\n      \"isAdmin\": false,\n      \"status\": \"inactive\",\n      \"passwordChangeRequired\": false,\n      \"lastPasswordChangedAt\": \"2026-01-13\",\n      \"isLocked\": false,\n      \"lockedUntil\": \"2004-10-31\",\n      \"failedLoginAttempts\": 282048703,\n      \"lastFailedLoginAt\": \"1963-01-03\"\n    }\n  }\n}",
           "cookie": [],
           "_postman_previewlanguage": "json"
         },
         {
-          "id": "e9d077ac-7e78-4191-8724-6275464b2943",
+          "id": "463a005f-84f1-4556-8c1d-9aab9297189e",
           "name": "Forbidden - SuperAdmin access required",
           "originalRequest": {
             "url": {
@@ -514,7 +514,7 @@
               "value": "application/json"
             }
           ],
-          "body": "{\n  \"code\": 5572.8932934385075,\n  \"message\": \"string\",\n  \"error\": \"string\"\n}",
+          "body": "{\n  \"code\": 8091.169703435546,\n  \"message\": \"string\",\n  \"error\": \"string\"\n}",
           "cookie": [],
           "_postman_previewlanguage": "json"
         }
@@ -525,7 +525,7 @@
       }
     },
     {
-      "id": "6d453601-fd13-4a3a-b158-027d66b0ad29",
+      "id": "ee48b2d0-70a8-4cd6-a2a2-557c72943d01",
       "name": "Update account status",
       "request": {
         "name": "Update account status",
@@ -586,7 +586,7 @@
       },
       "response": [
         {
-          "id": "27d2fe6e-9c3c-4250-9be7-9c0e01ae0d97",
+          "id": "b2ed0653-87b8-4313-bb22-7c2eb1775538",
           "name": "Account status updated successfully",
           "originalRequest": {
             "url": {
@@ -643,12 +643,12 @@
               "value": "application/json"
             }
           ],
-          "body": "{\n  \"code\": 6220.940562205306,\n  \"message\": \"string\",\n  \"data\": {\n    \"account\": {\n      \"uuid\": \"80f1e688-34cb-cdae-b824-ecf4e4334ba0\",\n      \"fullName\": \"string\",\n      \"phone\": \"string\",\n      \"createdAt\": \"1950-06-11\",\n      \"email\": \"string\",\n      \"isSuperAdmin\": true,\n      \"status\": \"suspended\"\n    }\n  }\n}",
+          "body": "{\n  \"code\": 5081.228489107337,\n  \"message\": \"string\",\n  \"data\": {\n    \"account\": {\n      \"uuid\": \"46f3882c-55ce-dd50-f21b-c5df80b87cdb\",\n      \"fullName\": \"string\",\n      \"phone\": \"string\",\n      \"createdAt\": \"1987-08-06\",\n      \"email\": \"string\",\n      \"isSuperAdmin\": true,\n      \"isAdmin\": false,\n      \"status\": \"inactive\",\n      \"passwordChangeRequired\": false,\n      \"lastPasswordChangedAt\": \"2026-01-13\",\n      \"isLocked\": false,\n      \"lockedUntil\": \"2004-10-31\",\n      \"failedLoginAttempts\": 282048703,\n      \"lastFailedLoginAt\": \"1963-01-03\"\n    }\n  }\n}",
           "cookie": [],
           "_postman_previewlanguage": "json"
         },
         {
-          "id": "3d03b191-9ca6-46f7-a712-69886b6bbfe7",
+          "id": "fab68f3d-dd89-4efd-9252-6166784640e9",
           "name": "Invalid status value",
           "originalRequest": {
             "url": {
@@ -705,12 +705,12 @@
               "value": "application/json"
             }
           ],
-          "body": "{\n  \"code\": 5572.8932934385075,\n  \"message\": \"string\",\n  \"error\": \"string\"\n}",
+          "body": "{\n  \"code\": 8091.169703435546,\n  \"message\": \"string\",\n  \"error\": \"string\"\n}",
           "cookie": [],
           "_postman_previewlanguage": "json"
         },
         {
-          "id": "197d05df-83aa-4282-8073-16830bd253af",
+          "id": "e7514d68-3100-484c-8b4c-7aa787862fc1",
           "name": "Forbidden - SuperAdmin access required",
           "originalRequest": {
             "url": {
@@ -767,12 +767,12 @@
               "value": "application/json"
             }
           ],
-          "body": "{\n  \"code\": 5572.8932934385075,\n  \"message\": \"string\",\n  \"error\": \"string\"\n}",
+          "body": "{\n  \"code\": 8091.169703435546,\n  \"message\": \"string\",\n  \"error\": \"string\"\n}",
           "cookie": [],
           "_postman_previewlanguage": "json"
         },
         {
-          "id": "2f481048-65a5-491d-a5fd-e16e1222952b",
+          "id": "1951288f-3013-4f9f-8fb0-dc3bc5de2939",
           "name": "Account not found",
           "originalRequest": {
             "url": {
@@ -829,7 +829,7 @@
               "value": "application/json"
             }
           ],
-          "body": "{\n  \"code\": 5572.8932934385075,\n  \"message\": \"string\",\n  \"error\": \"string\"\n}",
+          "body": "{\n  \"code\": 8091.169703435546,\n  \"message\": \"string\",\n  \"error\": \"string\"\n}",
           "cookie": [],
           "_postman_previewlanguage": "json"
         }

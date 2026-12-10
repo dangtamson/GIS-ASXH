@@ -50,7 +50,6 @@ const FEATURE_GROUPS = [
     { label: "Quản lý", value: "admin" },
     { label: "Hệ thống", value: "system" },
     { label: "Danh mục", value: "categories" },
-    { label: "Báo cáo", value: "reports" },
     { label: "Hộ nghèo", value: "poverty" },
 ];
 
@@ -248,7 +247,6 @@ export default function FeaturesManagementPage() {
             admin: "orange",
             system: "red",
             categories: "purple",
-            reports: "cyan",
         };
         return colors[group] ?? "default";
     }, []);

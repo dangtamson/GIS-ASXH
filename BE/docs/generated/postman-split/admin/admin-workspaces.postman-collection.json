@@ -1,6 +1,6 @@
 {
   "info": {
-    "_postman_id": "032d5768-2c2a-42f0-af89-ee97e9587176",
+    "_postman_id": "52cb00a3-3813-4850-b547-bfaddb08e73f",
     "name": "Supabase Express API - Admin Workspaces",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
     "description": {
@@ -10,7 +10,7 @@
   },
   "item": [
     {
-      "id": "ee7feca5-be62-422c-b03b-4d877b4ba59e",
+      "id": "e59d72c7-8620-41b2-9293-164d268f304b",
       "name": "List all workspaces (SuperAdmin only)",
       "request": {
         "name": "List all workspaces (SuperAdmin only)",
@@ -61,7 +61,7 @@
       },
       "response": [
         {
-          "id": "9c93f6ad-3a57-455a-bda0-b9015eb14262",
+          "id": "1123f899-6cea-4b35-bf65-7cb82d04e50f",
           "name": "List of workspaces with pagination",
           "originalRequest": {
             "url": {
@@ -109,12 +109,12 @@
               "value": "application/json"
             }
           ],
-          "body": "{\n  \"code\": 6075.3976608161975,\n  \"message\": \"string\",\n  \"data\": {\n    \"workspaces\": [\n      {\n        \"accountId\": \"f013c505-0d42-db00-8c37-9fc455e7f091\",\n        \"createdAt\": \"2005-03-09\",\n        \"description\": \"string\",\n        \"memberCount\": 8872.527329177385,\n        \"name\": \"string\",\n        \"uuid\": \"7fc3cc9a-6cfb-f30f-41da-437d034feead\"\n      },\n      {\n        \"accountId\": \"4ece3c67-bc4f-8a1d-856b-57a8e4b07724\",\n        \"createdAt\": \"1969-02-15\",\n        \"description\": \"string\",\n        \"memberCount\": 794.1683215168238,\n        \"name\": \"string\",\n        \"uuid\": \"50014105-8fc1-a70b-2f2a-847051c4deae\"\n      }\n    ],\n    \"pagination\": {\n      \"page\": 9015,\n      \"limit\": 1558,\n      \"total\": 7069,\n      \"pages\": 1354\n    }\n  }\n}",
+          "body": "{\n  \"code\": 7833.826152956282,\n  \"message\": \"string\",\n  \"data\": {\n    \"workspaces\": [\n      {\n        \"accountId\": \"8fae7975-dc93-3b9c-7db9-7101484e0c51\",\n        \"createdAt\": \"1999-04-17\",\n        \"description\": \"string\",\n        \"memberCount\": 8513.372784611533,\n        \"name\": \"string\",\n        \"uuid\": \"21a3e6a9-43c0-140a-3504-867e4f93d820\"\n      },\n      {\n        \"accountId\": \"46c868f7-206b-e2fb-21e8-75f294a8e93d\",\n        \"createdAt\": \"2026-03-19\",\n        \"description\": \"string\",\n        \"memberCount\": 5222.786106270311,\n        \"name\": \"string\",\n        \"uuid\": \"6da5ccf7-2036-4f10-71b1-4df3b8a4659e\"\n      }\n    ],\n    \"pagination\": {\n      \"page\": 2855,\n      \"limit\": 6321,\n      \"total\": 5070,\n      \"pages\": 4896\n    }\n  }\n}",
           "cookie": [],
           "_postman_previewlanguage": "json"
         },
         {
-          "id": "1c82e4a7-32e5-44e7-84de-2cafb1267ace",
+          "id": "ef328b93-b5f7-4cb9-ab69-f32743272956",
           "name": "Forbidden - SuperAdmin access required",
           "originalRequest": {
             "url": {
@@ -162,7 +162,7 @@
               "value": "application/json"
             }
           ],
-          "body": "{\n  \"code\": 5572.8932934385075,\n  \"message\": \"string\",\n  \"error\": \"string\"\n}",
+          "body": "{\n  \"code\": 8091.169703435546,\n  \"message\": \"string\",\n  \"error\": \"string\"\n}",
           "cookie": [],
           "_postman_previewlanguage": "json"
         }

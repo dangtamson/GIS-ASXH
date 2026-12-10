@@ -1,6 +1,6 @@
 {
   "info": {
-    "_postman_id": "032d5768-2c2a-42f0-af89-ee97e9587176",
+    "_postman_id": "52cb00a3-3813-4850-b547-bfaddb08e73f",
     "name": "Supabase Express API - Admin Categories",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
     "description": {
@@ -10,7 +10,7 @@
   },
   "item": [
     {
-      "id": "068d9a58-212e-41fb-9209-ce0f78d6efe5",
+      "id": "95f096e3-9d44-4254-89ae-1dc505257aa1",
       "name": "List categories",
       "request": {
         "name": "List categories",
@@ -90,7 +90,7 @@
       },
       "response": [
         {
-          "id": "9097b041-7685-4fdf-8707-7d97fad6e657",
+          "id": "1490aa7b-273d-49c4-a83c-6c2fa06fc5b8",
           "name": "Category list fetched successfully",
           "originalRequest": {
             "url": {
@@ -169,7 +169,7 @@
           "_postman_previewlanguage": "json"
         },
         {
-          "id": "1c97bbca-3634-4017-81a5-85031195bc0c",
+          "id": "7c29e2ad-9c19-414c-91a1-15c289649e2d",
           "name": "Forbidden - SuperAdmin access required",
           "originalRequest": {
             "url": {
@@ -243,7 +243,7 @@
               "value": "application/json"
             }
           ],
-          "body": "{\n  \"code\": 5572.8932934385075,\n  \"message\": \"string\",\n  \"error\": \"string\"\n}",
+          "body": "{\n  \"code\": 8091.169703435546,\n  \"message\": \"string\",\n  \"error\": \"string\"\n}",
           "cookie": [],
           "_postman_previewlanguage": "json"
         }
@@ -254,7 +254,7 @@
       }
     },
     {
-      "id": "26221028-6789-4e34-9452-700fcbd33888",
+      "id": "c8673ad7-e8cb-4b78-a926-2fe006db8161",
       "name": "Create category",
       "request": {
         "name": "Create category",
@@ -311,7 +311,7 @@
       },
       "response": [
         {
-          "id": "09d2c382-15e0-4c35-aab5-67b2e6fea471",
+          "id": "9e0469a3-f264-4edc-aaef-def03544f899",
           "name": "Category created successfully",
           "originalRequest": {
             "url": {
@@ -364,12 +364,12 @@
               "value": "application/json"
             }
           ],
-          "body": "{\n  \"code\": 4322.620270332973,\n  \"message\": \"string\",\n  \"data\": {\n    \"item\": {\n      \"uuid\": \"834061db-6b53-ba57-6545-9a3ec2218af8\",\n      \"workspaceId\": \"1a512f90-2a9f-21aa-1c21-96361b8b2c3f\",\n      \"code\": \"string\",\n      \"name\": \"string\",\n      \"description\": \"string\",\n      \"createdAt\": \"2009-02-26T16:38:12.959Z\"\n    }\n  }\n}",
+          "body": "{\n  \"code\": 4769.455881679341,\n  \"message\": \"string\",\n  \"data\": {\n    \"item\": {\n      \"uuid\": \"bf392052-afbf-b564-47ba-6dc850145d44\",\n      \"workspaceId\": \"c7a38ad5-1544-ce4a-3c0b-3488036ce785\",\n      \"code\": \"string\",\n      \"name\": \"string\",\n      \"description\": \"string\",\n      \"createdAt\": \"2007-05-02T18:22:36.205Z\"\n    }\n  }\n}",
           "cookie": [],
           "_postman_previewlanguage": "json"
         },
         {
-          "id": "382cba1f-8514-49e6-b4bb-d53ad1abc990",
+          "id": "df179b90-c0ec-42cb-aba2-ea89df63c571",
           "name": "Forbidden - SuperAdmin access required",
           "originalRequest": {
             "url": {
@@ -422,7 +422,7 @@
               "value": "application/json"
             }
           ],
-          "body": "{\n  \"code\": 5572.8932934385075,\n  \"message\": \"string\",\n  \"error\": \"string\"\n}",
+          "body": "{\n  \"code\": 8091.169703435546,\n  \"message\": \"string\",\n  \"error\": \"string\"\n}",
           "cookie": [],
           "_postman_previewlanguage": "json"
         }
@@ -433,7 +433,7 @@
       }
     },
     {
-      "id": "98d48284-0738-4d17-8b67-09fbdf683740",
+      "id": "1880bd16-b1d3-4582-809b-c88888b41dc3",
       "name": "Get category by id",
       "request": {
         "name": "Get category by id",
@@ -486,7 +486,7 @@
       },
       "response": [
         {
-          "id": "e519778d-baad-4c9b-9a1c-10b9736f33e2",
+          "id": "02ee4020-299a-4f68-9f9d-cb0dc0eeaaa7",
           "name": "Category fetched successfully",
           "originalRequest": {
             "url": {
@@ -540,12 +540,12 @@
               "value": "application/json"
             }
           ],
-          "body": "{\n  \"code\": 4322.620270332973,\n  \"message\": \"string\",\n  \"data\": {\n    \"item\": {\n      \"uuid\": \"834061db-6b53-ba57-6545-9a3ec2218af8\",\n      \"workspaceId\": \"1a512f90-2a9f-21aa-1c21-96361b8b2c3f\",\n      \"code\": \"string\",\n      \"name\": \"string\",\n      \"description\": \"string\",\n      \"createdAt\": \"2009-02-26T16:38:12.959Z\"\n    }\n  }\n}",
+          "body": "{\n  \"code\": 4769.455881679341,\n  \"message\": \"string\",\n  \"data\": {\n    \"item\": {\n      \"uuid\": \"bf392052-afbf-b564-47ba-6dc850145d44\",\n      \"workspaceId\": \"c7a38ad5-1544-ce4a-3c0b-3488036ce785\",\n      \"code\": \"string\",\n      \"name\": \"string\",\n      \"description\": \"string\",\n      \"createdAt\": \"2007-05-02T18:22:36.205Z\"\n    }\n  }\n}",
           "cookie": [],
           "_postman_previewlanguage": "json"
         },
         {
-          "id": "50a52c93-b507-451f-b16d-e25c4bacc8a9",
+          "id": "5b631117-8b1a-430c-806e-8a5da301834e",
           "name": "Forbidden - SuperAdmin access required",
           "originalRequest": {
             "url": {
@@ -599,12 +599,12 @@
               "value": "application/json"
             }
           ],
-          "body": "{\n  \"code\": 5572.8932934385075,\n  \"message\": \"string\",\n  \"error\": \"string\"\n}",
+          "body": "{\n  \"code\": 8091.169703435546,\n  \"message\": \"string\",\n  \"error\": \"string\"\n}",
           "cookie": [],
           "_postman_previewlanguage": "json"
         },
         {
-          "id": "20d57378-5d3d-4ffd-b16e-f636a88911f4",
+          "id": "d3ce3ee2-ae5f-4eb1-9fd0-a3e1f47200d5",
           "name": "Record not found",
           "originalRequest": {
             "url": {
@@ -658,7 +658,7 @@
               "value": "application/json"
             }
           ],
-          "body": "{\n  \"code\": 5572.8932934385075,\n  \"message\": \"string\",\n  \"error\": \"string\"\n}",
+          "body": "{\n  \"code\": 8091.169703435546,\n  \"message\": \"string\",\n  \"error\": \"string\"\n}",
           "cookie": [],
           "_postman_previewlanguage": "json"
         }
@@ -669,7 +669,7 @@
       }
     },
     {
-      "id": "50e3d19c-e6ff-4aaf-a8e2-7ef11baf1bcd",
+      "id": "b1fea0e9-ca65-49a8-b1ff-21767db72ae9",
       "name": "Update category",
       "request": {
         "name": "Update category",
@@ -735,7 +735,7 @@
       },
       "response": [
         {
-          "id": "6ccac536-b285-446a-8117-1d175cd525f5",
+          "id": "093c720d-7c95-45e5-8add-e49b530603ab",
           "name": "Category updated successfully",
           "originalRequest": {
             "url": {
@@ -797,12 +797,12 @@
               "value": "application/json"
             }
           ],
-          "body": "{\n  \"code\": 4322.620270332973,\n  \"message\": \"string\",\n  \"data\": {\n    \"item\": {\n      \"uuid\": \"834061db-6b53-ba57-6545-9a3ec2218af8\",\n      \"workspaceId\": \"1a512f90-2a9f-21aa-1c21-96361b8b2c3f\",\n      \"code\": \"string\",\n      \"name\": \"string\",\n      \"description\": \"string\",\n      \"createdAt\": \"2009-02-26T16:38:12.959Z\"\n    }\n  }\n}",
+          "body": "{\n  \"code\": 4769.455881679341,\n  \"message\": \"string\",\n  \"data\": {\n    \"item\": {\n      \"uuid\": \"bf392052-afbf-b564-47ba-6dc850145d44\",\n      \"workspaceId\": \"c7a38ad5-1544-ce4a-3c0b-3488036ce785\",\n      \"code\": \"string\",\n      \"name\": \"string\",\n      \"description\": \"string\",\n      \"createdAt\": \"2007-05-02T18:22:36.205Z\"\n    }\n  }\n}",
           "cookie": [],
           "_postman_previewlanguage": "json"
         },
         {
-          "id": "0abaaa7a-8da5-4b72-baef-cda10a6fa592",
+          "id": "222c70e9-ec83-414a-9ab8-afda9e7068ff",
           "name": "Forbidden - SuperAdmin access required",
           "originalRequest": {
             "url": {
@@ -864,12 +864,12 @@
               "value": "application/json"
             }
           ],
-          "body": "{\n  \"code\": 5572.8932934385075,\n  \"message\": \"string\",\n  \"error\": \"string\"\n}",
+          "body": "{\n  \"code\": 8091.169703435546,\n  \"message\": \"string\",\n  \"error\": \"string\"\n}",
           "cookie": [],
           "_postman_previewlanguage": "json"
         },
         {
-          "id": "691ec166-d9e3-4757-bca2-248f124c5c82",
+          "id": "70532827-e0e6-434b-a364-56c288b33860",
           "name": "Record not found",
           "originalRequest": {
             "url": {
@@ -931,7 +931,7 @@
               "value": "application/json"
             }
           ],
-          "body": "{\n  \"code\": 5572.8932934385075,\n  \"message\": \"string\",\n  \"error\": \"string\"\n}",
+          "body": "{\n  \"code\": 8091.169703435546,\n  \"message\": \"string\",\n  \"error\": \"string\"\n}",
           "cookie": [],
           "_postman_previewlanguage": "json"
         }
@@ -942,7 +942,7 @@
       }
     },
     {
-      "id": "b65a63fb-ecd2-417d-b38e-6853b7685bf6",
+      "id": "8f899ef5-82d3-4cf0-91f3-7be99aa0671d",
       "name": "Delete category",
       "request": {
         "name": "Delete category",
@@ -995,7 +995,7 @@
       },
       "response": [
         {
-          "id": "451cf178-32a8-4b59-b93b-b31ed5f2d512",
+          "id": "247b78cd-28b1-4847-9bc6-f0c5ec2e2c77",
           "name": "Category deleted successfully",
           "originalRequest": {
             "url": {
@@ -1049,7 +1049,7 @@
               "value": "application/json"
             }
           ],
-          "body": "{\n  \"code\": 4322.620270332973,\n  \"message\": \"string\",\n  \"data\": {\n    \"item\": {\n      \"uuid\": \"834061db-6b53-ba57-6545-9a3ec2218af8\",\n      \"workspaceId\": \"1a512f90-2a9f-21aa-1c21-96361b8b2c3f\",\n      \"code\": \"string\",\n      \"name\": \"string\",\n      \"description\": \"string\",\n      \"createdAt\": \"2009-02-26T16:38:12.959Z\"\n    }\n  }\n}",
+          "body": "{\n  \"code\": 4769.455881679341,\n  \"message\": \"string\",\n  \"data\": {\n    \"item\": {\n      \"uuid\": \"bf392052-afbf-b564-47ba-6dc850145d44\",\n      \"workspaceId\": \"c7a38ad5-1544-ce4a-3c0b-3488036ce785\",\n      \"code\": \"string\",\n      \"name\": \"string\",\n      \"description\": \"string\",\n      \"createdAt\": \"2007-05-02T18:22:36.205Z\"\n    }\n  }\n}",
           "cookie": [],
           "_postman_previewlanguage": "json"
         }

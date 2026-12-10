@@ -1,6 +1,6 @@
 {
   "info": {
-    "_postman_id": "032d5768-2c2a-42f0-af89-ee97e9587176",
+    "_postman_id": "52cb00a3-3813-4850-b547-bfaddb08e73f",
     "name": "Supabase Express API - Admin Memberships",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
     "description": {
@@ -10,7 +10,7 @@
   },
   "item": [
     {
-      "id": "a335dee8-2505-4f21-841a-6a55492ca5f0",
+      "id": "0e3ac53a-26c7-492c-972c-02c0c40b5b6a",
       "name": "List all memberships",
       "request": {
         "name": "List all memberships",
@@ -73,7 +73,7 @@
       },
       "response": [
         {
-          "id": "16144eac-dc10-405c-81f2-9e701bd2401a",
+          "id": "59edbd3d-322f-41b3-91f3-e3326902de2a",
           "name": "List of memberships with pagination",
           "originalRequest": {
             "url": {
@@ -129,12 +129,12 @@
               "value": "application/json"
             }
           ],
-          "body": "{\n  \"code\": 8094.060121731208,\n  \"message\": \"string\",\n  \"data\": {\n    \"memberships\": [\n      {\n        \"membership\": {\n          \"uuid\": \"b45f75d5-646c-3170-090d-6e02c5e5c7d3\",\n          \"workspaceId\": \"e6f9f1f4-5299-2fd5-2a6d-0a9641a75eda\",\n          \"accountId\": \"896148e3-f411-2688-1741-4116b4ff896a\",\n          \"organizationId\": \"cf23629a-0240-3778-65f8-249249bd2284\",\n          \"positionId\": \"ca3544da-37b0-7dfa-41ec-cbceacd94f0c\",\n          \"roleId\": 88725302,\n          \"status\": true,\n          \"joinedAt\": \"2014-04-22\"\n        },\n        \"workspace\": {\n          \"uuid\": \"01d80d3f-95e2-3954-263f-635c904e2367\",\n          \"name\": \"string\"\n        },\n        \"account\": {\n          \"uuid\": \"dfdc045f-e1b6-32eb-601e-31f329a88c35\",\n          \"email\": \"MzWU@GacpWuRshoaqinlxjfTmll.cmu\",\n          \"fullName\": \"string\"\n        }\n      },\n      {\n        \"membership\": {\n          \"uuid\": \"83967fc9-9a2b-7dc1-ea95-b972e82965a0\",\n          \"workspaceId\": \"4f4785f6-46ad-ebc3-261b-19dda398612e\",\n          \"accountId\": \"7ed8b7a3-226f-c23f-9042-e6aaaf0b1a89\",\n          \"organizationId\": \"2b205953-27fb-239d-23bd-267a078f3660\",\n          \"positionId\": \"fe85aff0-c50b-e1ab-46a8-d5860e0a91a6\",\n          \"roleId\": 673157594,\n          \"status\": false,\n          \"joinedAt\": \"1967-10-26\"\n        },\n        \"workspace\": {\n          \"uuid\": \"b8f733b0-77cd-36aa-fded-356b3f660537\",\n          \"name\": \"string\"\n        },\n        \"account\": {\n          \"uuid\": \"182928c0-6749-6667-8fc5-1e3cf2f2d2d4\",\n          \"email\": \"1XBxYN@uRiCOKKEkaxpcI.au\",\n          \"fullName\": \"string\"\n        }\n      }\n    ],\n    \"pagination\": {\n      \"page\": 4659,\n      \"limit\": 6069,\n      \"total\": 6408,\n      \"pages\": 1003\n    }\n  }\n}",
+          "body": "{\n  \"code\": 1452.2896349971659,\n  \"message\": \"string\",\n  \"data\": {\n    \"memberships\": [\n      {\n        \"membership\": {\n          \"uuid\": \"3a2a56e8-abf2-21cc-e01e-22fd1079db1b\",\n          \"workspaceId\": \"a3c2ecf4-4941-f066-56d4-4c85df356581\",\n          \"accountId\": \"ab7f9e8d-13d1-bf0b-0aea-882aeb5d8980\",\n          \"organizationId\": \"23b96e33-5012-d9c7-cc2d-ea4f2676c611\",\n          \"positionId\": \"4755451c-f1cb-2f1f-96e9-a67f75b7cfc2\",\n          \"roleId\": -260733264,\n          \"isAdmin\": false,\n          \"status\": false,\n          \"joinedAt\": \"2010-06-07\"\n        },\n        \"workspace\": {\n          \"uuid\": \"939691c4-9f64-c3b5-567e-e57bd91dbfe2\",\n          \"name\": \"string\"\n        },\n        \"account\": {\n          \"uuid\": \"0c0a25cc-2d93-6337-8312-46c58f6cdd05\",\n          \"email\": \"Spxccm3gI@GYukmKKjgOWdmL.csxz\",\n          \"fullName\": \"string\"\n        }\n      },\n      {\n        \"membership\": {\n          \"uuid\": \"38e2d2ca-b3af-57f9-debb-f1a16afc3c67\",\n          \"workspaceId\": \"a6866954-cdc4-145a-7734-ca095b0c2fe6\",\n          \"accountId\": \"da2fb2cd-2258-5b1e-b1b4-31c81729fa4b\",\n          \"organizationId\": \"0c8e01ee-f987-425e-783a-1ebcf0691f05\",\n          \"positionId\": \"bcface5f-c9ce-4fd6-e067-98712fce551c\",\n          \"roleId\": -2004357883,\n          \"isAdmin\": true,\n          \"status\": false,\n          \"joinedAt\": \"2015-08-03\"\n        },\n        \"workspace\": {\n          \"uuid\": \"bacc5841-f9ee-8ee8-41f1-8798c13ce7cb\",\n          \"name\": \"string\"\n        },\n        \"account\": {\n          \"uuid\": \"1e92b655-0fd0-1008-6f9e-674186bfb624\",\n          \"email\": \"z1C2eCCV-7xcQa@VIZGkgcRlwjLZLLDwhzxtjoVXRtYhKkfI.begt\",\n          \"fullName\": \"string\"\n        }\n      }\n    ],\n    \"pagination\": {\n      \"page\": 7837,\n      \"limit\": 8334,\n      \"total\": 1098,\n      \"pages\": 734\n    }\n  }\n}",
           "cookie": [],
           "_postman_previewlanguage": "json"
         },
         {
-          "id": "e608e652-7c7c-4786-8071-9da0d5d82a3a",
+          "id": "31b173de-be2b-4b9a-bec5-681686aabc48",
           "name": "Forbidden - SuperAdmin access required",
           "originalRequest": {
             "url": {
@@ -190,7 +190,7 @@
               "value": "application/json"
             }
           ],
-          "body": "{\n  \"code\": 5572.8932934385075,\n  \"message\": \"string\",\n  \"error\": \"string\"\n}",
+          "body": "{\n  \"code\": 8091.169703435546,\n  \"message\": \"string\",\n  \"error\": \"string\"\n}",
           "cookie": [],
           "_postman_previewlanguage": "json"
         }

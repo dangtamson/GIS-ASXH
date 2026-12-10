@@ -1,6 +1,6 @@
 {
   "info": {
-    "_postman_id": "032d5768-2c2a-42f0-af89-ee97e9587176",
+    "_postman_id": "52cb00a3-3813-4850-b547-bfaddb08e73f",
     "name": "Supabase Express API - Admin Role Permissions",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
     "description": {
@@ -10,7 +10,7 @@
   },
   "item": [
     {
-      "id": "e83dd622-89e5-4d61-ad61-00816f99a424",
+      "id": "1b666ff2-cd85-41f8-8ce4-17f47aaf22fa",
       "name": "List role permissions",
       "request": {
         "name": "List role permissions",
@@ -79,7 +79,7 @@
       },
       "response": [
         {
-          "id": "41a14543-6fea-4df6-b08d-70d6d6a21301",
+          "id": "8bc0ecb1-956b-4920-9c7d-14d1b3e76717",
           "name": "Role permission list fetched successfully",
           "originalRequest": {
             "url": {
@@ -143,7 +143,7 @@
               "value": "application/json"
             }
           ],
-          "body": "{\n  \"code\": 9062.176172676609,\n  \"message\": \"string\",\n  \"data\": {\n    \"items\": [\n      {\n        \"roleId\": 9099,\n        \"permissionId\": 838\n      },\n      {\n        \"roleId\": 2685,\n        \"permissionId\": 401\n      }\n    ],\n    \"pagination\": {\n      \"page\": 4458,\n      \"limit\": 4683,\n      \"total\": 3123,\n      \"pages\": 5019\n    },\n    \"filters\": {\n      \"roleId\": 5666,\n      \"permissionId\": 7827,\n      \"sortBy\": \"roleId\",\n      \"sortOrder\": \"asc\"\n    }\n  }\n}",
+          "body": "{\n  \"code\": 7140.270753220041,\n  \"message\": \"string\",\n  \"data\": {\n    \"items\": [\n      {\n        \"roleId\": 8222,\n        \"permissionId\": 9679\n      },\n      {\n        \"roleId\": 1769,\n        \"permissionId\": 7630\n      }\n    ],\n    \"pagination\": {\n      \"page\": 5873,\n      \"limit\": 2298,\n      \"total\": 6744,\n      \"pages\": 7939\n    },\n    \"filters\": {\n      \"roleId\": 4051,\n      \"permissionId\": 8529,\n      \"sortBy\": \"roleId\",\n      \"sortOrder\": \"desc\"\n    }\n  }\n}",
           "cookie": [],
           "_postman_previewlanguage": "json"
         }
@@ -154,7 +154,7 @@
       }
     },
     {
-      "id": "f9aa1ba8-3eb8-451c-b162-22d99741c9e8",
+      "id": "927a5f83-c52e-48bc-8128-597f069403c5",
       "name": "Create role permission",
       "request": {
         "name": "Create role permission",
@@ -205,7 +205,7 @@
       },
       "response": [
         {
-          "id": "18e170c7-b559-4d57-b0f7-302b34d0be4d",
+          "id": "1f8bc0c7-500d-403c-ae79-33dce3dc4d89",
           "name": "Role permission created successfully",
           "originalRequest": {
             "url": {
@@ -252,7 +252,7 @@
               "value": "application/json"
             }
           ],
-          "body": "{\n  \"code\": 4993.223593213343,\n  \"message\": \"string\",\n  \"data\": {\n    \"item\": {\n      \"roleId\": 3872,\n      \"permissionId\": 7033\n    }\n  }\n}",
+          "body": "{\n  \"code\": 9025.268234002275,\n  \"message\": \"string\",\n  \"data\": {\n    \"item\": {\n      \"roleId\": 5180,\n      \"permissionId\": 9662\n    }\n  }\n}",
           "cookie": [],
           "_postman_previewlanguage": "json"
         }
@@ -263,7 +263,7 @@
       }
     },
     {
-      "id": "7c9b0440-6c2b-41c6-afbe-9c4782b9f431",
+      "id": "4b691b32-a6ae-4db4-8aa8-30daafaec51e",
       "name": "Get role permission by composite key",
       "request": {
         "name": "Get role permission by composite key",
@@ -318,7 +318,7 @@
       },
       "response": [
         {
-          "id": "38c1f4bb-5f01-4643-b2b4-8505017e8168",
+          "id": "fef4874b-0d6a-4d82-bb34-b2d9867e3f41",
           "name": "Role permission fetched successfully",
           "originalRequest": {
             "url": {
@@ -374,7 +374,7 @@
               "value": "application/json"
             }
           ],
-          "body": "{\n  \"code\": 4993.223593213343,\n  \"message\": \"string\",\n  \"data\": {\n    \"item\": {\n      \"roleId\": 3872,\n      \"permissionId\": 7033\n    }\n  }\n}",
+          "body": "{\n  \"code\": 9025.268234002275,\n  \"message\": \"string\",\n  \"data\": {\n    \"item\": {\n      \"roleId\": 5180,\n      \"permissionId\": 9662\n    }\n  }\n}",
           "cookie": [],
           "_postman_previewlanguage": "json"
         }
@@ -385,7 +385,7 @@
       }
     },
     {
-      "id": "1ac9d6dc-da74-44bb-9db2-276a18ab342c",
+      "id": "a1678f95-41dc-4d1a-8588-d50fbdff5bab",
       "name": "Update role permission",
       "request": {
         "name": "Update role permission",
@@ -453,7 +453,7 @@
       },
       "response": [
         {
-          "id": "5af5476b-aa54-4a8e-b2c5-b392a3a16ee8",
+          "id": "4c1d373d-6056-432a-91b6-55d9042046c4",
           "name": "Role permission updated successfully",
           "originalRequest": {
             "url": {
@@ -517,7 +517,7 @@
               "value": "application/json"
             }
           ],
-          "body": "{\n  \"code\": 4993.223593213343,\n  \"message\": \"string\",\n  \"data\": {\n    \"item\": {\n      \"roleId\": 3872,\n      \"permissionId\": 7033\n    }\n  }\n}",
+          "body": "{\n  \"code\": 9025.268234002275,\n  \"message\": \"string\",\n  \"data\": {\n    \"item\": {\n      \"roleId\": 5180,\n      \"permissionId\": 9662\n    }\n  }\n}",
           "cookie": [],
           "_postman_previewlanguage": "json"
         }
@@ -528,7 +528,7 @@
       }
     },
     {
-      "id": "4142d633-b6e4-4907-961c-202362172438",
+      "id": "7f2445b7-a621-44f2-84d7-dd7235db0742",
       "name": "Delete role permission",
       "request": {
         "name": "Delete role permission",
@@ -583,7 +583,7 @@
       },
       "response": [
         {
-          "id": "e05b6e36-4d05-4727-a0d7-91d5b9e904cd",
+          "id": "a6375b33-3407-4357-a7da-529d37dd23c9",
           "name": "Role permission deleted successfully",
           "originalRequest": {
             "url": {
@@ -639,7 +639,7 @@
               "value": "application/json"
             }
           ],
-          "body": "{\n  \"code\": 4993.223593213343,\n  \"message\": \"string\",\n  \"data\": {\n    \"item\": {\n      \"roleId\": 3872,\n      \"permissionId\": 7033\n    }\n  }\n}",
+          "body": "{\n  \"code\": 9025.268234002275,\n  \"message\": \"string\",\n  \"data\": {\n    \"item\": {\n      \"roleId\": 5180,\n      \"permissionId\": 9662\n    }\n  }\n}",
           "cookie": [],
           "_postman_previewlanguage": "json"
         }

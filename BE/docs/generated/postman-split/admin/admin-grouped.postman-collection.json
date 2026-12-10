@@ -1,6 +1,6 @@
 {
   "info": {
-    "_postman_id": "032d5768-2c2a-42f0-af89-ee97e9587176",
+    "_postman_id": "52cb00a3-3813-4850-b547-bfaddb08e73f",
     "name": "Supabase Express API - Admin (Grouped)",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
     "description": {
@@ -13,7 +13,7 @@
       "name": "Accounts",
       "item": [
         {
-          "id": "d9bde79f-004e-4210-b7eb-7459e46e9121",
+          "id": "41af9696-1519-4b5a-a6a5-b4aee97056e1",
           "name": "List all accounts (SuperAdmin only)",
           "request": {
             "name": "List all accounts (SuperAdmin only)",
@@ -64,7 +64,7 @@
           },
           "response": [
             {
-              "id": "96ad0676-c510-4024-ad15-5c5b0728851b",
+              "id": "7a4667ce-2af9-43e1-86f9-d7c0643d5ea3",
               "name": "List of accounts with pagination",
               "originalRequest": {
                 "url": {
@@ -112,12 +112,12 @@
                   "value": "application/json"
                 }
               ],
-              "body": "{\n  \"code\": 8135.247605742322,\n  \"message\": \"string\",\n  \"data\": {\n    \"accounts\": [\n      {\n        \"uuid\": \"d0e31fcb-5fb4-6cfd-7323-9a2fc86cc479\",\n        \"fullName\": \"string\",\n        \"phone\": \"string\",\n        \"createdAt\": \"2002-08-06\",\n        \"email\": \"string\",\n        \"isSuperAdmin\": true,\n        \"status\": \"active\"\n      },\n      {\n        \"uuid\": \"640fc682-51ab-ed1d-771d-57ebddbdf737\",\n        \"fullName\": \"string\",\n        \"phone\": \"string\",\n        \"createdAt\": \"2022-02-27\",\n        \"email\": \"string\",\n        \"isSuperAdmin\": false,\n        \"status\": \"suspended\"\n      }\n    ],\n    \"pagination\": {\n      \"page\": 6634,\n      \"limit\": 1399,\n      \"total\": 723,\n      \"pages\": 9626\n    }\n  }\n}",
+              "body": "{\n  \"code\": 6514.745679775182,\n  \"message\": \"string\",\n  \"data\": {\n    \"accounts\": [\n      {\n        \"uuid\": \"49bb6ca3-d227-bf86-5c5b-5780bce869aa\",\n        \"fullName\": \"string\",\n        \"phone\": \"string\",\n        \"createdAt\": \"1983-06-30\",\n        \"email\": \"string\",\n        \"isSuperAdmin\": false,\n        \"isAdmin\": false,\n        \"status\": \"active\",\n        \"passwordChangeRequired\": true,\n        \"lastPasswordChangedAt\": \"1978-12-21\",\n        \"isLocked\": true,\n        \"lockedUntil\": \"1961-08-26\",\n        \"failedLoginAttempts\": -1494233141,\n        \"lastFailedLoginAt\": \"2014-09-08\"\n      },\n      {\n        \"uuid\": \"fe0d1852-9abe-6aee-6c66-f445ed294b7a\",\n        \"fullName\": \"string\",\n        \"phone\": \"string\",\n        \"createdAt\": \"2011-07-18\",\n        \"email\": \"string\",\n        \"isSuperAdmin\": true,\n        \"isAdmin\": false,\n        \"status\": \"inactive\",\n        \"passwordChangeRequired\": false,\n        \"lastPasswordChangedAt\": \"2009-05-17\",\n        \"isLocked\": false,\n        \"lockedUntil\": \"1956-10-24\",\n        \"failedLoginAttempts\": 850980344,\n        \"lastFailedLoginAt\": \"2023-07-17\"\n      }\n    ],\n    \"pagination\": {\n      \"page\": 9672,\n      \"limit\": 5340,\n      \"total\": 7688,\n      \"pages\": 9489\n    }\n  }\n}",
               "cookie": [],
               "_postman_previewlanguage": "json"
             },
             {
-              "id": "a1f5516c-87fd-421b-a6cf-23f26e548180",
+              "id": "8c70d25d-a722-47b1-994e-4e1d646c6f75",
               "name": "Forbidden - SuperAdmin access required",
               "originalRequest": {
                 "url": {
@@ -165,7 +165,7 @@
                   "value": "application/json"
                 }
               ],
-              "body": "{\n  \"code\": 5572.8932934385075,\n  \"message\": \"string\",\n  \"error\": \"string\"\n}",
+              "body": "{\n  \"code\": 8091.169703435546,\n  \"message\": \"string\",\n  \"error\": \"string\"\n}",
               "cookie": [],
               "_postman_previewlanguage": "json"
             }
@@ -176,7 +176,7 @@
           }
         },
         {
-          "id": "73bf1f43-0f96-4f7c-951e-ffa0c4488379",
+          "id": "a0240ca7-472e-4c82-851b-01e8e9f5af85",
           "name": "Create account for user (SuperAdmin only)",
           "request": {
             "name": "Create account for user (SuperAdmin only)",
@@ -217,7 +217,7 @@
             },
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"fullName\": \"<string>\",\n  \"email\": \"<string>\",\n  \"password\": \"<string>\",\n  \"phone\": \"<string>\",\n  \"status\": \"<string>\"\n}",
+              "raw": "{\n  \"fullName\": \"<string>\",\n  \"email\": \"<string>\",\n  \"password\": \"<string>\",\n  \"phone\": \"<string>\",\n  \"isAdmin\": \"<boolean>\",\n  \"status\": \"<string>\",\n  \"passwordChangeRequired\": \"<boolean>\",\n  \"lastPasswordChangedAt\": \"<date>\",\n  \"isLocked\": \"<boolean>\",\n  \"lockedUntil\": \"<date>\",\n  \"failedLoginAttempts\": \"<integer>\",\n  \"lastFailedLoginAt\": \"<date>\"\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -227,7 +227,7 @@
           },
           "response": [
             {
-              "id": "191f076f-088f-483e-a012-52cc19854495",
+              "id": "13df8cc0-fe8f-44e9-bfa2-8a68bd31d9d5",
               "name": "Account created successfully",
               "originalRequest": {
                 "url": {
@@ -258,7 +258,7 @@
                 "method": "POST",
                 "body": {
                   "mode": "raw",
-                  "raw": "{\n  \"fullName\": \"<string>\",\n  \"email\": \"<string>\",\n  \"password\": \"<string>\",\n  \"phone\": \"<string>\",\n  \"status\": \"<string>\"\n}",
+                  "raw": "{\n  \"fullName\": \"<string>\",\n  \"email\": \"<string>\",\n  \"password\": \"<string>\",\n  \"phone\": \"<string>\",\n  \"isAdmin\": \"<boolean>\",\n  \"status\": \"<string>\",\n  \"passwordChangeRequired\": \"<boolean>\",\n  \"lastPasswordChangedAt\": \"<date>\",\n  \"isLocked\": \"<boolean>\",\n  \"lockedUntil\": \"<date>\",\n  \"failedLoginAttempts\": \"<integer>\",\n  \"lastFailedLoginAt\": \"<date>\"\n}",
                   "options": {
                     "raw": {
                       "language": "json"
@@ -274,12 +274,12 @@
                   "value": "application/json"
                 }
               ],
-              "body": "{\n  \"code\": 6220.940562205306,\n  \"message\": \"string\",\n  \"data\": {\n    \"account\": {\n      \"uuid\": \"80f1e688-34cb-cdae-b824-ecf4e4334ba0\",\n      \"fullName\": \"string\",\n      \"phone\": \"string\",\n      \"createdAt\": \"1950-06-11\",\n      \"email\": \"string\",\n      \"isSuperAdmin\": true,\n      \"status\": \"suspended\"\n    }\n  }\n}",
+              "body": "{\n  \"code\": 5081.228489107337,\n  \"message\": \"string\",\n  \"data\": {\n    \"account\": {\n      \"uuid\": \"46f3882c-55ce-dd50-f21b-c5df80b87cdb\",\n      \"fullName\": \"string\",\n      \"phone\": \"string\",\n      \"createdAt\": \"1987-08-06\",\n      \"email\": \"string\",\n      \"isSuperAdmin\": true,\n      \"isAdmin\": false,\n      \"status\": \"inactive\",\n      \"passwordChangeRequired\": false,\n      \"lastPasswordChangedAt\": \"2026-01-13\",\n      \"isLocked\": false,\n      \"lockedUntil\": \"2004-10-31\",\n      \"failedLoginAttempts\": 282048703,\n      \"lastFailedLoginAt\": \"1963-01-03\"\n    }\n  }\n}",
               "cookie": [],
               "_postman_previewlanguage": "json"
             },
             {
-              "id": "b662ce9d-b179-4971-b469-2a37023df42b",
+              "id": "27c74c3b-17a7-4820-af2c-28966e863372",
               "name": "Forbidden - SuperAdmin access required",
               "originalRequest": {
                 "url": {
@@ -310,7 +310,7 @@
                 "method": "POST",
                 "body": {
                   "mode": "raw",
-                  "raw": "{\n  \"fullName\": \"<string>\",\n  \"email\": \"<string>\",\n  \"password\": \"<string>\",\n  \"phone\": \"<string>\",\n  \"status\": \"<string>\"\n}",
+                  "raw": "{\n  \"fullName\": \"<string>\",\n  \"email\": \"<string>\",\n  \"password\": \"<string>\",\n  \"phone\": \"<string>\",\n  \"isAdmin\": \"<boolean>\",\n  \"status\": \"<string>\",\n  \"passwordChangeRequired\": \"<boolean>\",\n  \"lastPasswordChangedAt\": \"<date>\",\n  \"isLocked\": \"<boolean>\",\n  \"lockedUntil\": \"<date>\",\n  \"failedLoginAttempts\": \"<integer>\",\n  \"lastFailedLoginAt\": \"<date>\"\n}",
                   "options": {
                     "raw": {
                       "language": "json"
@@ -326,7 +326,7 @@
                   "value": "application/json"
                 }
               ],
-              "body": "{\n  \"code\": 5572.8932934385075,\n  \"message\": \"string\",\n  \"error\": \"string\"\n}",
+              "body": "{\n  \"code\": 8091.169703435546,\n  \"message\": \"string\",\n  \"error\": \"string\"\n}",
               "cookie": [],
               "_postman_previewlanguage": "json"
             }
@@ -337,7 +337,7 @@
           }
         },
         {
-          "id": "4d9abb37-7752-4706-9ee5-b62ce4eefb49",
+          "id": "89325ec6-f61a-47dd-81c8-a97cfca2d935",
           "name": "Update account SuperAdmin status",
           "request": {
             "name": "Update account SuperAdmin status",
@@ -398,7 +398,7 @@
           },
           "response": [
             {
-              "id": "8abf70c0-0fb2-4596-9fa5-477112e005c7",
+              "id": "3c49fa31-f9fb-4e69-8bab-2ee967a8786d",
               "name": "Account role updated successfully",
               "originalRequest": {
                 "url": {
@@ -455,12 +455,12 @@
                   "value": "application/json"
                 }
               ],
-              "body": "{\n  \"code\": 6220.940562205306,\n  \"message\": \"string\",\n  \"data\": {\n    \"account\": {\n      \"uuid\": \"80f1e688-34cb-cdae-b824-ecf4e4334ba0\",\n      \"fullName\": \"string\",\n      \"phone\": \"string\",\n      \"createdAt\": \"1950-06-11\",\n      \"email\": \"string\",\n      \"isSuperAdmin\": true,\n      \"status\": \"suspended\"\n    }\n  }\n}",
+              "body": "{\n  \"code\": 5081.228489107337,\n  \"message\": \"string\",\n  \"data\": {\n    \"account\": {\n      \"uuid\": \"46f3882c-55ce-dd50-f21b-c5df80b87cdb\",\n      \"fullName\": \"string\",\n      \"phone\": \"string\",\n      \"createdAt\": \"1987-08-06\",\n      \"email\": \"string\",\n      \"isSuperAdmin\": true,\n      \"isAdmin\": false,\n      \"status\": \"inactive\",\n      \"passwordChangeRequired\": false,\n      \"lastPasswordChangedAt\": \"2026-01-13\",\n      \"isLocked\": false,\n      \"lockedUntil\": \"2004-10-31\",\n      \"failedLoginAttempts\": 282048703,\n      \"lastFailedLoginAt\": \"1963-01-03\"\n    }\n  }\n}",
               "cookie": [],
               "_postman_previewlanguage": "json"
             },
             {
-              "id": "e9d077ac-7e78-4191-8724-6275464b2943",
+              "id": "463a005f-84f1-4556-8c1d-9aab9297189e",
               "name": "Forbidden - SuperAdmin access required",
               "originalRequest": {
                 "url": {
@@ -517,7 +517,7 @@
                   "value": "application/json"
                 }
               ],
-              "body": "{\n  \"code\": 5572.8932934385075,\n  \"message\": \"string\",\n  \"error\": \"string\"\n}",
+              "body": "{\n  \"code\": 8091.169703435546,\n  \"message\": \"string\",\n  \"error\": \"string\"\n}",
               "cookie": [],
               "_postman_previewlanguage": "json"
             }
@@ -528,7 +528,7 @@
           }
         },
         {
-          "id": "6d453601-fd13-4a3a-b158-027d66b0ad29",
+          "id": "ee48b2d0-70a8-4cd6-a2a2-557c72943d01",
           "name": "Update account status",
           "request": {
             "name": "Update account status",
@@ -589,7 +589,7 @@
           },
           "response": [
             {
-              "id": "27d2fe6e-9c3c-4250-9be7-9c0e01ae0d97",
+              "id": "b2ed0653-87b8-4313-bb22-7c2eb1775538",
               "name": "Account status updated successfully",
               "originalRequest": {
                 "url": {
@@ -646,12 +646,12 @@
                   "value": "application/json"
                 }
               ],
-              "body": "{\n  \"code\": 6220.940562205306,\n  \"message\": \"string\",\n  \"data\": {\n    \"account\": {\n      \"uuid\": \"80f1e688-34cb-cdae-b824-ecf4e4334ba0\",\n      \"fullName\": \"string\",\n      \"phone\": \"string\",\n      \"createdAt\": \"1950-06-11\",\n      \"email\": \"string\",\n      \"isSuperAdmin\": true,\n      \"status\": \"suspended\"\n    }\n  }\n}",
+              "body": "{\n  \"code\": 5081.228489107337,\n  \"message\": \"string\",\n  \"data\": {\n    \"account\": {\n      \"uuid\": \"46f3882c-55ce-dd50-f21b-c5df80b87cdb\",\n      \"fullName\": \"string\",\n      \"phone\": \"string\",\n      \"createdAt\": \"1987-08-06\",\n      \"email\": \"string\",\n      \"isSuperAdmin\": true,\n      \"isAdmin\": false,\n      \"status\": \"inactive\",\n      \"passwordChangeRequired\": false,\n      \"lastPasswordChangedAt\": \"2026-01-13\",\n      \"isLocked\": false,\n      \"lockedUntil\": \"2004-10-31\",\n      \"failedLoginAttempts\": 282048703,\n      \"lastFailedLoginAt\": \"1963-01-03\"\n    }\n  }\n}",
               "cookie": [],
               "_postman_previewlanguage": "json"
             },
             {
-              "id": "3d03b191-9ca6-46f7-a712-69886b6bbfe7",
+              "id": "fab68f3d-dd89-4efd-9252-6166784640e9",
               "name": "Invalid status value",
               "originalRequest": {
                 "url": {
@@ -708,12 +708,12 @@
                   "value": "application/json"
                 }
               ],
-              "body": "{\n  \"code\": 5572.8932934385075,\n  \"message\": \"string\",\n  \"error\": \"string\"\n}",
+              "body": "{\n  \"code\": 8091.169703435546,\n  \"message\": \"string\",\n  \"error\": \"string\"\n}",
               "cookie": [],
               "_postman_previewlanguage": "json"
             },
             {
-              "id": "197d05df-83aa-4282-8073-16830bd253af",
+              "id": "e7514d68-3100-484c-8b4c-7aa787862fc1",
               "name": "Forbidden - SuperAdmin access required",
               "originalRequest": {
                 "url": {
@@ -770,12 +770,12 @@
                   "value": "application/json"
                 }
               ],
-              "body": "{\n  \"code\": 5572.8932934385075,\n  \"message\": \"string\",\n  \"error\": \"string\"\n}",
+              "body": "{\n  \"code\": 8091.169703435546,\n  \"message\": \"string\",\n  \"error\": \"string\"\n}",
               "cookie": [],
               "_postman_previewlanguage": "json"
             },
             {
-              "id": "2f481048-65a5-491d-a5fd-e16e1222952b",
+              "id": "1951288f-3013-4f9f-8fb0-dc3bc5de2939",
               "name": "Account not found",
               "originalRequest": {
                 "url": {
@@ -832,7 +832,7 @@
                   "value": "application/json"
                 }
               ],
-              "body": "{\n  \"code\": 5572.8932934385075,\n  \"message\": \"string\",\n  \"error\": \"string\"\n}",
+              "body": "{\n  \"code\": 8091.169703435546,\n  \"message\": \"string\",\n  \"error\": \"string\"\n}",
               "cookie": [],
               "_postman_previewlanguage": "json"
             }
@@ -848,7 +848,7 @@
       "name": "Audit Logs",
       "item": [
         {
-          "id": "3d257802-ed5c-4187-9caa-efd626cd190b",
+          "id": "e42fd36d-142e-4714-ade6-ddb240960723",
           "name": "List audit logs",
           "request": {
             "name": "List audit logs",
@@ -941,7 +941,7 @@
           },
           "response": [
             {
-              "id": "002ccc30-2064-4586-bc1b-be6c4b0b4b67",
+              "id": "f6232bc7-e374-4a2a-9686-c4574ae59d6d",
               "name": "List of audit logs with pagination and filters",
               "originalRequest": {
                 "url": {
@@ -1017,12 +1017,12 @@
                   "value": "application/json"
                 }
               ],
-              "body": "{\n  \"code\": 4397.796211898317,\n  \"message\": \"string\",\n  \"data\": {\n    \"auditLogs\": [\n      {\n        \"auditLog\": {\n          \"uuid\": \"ec2e9f5c-29f4-c2dc-39d9-9ddde546ce21\",\n          \"action\": \"string\",\n          \"entityType\": \"string\",\n          \"entityId\": \"3a8b69c2-9a19-081a-13e1-201f5dad0305\",\n          \"actorId\": \"700ce7df-d0e7-cebd-e3eb-bdc26d2f53a8\",\n          \"actorEmail\": \"string\",\n          \"targetId\": \"91a466fd-4888-0796-7737-ecb5e4939ff4\",\n          \"targetEmail\": \"string\",\n          \"details\": \"string\",\n          \"ipAddress\": \"string\",\n          \"userAgent\": \"string\",\n          \"workspaceId\": \"93a7f120-e142-7081-33b7-ab835a29c90c\",\n          \"createdAt\": \"1973-03-25\"\n        },\n        \"actor\": {\n          \"uuid\": \"b3db009d-da17-fcec-27f0-f546836209ec\",\n          \"email\": \"0TJCWj16J0MW@kOxGmWocEgqXDDovVbkZPQzakoSrBq.lw\",\n          \"fullName\": \"string\"\n        },\n        \"target\": {\n          \"uuid\": \"a31cdbf1-1e83-1e34-9fb1-a68360d6e124\",\n          \"email\": \"Pivzp4iiqqt4@bxTOtSsSDPp.wd\",\n          \"fullName\": \"string\"\n        },\n        \"workspace\": {\n          \"uuid\": \"482ebaf0-b417-abae-846e-eafcd0e3c91b\",\n          \"name\": \"string\"\n        }\n      },\n      {\n        \"auditLog\": {\n          \"uuid\": \"7edfd562-09e2-bb15-2e4f-ad938bd3e031\",\n          \"action\": \"string\",\n          \"entityType\": \"string\",\n          \"entityId\": \"8c561cf5-66d7-70d1-05ed-7127b129c97f\",\n          \"actorId\": \"4a93f113-bfd7-33f6-2cd5-08297f7f2738\",\n          \"actorEmail\": \"string\",\n          \"targetId\": \"dac6337e-6c45-8803-eabf-5ecf45313ed1\",\n          \"targetEmail\": \"string\",\n          \"details\": \"string\",\n          \"ipAddress\": \"string\",\n          \"userAgent\": \"string\",\n          \"workspaceId\": \"f31a0f7b-7aa0-0c28-1cec-c69c9ccd3c89\",\n          \"createdAt\": \"2003-11-14\"\n        },\n        \"actor\": {\n          \"uuid\": \"a9ba74a2-34b9-e95f-dedf-0ec4f19cdb5c\",\n          \"email\": \"j7sgnvUB@Ywbm.ns\",\n          \"fullName\": \"string\"\n        },\n        \"target\": {\n          \"uuid\": \"04dfde61-f126-4523-b2ad-eefb503f4e57\",\n          \"email\": \"P5trjhmNFkoFt@NecWxxSGUlStSQkMUqbJAoogqcfyFncX.roiv\",\n          \"fullName\": \"string\"\n        },\n        \"workspace\": {\n          \"uuid\": \"75dd4490-03a7-fe79-f172-1111ee4ba6bc\",\n          \"name\": \"string\"\n        }\n      }\n    ],\n    \"pagination\": {\n      \"page\": 4648,\n      \"limit\": 3456,\n      \"total\": 9059,\n      \"pages\": 4739\n    },\n    \"filters\": {\n      \"action\": \"string\",\n      \"entityType\": \"string\",\n      \"actorId\": \"307ef695-a8cb-f242-8420-968475a648fa\",\n      \"entityId\": \"306f3a38-4b47-e8e7-be07-c4ee58cda081\",\n      \"workspaceId\": \"f9bff7e1-b39f-e855-854d-1e2017868686\",\n      \"startDate\": \"string\",\n      \"endDate\": \"string\"\n    }\n  }\n}",
+              "body": "{\n  \"code\": 8509.456910265246,\n  \"message\": \"string\",\n  \"data\": {\n    \"auditLogs\": [\n      {\n        \"auditLog\": {\n          \"uuid\": \"bdb6fa39-9652-41f1-e43d-fbc1cda4072f\",\n          \"action\": \"string\",\n          \"entityType\": \"string\",\n          \"entityId\": \"4a6b9021-30af-d4b8-2f9c-22d34a470f86\",\n          \"actorId\": \"1c486441-fbf6-8bd9-5284-a8359ee9a75f\",\n          \"actorEmail\": \"string\",\n          \"targetId\": \"5af962f1-acdc-127b-27ad-64e0b668eae2\",\n          \"targetEmail\": \"string\",\n          \"details\": \"string\",\n          \"ipAddress\": \"string\",\n          \"userAgent\": \"string\",\n          \"workspaceId\": \"9d6b1b10-9b15-846e-9b81-ef8e7d397a7a\",\n          \"createdAt\": \"2017-10-10\"\n        },\n        \"actor\": {\n          \"uuid\": \"be7bc77a-82fd-c4e5-b481-79080765f1e2\",\n          \"email\": \"Wa4QP@yGWkPGfcbXhIYUEIfn.lfl\",\n          \"fullName\": \"string\"\n        },\n        \"target\": {\n          \"uuid\": \"5d0e1b5b-1f7f-1eb8-f35b-e81a626bca92\",\n          \"email\": \"9sMX@tOwNqIDz.ksjb\",\n          \"fullName\": \"string\"\n        },\n        \"workspace\": {\n          \"uuid\": \"2fdcb31e-509a-82a5-588a-3ea5a662c5aa\",\n          \"name\": \"string\"\n        }\n      },\n      {\n        \"auditLog\": {\n          \"uuid\": \"c5a8ab94-b670-d838-0cb5-b059e932f886\",\n          \"action\": \"string\",\n          \"entityType\": \"string\",\n          \"entityId\": \"3e91b299-1d2b-b6f5-36c2-94c588e4e990\",\n          \"actorId\": \"aa475c60-1592-b04c-447f-f1fe06e6b2d3\",\n          \"actorEmail\": \"string\",\n          \"targetId\": \"9bb3002a-7e1a-80e4-42bf-37181c25fe0a\",\n          \"targetEmail\": \"string\",\n          \"details\": \"string\",\n          \"ipAddress\": \"string\",\n          \"userAgent\": \"string\",\n          \"workspaceId\": \"cf2cb5e1-3abb-2658-0694-15f104f0c2c5\",\n          \"createdAt\": \"2019-11-30\"\n        },\n        \"actor\": {\n          \"uuid\": \"f1057713-2230-4d6b-1edf-9ae6dbcded38\",\n          \"email\": \"93Zr-qTpRHrW@Xrp.fgo\",\n          \"fullName\": \"string\"\n        },\n        \"target\": {\n          \"uuid\": \"a56d1c3d-af89-cd5a-59f0-a3f7f7a66ca1\",\n          \"email\": \"W-QJ@TFsJrrKlyCCMmtOpPwGlTDQV.rg\",\n          \"fullName\": \"string\"\n        },\n        \"workspace\": {\n          \"uuid\": \"eafd0901-8991-8f8c-93eb-8cd6a0b0a886\",\n          \"name\": \"string\"\n        }\n      }\n    ],\n    \"pagination\": {\n      \"page\": 7030,\n      \"limit\": 1925,\n      \"total\": 231,\n      \"pages\": 7306\n    },\n    \"filters\": {\n      \"action\": \"string\",\n      \"entityType\": \"string\",\n      \"actorId\": \"39fec388-511d-45c2-2cee-531c1a74d1b8\",\n      \"entityId\": \"f6f6c1fa-6660-fbbb-5fba-bf5a3277b312\",\n      \"workspaceId\": \"9ac1588b-4479-e9d6-5462-36ecb970d54b\",\n      \"startDate\": \"string\",\n      \"endDate\": \"string\"\n    }\n  }\n}",
               "cookie": [],
               "_postman_previewlanguage": "json"
             },
             {
-              "id": "22f61784-4a6e-4533-b99b-2bba0c03bb48",
+              "id": "3efef267-290c-45c9-84fd-ca98fcbeed14",
               "name": "Forbidden - SuperAdmin access required",
               "originalRequest": {
                 "url": {
@@ -1098,7 +1098,7 @@
                   "value": "application/json"
                 }
               ],
-              "body": "{\n  \"code\": 5572.8932934385075,\n  \"message\": \"string\",\n  \"error\": \"string\"\n}",
+              "body": "{\n  \"code\": 8091.169703435546,\n  \"message\": \"string\",\n  \"error\": \"string\"\n}",
               "cookie": [],
               "_postman_previewlanguage": "json"
             }
@@ -1109,7 +1109,7 @@
           }
         },
         {
-          "id": "54e4a6fa-a9a5-4d17-9fa6-31ce929631ff",
+          "id": "902a0973-a518-4f93-aac9-f8080aeff713",
           "name": "Get audit log statistics",
           "request": {
             "name": "Get audit log statistics",
@@ -1155,7 +1155,7 @@
           },
           "response": [
             {
-              "id": "e1c46174-1c9c-483c-a62f-3ffedcef6052",
+              "id": "4f7e10c2-2951-4d7b-95f9-f8ab672bcf85",
               "name": "Audit log statistics",
               "originalRequest": {
                 "url": {
@@ -1200,12 +1200,12 @@
                   "value": "application/json"
                 }
               ],
-              "body": "{\n  \"code\": 5431.056042013774,\n  \"message\": \"string\",\n  \"data\": {\n    \"period\": \"string\",\n    \"startDate\": \"2010-09-14T23:46:28.905Z\",\n    \"endDate\": \"1957-07-13T21:32:44.194Z\",\n    \"actionStats\": [\n      {\n        \"action\": \"string\",\n        \"count\": 287.1153459872855\n      },\n      {\n        \"action\": \"string\",\n        \"count\": 6474.694870130679\n      }\n    ],\n    \"entityTypeStats\": [\n      {\n        \"entityType\": \"string\",\n        \"count\": 194.99792666546335\n      },\n      {\n        \"entityType\": \"string\",\n        \"count\": 4207.357588300529\n      }\n    ],\n    \"topActors\": [\n      {\n        \"actorId\": \"aeb6d319-974b-ef62-af75-2c245c38454d\",\n        \"actorEmail\": \"string\",\n        \"count\": 8744.001298544817\n      },\n      {\n        \"actorId\": \"257ef33d-1b22-bfe2-8f2d-96c22b740330\",\n        \"actorEmail\": \"string\",\n        \"count\": 3680.489788828207\n      }\n    ],\n    \"dailyActivity\": [\n      {\n        \"date\": \"string\",\n        \"count\": 886.7603216950282\n      },\n      {\n        \"date\": \"string\",\n        \"count\": 2469.1949391624644\n      }\n    ]\n  }\n}",
+              "body": "{\n  \"code\": 6403.920365375995,\n  \"message\": \"string\",\n  \"data\": {\n    \"period\": \"string\",\n    \"startDate\": \"1981-09-13T10:09:13.742Z\",\n    \"endDate\": \"2024-04-07T05:28:47.609Z\",\n    \"actionStats\": [\n      {\n        \"action\": \"string\",\n        \"count\": 2513.130772638621\n      },\n      {\n        \"action\": \"string\",\n        \"count\": 9141.461859736766\n      }\n    ],\n    \"entityTypeStats\": [\n      {\n        \"entityType\": \"string\",\n        \"count\": 3279.65285844771\n      },\n      {\n        \"entityType\": \"string\",\n        \"count\": 3467.5621712539905\n      }\n    ],\n    \"topActors\": [\n      {\n        \"actorId\": \"90dae775-be28-15c0-8be4-d79b0e101f83\",\n        \"actorEmail\": \"string\",\n        \"count\": 1136.474544886743\n      },\n      {\n        \"actorId\": \"6922f457-528d-7eb5-bd13-1ece3766f584\",\n        \"actorEmail\": \"string\",\n        \"count\": 5122.682451356961\n      }\n    ],\n    \"dailyActivity\": [\n      {\n        \"date\": \"string\",\n        \"count\": 5360.085441725577\n      },\n      {\n        \"date\": \"string\",\n        \"count\": 4164.648460231435\n      }\n    ]\n  }\n}",
               "cookie": [],
               "_postman_previewlanguage": "json"
             },
             {
-              "id": "b6786b19-9a76-4b42-b6ef-762ccb8838ff",
+              "id": "40ca2c22-97d4-4330-a162-554ef3f159da",
               "name": "Forbidden - SuperAdmin access required",
               "originalRequest": {
                 "url": {
@@ -1250,7 +1250,7 @@
                   "value": "application/json"
                 }
               ],
-              "body": "{\n  \"code\": 5572.8932934385075,\n  \"message\": \"string\",\n  \"error\": \"string\"\n}",
+              "body": "{\n  \"code\": 8091.169703435546,\n  \"message\": \"string\",\n  \"error\": \"string\"\n}",
               "cookie": [],
               "_postman_previewlanguage": "json"
             }
@@ -1266,7 +1266,7 @@
       "name": "Categories",
       "item": [
         {
-          "id": "068d9a58-212e-41fb-9209-ce0f78d6efe5",
+          "id": "95f096e3-9d44-4254-89ae-1dc505257aa1",
           "name": "List categories",
           "request": {
             "name": "List categories",
@@ -1346,7 +1346,7 @@
           },
           "response": [
             {
-              "id": "9097b041-7685-4fdf-8707-7d97fad6e657",
+              "id": "1490aa7b-273d-49c4-a83c-6c2fa06fc5b8",
               "name": "Category list fetched successfully",
               "originalRequest": {
                 "url": {
@@ -1425,7 +1425,7 @@
               "_postman_previewlanguage": "json"
             },
             {
-              "id": "1c97bbca-3634-4017-81a5-85031195bc0c",
+              "id": "7c29e2ad-9c19-414c-91a1-15c289649e2d",
               "name": "Forbidden - SuperAdmin access required",
               "originalRequest": {
                 "url": {
@@ -1499,7 +1499,7 @@
                   "value": "application/json"
                 }
               ],
-              "body": "{\n  \"code\": 5572.8932934385075,\n  \"message\": \"string\",\n  \"error\": \"string\"\n}",
+              "body": "{\n  \"code\": 8091.169703435546,\n  \"message\": \"string\",\n  \"error\": \"string\"\n}",
               "cookie": [],
               "_postman_previewlanguage": "json"
             }
@@ -1510,7 +1510,7 @@
           }
         },
         {
-          "id": "26221028-6789-4e34-9452-700fcbd33888",
+          "id": "c8673ad7-e8cb-4b78-a926-2fe006db8161",
           "name": "Create category",
           "request": {
             "name": "Create category",
@@ -1567,7 +1567,7 @@
           },
           "response": [
             {
-              "id": "09d2c382-15e0-4c35-aab5-67b2e6fea471",
+              "id": "9e0469a3-f264-4edc-aaef-def03544f899",
               "name": "Category created successfully",
               "originalRequest": {
                 "url": {
@@ -1620,12 +1620,12 @@
                   "value": "application/json"
                 }
               ],
-              "body": "{\n  \"code\": 4322.620270332973,\n  \"message\": \"string\",\n  \"data\": {\n    \"item\": {\n      \"uuid\": \"834061db-6b53-ba57-6545-9a3ec2218af8\",\n      \"workspaceId\": \"1a512f90-2a9f-21aa-1c21-96361b8b2c3f\",\n      \"code\": \"string\",\n      \"name\": \"string\",\n      \"description\": \"string\",\n      \"createdAt\": \"2009-02-26T16:38:12.959Z\"\n    }\n  }\n}",
+              "body": "{\n  \"code\": 4769.455881679341,\n  \"message\": \"string\",\n  \"data\": {\n    \"item\": {\n      \"uuid\": \"bf392052-afbf-b564-47ba-6dc850145d44\",\n      \"workspaceId\": \"c7a38ad5-1544-ce4a-3c0b-3488036ce785\",\n      \"code\": \"string\",\n      \"name\": \"string\",\n      \"description\": \"string\",\n      \"createdAt\": \"2007-05-02T18:22:36.205Z\"\n    }\n  }\n}",
               "cookie": [],
               "_postman_previewlanguage": "json"
             },
             {
-              "id": "382cba1f-8514-49e6-b4bb-d53ad1abc990",
+              "id": "df179b90-c0ec-42cb-aba2-ea89df63c571",
               "name": "Forbidden - SuperAdmin access required",
               "originalRequest": {
                 "url": {
@@ -1678,7 +1678,7 @@
                   "value": "application/json"
                 }
               ],
-              "body": "{\n  \"code\": 5572.8932934385075,\n  \"message\": \"string\",\n  \"error\": \"string\"\n}",
+              "body": "{\n  \"code\": 8091.169703435546,\n  \"message\": \"string\",\n  \"error\": \"string\"\n}",
               "cookie": [],
               "_postman_previewlanguage": "json"
             }
@@ -1689,7 +1689,7 @@
           }
         },
         {
-          "id": "98d48284-0738-4d17-8b67-09fbdf683740",
+          "id": "1880bd16-b1d3-4582-809b-c88888b41dc3",
           "name": "Get category by id",
           "request": {
             "name": "Get category by id",
@@ -1742,7 +1742,7 @@
           },
           "response": [
             {
-              "id": "e519778d-baad-4c9b-9a1c-10b9736f33e2",
+              "id": "02ee4020-299a-4f68-9f9d-cb0dc0eeaaa7",
               "name": "Category fetched successfully",
               "originalRequest": {
                 "url": {
@@ -1796,12 +1796,12 @@
                   "value": "application/json"
                 }
               ],
-              "body": "{\n  \"code\": 4322.620270332973,\n  \"message\": \"string\",\n  \"data\": {\n    \"item\": {\n      \"uuid\": \"834061db-6b53-ba57-6545-9a3ec2218af8\",\n      \"workspaceId\": \"1a512f90-2a9f-21aa-1c21-96361b8b2c3f\",\n      \"code\": \"string\",\n      \"name\": \"string\",\n      \"description\": \"string\",\n      \"createdAt\": \"2009-02-26T16:38:12.959Z\"\n    }\n  }\n}",
+              "body": "{\n  \"code\": 4769.455881679341,\n  \"message\": \"string\",\n  \"data\": {\n    \"item\": {\n      \"uuid\": \"bf392052-afbf-b564-47ba-6dc850145d44\",\n      \"workspaceId\": \"c7a38ad5-1544-ce4a-3c0b-3488036ce785\",\n      \"code\": \"string\",\n      \"name\": \"string\",\n      \"description\": \"string\",\n      \"createdAt\": \"2007-05-02T18:22:36.205Z\"\n    }\n  }\n}",
               "cookie": [],
               "_postman_previewlanguage": "json"
             },
             {
-              "id": "50a52c93-b507-451f-b16d-e25c4bacc8a9",
+              "id": "5b631117-8b1a-430c-806e-8a5da301834e",
               "name": "Forbidden - SuperAdmin access required",
               "originalRequest": {
                 "url": {
@@ -1855,12 +1855,12 @@
                   "value": "application/json"
                 }
               ],
-              "body": "{\n  \"code\": 5572.8932934385075,\n  \"message\": \"string\",\n  \"error\": \"string\"\n}",
+              "body": "{\n  \"code\": 8091.169703435546,\n  \"message\": \"string\",\n  \"error\": \"string\"\n}",
               "cookie": [],
               "_postman_previewlanguage": "json"
             },
             {
-              "id": "20d57378-5d3d-4ffd-b16e-f636a88911f4",
+              "id": "d3ce3ee2-ae5f-4eb1-9fd0-a3e1f47200d5",
               "name": "Record not found",
               "originalRequest": {
                 "url": {
@@ -1914,7 +1914,7 @@
                   "value": "application/json"
                 }
               ],
-              "body": "{\n  \"code\": 5572.8932934385075,\n  \"message\": \"string\",\n  \"error\": \"string\"\n}",
+              "body": "{\n  \"code\": 8091.169703435546,\n  \"message\": \"string\",\n  \"error\": \"string\"\n}",
               "cookie": [],
               "_postman_previewlanguage": "json"
             }
@@ -1925,7 +1925,7 @@
           }
         },
         {
-          "id": "50e3d19c-e6ff-4aaf-a8e2-7ef11baf1bcd",
+          "id": "b1fea0e9-ca65-49a8-b1ff-21767db72ae9",
           "name": "Update category",
           "request": {
             "name": "Update category",
@@ -1991,7 +1991,7 @@
           },
           "response": [
             {
-              "id": "6ccac536-b285-446a-8117-1d175cd525f5",
+              "id": "093c720d-7c95-45e5-8add-e49b530603ab",
               "name": "Category updated successfully",
               "originalRequest": {
                 "url": {
@@ -2053,12 +2053,12 @@
                   "value": "application/json"
                 }
               ],
-              "body": "{\n  \"code\": 4322.620270332973,\n  \"message\": \"string\",\n  \"data\": {\n    \"item\": {\n      \"uuid\": \"834061db-6b53-ba57-6545-9a3ec2218af8\",\n      \"workspaceId\": \"1a512f90-2a9f-21aa-1c21-96361b8b2c3f\",\n      \"code\": \"string\",\n      \"name\": \"string\",\n      \"description\": \"string\",\n      \"createdAt\": \"2009-02-26T16:38:12.959Z\"\n    }\n  }\n}",
+              "body": "{\n  \"code\": 4769.455881679341,\n  \"message\": \"string\",\n  \"data\": {\n    \"item\": {\n      \"uuid\": \"bf392052-afbf-b564-47ba-6dc850145d44\",\n      \"workspaceId\": \"c7a38ad5-1544-ce4a-3c0b-3488036ce785\",\n      \"code\": \"string\",\n      \"name\": \"string\",\n      \"description\": \"string\",\n      \"createdAt\": \"2007-05-02T18:22:36.205Z\"\n    }\n  }\n}",
               "cookie": [],
               "_postman_previewlanguage": "json"
             },
             {
-              "id": "0abaaa7a-8da5-4b72-baef-cda10a6fa592",
+              "id": "222c70e9-ec83-414a-9ab8-afda9e7068ff",
               "name": "Forbidden - SuperAdmin access required",
               "originalRequest": {
                 "url": {
@@ -2120,12 +2120,12 @@
                   "value": "application/json"
                 }
               ],
-              "body": "{\n  \"code\": 5572.8932934385075,\n  \"message\": \"string\",\n  \"error\": \"string\"\n}",
+              "body": "{\n  \"code\": 8091.169703435546,\n  \"message\": \"string\",\n  \"error\": \"string\"\n}",
               "cookie": [],
               "_postman_previewlanguage": "json"
             },
             {
-              "id": "691ec166-d9e3-4757-bca2-248f124c5c82",
+              "id": "70532827-e0e6-434b-a364-56c288b33860",
               "name": "Record not found",
               "originalRequest": {
                 "url": {
@@ -2187,7 +2187,7 @@
                   "value": "application/json"
                 }
               ],
-              "body": "{\n  \"code\": 5572.8932934385075,\n  \"message\": \"string\",\n  \"error\": \"string\"\n}",
+              "body": "{\n  \"code\": 8091.169703435546,\n  \"message\": \"string\",\n  \"error\": \"string\"\n}",
               "cookie": [],
               "_postman_previewlanguage": "json"
             }
@@ -2198,7 +2198,7 @@
           }
         },
         {
-          "id": "b65a63fb-ecd2-417d-b38e-6853b7685bf6",
+          "id": "8f899ef5-82d3-4cf0-91f3-7be99aa0671d",
           "name": "Delete category",
           "request": {
             "name": "Delete category",
@@ -2251,7 +2251,7 @@
           },
           "response": [
             {
-              "id": "451cf178-32a8-4b59-b93b-b31ed5f2d512",
+              "id": "247b78cd-28b1-4847-9bc6-f0c5ec2e2c77",
               "name": "Category deleted successfully",
               "originalRequest": {
                 "url": {
@@ -2305,7 +2305,7 @@
                   "value": "application/json"
                 }
               ],
-              "body": "{\n  \"code\": 4322.620270332973,\n  \"message\": \"string\",\n  \"data\": {\n    \"item\": {\n      \"uuid\": \"834061db-6b53-ba57-6545-9a3ec2218af8\",\n      \"workspaceId\": \"1a512f90-2a9f-21aa-1c21-96361b8b2c3f\",\n      \"code\": \"string\",\n      \"name\": \"string\",\n      \"description\": \"string\",\n      \"createdAt\": \"2009-02-26T16:38:12.959Z\"\n    }\n  }\n}",
+              "body": "{\n  \"code\": 4769.455881679341,\n  \"message\": \"string\",\n  \"data\": {\n    \"item\": {\n      \"uuid\": \"bf392052-afbf-b564-47ba-6dc850145d44\",\n      \"workspaceId\": \"c7a38ad5-1544-ce4a-3c0b-3488036ce785\",\n      \"code\": \"string\",\n      \"name\": \"string\",\n      \"description\": \"string\",\n      \"createdAt\": \"2007-05-02T18:22:36.205Z\"\n    }\n  }\n}",
               "cookie": [],
               "_postman_previewlanguage": "json"
             }
@@ -2321,7 +2321,7 @@
       "name": "Category Items",
       "item": [
         {
-          "id": "7a6826ca-cff6-4107-bfde-89bfeac90072",
+          "id": "5d9624bf-927f-4f74-8a70-abdfe8c124d0",
           "name": "List category-items",
           "request": {
             "name": "List category-items",
@@ -2410,7 +2410,7 @@
           },
           "response": [
             {
-              "id": "ad02a5a2-f43b-4ca5-bfa5-e2e87cf82c78",
+              "id": "a4026aed-4d79-4d51-a612-b1bc6f38030e",
               "name": "category-items list fetched successfully",
               "originalRequest": {
                 "url": {
@@ -2490,7 +2490,7 @@
                   "value": "application/json"
                 }
               ],
-              "body": "{\n  \"code\": 535.1254461365129,\n  \"message\": \"string\",\n  \"data\": {\n    \"items\": [\n      {\n        \"uuid\": \"354a5d96-c220-9258-b63e-f87778f1f175\",\n        \"categoryId\": \"1704ee38-a4a7-5274-3696-81b80a8f74f7\",\n        \"parentId\": \"2f5049fc-f700-3d5f-7a74-7221af9c3b24\",\n        \"code\": \"string\",\n        \"name\": \"string\",\n        \"sortOrder\": 1072.6408515102426,\n        \"status\": true,\n        \"createdAt\": \"2010-11-19T08:07:19.149Z\"\n      },\n      {\n        \"uuid\": \"a651050c-036e-0889-2265-9c97a2544c0e\",\n        \"categoryId\": \"d006dd99-85ff-c086-2c0e-7d831f9005da\",\n        \"parentId\": \"36608b81-932a-c842-f189-a52988a1d7bf\",\n        \"code\": \"string\",\n        \"name\": \"string\",\n        \"sortOrder\": 3279.4123033450596,\n        \"status\": false,\n        \"createdAt\": \"1952-12-04T21:09:28.628Z\"\n      }\n    ],\n    \"pagination\": {\n      \"page\": 4408,\n      \"limit\": 7098,\n      \"total\": 6428,\n      \"pages\": 7009\n    },\n    \"filters\": {\n      \"key_0\": {}\n    }\n  }\n}",
+              "body": "{\n  \"code\": 331.13673740842177,\n  \"message\": \"string\",\n  \"data\": {\n    \"items\": [\n      {\n        \"uuid\": \"8ee5f51f-ab2a-9d85-e226-2adf319407ee\",\n        \"categoryId\": \"991a74ff-0480-174a-f3f7-356c5c87c5c7\",\n        \"parentId\": \"61511fdf-e1fc-77bf-af95-e0d9c711f3e0\",\n        \"code\": \"string\",\n        \"name\": \"string\",\n        \"sortOrder\": 408.18000276858334,\n        \"status\": true,\n        \"createdAt\": \"2024-06-03T02:22:57.585Z\"\n      },\n      {\n        \"uuid\": \"6d4d615e-9818-c9d9-8425-b5c815b8df73\",\n        \"categoryId\": \"fb93e8b3-1e77-af5f-0707-69578934e0f2\",\n        \"parentId\": \"4b798c78-177c-3fb4-6037-054711ea25d1\",\n        \"code\": \"string\",\n        \"name\": \"string\",\n        \"sortOrder\": 7979.103958021834,\n        \"status\": false,\n        \"createdAt\": \"1968-08-28T23:50:41.995Z\"\n      }\n    ],\n    \"pagination\": {\n      \"page\": 1301,\n      \"limit\": 957,\n      \"total\": 8859,\n      \"pages\": 2250\n    },\n    \"filters\": {\n      \"key_0\": {}\n    }\n  }\n}",
               "cookie": [],
               "_postman_previewlanguage": "json"
             }
@@ -2501,7 +2501,7 @@
           }
         },
         {
-          "id": "e0ef4e39-73d4-4289-957b-d16187363757",
+          "id": "6daa4514-5e20-4fc9-9df6-98a8cead69a9",
           "name": "Create category-item",
           "request": {
             "name": "Create category-item",
@@ -2552,7 +2552,7 @@
           },
           "response": [
             {
-              "id": "64a1fcd9-c3b7-4019-93f0-c8edad0c3e66",
+              "id": "485333d4-0d6a-446c-8014-310ec9b292ff",
               "name": "category-item created successfully",
               "originalRequest": {
                 "url": {
@@ -2599,7 +2599,7 @@
                   "value": "application/json"
                 }
               ],
-              "body": "{\n  \"code\": 2455.632397301466,\n  \"message\": \"string\",\n  \"data\": {\n    \"item\": {\n      \"uuid\": \"d2efd334-8553-17cf-9ff0-da4afd5ea7aa\",\n      \"categoryId\": \"ccd662e2-05e5-b88c-257a-aa5a18f0c70e\",\n      \"parentId\": \"c584153d-a4d1-666a-3f77-2b1d0ce179b6\",\n      \"code\": \"string\",\n      \"name\": \"string\",\n      \"sortOrder\": 9703.459071019985,\n      \"status\": true,\n      \"createdAt\": \"1974-01-22T05:58:16.642Z\"\n    }\n  }\n}",
+              "body": "{\n  \"code\": 3999.2034226340656,\n  \"message\": \"string\",\n  \"data\": {\n    \"item\": {\n      \"uuid\": \"9435bb28-f2a1-077c-bcd1-d2cbb5e7a10b\",\n      \"categoryId\": \"f440eed6-67da-ab53-29b9-45680cd6dac5\",\n      \"parentId\": \"100295ea-4881-3d53-1c09-7cd965a45ee4\",\n      \"code\": \"string\",\n      \"name\": \"string\",\n      \"sortOrder\": 3695.9670600299564,\n      \"status\": false,\n      \"createdAt\": \"1967-09-18T09:43:49.381Z\"\n    }\n  }\n}",
               "cookie": [],
               "_postman_previewlanguage": "json"
             }
@@ -2610,7 +2610,7 @@
           }
         },
         {
-          "id": "28e82857-7f7a-404a-b070-8315aec23575",
+          "id": "86906beb-7ead-428f-b698-61f93faa0bf6",
           "name": "Get category-item by id",
           "request": {
             "name": "Get category-item by id",
@@ -2657,7 +2657,7 @@
           },
           "response": [
             {
-              "id": "1fc54560-224e-4f91-a450-9c4b5b58fb92",
+              "id": "1eae4fd8-fee4-4ab7-9031-ccefbbc3b206",
               "name": "category-item fetched successfully",
               "originalRequest": {
                 "url": {
@@ -2705,7 +2705,7 @@
                   "value": "application/json"
                 }
               ],
-              "body": "{\n  \"code\": 2455.632397301466,\n  \"message\": \"string\",\n  \"data\": {\n    \"item\": {\n      \"uuid\": \"d2efd334-8553-17cf-9ff0-da4afd5ea7aa\",\n      \"categoryId\": \"ccd662e2-05e5-b88c-257a-aa5a18f0c70e\",\n      \"parentId\": \"c584153d-a4d1-666a-3f77-2b1d0ce179b6\",\n      \"code\": \"string\",\n      \"name\": \"string\",\n      \"sortOrder\": 9703.459071019985,\n      \"status\": true,\n      \"createdAt\": \"1974-01-22T05:58:16.642Z\"\n    }\n  }\n}",
+              "body": "{\n  \"code\": 3999.2034226340656,\n  \"message\": \"string\",\n  \"data\": {\n    \"item\": {\n      \"uuid\": \"9435bb28-f2a1-077c-bcd1-d2cbb5e7a10b\",\n      \"categoryId\": \"f440eed6-67da-ab53-29b9-45680cd6dac5\",\n      \"parentId\": \"100295ea-4881-3d53-1c09-7cd965a45ee4\",\n      \"code\": \"string\",\n      \"name\": \"string\",\n      \"sortOrder\": 3695.9670600299564,\n      \"status\": false,\n      \"createdAt\": \"1967-09-18T09:43:49.381Z\"\n    }\n  }\n}",
               "cookie": [],
               "_postman_previewlanguage": "json"
             }
@@ -2716,7 +2716,7 @@
           }
         },
         {
-          "id": "020eed44-dfba-41c1-995a-1fbb3fa82ade",
+          "id": "eb549598-1cc0-4835-bc19-fb21aa798c5b",
           "name": "Update category-item",
           "request": {
             "name": "Update category-item",
@@ -2776,7 +2776,7 @@
           },
           "response": [
             {
-              "id": "859a7749-59ad-4d23-8c38-83e361269f94",
+              "id": "f3d5dfdf-84cf-4a3f-8fdc-bf9ef70012e5",
               "name": "category-item updated successfully",
               "originalRequest": {
                 "url": {
@@ -2832,7 +2832,7 @@
                   "value": "application/json"
                 }
               ],
-              "body": "{\n  \"code\": 2455.632397301466,\n  \"message\": \"string\",\n  \"data\": {\n    \"item\": {\n      \"uuid\": \"d2efd334-8553-17cf-9ff0-da4afd5ea7aa\",\n      \"categoryId\": \"ccd662e2-05e5-b88c-257a-aa5a18f0c70e\",\n      \"parentId\": \"c584153d-a4d1-666a-3f77-2b1d0ce179b6\",\n      \"code\": \"string\",\n      \"name\": \"string\",\n      \"sortOrder\": 9703.459071019985,\n      \"status\": true,\n      \"createdAt\": \"1974-01-22T05:58:16.642Z\"\n    }\n  }\n}",
+              "body": "{\n  \"code\": 3999.2034226340656,\n  \"message\": \"string\",\n  \"data\": {\n    \"item\": {\n      \"uuid\": \"9435bb28-f2a1-077c-bcd1-d2cbb5e7a10b\",\n      \"categoryId\": \"f440eed6-67da-ab53-29b9-45680cd6dac5\",\n      \"parentId\": \"100295ea-4881-3d53-1c09-7cd965a45ee4\",\n      \"code\": \"string\",\n      \"name\": \"string\",\n      \"sortOrder\": 3695.9670600299564,\n      \"status\": false,\n      \"createdAt\": \"1967-09-18T09:43:49.381Z\"\n    }\n  }\n}",
               "cookie": [],
               "_postman_previewlanguage": "json"
             }
@@ -2843,7 +2843,7 @@
           }
         },
         {
-          "id": "5bbd8387-e608-4fd0-9d1d-6c83fa9e26dc",
+          "id": "0447b75b-58d6-4c63-af58-60e0abc15dc3",
           "name": "Delete category-item",
           "request": {
             "name": "Delete category-item",
@@ -2890,7 +2890,7 @@
           },
           "response": [
             {
-              "id": "41b7e27d-9c16-4cbc-8d09-66fefd56deae",
+              "id": "c78680b6-a927-4bf1-85c0-a75b5c289cce",
               "name": "category-item deleted successfully",
               "originalRequest": {
                 "url": {
@@ -2938,7 +2938,7 @@
                   "value": "application/json"
                 }
               ],
-              "body": "{\n  \"code\": 2455.632397301466,\n  \"message\": \"string\",\n  \"data\": {\n    \"item\": {\n      \"uuid\": \"d2efd334-8553-17cf-9ff0-da4afd5ea7aa\",\n      \"categoryId\": \"ccd662e2-05e5-b88c-257a-aa5a18f0c70e\",\n      \"parentId\": \"c584153d-a4d1-666a-3f77-2b1d0ce179b6\",\n      \"code\": \"string\",\n      \"name\": \"string\",\n      \"sortOrder\": 9703.459071019985,\n      \"status\": true,\n      \"createdAt\": \"1974-01-22T05:58:16.642Z\"\n    }\n  }\n}",
+              "body": "{\n  \"code\": 3999.2034226340656,\n  \"message\": \"string\",\n  \"data\": {\n    \"item\": {\n      \"uuid\": \"9435bb28-f2a1-077c-bcd1-d2cbb5e7a10b\",\n      \"categoryId\": \"f440eed6-67da-ab53-29b9-45680cd6dac5\",\n      \"parentId\": \"100295ea-4881-3d53-1c09-7cd965a45ee4\",\n      \"code\": \"string\",\n      \"name\": \"string\",\n      \"sortOrder\": 3695.9670600299564,\n      \"status\": false,\n      \"createdAt\": \"1967-09-18T09:43:49.381Z\"\n    }\n  }\n}",
               "cookie": [],
               "_postman_previewlanguage": "json"
             }
@@ -2954,7 +2954,7 @@
       "name": "Memberships",
       "item": [
         {
-          "id": "a335dee8-2505-4f21-841a-6a55492ca5f0",
+          "id": "0e3ac53a-26c7-492c-972c-02c0c40b5b6a",
           "name": "List all memberships",
           "request": {
             "name": "List all memberships",
@@ -3017,7 +3017,7 @@
           },
           "response": [
             {
-              "id": "16144eac-dc10-405c-81f2-9e701bd2401a",
+              "id": "59edbd3d-322f-41b3-91f3-e3326902de2a",
               "name": "List of memberships with pagination",
               "originalRequest": {
                 "url": {
@@ -3073,12 +3073,12 @@
                   "value": "application/json"
                 }
               ],
-              "body": "{\n  \"code\": 8094.060121731208,\n  \"message\": \"string\",\n  \"data\": {\n    \"memberships\": [\n      {\n        \"membership\": {\n          \"uuid\": \"b45f75d5-646c-3170-090d-6e02c5e5c7d3\",\n          \"workspaceId\": \"e6f9f1f4-5299-2fd5-2a6d-0a9641a75eda\",\n          \"accountId\": \"896148e3-f411-2688-1741-4116b4ff896a\",\n          \"organizationId\": \"cf23629a-0240-3778-65f8-249249bd2284\",\n          \"positionId\": \"ca3544da-37b0-7dfa-41ec-cbceacd94f0c\",\n          \"roleId\": 88725302,\n          \"status\": true,\n          \"joinedAt\": \"2014-04-22\"\n        },\n        \"workspace\": {\n          \"uuid\": \"01d80d3f-95e2-3954-263f-635c904e2367\",\n          \"name\": \"string\"\n        },\n        \"account\": {\n          \"uuid\": \"dfdc045f-e1b6-32eb-601e-31f329a88c35\",\n          \"email\": \"MzWU@GacpWuRshoaqinlxjfTmll.cmu\",\n          \"fullName\": \"string\"\n        }\n      },\n      {\n        \"membership\": {\n          \"uuid\": \"83967fc9-9a2b-7dc1-ea95-b972e82965a0\",\n          \"workspaceId\": \"4f4785f6-46ad-ebc3-261b-19dda398612e\",\n          \"accountId\": \"7ed8b7a3-226f-c23f-9042-e6aaaf0b1a89\",\n          \"organizationId\": \"2b205953-27fb-239d-23bd-267a078f3660\",\n          \"positionId\": \"fe85aff0-c50b-e1ab-46a8-d5860e0a91a6\",\n          \"roleId\": 673157594,\n          \"status\": false,\n          \"joinedAt\": \"1967-10-26\"\n        },\n        \"workspace\": {\n          \"uuid\": \"b8f733b0-77cd-36aa-fded-356b3f660537\",\n          \"name\": \"string\"\n        },\n        \"account\": {\n          \"uuid\": \"182928c0-6749-6667-8fc5-1e3cf2f2d2d4\",\n          \"email\": \"1XBxYN@uRiCOKKEkaxpcI.au\",\n          \"fullName\": \"string\"\n        }\n      }\n    ],\n    \"pagination\": {\n      \"page\": 4659,\n      \"limit\": 6069,\n      \"total\": 6408,\n      \"pages\": 1003\n    }\n  }\n}",
+              "body": "{\n  \"code\": 1452.2896349971659,\n  \"message\": \"string\",\n  \"data\": {\n    \"memberships\": [\n      {\n        \"membership\": {\n          \"uuid\": \"3a2a56e8-abf2-21cc-e01e-22fd1079db1b\",\n          \"workspaceId\": \"a3c2ecf4-4941-f066-56d4-4c85df356581\",\n          \"accountId\": \"ab7f9e8d-13d1-bf0b-0aea-882aeb5d8980\",\n          \"organizationId\": \"23b96e33-5012-d9c7-cc2d-ea4f2676c611\",\n          \"positionId\": \"4755451c-f1cb-2f1f-96e9-a67f75b7cfc2\",\n          \"roleId\": -260733264,\n          \"isAdmin\": false,\n          \"status\": false,\n          \"joinedAt\": \"2010-06-07\"\n        },\n        \"workspace\": {\n          \"uuid\": \"939691c4-9f64-c3b5-567e-e57bd91dbfe2\",\n          \"name\": \"string\"\n        },\n        \"account\": {\n          \"uuid\": \"0c0a25cc-2d93-6337-8312-46c58f6cdd05\",\n          \"email\": \"Spxccm3gI@GYukmKKjgOWdmL.csxz\",\n          \"fullName\": \"string\"\n        }\n      },\n      {\n        \"membership\": {\n          \"uuid\": \"38e2d2ca-b3af-57f9-debb-f1a16afc3c67\",\n          \"workspaceId\": \"a6866954-cdc4-145a-7734-ca095b0c2fe6\",\n          \"accountId\": \"da2fb2cd-2258-5b1e-b1b4-31c81729fa4b\",\n          \"organizationId\": \"0c8e01ee-f987-425e-783a-1ebcf0691f05\",\n          \"positionId\": \"bcface5f-c9ce-4fd6-e067-98712fce551c\",\n          \"roleId\": -2004357883,\n          \"isAdmin\": true,\n          \"status\": false,\n          \"joinedAt\": \"2015-08-03\"\n        },\n        \"workspace\": {\n          \"uuid\": \"bacc5841-f9ee-8ee8-41f1-8798c13ce7cb\",\n          \"name\": \"string\"\n        },\n        \"account\": {\n          \"uuid\": \"1e92b655-0fd0-1008-6f9e-674186bfb624\",\n          \"email\": \"z1C2eCCV-7xcQa@VIZGkgcRlwjLZLLDwhzxtjoVXRtYhKkfI.begt\",\n          \"fullName\": \"string\"\n        }\n      }\n    ],\n    \"pagination\": {\n      \"page\": 7837,\n      \"limit\": 8334,\n      \"total\": 1098,\n      \"pages\": 734\n    }\n  }\n}",
               "cookie": [],
               "_postman_previewlanguage": "json"
             },
             {
-              "id": "e608e652-7c7c-4786-8071-9da0d5d82a3a",
+              "id": "31b173de-be2b-4b9a-bec5-681686aabc48",
               "name": "Forbidden - SuperAdmin access required",
               "originalRequest": {
                 "url": {
@@ -3134,7 +3134,7 @@
                   "value": "application/json"
                 }
               ],
-              "body": "{\n  \"code\": 5572.8932934385075,\n  \"message\": \"string\",\n  \"error\": \"string\"\n}",
+              "body": "{\n  \"code\": 8091.169703435546,\n  \"message\": \"string\",\n  \"error\": \"string\"\n}",
               "cookie": [],
               "_postman_previewlanguage": "json"
             }
@@ -3150,7 +3150,7 @@
       "name": "Organizations",
       "item": [
         {
-          "id": "4fa8fe93-57a5-4e2b-8b96-0d58be45a417",
+          "id": "cc495a31-a81e-4984-9b7c-e14b6e92dfce",
           "name": "List organizations",
           "request": {
             "name": "List organizations",
@@ -3175,7 +3175,7 @@
                 {
                   "disabled": false,
                   "key": "limit",
-                  "value": "20"
+                  "value": "1000"
                 },
                 {
                   "disabled": false,
@@ -3205,12 +3205,12 @@
                 {
                   "disabled": false,
                   "key": "sortBy",
-                  "value": "createdAt"
+                  "value": "sortOrder"
                 },
                 {
                   "disabled": false,
                   "key": "sortOrder",
-                  "value": "desc"
+                  "value": "asc"
                 }
               ],
               "variable": []
@@ -3240,7 +3240,7 @@
           },
           "response": [
             {
-              "id": "766561b6-5fb8-4b80-bb5e-46b67656e9b8",
+              "id": "8d1482a7-5984-4efc-93ce-e0bc4cc2aa1b",
               "name": "organizations list fetched successfully",
               "originalRequest": {
                 "url": {
@@ -3258,7 +3258,7 @@
                     },
                     {
                       "key": "limit",
-                      "value": "20"
+                      "value": "1000"
                     },
                     {
                       "key": "parentId",
@@ -3282,11 +3282,11 @@
                     },
                     {
                       "key": "sortBy",
-                      "value": "createdAt"
+                      "value": "sortOrder"
                     },
                     {
                       "key": "sortOrder",
-                      "value": "desc"
+                      "value": "asc"
                     }
                   ],
                   "variable": []
@@ -3322,7 +3322,7 @@
                   "value": "application/json"
                 }
               ],
-              "body": "{\n  \"code\": 699.3302848510563,\n  \"message\": \"string\",\n  \"data\": {\n    \"items\": [\n      {\n        \"uuid\": \"3214fd69-5758-b4ee-134f-78f0c748fd88\",\n        \"workspaceId\": \"1840a19b-9de7-3b37-e2fa-e94d894c7309\",\n        \"name\": \"string\",\n        \"code\": \"string\",\n        \"parentId\": \"d3017ea8-295b-35d9-8825-2adfb3f0a553\",\n        \"address\": \"string\",\n        \"phone\": \"string\",\n        \"email\": \"string\",\n        \"status\": true,\n        \"createdAt\": \"1972-05-15T00:49:40.670Z\",\n        \"updatedAt\": \"1994-02-15T00:17:22.234Z\",\n        \"deletedAt\": \"1969-02-22T21:28:07.078Z\"\n      },\n      {\n        \"uuid\": \"ebc503e7-638e-3294-ad69-f593ef8162ca\",\n        \"workspaceId\": \"fcd9cdb5-a728-ab62-9330-2fac26e605da\",\n        \"name\": \"string\",\n        \"code\": \"string\",\n        \"parentId\": \"88ff9955-1c38-83f9-eb8b-9b238d303085\",\n        \"address\": \"string\",\n        \"phone\": \"string\",\n        \"email\": \"string\",\n        \"status\": false,\n        \"createdAt\": \"2005-05-01T23:56:00.030Z\",\n        \"updatedAt\": \"1948-08-30T14:36:37.487Z\",\n        \"deletedAt\": \"1981-03-07T07:20:52.032Z\"\n      }\n    ],\n    \"pagination\": {\n      \"page\": 5967,\n      \"limit\": 6065,\n      \"total\": 6323,\n      \"pages\": 390\n    },\n    \"filters\": {\n      \"key_0\": {},\n      \"key_1\": {},\n      \"key_2\": {},\n      \"key_3\": {},\n      \"key_4\": {}\n    }\n  }\n}",
+              "body": "{\n  \"code\": 3933.8373635907465,\n  \"message\": \"string\",\n  \"data\": {\n    \"items\": [\n      {\n        \"uuid\": \"1bbf2d81-50d1-46f8-7ec6-ef06fcf8c291\",\n        \"workspaceId\": \"11e1c297-2694-1d84-343a-047ce7759986\",\n        \"name\": \"string\",\n        \"code\": \"string\",\n        \"parentId\": \"2032a626-2397-062a-742a-609fb9a503bc\",\n        \"address\": \"string\",\n        \"phone\": \"string\",\n        \"email\": \"string\",\n        \"status\": false,\n        \"createdAt\": \"2025-05-16T04:53:03.784Z\",\n        \"updatedAt\": \"1949-03-13T21:48:00.950Z\",\n        \"deletedAt\": \"1956-04-04T12:35:57.252Z\",\n        \"sortOrder\": 1123.6573897360702\n      },\n      {\n        \"uuid\": \"ef4464c1-ff00-ce5c-8595-748d9b948783\",\n        \"workspaceId\": \"76873a09-b08a-7aed-84be-f49ee9e062fa\",\n        \"name\": \"string\",\n        \"code\": \"string\",\n        \"parentId\": \"d5a4bc9e-6e7e-26fd-abea-421d22f0d000\",\n        \"address\": \"string\",\n        \"phone\": \"string\",\n        \"email\": \"string\",\n        \"status\": true,\n        \"createdAt\": \"1997-02-12T23:00:39.349Z\",\n        \"updatedAt\": \"2009-12-15T19:56:25.217Z\",\n        \"deletedAt\": \"2017-05-15T14:15:39.810Z\",\n        \"sortOrder\": 6167.193288428716\n      }\n    ],\n    \"pagination\": {\n      \"page\": 1686,\n      \"limit\": 6177,\n      \"total\": 7639,\n      \"pages\": 6665\n    },\n    \"filters\": {\n      \"workspaceId\": \"4944f0ad-5c97-de1f-4f52-7b6361db7317\",\n      \"parentId\": \"70cb9089-c14d-b3f4-0d14-bad6f4ea48a4\",\n      \"status\": true,\n      \"search\": \"string\",\n      \"createdFrom\": \"string\",\n      \"createdTo\": \"string\",\n      \"sortBy\": \"updatedAt\",\n      \"sortOrder\": \"desc\"\n    }\n  }\n}",
               "cookie": [],
               "_postman_previewlanguage": "json"
             }
@@ -3333,7 +3333,7 @@
           }
         },
         {
-          "id": "7be8a173-6709-4119-8b6b-7fb517c8fbf6",
+          "id": "16633db8-bfbb-4851-b2be-88a55105e1b5",
           "name": "Create organization",
           "request": {
             "name": "Create organization",
@@ -3380,7 +3380,7 @@
             },
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"name\": \"<string>\",\n  \"code\": \"<string>\",\n  \"parentId\": \"<uuid>\",\n  \"address\": \"<string>\",\n  \"phone\": \"<string>\",\n  \"email\": \"<email>\",\n  \"status\": \"<boolean>\"\n}",
+              "raw": "{\n  \"name\": \"<string>\",\n  \"code\": \"<string>\",\n  \"parentId\": \"<uuid>\",\n  \"address\": \"<string>\",\n  \"phone\": \"<string>\",\n  \"email\": \"<email>\",\n  \"status\": \"<boolean>\",\n  \"sortOrder\": \"<integer>\"\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -3390,7 +3390,7 @@
           },
           "response": [
             {
-              "id": "309c96c3-1056-45a2-8d5e-5afd56e10705",
+              "id": "52a26d2a-cc06-4581-b041-25618179e624",
               "name": "organization created successfully",
               "originalRequest": {
                 "url": {
@@ -3443,7 +3443,7 @@
                   "value": "application/json"
                 }
               ],
-              "body": "{\n  \"code\": 1077.4302472821828,\n  \"message\": \"string\",\n  \"data\": {\n    \"item\": {\n      \"uuid\": \"2e8aa750-7762-0b44-6cec-c684dedd6329\",\n      \"workspaceId\": \"1d560797-236b-effb-10ab-8b8163996286\",\n      \"name\": \"string\",\n      \"code\": \"string\",\n      \"parentId\": \"2f9ca967-fd81-200e-91f1-1d0322dca7f8\",\n      \"address\": \"string\",\n      \"phone\": \"string\",\n      \"email\": \"string\",\n      \"status\": true,\n      \"createdAt\": \"1965-01-25T19:44:27.531Z\",\n      \"updatedAt\": \"2000-09-27T20:53:50.879Z\",\n      \"deletedAt\": \"1991-01-14T08:17:34.640Z\"\n    }\n  }\n}",
+              "body": "{\n  \"code\": 3661.3848700319872,\n  \"message\": \"string\",\n  \"data\": {\n    \"item\": {\n      \"uuid\": \"0191dfb9-34b4-0aa8-f8c5-f57e015c5d85\",\n      \"workspaceId\": \"54e8e902-ba2f-31dd-c9bd-dbfcf7d26777\",\n      \"name\": \"string\",\n      \"code\": \"string\",\n      \"parentId\": \"1a6f3382-3468-2efc-23bd-b85c2ddd5c98\",\n      \"address\": \"string\",\n      \"phone\": \"string\",\n      \"email\": \"string\",\n      \"status\": true,\n      \"createdAt\": \"2008-05-19T04:28:07.332Z\",\n      \"updatedAt\": \"1957-01-12T06:21:38.375Z\",\n      \"deletedAt\": \"1989-01-12T14:45:45.173Z\",\n      \"sortOrder\": 7887.291851555731\n    }\n  }\n}",
               "cookie": [],
               "_postman_previewlanguage": "json"
             }
@@ -3454,7 +3454,7 @@
           }
         },
         {
-          "id": "175cb9c1-d1bb-43ea-beaf-e1b21d27f9ff",
+          "id": "db9e7ba2-c9c4-4b05-975a-43c97ed2a7c0",
           "name": "Get organization by id",
           "request": {
             "name": "Get organization by id",
@@ -3507,7 +3507,7 @@
           },
           "response": [
             {
-              "id": "47c23ff2-a695-4d44-bc95-b471454c307e",
+              "id": "5958de69-1cb3-4b0a-9ebb-5d8d5d5ed4a8",
               "name": "organization fetched successfully",
               "originalRequest": {
                 "url": {
@@ -3561,7 +3561,7 @@
                   "value": "application/json"
                 }
               ],
-              "body": "{\n  \"code\": 1077.4302472821828,\n  \"message\": \"string\",\n  \"data\": {\n    \"item\": {\n      \"uuid\": \"2e8aa750-7762-0b44-6cec-c684dedd6329\",\n      \"workspaceId\": \"1d560797-236b-effb-10ab-8b8163996286\",\n      \"name\": \"string\",\n      \"code\": \"string\",\n      \"parentId\": \"2f9ca967-fd81-200e-91f1-1d0322dca7f8\",\n      \"address\": \"string\",\n      \"phone\": \"string\",\n      \"email\": \"string\",\n      \"status\": true,\n      \"createdAt\": \"1965-01-25T19:44:27.531Z\",\n      \"updatedAt\": \"2000-09-27T20:53:50.879Z\",\n      \"deletedAt\": \"1991-01-14T08:17:34.640Z\"\n    }\n  }\n}",
+              "body": "{\n  \"code\": 3661.3848700319872,\n  \"message\": \"string\",\n  \"data\": {\n    \"item\": {\n      \"uuid\": \"0191dfb9-34b4-0aa8-f8c5-f57e015c5d85\",\n      \"workspaceId\": \"54e8e902-ba2f-31dd-c9bd-dbfcf7d26777\",\n      \"name\": \"string\",\n      \"code\": \"string\",\n      \"parentId\": \"1a6f3382-3468-2efc-23bd-b85c2ddd5c98\",\n      \"address\": \"string\",\n      \"phone\": \"string\",\n      \"email\": \"string\",\n      \"status\": true,\n      \"createdAt\": \"2008-05-19T04:28:07.332Z\",\n      \"updatedAt\": \"1957-01-12T06:21:38.375Z\",\n      \"deletedAt\": \"1989-01-12T14:45:45.173Z\",\n      \"sortOrder\": 7887.291851555731\n    }\n  }\n}",
               "cookie": [],
               "_postman_previewlanguage": "json"
             }
@@ -3572,7 +3572,7 @@
           }
         },
         {
-          "id": "cfa89dd7-827c-47de-bafc-eabd806dccee",
+          "id": "71977adc-0712-4bfc-8a8d-c60821e0f1d2",
           "name": "Update organization",
           "request": {
             "name": "Update organization",
@@ -3628,7 +3628,7 @@
             },
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"name\": \"<string>\",\n  \"code\": \"<string>\",\n  \"parentId\": \"<uuid>\",\n  \"address\": \"<string>\",\n  \"phone\": \"<string>\",\n  \"email\": \"<email>\",\n  \"status\": \"<boolean>\"\n}",
+              "raw": "{\n  \"name\": \"<string>\",\n  \"code\": \"<string>\",\n  \"parentId\": \"<uuid>\",\n  \"address\": \"<string>\",\n  \"phone\": \"<string>\",\n  \"email\": \"<email>\",\n  \"status\": \"<boolean>\",\n  \"sortOrder\": \"<integer>\"\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -3638,7 +3638,7 @@
           },
           "response": [
             {
-              "id": "a43922f3-c8e8-418d-9171-dd887bf7c1d1",
+              "id": "0420e548-0268-408d-ba2a-8adb423d1729",
               "name": "organization updated successfully",
               "originalRequest": {
                 "url": {
@@ -3684,7 +3684,7 @@
                 "method": "PATCH",
                 "body": {
                   "mode": "raw",
-                  "raw": "{\n  \"name\": \"<string>\",\n  \"code\": \"<string>\",\n  \"parentId\": \"<uuid>\",\n  \"address\": \"<string>\",\n  \"phone\": \"<string>\",\n  \"email\": \"<email>\",\n  \"status\": \"<boolean>\"\n}",
+                  "raw": "{\n  \"name\": \"<string>\",\n  \"code\": \"<string>\",\n  \"parentId\": \"<uuid>\",\n  \"address\": \"<string>\",\n  \"phone\": \"<string>\",\n  \"email\": \"<email>\",\n  \"status\": \"<boolean>\",\n  \"sortOrder\": \"<integer>\"\n}",
                   "options": {
                     "raw": {
                       "language": "json"
@@ -3700,7 +3700,7 @@
                   "value": "application/json"
                 }
               ],
-              "body": "{\n  \"code\": 1077.4302472821828,\n  \"message\": \"string\",\n  \"data\": {\n    \"item\": {\n      \"uuid\": \"2e8aa750-7762-0b44-6cec-c684dedd6329\",\n      \"workspaceId\": \"1d560797-236b-effb-10ab-8b8163996286\",\n      \"name\": \"string\",\n      \"code\": \"string\",\n      \"parentId\": \"2f9ca967-fd81-200e-91f1-1d0322dca7f8\",\n      \"address\": \"string\",\n      \"phone\": \"string\",\n      \"email\": \"string\",\n      \"status\": true,\n      \"createdAt\": \"1965-01-25T19:44:27.531Z\",\n      \"updatedAt\": \"2000-09-27T20:53:50.879Z\",\n      \"deletedAt\": \"1991-01-14T08:17:34.640Z\"\n    }\n  }\n}",
+              "body": "{\n  \"code\": 3661.3848700319872,\n  \"message\": \"string\",\n  \"data\": {\n    \"item\": {\n      \"uuid\": \"0191dfb9-34b4-0aa8-f8c5-f57e015c5d85\",\n      \"workspaceId\": \"54e8e902-ba2f-31dd-c9bd-dbfcf7d26777\",\n      \"name\": \"string\",\n      \"code\": \"string\",\n      \"parentId\": \"1a6f3382-3468-2efc-23bd-b85c2ddd5c98\",\n      \"address\": \"string\",\n      \"phone\": \"string\",\n      \"email\": \"string\",\n      \"status\": true,\n      \"createdAt\": \"2008-05-19T04:28:07.332Z\",\n      \"updatedAt\": \"1957-01-12T06:21:38.375Z\",\n      \"deletedAt\": \"1989-01-12T14:45:45.173Z\",\n      \"sortOrder\": 7887.291851555731\n    }\n  }\n}",
               "cookie": [],
               "_postman_previewlanguage": "json"
             }
@@ -3711,7 +3711,7 @@
           }
         },
         {
-          "id": "aa3bb268-ed65-4ddb-b306-cdb4d8c2f08d",
+          "id": "f30bec48-81eb-4560-ac19-4255fddc12da",
           "name": "Delete organization",
           "request": {
             "name": "Delete organization",
@@ -3764,7 +3764,7 @@
           },
           "response": [
             {
-              "id": "ed112ff2-d306-4206-a264-e3d9ea8ce709",
+              "id": "f427b81f-42d9-402f-b287-36310bd3b934",
               "name": "organization deleted successfully",
               "originalRequest": {
                 "url": {
@@ -3818,7 +3818,7 @@
                   "value": "application/json"
                 }
               ],
-              "body": "{\n  \"code\": 1077.4302472821828,\n  \"message\": \"string\",\n  \"data\": {\n    \"item\": {\n      \"uuid\": \"2e8aa750-7762-0b44-6cec-c684dedd6329\",\n      \"workspaceId\": \"1d560797-236b-effb-10ab-8b8163996286\",\n      \"name\": \"string\",\n      \"code\": \"string\",\n      \"parentId\": \"2f9ca967-fd81-200e-91f1-1d0322dca7f8\",\n      \"address\": \"string\",\n      \"phone\": \"string\",\n      \"email\": \"string\",\n      \"status\": true,\n      \"createdAt\": \"1965-01-25T19:44:27.531Z\",\n      \"updatedAt\": \"2000-09-27T20:53:50.879Z\",\n      \"deletedAt\": \"1991-01-14T08:17:34.640Z\"\n    }\n  }\n}",
+              "body": "{\n  \"code\": 3661.3848700319872,\n  \"message\": \"string\",\n  \"data\": {\n    \"item\": {\n      \"uuid\": \"0191dfb9-34b4-0aa8-f8c5-f57e015c5d85\",\n      \"workspaceId\": \"54e8e902-ba2f-31dd-c9bd-dbfcf7d26777\",\n      \"name\": \"string\",\n      \"code\": \"string\",\n      \"parentId\": \"1a6f3382-3468-2efc-23bd-b85c2ddd5c98\",\n      \"address\": \"string\",\n      \"phone\": \"string\",\n      \"email\": \"string\",\n      \"status\": true,\n      \"createdAt\": \"2008-05-19T04:28:07.332Z\",\n      \"updatedAt\": \"1957-01-12T06:21:38.375Z\",\n      \"deletedAt\": \"1989-01-12T14:45:45.173Z\",\n      \"sortOrder\": 7887.291851555731\n    }\n  }\n}",
               "cookie": [],
               "_postman_previewlanguage": "json"
             }
@@ -3834,7 +3834,7 @@
       "name": "Permissions",
       "item": [
         {
-          "id": "fc66af46-edbe-4b6d-bd4c-b80e45789fcb",
+          "id": "90ef1085-7dd1-4d7c-ab9d-a0501d517e04",
           "name": "List permissions",
           "request": {
             "name": "List permissions",
@@ -3898,7 +3898,7 @@
           },
           "response": [
             {
-              "id": "dbb2fd1d-2803-46ab-8e9d-da2263b49c8c",
+              "id": "d706c6d2-d050-46ae-ba2e-1eb19a1b1b2b",
               "name": "Permission list fetched successfully",
               "originalRequest": {
                 "url": {
@@ -3958,7 +3958,7 @@
                   "value": "application/json"
                 }
               ],
-              "body": "{\n  \"code\": 894.9404694291419,\n  \"message\": \"string\",\n  \"data\": {\n    \"items\": [\n      {\n        \"id\": 8144,\n        \"code\": \"string\",\n        \"name\": \"string\",\n        \"description\": \"string\"\n      },\n      {\n        \"id\": 9912,\n        \"code\": \"string\",\n        \"name\": \"string\",\n        \"description\": \"string\"\n      }\n    ],\n    \"pagination\": {\n      \"page\": 9882,\n      \"limit\": 2170,\n      \"total\": 5301,\n      \"pages\": 4438\n    },\n    \"filters\": {\n      \"search\": \"string\",\n      \"sortBy\": \"id\",\n      \"sortOrder\": \"asc\"\n    }\n  }\n}",
+              "body": "{\n  \"code\": 6244.483086081811,\n  \"message\": \"string\",\n  \"data\": {\n    \"items\": [\n      {\n        \"id\": 9591,\n        \"code\": \"string\",\n        \"name\": \"string\",\n        \"description\": \"string\"\n      },\n      {\n        \"id\": 4682,\n        \"code\": \"string\",\n        \"name\": \"string\",\n        \"description\": \"string\"\n      }\n    ],\n    \"pagination\": {\n      \"page\": 1578,\n      \"limit\": 8632,\n      \"total\": 4101,\n      \"pages\": 6282\n    },\n    \"filters\": {\n      \"search\": \"string\",\n      \"sortBy\": \"name\",\n      \"sortOrder\": \"asc\"\n    }\n  }\n}",
               "cookie": [],
               "_postman_previewlanguage": "json"
             }
@@ -3969,7 +3969,7 @@
           }
         },
         {
-          "id": "3568c163-97d2-4235-ae19-cad6755a7924",
+          "id": "fab119d2-9a7e-4500-b6c9-d490a2923db4",
           "name": "Create permission",
           "request": {
             "name": "Create permission",
@@ -4020,7 +4020,7 @@
           },
           "response": [
             {
-              "id": "51d88a54-f7ff-4179-ad80-a531fc282da5",
+              "id": "039cd8ae-7074-46f6-943e-5a016aabb2f6",
               "name": "Permission created successfully",
               "originalRequest": {
                 "url": {
@@ -4067,7 +4067,7 @@
                   "value": "application/json"
                 }
               ],
-              "body": "{\n  \"code\": 6424.398026508371,\n  \"message\": \"string\",\n  \"data\": {\n    \"item\": {\n      \"id\": 9262,\n      \"code\": \"string\",\n      \"name\": \"string\",\n      \"description\": \"string\"\n    }\n  }\n}",
+              "body": "{\n  \"code\": 8605.802199648795,\n  \"message\": \"string\",\n  \"data\": {\n    \"item\": {\n      \"id\": 4347,\n      \"code\": \"string\",\n      \"name\": \"string\",\n      \"description\": \"string\"\n    }\n  }\n}",
               "cookie": [],
               "_postman_previewlanguage": "json"
             }
@@ -4078,7 +4078,7 @@
           }
         },
         {
-          "id": "14271a7f-3aa1-4ab9-867d-a2f616e351a4",
+          "id": "a73c6d9e-a1f3-40f7-864e-2b2724df2e38",
           "name": "Get permission by id",
           "request": {
             "name": "Get permission by id",
@@ -4125,7 +4125,7 @@
           },
           "response": [
             {
-              "id": "e194ff07-850d-4927-9e50-7e017f3b838b",
+              "id": "00c7501a-8460-452c-93df-55b5fa1de183",
               "name": "Permission fetched successfully",
               "originalRequest": {
                 "url": {
@@ -4173,7 +4173,7 @@
                   "value": "application/json"
                 }
               ],
-              "body": "{\n  \"code\": 6424.398026508371,\n  \"message\": \"string\",\n  \"data\": {\n    \"item\": {\n      \"id\": 9262,\n      \"code\": \"string\",\n      \"name\": \"string\",\n      \"description\": \"string\"\n    }\n  }\n}",
+              "body": "{\n  \"code\": 8605.802199648795,\n  \"message\": \"string\",\n  \"data\": {\n    \"item\": {\n      \"id\": 4347,\n      \"code\": \"string\",\n      \"name\": \"string\",\n      \"description\": \"string\"\n    }\n  }\n}",
               "cookie": [],
               "_postman_previewlanguage": "json"
             }
@@ -4184,7 +4184,7 @@
           }
         },
         {
-          "id": "00c81279-eb5e-4bb0-8467-31f3efa01cd7",
+          "id": "dd6f8cea-c4af-4b7f-8a04-04c7c64d9abc",
           "name": "Update permission",
           "request": {
             "name": "Update permission",
@@ -4244,7 +4244,7 @@
           },
           "response": [
             {
-              "id": "a674ec65-89da-4d09-ab90-b1b4c3aa28e7",
+              "id": "2a3d78b4-d962-44ec-9ab5-752fd8e183d1",
               "name": "Permission updated successfully",
               "originalRequest": {
                 "url": {
@@ -4300,7 +4300,7 @@
                   "value": "application/json"
                 }
               ],
-              "body": "{\n  \"code\": 6424.398026508371,\n  \"message\": \"string\",\n  \"data\": {\n    \"item\": {\n      \"id\": 9262,\n      \"code\": \"string\",\n      \"name\": \"string\",\n      \"description\": \"string\"\n    }\n  }\n}",
+              "body": "{\n  \"code\": 8605.802199648795,\n  \"message\": \"string\",\n  \"data\": {\n    \"item\": {\n      \"id\": 4347,\n      \"code\": \"string\",\n      \"name\": \"string\",\n      \"description\": \"string\"\n    }\n  }\n}",
               "cookie": [],
               "_postman_previewlanguage": "json"
             }
@@ -4311,7 +4311,7 @@
           }
         },
         {
-          "id": "fff864a8-1a19-4fb6-bcee-73ea8edae83a",
+          "id": "b03005e2-f7fe-4027-bcc4-0f78ddbc7a70",
           "name": "Delete permission",
           "request": {
             "name": "Delete permission",
@@ -4358,7 +4358,7 @@
           },
           "response": [
             {
-              "id": "00cca0ae-becc-4c20-b81f-dcfbe097b9c8",
+              "id": "d595d16d-8fcc-4373-9cab-d0fb5ace1acf",
               "name": "Permission deleted successfully",
               "originalRequest": {
                 "url": {
@@ -4406,7 +4406,7 @@
                   "value": "application/json"
                 }
               ],
-              "body": "{\n  \"code\": 6424.398026508371,\n  \"message\": \"string\",\n  \"data\": {\n    \"item\": {\n      \"id\": 9262,\n      \"code\": \"string\",\n      \"name\": \"string\",\n      \"description\": \"string\"\n    }\n  }\n}",
+              "body": "{\n  \"code\": 8605.802199648795,\n  \"message\": \"string\",\n  \"data\": {\n    \"item\": {\n      \"id\": 4347,\n      \"code\": \"string\",\n      \"name\": \"string\",\n      \"description\": \"string\"\n    }\n  }\n}",
               "cookie": [],
               "_postman_previewlanguage": "json"
             }
@@ -4422,7 +4422,7 @@
       "name": "Role Permissions",
       "item": [
         {
-          "id": "e83dd622-89e5-4d61-ad61-00816f99a424",
+          "id": "1b666ff2-cd85-41f8-8ce4-17f47aaf22fa",
           "name": "List role permissions",
           "request": {
             "name": "List role permissions",
@@ -4491,7 +4491,7 @@
           },
           "response": [
             {
-              "id": "41a14543-6fea-4df6-b08d-70d6d6a21301",
+              "id": "8bc0ecb1-956b-4920-9c7d-14d1b3e76717",
               "name": "Role permission list fetched successfully",
               "originalRequest": {
                 "url": {
@@ -4555,7 +4555,7 @@
                   "value": "application/json"
                 }
               ],
-              "body": "{\n  \"code\": 9062.176172676609,\n  \"message\": \"string\",\n  \"data\": {\n    \"items\": [\n      {\n        \"roleId\": 9099,\n        \"permissionId\": 838\n      },\n      {\n        \"roleId\": 2685,\n        \"permissionId\": 401\n      }\n    ],\n    \"pagination\": {\n      \"page\": 4458,\n      \"limit\": 4683,\n      \"total\": 3123,\n      \"pages\": 5019\n    },\n    \"filters\": {\n      \"roleId\": 5666,\n      \"permissionId\": 7827,\n      \"sortBy\": \"roleId\",\n      \"sortOrder\": \"asc\"\n    }\n  }\n}",
+              "body": "{\n  \"code\": 7140.270753220041,\n  \"message\": \"string\",\n  \"data\": {\n    \"items\": [\n      {\n        \"roleId\": 8222,\n        \"permissionId\": 9679\n      },\n      {\n        \"roleId\": 1769,\n        \"permissionId\": 7630\n      }\n    ],\n    \"pagination\": {\n      \"page\": 5873,\n      \"limit\": 2298,\n      \"total\": 6744,\n      \"pages\": 7939\n    },\n    \"filters\": {\n      \"roleId\": 4051,\n      \"permissionId\": 8529,\n      \"sortBy\": \"roleId\",\n      \"sortOrder\": \"desc\"\n    }\n  }\n}",
               "cookie": [],
               "_postman_previewlanguage": "json"
             }
@@ -4566,7 +4566,7 @@
           }
         },
         {
-          "id": "f9aa1ba8-3eb8-451c-b162-22d99741c9e8",
+          "id": "927a5f83-c52e-48bc-8128-597f069403c5",
           "name": "Create role permission",
           "request": {
             "name": "Create role permission",
@@ -4617,7 +4617,7 @@
           },
           "response": [
             {
-              "id": "18e170c7-b559-4d57-b0f7-302b34d0be4d",
+              "id": "1f8bc0c7-500d-403c-ae79-33dce3dc4d89",
               "name": "Role permission created successfully",
               "originalRequest": {
                 "url": {
@@ -4664,7 +4664,7 @@
                   "value": "application/json"
                 }
               ],
-              "body": "{\n  \"code\": 4993.223593213343,\n  \"message\": \"string\",\n  \"data\": {\n    \"item\": {\n      \"roleId\": 3872,\n      \"permissionId\": 7033\n    }\n  }\n}",
+              "body": "{\n  \"code\": 9025.268234002275,\n  \"message\": \"string\",\n  \"data\": {\n    \"item\": {\n      \"roleId\": 5180,\n      \"permissionId\": 9662\n    }\n  }\n}",
               "cookie": [],
               "_postman_previewlanguage": "json"
             }
@@ -4675,7 +4675,7 @@
           }
         },
         {
-          "id": "7c9b0440-6c2b-41c6-afbe-9c4782b9f431",
+          "id": "4b691b32-a6ae-4db4-8aa8-30daafaec51e",
           "name": "Get role permission by composite key",
           "request": {
             "name": "Get role permission by composite key",
@@ -4730,7 +4730,7 @@
           },
           "response": [
             {
-              "id": "38c1f4bb-5f01-4643-b2b4-8505017e8168",
+              "id": "fef4874b-0d6a-4d82-bb34-b2d9867e3f41",
               "name": "Role permission fetched successfully",
               "originalRequest": {
                 "url": {
@@ -4786,7 +4786,7 @@
                   "value": "application/json"
                 }
               ],
-              "body": "{\n  \"code\": 4993.223593213343,\n  \"message\": \"string\",\n  \"data\": {\n    \"item\": {\n      \"roleId\": 3872,\n      \"permissionId\": 7033\n    }\n  }\n}",
+              "body": "{\n  \"code\": 9025.268234002275,\n  \"message\": \"string\",\n  \"data\": {\n    \"item\": {\n      \"roleId\": 5180,\n      \"permissionId\": 9662\n    }\n  }\n}",
               "cookie": [],
               "_postman_previewlanguage": "json"
             }
@@ -4797,7 +4797,7 @@
           }
         },
         {
-          "id": "1ac9d6dc-da74-44bb-9db2-276a18ab342c",
+          "id": "a1678f95-41dc-4d1a-8588-d50fbdff5bab",
           "name": "Update role permission",
           "request": {
             "name": "Update role permission",
@@ -4865,7 +4865,7 @@
           },
           "response": [
             {
-              "id": "5af5476b-aa54-4a8e-b2c5-b392a3a16ee8",
+              "id": "4c1d373d-6056-432a-91b6-55d9042046c4",
               "name": "Role permission updated successfully",
               "originalRequest": {
                 "url": {
@@ -4929,7 +4929,7 @@
                   "value": "application/json"
                 }
               ],
-              "body": "{\n  \"code\": 4993.223593213343,\n  \"message\": \"string\",\n  \"data\": {\n    \"item\": {\n      \"roleId\": 3872,\n      \"permissionId\": 7033\n    }\n  }\n}",
+              "body": "{\n  \"code\": 9025.268234002275,\n  \"message\": \"string\",\n  \"data\": {\n    \"item\": {\n      \"roleId\": 5180,\n      \"permissionId\": 9662\n    }\n  }\n}",
               "cookie": [],
               "_postman_previewlanguage": "json"
             }
@@ -4940,7 +4940,7 @@
           }
         },
         {
-          "id": "4142d633-b6e4-4907-961c-202362172438",
+          "id": "7f2445b7-a621-44f2-84d7-dd7235db0742",
           "name": "Delete role permission",
           "request": {
             "name": "Delete role permission",
@@ -4995,7 +4995,7 @@
           },
           "response": [
             {
-              "id": "e05b6e36-4d05-4727-a0d7-91d5b9e904cd",
+              "id": "a6375b33-3407-4357-a7da-529d37dd23c9",
               "name": "Role permission deleted successfully",
               "originalRequest": {
                 "url": {
@@ -5051,7 +5051,7 @@
                   "value": "application/json"
                 }
               ],
-              "body": "{\n  \"code\": 4993.223593213343,\n  \"message\": \"string\",\n  \"data\": {\n    \"item\": {\n      \"roleId\": 3872,\n      \"permissionId\": 7033\n    }\n  }\n}",
+              "body": "{\n  \"code\": 9025.268234002275,\n  \"message\": \"string\",\n  \"data\": {\n    \"item\": {\n      \"roleId\": 5180,\n      \"permissionId\": 9662\n    }\n  }\n}",
               "cookie": [],
               "_postman_previewlanguage": "json"
             }
@@ -5067,7 +5067,7 @@
       "name": "Roles",
       "item": [
         {
-          "id": "0b18e157-be5e-493a-8b71-53094ad85979",
+          "id": "4813bc97-2666-43b2-a33b-6033f38d78b7",
           "name": "List roles",
           "request": {
             "name": "List roles",
@@ -5131,7 +5131,7 @@
           },
           "response": [
             {
-              "id": "e1a73e01-78aa-4a7d-850f-9f78ce06fba5",
+              "id": "b9b854d5-6a94-47a7-aaf9-1e59efd0c853",
               "name": "Role list fetched successfully",
               "originalRequest": {
                 "url": {
@@ -5191,7 +5191,7 @@
                   "value": "application/json"
                 }
               ],
-              "body": "{\n  \"code\": 5658.978097248768,\n  \"message\": \"string\",\n  \"data\": {\n    \"items\": [\n      {\n        \"id\": 1756,\n        \"code\": \"string\",\n        \"name\": \"string\",\n        \"description\": \"string\",\n        \"createdAt\": \"2025-06-14T01:49:34.491Z\"\n      },\n      {\n        \"id\": 1657,\n        \"code\": \"string\",\n        \"name\": \"string\",\n        \"description\": \"string\",\n        \"createdAt\": \"2005-06-25T12:43:24.777Z\"\n      }\n    ],\n    \"pagination\": {\n      \"page\": 8086,\n      \"limit\": 9548,\n      \"total\": 8775,\n      \"pages\": 3093\n    },\n    \"filters\": {\n      \"search\": \"string\",\n      \"sortBy\": \"createdAt\",\n      \"sortOrder\": \"asc\"\n    }\n  }\n}",
+              "body": "{\n  \"code\": 2606.1731861328985,\n  \"message\": \"string\",\n  \"data\": {\n    \"items\": [\n      {\n        \"id\": 8617,\n        \"code\": \"string\",\n        \"name\": \"string\",\n        \"description\": \"string\",\n        \"createdAt\": \"1978-01-23T10:30:37.346Z\"\n      },\n      {\n        \"id\": 3670,\n        \"code\": \"string\",\n        \"name\": \"string\",\n        \"description\": \"string\",\n        \"createdAt\": \"2013-12-08T00:28:13.550Z\"\n      }\n    ],\n    \"pagination\": {\n      \"page\": 426,\n      \"limit\": 4116,\n      \"total\": 286,\n      \"pages\": 8414\n    },\n    \"filters\": {\n      \"search\": \"string\",\n      \"sortBy\": \"id\",\n      \"sortOrder\": \"asc\"\n    }\n  }\n}",
               "cookie": [],
               "_postman_previewlanguage": "json"
             }
@@ -5202,7 +5202,7 @@
           }
         },
         {
-          "id": "4a8b0c5d-9c8c-4f79-a9a5-d85bc5b7ead5",
+          "id": "f4729aa8-5c7c-410e-bcd5-4176f85c0b60",
           "name": "Create role",
           "request": {
             "name": "Create role",
@@ -5253,7 +5253,7 @@
           },
           "response": [
             {
-              "id": "c004d08c-8f08-47eb-985c-0c611199e133",
+              "id": "916121a6-32d0-4051-a8c8-2f29b2b874cc",
               "name": "Role created successfully",
               "originalRequest": {
                 "url": {
@@ -5300,7 +5300,7 @@
                   "value": "application/json"
                 }
               ],
-              "body": "{\n  \"code\": 3733.1689114224578,\n  \"message\": \"string\",\n  \"data\": {\n    \"item\": {\n      \"id\": 3633,\n      \"code\": \"string\",\n      \"name\": \"string\",\n      \"description\": \"string\",\n      \"createdAt\": \"2020-01-21T22:33:41.885Z\"\n    }\n  }\n}",
+              "body": "{\n  \"code\": 2792.483360555453,\n  \"message\": \"string\",\n  \"data\": {\n    \"item\": {\n      \"id\": 9206,\n      \"code\": \"string\",\n      \"name\": \"string\",\n      \"description\": \"string\",\n      \"createdAt\": \"1991-04-11T17:39:22.484Z\"\n    }\n  }\n}",
               "cookie": [],
               "_postman_previewlanguage": "json"
             }
@@ -5311,7 +5311,7 @@
           }
         },
         {
-          "id": "a6ad3071-eb3e-45cf-9e96-88223cf168d9",
+          "id": "44b0a0bc-a3b9-4b82-85d3-68b548f870bc",
           "name": "Get role by id",
           "request": {
             "name": "Get role by id",
@@ -5358,7 +5358,7 @@
           },
           "response": [
             {
-              "id": "69e27a40-ec3a-4ba1-9c43-209dad295140",
+              "id": "14573651-03c6-482e-a433-36edcdd8ae4d",
               "name": "Role fetched successfully",
               "originalRequest": {
                 "url": {
@@ -5406,7 +5406,7 @@
                   "value": "application/json"
                 }
               ],
-              "body": "{\n  \"code\": 3733.1689114224578,\n  \"message\": \"string\",\n  \"data\": {\n    \"item\": {\n      \"id\": 3633,\n      \"code\": \"string\",\n      \"name\": \"string\",\n      \"description\": \"string\",\n      \"createdAt\": \"2020-01-21T22:33:41.885Z\"\n    }\n  }\n}",
+              "body": "{\n  \"code\": 2792.483360555453,\n  \"message\": \"string\",\n  \"data\": {\n    \"item\": {\n      \"id\": 9206,\n      \"code\": \"string\",\n      \"name\": \"string\",\n      \"description\": \"string\",\n      \"createdAt\": \"1991-04-11T17:39:22.484Z\"\n    }\n  }\n}",
               "cookie": [],
               "_postman_previewlanguage": "json"
             }
@@ -5417,7 +5417,7 @@
           }
         },
         {
-          "id": "a2d78fea-7be1-4a7f-9363-fc1e29300431",
+          "id": "c9c329c6-8e00-4b18-8815-3aa34676c0ac",
           "name": "Update role",
           "request": {
             "name": "Update role",
@@ -5477,7 +5477,7 @@
           },
           "response": [
             {
-              "id": "7d8b458e-df0a-45b9-83f8-166d0a9ea278",
+              "id": "bfcf30c5-4f95-4455-b7cb-c038e7c40311",
               "name": "Role updated successfully",
               "originalRequest": {
                 "url": {
@@ -5533,7 +5533,7 @@
                   "value": "application/json"
                 }
               ],
-              "body": "{\n  \"code\": 3733.1689114224578,\n  \"message\": \"string\",\n  \"data\": {\n    \"item\": {\n      \"id\": 3633,\n      \"code\": \"string\",\n      \"name\": \"string\",\n      \"description\": \"string\",\n      \"createdAt\": \"2020-01-21T22:33:41.885Z\"\n    }\n  }\n}",
+              "body": "{\n  \"code\": 2792.483360555453,\n  \"message\": \"string\",\n  \"data\": {\n    \"item\": {\n      \"id\": 9206,\n      \"code\": \"string\",\n      \"name\": \"string\",\n      \"description\": \"string\",\n      \"createdAt\": \"1991-04-11T17:39:22.484Z\"\n    }\n  }\n}",
               "cookie": [],
               "_postman_previewlanguage": "json"
             }
@@ -5544,7 +5544,7 @@
           }
         },
         {
-          "id": "6f4604c4-3481-4dba-bbab-3a053d9109ea",
+          "id": "0d833b0c-6123-46b1-a381-cb93b59f1ff1",
           "name": "Delete role",
           "request": {
             "name": "Delete role",
@@ -5591,7 +5591,7 @@
           },
           "response": [
             {
-              "id": "acd1248b-b897-4ed0-8638-a6235540feed",
+              "id": "a57518f9-1226-466d-8ae3-565501c39eac",
               "name": "Role deleted successfully",
               "originalRequest": {
                 "url": {
@@ -5639,7 +5639,7 @@
                   "value": "application/json"
                 }
               ],
-              "body": "{\n  \"code\": 3733.1689114224578,\n  \"message\": \"string\",\n  \"data\": {\n    \"item\": {\n      \"id\": 3633,\n      \"code\": \"string\",\n      \"name\": \"string\",\n      \"description\": \"string\",\n      \"createdAt\": \"2020-01-21T22:33:41.885Z\"\n    }\n  }\n}",
+              "body": "{\n  \"code\": 2792.483360555453,\n  \"message\": \"string\",\n  \"data\": {\n    \"item\": {\n      \"id\": 9206,\n      \"code\": \"string\",\n      \"name\": \"string\",\n      \"description\": \"string\",\n      \"createdAt\": \"1991-04-11T17:39:22.484Z\"\n    }\n  }\n}",
               "cookie": [],
               "_postman_previewlanguage": "json"
             }
@@ -5655,7 +5655,7 @@
       "name": "Workspaces",
       "item": [
         {
-          "id": "ee7feca5-be62-422c-b03b-4d877b4ba59e",
+          "id": "e59d72c7-8620-41b2-9293-164d268f304b",
           "name": "List all workspaces (SuperAdmin only)",
           "request": {
             "name": "List all workspaces (SuperAdmin only)",
@@ -5706,7 +5706,7 @@
           },
           "response": [
             {
-              "id": "9c93f6ad-3a57-455a-bda0-b9015eb14262",
+              "id": "1123f899-6cea-4b35-bf65-7cb82d04e50f",
               "name": "List of workspaces with pagination",
               "originalRequest": {
                 "url": {
@@ -5754,12 +5754,12 @@
                   "value": "application/json"
                 }
               ],
-              "body": "{\n  \"code\": 6075.3976608161975,\n  \"message\": \"string\",\n  \"data\": {\n    \"workspaces\": [\n      {\n        \"accountId\": \"f013c505-0d42-db00-8c37-9fc455e7f091\",\n        \"createdAt\": \"2005-03-09\",\n        \"description\": \"string\",\n        \"memberCount\": 8872.527329177385,\n        \"name\": \"string\",\n        \"uuid\": \"7fc3cc9a-6cfb-f30f-41da-437d034feead\"\n      },\n      {\n        \"accountId\": \"4ece3c67-bc4f-8a1d-856b-57a8e4b07724\",\n        \"createdAt\": \"1969-02-15\",\n        \"description\": \"string\",\n        \"memberCount\": 794.1683215168238,\n        \"name\": \"string\",\n        \"uuid\": \"50014105-8fc1-a70b-2f2a-847051c4deae\"\n      }\n    ],\n    \"pagination\": {\n      \"page\": 9015,\n      \"limit\": 1558,\n      \"total\": 7069,\n      \"pages\": 1354\n    }\n  }\n}",
+              "body": "{\n  \"code\": 7833.826152956282,\n  \"message\": \"string\",\n  \"data\": {\n    \"workspaces\": [\n      {\n        \"accountId\": \"8fae7975-dc93-3b9c-7db9-7101484e0c51\",\n        \"createdAt\": \"1999-04-17\",\n        \"description\": \"string\",\n        \"memberCount\": 8513.372784611533,\n        \"name\": \"string\",\n        \"uuid\": \"21a3e6a9-43c0-140a-3504-867e4f93d820\"\n      },\n      {\n        \"accountId\": \"46c868f7-206b-e2fb-21e8-75f294a8e93d\",\n        \"createdAt\": \"2026-03-19\",\n        \"description\": \"string\",\n        \"memberCount\": 5222.786106270311,\n        \"name\": \"string\",\n        \"uuid\": \"6da5ccf7-2036-4f10-71b1-4df3b8a4659e\"\n      }\n    ],\n    \"pagination\": {\n      \"page\": 2855,\n      \"limit\": 6321,\n      \"total\": 5070,\n      \"pages\": 4896\n    }\n  }\n}",
               "cookie": [],
               "_postman_previewlanguage": "json"
             },
             {
-              "id": "1c82e4a7-32e5-44e7-84de-2cafb1267ace",
+              "id": "ef328b93-b5f7-4cb9-ab69-f32743272956",
               "name": "Forbidden - SuperAdmin access required",
               "originalRequest": {
                 "url": {
@@ -5807,7 +5807,7 @@
                   "value": "application/json"
                 }
               ],
-              "body": "{\n  \"code\": 5572.8932934385075,\n  \"message\": \"string\",\n  \"error\": \"string\"\n}",
+              "body": "{\n  \"code\": 8091.169703435546,\n  \"message\": \"string\",\n  \"error\": \"string\"\n}",
               "cookie": [],
               "_postman_previewlanguage": "json"
             }

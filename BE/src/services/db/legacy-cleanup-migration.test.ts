@@ -50,6 +50,25 @@ describe("0027 legacy task metadata cleanup migration and seeds", () => {
     expect(sql).toContain("DELETE FROM %I.role_permissions");
     expect(sql).toContain("system_configs");
     expect(sql).toContain("defaultFeatureId");
+
+    // Step 5 must run ONCE after END LOOP and match deleted legacy feature UUIDs (safe on multi-schema DBs)
+    const endLoopIdx = sql.search(/END\s+LOOP\s*;/i);
+    const updateSystemConfigsIdx = sql.search(/UPDATE\s+public\.system_configs/i);
+    expect(endLoopIdx).toBeGreaterThan(-1);
+    expect(updateSystemConfigsIdx).toBeGreaterThan(endLoopIdx);
+    expect(sql).toContain("deleted_legacy_features");
+  });
+
+  it("regenerated OpenAPI artifact has no removed /workflow or /report paths", () => {
+    const openapiPath = path.join(BE_ROOT, "docs/generated/openapi.json");
+    const openapi = JSON.parse(readFileSync(openapiPath, "utf8")) as {
+      paths?: Record<string, unknown>;
+    };
+
+    const strayPaths = Object.keys(openapi.paths ?? {}).filter(
+      (routePath) => routePath.startsWith("/workflow/") || routePath.startsWith("/report/")
+    );
+    expect(strayPaths).toEqual([]);
   });
 
   it("registers 0027_remove_legacy_task_metadata in Drizzle _journal.json", () => {

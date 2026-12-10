@@ -1,6 +1,6 @@
 {
   "info": {
-    "_postman_id": "032d5768-2c2a-42f0-af89-ee97e9587176",
+    "_postman_id": "52cb00a3-3813-4850-b547-bfaddb08e73f",
     "name": "Supabase Express API - Admin Category Items",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
     "description": {
@@ -10,7 +10,7 @@
   },
   "item": [
     {
-      "id": "7a6826ca-cff6-4107-bfde-89bfeac90072",
+      "id": "5d9624bf-927f-4f74-8a70-abdfe8c124d0",
       "name": "List category-items",
       "request": {
         "name": "List category-items",
@@ -99,7 +99,7 @@
       },
       "response": [
         {
-          "id": "ad02a5a2-f43b-4ca5-bfa5-e2e87cf82c78",
+          "id": "a4026aed-4d79-4d51-a612-b1bc6f38030e",
           "name": "category-items list fetched successfully",
           "originalRequest": {
             "url": {
@@ -179,7 +179,7 @@
               "value": "application/json"
             }
           ],
-          "body": "{\n  \"code\": 535.1254461365129,\n  \"message\": \"string\",\n  \"data\": {\n    \"items\": [\n      {\n        \"uuid\": \"354a5d96-c220-9258-b63e-f87778f1f175\",\n        \"categoryId\": \"1704ee38-a4a7-5274-3696-81b80a8f74f7\",\n        \"parentId\": \"2f5049fc-f700-3d5f-7a74-7221af9c3b24\",\n        \"code\": \"string\",\n        \"name\": \"string\",\n        \"sortOrder\": 1072.6408515102426,\n        \"status\": true,\n        \"createdAt\": \"2010-11-19T08:07:19.149Z\"\n      },\n      {\n        \"uuid\": \"a651050c-036e-0889-2265-9c97a2544c0e\",\n        \"categoryId\": \"d006dd99-85ff-c086-2c0e-7d831f9005da\",\n        \"parentId\": \"36608b81-932a-c842-f189-a52988a1d7bf\",\n        \"code\": \"string\",\n        \"name\": \"string\",\n        \"sortOrder\": 3279.4123033450596,\n        \"status\": false,\n        \"createdAt\": \"1952-12-04T21:09:28.628Z\"\n      }\n    ],\n    \"pagination\": {\n      \"page\": 4408,\n      \"limit\": 7098,\n      \"total\": 6428,\n      \"pages\": 7009\n    },\n    \"filters\": {\n      \"key_0\": {}\n    }\n  }\n}",
+          "body": "{\n  \"code\": 331.13673740842177,\n  \"message\": \"string\",\n  \"data\": {\n    \"items\": [\n      {\n        \"uuid\": \"8ee5f51f-ab2a-9d85-e226-2adf319407ee\",\n        \"categoryId\": \"991a74ff-0480-174a-f3f7-356c5c87c5c7\",\n        \"parentId\": \"61511fdf-e1fc-77bf-af95-e0d9c711f3e0\",\n        \"code\": \"string\",\n        \"name\": \"string\",\n        \"sortOrder\": 408.18000276858334,\n        \"status\": true,\n        \"createdAt\": \"2024-06-03T02:22:57.585Z\"\n      },\n      {\n        \"uuid\": \"6d4d615e-9818-c9d9-8425-b5c815b8df73\",\n        \"categoryId\": \"fb93e8b3-1e77-af5f-0707-69578934e0f2\",\n        \"parentId\": \"4b798c78-177c-3fb4-6037-054711ea25d1\",\n        \"code\": \"string\",\n        \"name\": \"string\",\n        \"sortOrder\": 7979.103958021834,\n        \"status\": false,\n        \"createdAt\": \"1968-08-28T23:50:41.995Z\"\n      }\n    ],\n    \"pagination\": {\n      \"page\": 1301,\n      \"limit\": 957,\n      \"total\": 8859,\n      \"pages\": 2250\n    },\n    \"filters\": {\n      \"key_0\": {}\n    }\n  }\n}",
           "cookie": [],
           "_postman_previewlanguage": "json"
         }
@@ -190,7 +190,7 @@
       }
     },
     {
-      "id": "e0ef4e39-73d4-4289-957b-d16187363757",
+      "id": "6daa4514-5e20-4fc9-9df6-98a8cead69a9",
       "name": "Create category-item",
       "request": {
         "name": "Create category-item",
@@ -241,7 +241,7 @@
       },
       "response": [
         {
-          "id": "64a1fcd9-c3b7-4019-93f0-c8edad0c3e66",
+          "id": "485333d4-0d6a-446c-8014-310ec9b292ff",
           "name": "category-item created successfully",
           "originalRequest": {
             "url": {
@@ -288,7 +288,7 @@
               "value": "application/json"
             }
           ],
-          "body": "{\n  \"code\": 2455.632397301466,\n  \"message\": \"string\",\n  \"data\": {\n    \"item\": {\n      \"uuid\": \"d2efd334-8553-17cf-9ff0-da4afd5ea7aa\",\n      \"categoryId\": \"ccd662e2-05e5-b88c-257a-aa5a18f0c70e\",\n      \"parentId\": \"c584153d-a4d1-666a-3f77-2b1d0ce179b6\",\n      \"code\": \"string\",\n      \"name\": \"string\",\n      \"sortOrder\": 9703.459071019985,\n      \"status\": true,\n      \"createdAt\": \"1974-01-22T05:58:16.642Z\"\n    }\n  }\n}",
+          "body": "{\n  \"code\": 3999.2034226340656,\n  \"message\": \"string\",\n  \"data\": {\n    \"item\": {\n      \"uuid\": \"9435bb28-f2a1-077c-bcd1-d2cbb5e7a10b\",\n      \"categoryId\": \"f440eed6-67da-ab53-29b9-45680cd6dac5\",\n      \"parentId\": \"100295ea-4881-3d53-1c09-7cd965a45ee4\",\n      \"code\": \"string\",\n      \"name\": \"string\",\n      \"sortOrder\": 3695.9670600299564,\n      \"status\": false,\n      \"createdAt\": \"1967-09-18T09:43:49.381Z\"\n    }\n  }\n}",
           "cookie": [],
           "_postman_previewlanguage": "json"
         }
@@ -299,7 +299,7 @@
       }
     },
     {
-      "id": "28e82857-7f7a-404a-b070-8315aec23575",
+      "id": "86906beb-7ead-428f-b698-61f93faa0bf6",
       "name": "Get category-item by id",
       "request": {
         "name": "Get category-item by id",
@@ -346,7 +346,7 @@
       },
       "response": [
         {
-          "id": "1fc54560-224e-4f91-a450-9c4b5b58fb92",
+          "id": "1eae4fd8-fee4-4ab7-9031-ccefbbc3b206",
           "name": "category-item fetched successfully",
           "originalRequest": {
             "url": {
@@ -394,7 +394,7 @@
               "value": "application/json"
             }
           ],
-          "body": "{\n  \"code\": 2455.632397301466,\n  \"message\": \"string\",\n  \"data\": {\n    \"item\": {\n      \"uuid\": \"d2efd334-8553-17cf-9ff0-da4afd5ea7aa\",\n      \"categoryId\": \"ccd662e2-05e5-b88c-257a-aa5a18f0c70e\",\n      \"parentId\": \"c584153d-a4d1-666a-3f77-2b1d0ce179b6\",\n      \"code\": \"string\",\n      \"name\": \"string\",\n      \"sortOrder\": 9703.459071019985,\n      \"status\": true,\n      \"createdAt\": \"1974-01-22T05:58:16.642Z\"\n    }\n  }\n}",
+          "body": "{\n  \"code\": 3999.2034226340656,\n  \"message\": \"string\",\n  \"data\": {\n    \"item\": {\n      \"uuid\": \"9435bb28-f2a1-077c-bcd1-d2cbb5e7a10b\",\n      \"categoryId\": \"f440eed6-67da-ab53-29b9-45680cd6dac5\",\n      \"parentId\": \"100295ea-4881-3d53-1c09-7cd965a45ee4\",\n      \"code\": \"string\",\n      \"name\": \"string\",\n      \"sortOrder\": 3695.9670600299564,\n      \"status\": false,\n      \"createdAt\": \"1967-09-18T09:43:49.381Z\"\n    }\n  }\n}",
           "cookie": [],
           "_postman_previewlanguage": "json"
         }
@@ -405,7 +405,7 @@
       }
     },
     {
-      "id": "020eed44-dfba-41c1-995a-1fbb3fa82ade",
+      "id": "eb549598-1cc0-4835-bc19-fb21aa798c5b",
       "name": "Update category-item",
       "request": {
         "name": "Update category-item",
@@ -465,7 +465,7 @@
       },
       "response": [
         {
-          "id": "859a7749-59ad-4d23-8c38-83e361269f94",
+          "id": "f3d5dfdf-84cf-4a3f-8fdc-bf9ef70012e5",
           "name": "category-item updated successfully",
           "originalRequest": {
             "url": {
@@ -521,7 +521,7 @@
               "value": "application/json"
             }
           ],
-          "body": "{\n  \"code\": 2455.632397301466,\n  \"message\": \"string\",\n  \"data\": {\n    \"item\": {\n      \"uuid\": \"d2efd334-8553-17cf-9ff0-da4afd5ea7aa\",\n      \"categoryId\": \"ccd662e2-05e5-b88c-257a-aa5a18f0c70e\",\n      \"parentId\": \"c584153d-a4d1-666a-3f77-2b1d0ce179b6\",\n      \"code\": \"string\",\n      \"name\": \"string\",\n      \"sortOrder\": 9703.459071019985,\n      \"status\": true,\n      \"createdAt\": \"1974-01-22T05:58:16.642Z\"\n    }\n  }\n}",
+          "body": "{\n  \"code\": 3999.2034226340656,\n  \"message\": \"string\",\n  \"data\": {\n    \"item\": {\n      \"uuid\": \"9435bb28-f2a1-077c-bcd1-d2cbb5e7a10b\",\n      \"categoryId\": \"f440eed6-67da-ab53-29b9-45680cd6dac5\",\n      \"parentId\": \"100295ea-4881-3d53-1c09-7cd965a45ee4\",\n      \"code\": \"string\",\n      \"name\": \"string\",\n      \"sortOrder\": 3695.9670600299564,\n      \"status\": false,\n      \"createdAt\": \"1967-09-18T09:43:49.381Z\"\n    }\n  }\n}",
           "cookie": [],
           "_postman_previewlanguage": "json"
         }
@@ -532,7 +532,7 @@
       }
     },
     {
-      "id": "5bbd8387-e608-4fd0-9d1d-6c83fa9e26dc",
+      "id": "0447b75b-58d6-4c63-af58-60e0abc15dc3",
       "name": "Delete category-item",
       "request": {
         "name": "Delete category-item",
@@ -579,7 +579,7 @@
       },
       "response": [
         {
-          "id": "41b7e27d-9c16-4cbc-8d09-66fefd56deae",
+          "id": "c78680b6-a927-4bf1-85c0-a75b5c289cce",
           "name": "category-item deleted successfully",
           "originalRequest": {
             "url": {
@@ -627,7 +627,7 @@
               "value": "application/json"
             }
           ],
-          "body": "{\n  \"code\": 2455.632397301466,\n  \"message\": \"string\",\n  \"data\": {\n    \"item\": {\n      \"uuid\": \"d2efd334-8553-17cf-9ff0-da4afd5ea7aa\",\n      \"categoryId\": \"ccd662e2-05e5-b88c-257a-aa5a18f0c70e\",\n      \"parentId\": \"c584153d-a4d1-666a-3f77-2b1d0ce179b6\",\n      \"code\": \"string\",\n      \"name\": \"string\",\n      \"sortOrder\": 9703.459071019985,\n      \"status\": true,\n      \"createdAt\": \"1974-01-22T05:58:16.642Z\"\n    }\n  }\n}",
+          "body": "{\n  \"code\": 3999.2034226340656,\n  \"message\": \"string\",\n  \"data\": {\n    \"item\": {\n      \"uuid\": \"9435bb28-f2a1-077c-bcd1-d2cbb5e7a10b\",\n      \"categoryId\": \"f440eed6-67da-ab53-29b9-45680cd6dac5\",\n      \"parentId\": \"100295ea-4881-3d53-1c09-7cd965a45ee4\",\n      \"code\": \"string\",\n      \"name\": \"string\",\n      \"sortOrder\": 3695.9670600299564,\n      \"status\": false,\n      \"createdAt\": \"1967-09-18T09:43:49.381Z\"\n    }\n  }\n}",
           "cookie": [],
           "_postman_previewlanguage": "json"
         }
