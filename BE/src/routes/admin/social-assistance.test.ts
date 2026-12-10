@@ -4,6 +4,7 @@ const {
     listHandler,
     detailHandler,
     statusHandler,
+    assignHandler,
     getPortalHandler,
     updatePortalHandler,
     programListHandler,
@@ -18,6 +19,7 @@ const {
     listHandler: vi.fn(),
     detailHandler: vi.fn(),
     statusHandler: vi.fn(),
+    assignHandler: vi.fn(),
     getPortalHandler: vi.fn(),
     updatePortalHandler: vi.fn(),
     programListHandler: vi.fn(),
@@ -34,6 +36,7 @@ vi.mock("@/handlers/social-assistance/review.handlers.ts", () => ({
     listSocialAssistanceRequestsAdmin: listHandler,
     getSocialAssistanceRequestAdmin: detailHandler,
     updateSocialAssistanceRequestStatusAdmin: statusHandler,
+    assignSocialAssistanceRequestAdmin: assignHandler,
     getSocialAssistancePortalAdmin: getPortalHandler,
     updateSocialAssistancePortalAdmin: updatePortalHandler
 }));
@@ -70,6 +73,7 @@ describe("social assistance admin routes", () => {
         expect(app.get).toHaveBeenCalledWith("/social-assistance/requests", ...guards, listHandler);
         expect(app.get).toHaveBeenCalledWith("/social-assistance/requests/:id", ...guards, detailHandler);
         expect(app.patch).toHaveBeenCalledWith("/social-assistance/requests/:id/status", ...guards, statusHandler);
+        expect(app.post).toHaveBeenCalledWith("/social-assistance/requests/:id/assign", ...guards, assignHandler);
         expect(app.get).toHaveBeenCalledWith("/social-assistance/public-portal", ...guards, getPortalHandler);
         expect(app.put).toHaveBeenCalledWith("/social-assistance/public-portal", ...guards, updatePortalHandler);
         expect(app.get).toHaveBeenCalledWith("/social-assistance/programs", ...guards, programListHandler);

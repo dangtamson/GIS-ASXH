@@ -41,6 +41,7 @@ import {
     previewSocialAssistancePublicationAdmin
 } from "@/handlers/social-assistance/publications.handlers.ts";
 import {
+    assignSocialAssistanceRequestAdmin,
     getSocialAssistanceRequestAdmin,
     listSocialAssistanceRequestsAdmin,
     updateSocialAssistanceRequestStatusAdmin
@@ -53,6 +54,7 @@ export const registerSocialAssistanceAdminRoutes = (
     app.get(API_ROUTES.socialAssistanceRequests, ...guards, listSocialAssistanceRequestsAdmin);
     app.get(API_ROUTES.socialAssistanceRequestById, ...guards, getSocialAssistanceRequestAdmin);
     app.patch(API_ROUTES.socialAssistanceRequestStatus, ...guards, updateSocialAssistanceRequestStatusAdmin);
+    app.post(API_ROUTES.socialAssistanceRequestAssign, ...guards, assignSocialAssistanceRequestAdmin);
     app.get(API_ROUTES.socialAssistancePublicPortal, ...guards, getSocialAssistancePortalAdmin);
     app.put(API_ROUTES.socialAssistancePublicPortal, ...guards, updateSocialAssistancePortalAdmin);
     app.get(API_ROUTES.socialAssistancePrograms, ...guards, listSocialAssistanceProgramsAdmin);

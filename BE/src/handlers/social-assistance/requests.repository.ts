@@ -1,13 +1,24 @@
 import { createHash, randomUUID } from "node:crypto";
 import { and, asc, desc, eq, inArray, ne, or, sql, type SQL } from "drizzle-orm";
 import { isLocationWithinScope, type PovertyAccessScope } from "@/handlers/admin/resources/poverty/poverty.scope.ts";
-import { provinces, socialAssistancePublicPortals, socialAssistanceRequests, wards, workspaces } from "@/schema.ts";
+import {
+    notifications,
+    organizations,
+    provinces,
+    socialAssistancePublicPortals,
+    socialAssistanceRequests,
+    userNotifications,
+    wards,
+    workspaceMemberships,
+    workspaces
+} from "@/schema.ts";
 import { db } from "@/services/db/drizzle.ts";
 import { buildSocialAssistancePortalAliases } from "./portal.alias.ts";
 import type {
     SocialAssistanceRequestStatus,
     SocialAssistanceSource
 } from "./requests.schemas.ts";
+import type { SocialAssistanceRequestAssignInput } from "./review.schemas.ts";
 
 export type PublicPortalFeature = "intakeEnabled" | "programsEnabled" | "resultsEnabled" | "allocationsEnabled";
 
@@ -282,4 +293,134 @@ export const updateSocialAssistanceRequestStatus = async (
         .returning();
 
     return updated ?? null;
+};
+
+export const attachWardNamesToRequests = <
+    T extends { wardCode?: string | null; assignedWardCode?: string | null }
+>(
+    items: T[],
+    wardNameMap: Map<string, string>
+): Array<T & { wardName: string | null; assignedWardName: string | null }> =>
+    items.map((item) => ({
+        ...item,
+        wardName: item.wardCode ? (wardNameMap.get(item.wardCode) ?? null) : null,
+        assignedWardName: item.assignedWardCode ? (wardNameMap.get(item.assignedWardCode) ?? null) : null
+    }));
+
+export const resolveWardNameMap = async (wardCodes: Array<string | null | undefined>): Promise<Map<string, string>> => {
+    const uniqueCodes = [...new Set(wardCodes.map((code) => String(code ?? "").trim()).filter(Boolean))];
+    if (uniqueCodes.length === 0) return new Map();
+
+    try {
+        const rows = await db
+            .select({
+                code: wards.code,
+                name: wards.name,
+                fullName: wards.fullName
+            })
+            .from(wards)
+            .where(inArray(wards.code, uniqueCodes));
+
+        const map = new Map<string, string>();
+        for (const row of rows ?? []) {
+            map.set(row.code, row.fullName || row.name);
+        }
+        return map;
+    } catch {
+        return new Map();
+    }
+};
+
+export const assignSocialAssistanceRequest = async (
+    id: string,
+    workspaceId: string,
+    scope: PovertyAccessScope,
+    payload: SocialAssistanceRequestAssignInput,
+    actorId: string
+) => {
+    const existing = await getSocialAssistanceRequestById(id, workspaceId, scope);
+    if (!existing) return null;
+
+    const now = new Date();
+    const [updated] = await db
+        .update(socialAssistanceRequests)
+        .set({
+            assignedWardCode: payload.assignedWardCode,
+            assignedOrganizationId: payload.assignedOrganizationId ?? null,
+            assignmentType: payload.assignmentType,
+            assignedBy: actorId,
+            assignedAt: now,
+            assignmentNote: payload.assignmentNote ?? null,
+            status: existing.status === "RECEIVED" ? "IN_REVIEW" : existing.status,
+            updatedAt: now
+        })
+        .where(and(eq(socialAssistanceRequests.id, id), eq(socialAssistanceRequests.workspaceId, workspaceId)))
+        .returning();
+
+    if (!updated) return null;
+
+    // Best-effort in-app notification to ward/organization accounts
+    try {
+        const targetOrgRows = payload.assignedOrganizationId
+            ? [{ uuid: payload.assignedOrganizationId }]
+            : await db
+                .select({ uuid: organizations.uuid })
+                .from(organizations)
+                .where(
+                    and(
+                        eq(organizations.workspaceId, workspaceId),
+                        eq(organizations.wardCode, payload.assignedWardCode)
+                    )
+                );
+
+        const targetOrgIds = (targetOrgRows ?? []).map((row) => row.uuid);
+        if (targetOrgIds.length > 0) {
+            const memberRows = await db
+                .select({ accountId: workspaceMemberships.accountId })
+                .from(workspaceMemberships)
+                .where(
+                    and(
+                        eq(workspaceMemberships.workspaceId, workspaceId),
+                        inArray(workspaceMemberships.organizationId, targetOrgIds),
+                        eq(workspaceMemberships.status, true)
+                    )
+                );
+
+            const recipientIds = [...new Set((memberRows ?? []).map((m) => m.accountId).filter(Boolean))];
+            if (recipientIds.length > 0) {
+                const actionLabel = payload.assignmentType === "SURVEY" ? "khảo sát xác minh" : "trực tiếp hỗ trợ";
+                const [notificationRow] = await db
+                    .insert(notifications)
+                    .values({
+                        workspaceId,
+                        title: `Phân công ${actionLabel} yêu cầu ${updated.receiptCode}`,
+                        message: `Yêu cầu hỗ trợ từ ${updated.contactName} (${updated.phone}) đã được phân công ${actionLabel}.${payload.assignmentNote ? ` Ghi chú: ${payload.assignmentNote}` : ""}`,
+                        type: "SOCIAL_ASSISTANCE_ASSIGNMENT",
+                        status: "ACTIVE",
+                        metadata: {
+                            requestId: updated.id,
+                            receiptCode: updated.receiptCode,
+                            assignedWardCode: payload.assignedWardCode,
+                            assignmentType: payload.assignmentType,
+                            href: "/an-sinh/tiep-nhan"
+                        }
+                    })
+                    .returning({ uuid: notifications.uuid });
+
+                if (notificationRow?.uuid) {
+                    await db.insert(userNotifications).values(
+                        recipientIds.map((userId) => ({
+                            notificationId: notificationRow.uuid,
+                            userId,
+                            isRead: false
+                        }))
+                    );
+                }
+            }
+        }
+    } catch {
+        // Notification dispatch should not fail the assignment mutation.
+    }
+
+    return updated;
 };

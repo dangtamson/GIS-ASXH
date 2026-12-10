@@ -2,23 +2,32 @@ import type { Request, Response } from "express";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 const {
+    assignSocialAssistanceRequest,
+    attachWardNamesToRequests,
     getSocialAssistanceRequestById,
     findPotentialDuplicateRequests,
     listSocialAssistanceRequests,
+    resolveWardNameMap,
     updateSocialAssistanceRequestStatus
 } = vi.hoisted(() => ({
+    assignSocialAssistanceRequest: vi.fn(),
+    attachWardNamesToRequests: vi.fn((items: unknown[]) => items),
     getSocialAssistanceRequestById: vi.fn(),
     findPotentialDuplicateRequests: vi.fn(),
     listSocialAssistanceRequests: vi.fn(),
+    resolveWardNameMap: vi.fn().mockResolvedValue(new Map()),
     updateSocialAssistanceRequestStatus: vi.fn()
 }));
 const { resolvePovertyAccessScope } = vi.hoisted(() => ({ resolvePovertyAccessScope: vi.fn() }));
 const { createAuditLog } = vi.hoisted(() => ({ createAuditLog: vi.fn() }));
 
 vi.mock("./requests.repository.ts", () => ({
+    assignSocialAssistanceRequest,
+    attachWardNamesToRequests,
     getSocialAssistanceRequestById,
     findPotentialDuplicateRequests,
     listSocialAssistanceRequests,
+    resolveWardNameMap,
     updateSocialAssistanceRequestStatus
 }));
 vi.mock("@/handlers/admin/resources/poverty/poverty.scope.ts", () => ({ resolvePovertyAccessScope }));

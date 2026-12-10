@@ -100,6 +100,7 @@ export const API_ROUTES = {
   socialAssistanceRequests: "/social-assistance/requests",
   socialAssistanceRequestById: "/social-assistance/requests/:id",
   socialAssistanceRequestStatus: "/social-assistance/requests/:id/status",
+  socialAssistanceRequestAssign: "/social-assistance/requests/:id/assign",
   socialAssistancePublicPortal: "/social-assistance/public-portal",
   socialAssistancePrograms: "/social-assistance/programs",
   socialAssistanceProgramById: "/social-assistance/programs/:id",
@@ -128,6 +129,8 @@ export const API_ROUTES = {
   publicPovertyHouseholdBySlug: "/public/poverty/wards/:slug/households/:householdId",
   publicSocialAssistanceRequests: "/public/social-assistance/:slug/requests",
   publicSocialAssistancePrograms: "/public/social-assistance/:slug/programs",
+  publicSocialAssistanceProgramDocuments: "/public/social-assistance/:slug/programs/:id/documents",
+  publicSocialAssistanceProgramDocumentDownload: "/public/social-assistance/:slug/programs/:id/documents/:fileId/download",
   publicSocialAssistanceAllocations: "/public/social-assistance/:slug/allocations",
   publicSocialAssistanceDistributionOrders: "/public/social-assistance/:slug/distribution-orders",
   publicSocialAssistancePledges: "/public/social-assistance/:slug/pledges",
@@ -1183,6 +1186,16 @@ permissions.set(API_ROUTES.publicSocialAssistancePrograms, {
   authenticated: false
 });
 
+permissions.set(API_ROUTES.publicSocialAssistanceProgramDocuments, {
+  permissions: {},
+  authenticated: false
+});
+
+permissions.set(API_ROUTES.publicSocialAssistanceProgramDocumentDownload, {
+  permissions: {},
+  authenticated: false
+});
+
 permissions.set(API_ROUTES.publicSocialAssistancePledges, {
   permissions: {},
   authenticated: false
@@ -1212,6 +1225,12 @@ permissions.set(API_ROUTES.socialAssistanceRequestById, {
 
 permissions.set(API_ROUTES.socialAssistanceRequestStatus, {
   permissions: { PATCH: PERMISSION_CODES.SocialAssistanceRequestReview },
+  authenticated: true,
+  workspaceScoped: true
+});
+
+permissions.set(API_ROUTES.socialAssistanceRequestAssign, {
+  permissions: { POST: PERMISSION_CODES.SocialAssistanceRequestReview },
   authenticated: true,
   workspaceScoped: true
 });

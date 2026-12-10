@@ -9,14 +9,18 @@ import { apiResponse } from "@/helpers/response.ts";
 import type { Request, Response } from "express";
 import {
     canTransitionSocialAssistanceRequest,
+    socialAssistanceRequestAssignSchema,
     socialAssistanceRequestIdParamSchema,
     socialAssistanceRequestReviewQuerySchema,
     socialAssistanceRequestStatusUpdateSchema
 } from "./review.schemas.ts";
 import {
+    assignSocialAssistanceRequest,
+    attachWardNamesToRequests,
     findPotentialDuplicateRequests,
     getSocialAssistanceRequestById,
     listSocialAssistanceRequests,
+    resolveWardNameMap,
     updateSocialAssistanceRequestStatus
 } from "./requests.repository.ts";
 
@@ -52,7 +56,17 @@ export const listSocialAssistanceRequestsAdmin = asyncHandler(async (req: Reques
     if (!scope || !req.workspaceId) return;
 
     const result = await listSocialAssistanceRequests(req.workspaceId, scope, query.data);
-    const response = apiResponse.success(HttpStatusCode.OK, result, "Social assistance requests retrieved");
+    const enrichedItems = typeof resolveWardNameMap === "function" && typeof attachWardNamesToRequests === "function"
+        ? attachWardNamesToRequests(
+            result.items,
+            await resolveWardNameMap(result.items.flatMap((item) => [item.wardCode, item.assignedWardCode]))
+        )
+        : result.items;
+    const response = apiResponse.success(
+        HttpStatusCode.OK,
+        { ...result, items: enrichedItems },
+        "Social assistance requests retrieved"
+    );
     res.status(response.code).send(response);
 });
 
@@ -72,6 +86,13 @@ export const getSocialAssistanceRequestAdmin = asyncHandler(async (req: Request,
         return;
     }
 
+    const enrichedItem = typeof resolveWardNameMap === "function" && typeof attachWardNamesToRequests === "function"
+        ? attachWardNamesToRequests(
+            [item],
+            await resolveWardNameMap([item.wardCode, item.assignedWardCode])
+        )[0] ?? item
+        : item;
+
     const potentialDuplicates = await findPotentialDuplicateRequests(req.workspaceId, {
         requestId: item.id,
         phone: item.phone,
@@ -80,7 +101,7 @@ export const getSocialAssistanceRequestAdmin = asyncHandler(async (req: Request,
     });
     const response = apiResponse.success(
         HttpStatusCode.OK,
-        { item, potentialDuplicates },
+        { item: enrichedItem, potentialDuplicates },
         "Social assistance request retrieved"
     );
     res.status(response.code).send(response);
@@ -144,6 +165,64 @@ export const updateSocialAssistanceRequestStatusAdmin = asyncHandler(
         );
 
         const response = apiResponse.success(HttpStatusCode.OK, { item: updated }, "Social assistance request updated");
+        res.status(response.code).send(response);
+    }
+);
+
+export const assignSocialAssistanceRequestAdmin = asyncHandler(
+    async (req: Request, res: Response): Promise<void> => {
+        const params = socialAssistanceRequestIdParamSchema.safeParse(req.params);
+        if (!params.success) {
+            sendError(res, HttpErrors.ValidationFailed("Request ID is invalid"));
+            return;
+        }
+
+        const body = socialAssistanceRequestAssignSchema.safeParse(req.body);
+        if (!body.success) {
+            sendError(res, HttpErrors.ValidationFailed("Request assignment payload is invalid"));
+            return;
+        }
+
+        const scope = await resolveStaffScope(req, res);
+        if (!scope || !req.workspaceId || !req.accountId) return;
+
+        const updated = await assignSocialAssistanceRequest(
+            params.data.id,
+            req.workspaceId,
+            scope,
+            body.data,
+            req.accountId
+        );
+        if (!updated) {
+            sendError(res, HttpErrors.NotFound("Social assistance request"));
+            return;
+        }
+
+        await createAuditLog(
+            {
+                action: AUDIT_ACTIONS.SOCIAL_ASSISTANCE_REQUEST_STATUS_UPDATED,
+                entityType: ENTITY_TYPES.SOCIAL_ASSISTANCE_REQUEST,
+                entityId: updated.id,
+                actorId: req.accountId,
+                workspaceId: req.workspaceId,
+                details: {
+                    assignedWardCode: updated.assignedWardCode,
+                    assignedOrganizationId: updated.assignedOrganizationId,
+                    assignmentType: updated.assignmentType,
+                    assignmentNote: updated.assignmentNote
+                }
+            },
+            req
+        );
+
+        const enriched = typeof resolveWardNameMap === "function" && typeof attachWardNamesToRequests === "function"
+            ? attachWardNamesToRequests(
+                [updated],
+                await resolveWardNameMap([updated.wardCode, updated.assignedWardCode])
+            )[0] ?? updated
+            : updated;
+
+        const response = apiResponse.success(HttpStatusCode.OK, { item: enriched }, "Social assistance request assigned");
         res.status(response.code).send(response);
     }
 );

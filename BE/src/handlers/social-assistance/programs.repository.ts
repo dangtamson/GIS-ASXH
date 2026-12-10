@@ -1,6 +1,6 @@
-import { and, asc, eq } from "drizzle-orm";
+import { and, asc, desc, eq, isNull } from "drizzle-orm";
 import { db } from "@/services/db/drizzle.ts";
-import { socialAssistancePrograms } from "@/schema.ts";
+import { files, socialAssistancePrograms } from "@/schema.ts";
 import { getPublicPortalBySlug } from "./requests.repository.ts";
 import type {
     SocialAssistanceProgramCreateInput,
@@ -64,4 +64,75 @@ export const listPublicSocialAssistancePrograms = async (slug: string) => {
         .from(socialAssistancePrograms)
         .where(and(eq(socialAssistancePrograms.workspaceId, portal.workspaceId), eq(socialAssistancePrograms.status, "PUBLISHED")))
         .orderBy(asc(socialAssistancePrograms.startDate));
+};
+
+export const SOCIAL_ASSISTANCE_PROGRAM_FILE_ENTITY_TYPE = "social_assistance_program";
+
+export const listPublicSocialAssistanceProgramDocuments = async (slug: string, programId: string) => {
+    const portal = await getPublicPortalBySlug(slug, "programsEnabled");
+    if (!portal) return null;
+
+    const [program] = await db
+        .select({ id: socialAssistancePrograms.id })
+        .from(socialAssistancePrograms)
+        .where(
+            and(
+                eq(socialAssistancePrograms.id, programId),
+                eq(socialAssistancePrograms.workspaceId, portal.workspaceId),
+                eq(socialAssistancePrograms.status, "PUBLISHED")
+            )
+        )
+        .limit(1);
+    if (!program) return null;
+
+    return db
+        .select({
+            uuid: files.uuid,
+            fileName: files.fileName,
+            fileSize: files.fileSize,
+            mimeType: files.mimeType,
+            createdAt: files.createdAt
+        })
+        .from(files)
+        .where(
+            and(
+                eq(files.entityType, SOCIAL_ASSISTANCE_PROGRAM_FILE_ENTITY_TYPE),
+                eq(files.entityId, programId),
+                isNull(files.deletedAt)
+            )
+        )
+        .orderBy(desc(files.createdAt));
+};
+
+export const getPublicSocialAssistanceProgramDocument = async (slug: string, programId: string, fileId: string) => {
+    const portal = await getPublicPortalBySlug(slug, "programsEnabled");
+    if (!portal) return null;
+
+    const [program] = await db
+        .select({ id: socialAssistancePrograms.id })
+        .from(socialAssistancePrograms)
+        .where(
+            and(
+                eq(socialAssistancePrograms.id, programId),
+                eq(socialAssistancePrograms.workspaceId, portal.workspaceId),
+                eq(socialAssistancePrograms.status, "PUBLISHED")
+            )
+        )
+        .limit(1);
+    if (!program) return null;
+
+    const [item] = await db
+        .select()
+        .from(files)
+        .where(
+            and(
+                eq(files.uuid, fileId),
+                eq(files.entityType, SOCIAL_ASSISTANCE_PROGRAM_FILE_ENTITY_TYPE),
+                eq(files.entityId, programId),
+                isNull(files.deletedAt)
+            )
+        )
+        .limit(1);
+
+    return item ?? null;
 };

@@ -55,6 +55,7 @@ export const createPublicSocialAssistancePledge = async (
             idempotencyKeyHash,
             donorType: input.donorType,
             donorName: input.donorName,
+            donorAddress: input.donorAddress ?? null,
             contactPhone: input.contactPhone,
             contactEmail: input.contactEmail,
             pledgeType: input.pledgeType,

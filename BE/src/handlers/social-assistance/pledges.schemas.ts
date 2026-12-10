@@ -17,6 +17,7 @@ export const publicSocialAssistancePledgeSchema = z
         programId: z.uuid(),
         donorType: z.enum(SOCIAL_ASSISTANCE_DONOR_TYPES),
         donorName: z.string().trim().min(1).max(255),
+        donorAddress: z.string().trim().max(500).optional(),
         contactPhone: z.string().trim().min(8).max(20).regex(/^\+?[0-9][0-9\s().-]*$/),
         contactEmail: z.string().trim().email().max(255).optional(),
         pledgeType: z.enum(SOCIAL_ASSISTANCE_PLEDGE_TYPES),

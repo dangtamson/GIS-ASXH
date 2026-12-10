@@ -18,7 +18,11 @@ vi.mock("@/handlers/social-assistance/requests.handlers.ts", () => ({
     listPublicSocialAssistanceWardsHandler: vi.fn(),
     getPublicSocialAssistancePortalFromWardHandler: vi.fn()
 }));
-vi.mock("@/handlers/social-assistance/programs.handlers.ts", () => ({ listPublicSocialAssistanceProgramsHandler: vi.fn() }));
+vi.mock("@/handlers/social-assistance/programs.handlers.ts", () => ({
+    listPublicSocialAssistanceProgramsHandler: vi.fn(),
+    listPublicSocialAssistanceProgramDocumentsHandler: vi.fn(),
+    downloadPublicSocialAssistanceProgramDocumentHandler: vi.fn()
+}));
 vi.mock("@/handlers/social-assistance/pledges.handlers.ts", () => ({ submitPublicSocialAssistancePledge: vi.fn() }));
 
 import { registerSocialAssistancePublicRoutes } from "./social-assistance-public.ts";

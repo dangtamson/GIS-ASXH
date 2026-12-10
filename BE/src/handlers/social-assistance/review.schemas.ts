@@ -28,6 +28,20 @@ export const socialAssistanceRequestIdParamSchema = z.object({
     id: z.uuid()
 });
 
+export const SOCIAL_ASSISTANCE_ASSIGNMENT_TYPES = ["SURVEY", "SUPPORT"] as const;
+export type SocialAssistanceAssignmentType = (typeof SOCIAL_ASSISTANCE_ASSIGNMENT_TYPES)[number];
+
+export const socialAssistanceRequestAssignSchema = z
+    .object({
+        assignedWardCode: z.string().trim().min(1).max(20),
+        assignedOrganizationId: z.uuid().optional(),
+        assignmentType: z.enum(SOCIAL_ASSISTANCE_ASSIGNMENT_TYPES),
+        assignmentNote: z.string().trim().max(2000).optional()
+    })
+    .strict();
+
+export type SocialAssistanceRequestAssignInput = z.infer<typeof socialAssistanceRequestAssignSchema>;
+
 export const socialAssistanceRequestStatusUpdateSchema = z
     .object({
         status: socialAssistanceRequestStatusSchema,

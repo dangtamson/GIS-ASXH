@@ -35,7 +35,9 @@ vi.mock("@/handlers/social-assistance/portal.handlers.ts", () => ({
     getPublicSocialAssistancePortalFromWardHandler: wardPortalHandler
 }));
 vi.mock("@/handlers/social-assistance/programs.handlers.ts", () => ({
-    listPublicSocialAssistanceProgramsHandler: publicProgramsHandler
+    listPublicSocialAssistanceProgramsHandler: publicProgramsHandler,
+    listPublicSocialAssistanceProgramDocumentsHandler: vi.fn(),
+    downloadPublicSocialAssistanceProgramDocumentHandler: vi.fn()
 }));
 vi.mock("@/handlers/social-assistance/pledges.handlers.ts", () => ({
     submitPublicSocialAssistancePledge: publicPledgeHandler
