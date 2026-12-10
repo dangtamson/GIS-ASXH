@@ -319,6 +319,9 @@ export const poorHouseholds = applicationSchema.table(
     headFullName: text("head_full_name"),
     headCitizenId: text("head_citizen_id"),
     memberCount: integer("member_count"),
+    familySituation: text("family_situation"),
+    supportNeeds: jsonb("support_needs").$type<string[]>().notNull().default([]),
+    supportNeedNote: text("support_need_note"),
     latitude: doublePrecision("latitude"),
     longitude: doublePrecision("longitude"),
     createdAt: timestamp("created_at", { precision: 6 }).defaultNow(),
@@ -919,6 +922,7 @@ export const householdSupports = applicationSchema.table("household_supports", {
   householdId: uuid("household_id")
     .notNull()
     .references(() => poorHouseholds.id),
+  programId: uuid("program_id").references(() => socialAssistancePrograms.id, { onDelete: "set null" }),
   supportDate: date("support_date").notNull(),
   supportTypes: jsonb("support_types").$type<string[]>().notNull().default([]),
   amounts: jsonb("amounts").$type<Record<string, number>>().notNull().default({}),

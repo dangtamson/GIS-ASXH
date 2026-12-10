@@ -113,6 +113,13 @@
       "when": 1796896200000,
       "tag": "0028_phase1_vi_permissions_and_sidebar_dedup",
       "breakpoints": true
+    },
+    {
+      "idx": 16,
+      "version": "7",
+      "when": 1796896700000,
+      "tag": "0029_phase2_household_needs_and_program_link",
+      "breakpoints": true
     }
   ]
 }

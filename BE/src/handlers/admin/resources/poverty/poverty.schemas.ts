@@ -1,12 +1,22 @@
 import { z } from "zod";
 
-export const POVERTY_TYPES = ["POOR", "NEAR_POOR", "NONE"] as const;
+export const POVERTY_TYPES = ["POOR", "NEAR_POOR", "VULNERABLE", "NONE"] as const;
 export const HOUSEHOLD_STATUSES = ["ACTIVE", "INACTIVE"] as const;
 export const HOUSEHOLD_SUPPORT_TYPES = ["CTCI", "HOUSING", "CASH", "HEALTHCARE", "EDUCATION", "FOOD", "OTHER"] as const;
+export const HOUSEHOLD_SUPPORT_NEED_CODES = [
+  "HOUSING",
+  "SCHOLARSHIP",
+  "LIVELIHOOD",
+  "HOLIDAY_GIFTS",
+  "HEALTHCARE",
+  "PERIODIC_CASH_FOOD",
+  "OTHER"
+] as const;
 
 export type PovertyType = (typeof POVERTY_TYPES)[number];
 export type HouseholdStatus = (typeof HOUSEHOLD_STATUSES)[number];
 export type HouseholdSupportType = (typeof HOUSEHOLD_SUPPORT_TYPES)[number];
+export type HouseholdSupportNeedCode = (typeof HOUSEHOLD_SUPPORT_NEED_CODES)[number];
 
 const optionalText = z.preprocess(
   (value) => (value === null ? undefined : value),
@@ -106,6 +116,9 @@ export const householdCreateSchema = z.object({
   headFullName: optionalText,
   headCitizenId: optionalText,
   memberCount: optionalNonNegativeInt,
+  familySituation: optionalText,
+  supportNeeds: z.array(z.string().trim().min(1)).optional(),
+  supportNeedNote: optionalText,
   latitude: z.coerce.number().min(-90).max(90).optional(),
   longitude: z.coerce.number().min(-180).max(180).optional(),
   changeSource: z.enum(["COLLECTION", "MAP"]).optional(),
@@ -155,6 +168,7 @@ export const householdSupportCreateSchema = z
     supportDate: optionalDateText,
     supportTypes: z.array(z.enum(HOUSEHOLD_SUPPORT_TYPES)).min(1),
     amounts: z.record(z.string(), z.coerce.number().min(0)).optional().default({}),
+    programId: z.uuid().nullable().optional(),
     content: optionalText,
     supportingUnit: optionalText,
     note: optionalText,
@@ -305,6 +319,18 @@ export const normalizePovertyType = (value: unknown): PovertyType | null => {
   if (["near poor", "ho can ngheo", "can ngheo"].includes(normalized)) return "NEAR_POOR";
   if (
     [
+      "vulnerable",
+      "ho kho khan yeu the",
+      "ho kho khan",
+      "ho yeu the",
+      "kho khan yeu the",
+      "kho khan",
+      "yeu the"
+    ].includes(normalized)
+  )
+    return "VULNERABLE";
+  if (
+    [
       "none",
       "khong ngheo",
       "khong con ngheo",
@@ -316,6 +342,7 @@ export const normalizePovertyType = (value: unknown): PovertyType | null => {
     return "NONE";
   if (String(value).trim().toUpperCase() === "POOR") return "POOR";
   if (String(value).trim().toUpperCase() === "NEAR_POOR") return "NEAR_POOR";
+  if (String(value).trim().toUpperCase() === "VULNERABLE") return "VULNERABLE";
   if (String(value).trim().toUpperCase() === "NONE") return "NONE";
   return null;
 };

@@ -12,6 +12,7 @@ import {
   povertyWardOverviews,
   provinces,
   poorHouseholds,
+  socialAssistancePrograms,
   wards,
   files
 } from "@/schema.ts";
@@ -1667,12 +1668,22 @@ export const deleteAssessment = async (
   return deleted;
 };
 
-export const listSupports = async (householdId: string) =>
-  db
-    .select()
+export const listSupports = async (householdId: string) => {
+  const rows = await db
+    .select({
+      support: householdSupports,
+      programTitle: socialAssistancePrograms.title
+    })
     .from(householdSupports)
+    .leftJoin(socialAssistancePrograms, eq(householdSupports.programId, socialAssistancePrograms.id))
     .where(eq(householdSupports.householdId, householdId))
     .orderBy(desc(householdSupports.supportDate), desc(householdSupports.createdAt));
+
+  return rows.map((row) => ({
+    ...row.support,
+    programTitle: row.programTitle ?? null
+  }));
+};
 
 export const createSupport = async (
   householdId: string,
@@ -2386,6 +2397,40 @@ export const resolveDashboardTopGroupLevel = (
   return "ward";
 };
 
+export type DashboardSocialAssistanceSummary = {
+  activeProgramsCount: number;
+  supportedHouseholdsCount: number;
+  totalSupportAmount: number;
+};
+
+export const summarizeSocialAssistanceMetrics = (input: {
+  activeProgramsCount: number;
+  supportRows: Array<{ householdId: string; amounts?: Record<string, unknown> | null }>;
+}): DashboardSocialAssistanceSummary => {
+  const supportedHouseholdIds = new Set<string>();
+  let totalSupportAmount = 0;
+
+  for (const row of input.supportRows) {
+    if (row.householdId) {
+      supportedHouseholdIds.add(row.householdId);
+    }
+    if (row.amounts && typeof row.amounts === "object") {
+      for (const value of Object.values(row.amounts)) {
+        const amount = Number(value ?? 0);
+        if (Number.isFinite(amount) && amount > 0) {
+          totalSupportAmount += amount;
+        }
+      }
+    }
+  }
+
+  return {
+    activeProgramsCount: Math.max(0, Number(input.activeProgramsCount ?? 0)),
+    supportedHouseholdsCount: supportedHouseholdIds.size,
+    totalSupportAmount
+  };
+};
+
 export const getDashboard = async (filters: ReportFilters, scope?: PovertyAccessScope) => {
   const conditions = appendHouseholdScope(householdFilters(filters), scope);
   const whereClause = whereFromConditions(conditions);
@@ -2395,6 +2440,7 @@ export const getDashboard = async (filters: ReportFilters, scope?: PovertyAccess
       total: count(),
       poor: sql<number>`count(*) filter (where ${effectivePovertyTypeSql} = 'POOR')`,
       nearPoor: sql<number>`count(*) filter (where ${effectivePovertyTypeSql} = 'NEAR_POOR')`,
+      vulnerable: sql<number>`count(*) filter (where ${effectivePovertyTypeSql} = 'VULNERABLE')`,
       active: sql<number>`count(*) filter (where ${poorHouseholds.status} = 'ACTIVE')`
     })
     .from(poorHouseholds)
@@ -2481,9 +2527,31 @@ export const getDashboard = async (filters: ReportFilters, scope?: PovertyAccess
   const monthlyTrendByYear = buildDashboardMonthlyTrend(monthlyTrendRows);
   const trendAvailableYears = buildDashboardTrendAvailableYears(monthlyTrendByYear);
 
+  const [activeProgramsRow] = await db
+    .select({ count: count() })
+    .from(socialAssistancePrograms)
+    .where(eq(socialAssistancePrograms.status, "PUBLISHED"));
+
+  let dashboardSupportQuery = db
+    .select({
+      householdId: householdSupports.householdId,
+      amounts: householdSupports.amounts
+    })
+    .from(householdSupports)
+    .innerJoin(poorHouseholds, eq(householdSupports.householdId, poorHouseholds.id))
+    .$dynamic();
+  if (whereClause) dashboardSupportQuery = dashboardSupportQuery.where(whereClause);
+  const dashboardSupportRows = await dashboardSupportQuery;
+
+  const socialAssistanceSummary = summarizeSocialAssistanceMetrics({
+    activeProgramsCount: Number(activeProgramsRow?.count ?? 0),
+    supportRows: dashboardSupportRows
+  });
+
   return {
     totals,
     memberTotals,
+    socialAssistanceSummary,
     byArea,
     topGroupLevel,
     topLocations,

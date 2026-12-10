@@ -166,21 +166,12 @@ async function seedFeatures() {
                 requiredPermissionCode: "poverty.map.read",
             },
             {
-                name: "Hộ nghèo - Báo cáo",
-                code: "poverty_report",
-                description: "Báo cáo hộ nghèo và cận nghèo",
-                path: "/ho-ngheo/bao-cao",
-                groupName: "poverty",
-                orderIndex: 4,
-                requiredPermissionCode: "poverty.report.read",
-            },
-            {
                 name: "Hộ nghèo - Thông tin chung",
                 code: "poverty_year_overview",
                 description: "Quản lý thông tin chung hộ nghèo theo năm",
                 path: "/ho-ngheo/thong-tin-chung",
                 groupName: "poverty",
-                orderIndex: 5,
+                orderIndex: 4,
                 requiredPermissionCode: "poverty.report.read",
             },
 
