@@ -12,12 +12,10 @@ import {
   integer,
   jsonb,
   numeric,
-  pgEnum,
   pgSchema,
   pgTable,
   primaryKey,
   serial,
-  smallint,
   text,
   timestamp,
   unique,
@@ -42,34 +40,6 @@ export const AccountStatus = {
 } as const;
 
 export type AccountStatusType = (typeof AccountStatus)[keyof typeof AccountStatus];
-
-// Task Priority Enum
-export const taskPriorityEnum = pgEnum("task_priority", ["low", "medium", "high", "urgent"]);
-export const TaskPriority = {
-  LOW: "low",
-  MEDIUM: "medium",
-  HIGH: "high",
-  URGENT: "urgent"
-} as const;
-export type TaskPriorityType = (typeof TaskPriority)[keyof typeof TaskPriority];
-
-// Task Status Enum
-export const taskStatusEnum = pgEnum("task_status", [
-  "new",
-  "in_progress",
-  "completed",
-  "overdue",
-  "pending",
-  "rejected",
-  "approved"
-]);
-export const TaskStatus = {
-  NEW: "new",
-  IN_PROGRESS: "in_progress",
-  COMPLETED: "completed",
-  OVERDUE: "overdue"
-} as const;
-export type TaskStatusType = (typeof TaskStatus)[keyof typeof TaskStatus];
 
 export const accounts = applicationSchema.table("accounts", {
   uuid: uuid("uuid").defaultRandom().primaryKey(),
@@ -1048,101 +1018,6 @@ export const files = pgTable(
   })
 );
 
-export const tasks = pgTable(
-  "tasks",
-  {
-    uuid: uuid("uuid").defaultRandom().primaryKey(),
-    workspaceId: uuid("workspace_id")
-      .notNull()
-      .references(() => workspaces.uuid),
-    title: text("title").notNull(),
-    description: text("description"),
-    documentId: uuid("document_id").references(() => documents.uuid),
-    organizationId: uuid("organization_id").references(() => organizations.uuid),
-    priority: taskPriorityEnum("priority").default("medium").notNull(),
-    status: taskStatusEnum("status").default("new").notNull(),
-    startDate: date("start_date"),
-    dueDate: date("due_date"),
-    completedAt: timestamp("completed_at", { precision: 6 }),
-    createdBy: uuid("created_by").references(() => accounts.uuid),
-    createdAt: timestamp("created_at", { precision: 6 }).defaultNow(),
-    updatedAt: timestamp("updated_at", { precision: 6 }).defaultNow(),
-    deletedAt: timestamp("deleted_at", { precision: 6 }),
-    parentTaskId: uuid("parent_id"),
-    warningDeadlineDays: smallint("warning_deadline_days"),
-    fieldId: uuid("field_id").references(() => categoryItems.uuid),
-    issuedDate: date("issued_date")
-  },
-  (table) => ({
-    idxTasksWorkspace: index("idx_tasks_workspace").on(table.workspaceId),
-    idxTasksStatus: index("idx_tasks_status").on(table.status),
-    idxTasksPriority: index("idx_tasks_priority").on(table.priority),
-    idxTasksDueDate: index("idx_tasks_due_date").on(table.dueDate)
-  })
-);
-
-export const taskDeployingDocs = pgTable("task_deploying_docs", {
-  uuid: uuid("uuid").defaultRandom().primaryKey(),
-  workspaceId: uuid("workspace_id")
-    .notNull()
-    .references(() => workspaces.uuid),
-  taskId: uuid("task_id").references(() => tasks.uuid),
-  documentId: uuid("document_id").references(() => documents.uuid),
-  createdAt: timestamp("created_at", { precision: 6 }).defaultNow(),
-  updatedAt: timestamp("updated_at", { precision: 6 }).defaultNow(),
-  deletedAt: timestamp("deleted_at", { precision: 6 })
-});
-
-export const taskAssignments = pgTable(
-  "task_assignments",
-  {
-    uuid: uuid("uuid").defaultRandom().primaryKey(),
-    taskId: uuid("task_id").references(() => tasks.uuid),
-    assignedToAccountId: uuid("assigned_to_account_id").references(() => accounts.uuid),
-    assignedToOrgId: uuid("assigned_to_org_id").references(() => organizations.uuid),
-    assignedBy: uuid("assigned_by").references(() => accounts.uuid),
-    assignedAt: timestamp("assigned_at", { precision: 6 }).defaultNow(),
-    dueDate: date("due_date"),
-    statusId: uuid("status_id").references(() => categoryItems.uuid),
-    isCoordination: boolean("is_coordination").default(false),
-    startDate: date("start_date"),
-    finishDate: date("finish_date"),
-    status: taskStatusEnum("status").default("new").notNull()
-  },
-  (table) => ({
-    idxTaskAssignUser: index("idx_task_assign_user").on(table.assignedToAccountId)
-  })
-);
-
-export const taskProgress = pgTable("task_progress", {
-  uuid: uuid("uuid").defaultRandom().primaryKey(),
-  taskId: uuid("task_id").references(() => tasks.uuid),
-  progressPercent: integer("progress_percent"),
-  comment: text("comment"),
-  updatedBy: uuid("updated_by").references(() => accounts.uuid),
-  createdAt: timestamp("created_at", { precision: 6 }).defaultNow(),
-  organizationId: uuid("organization_id").references(() => organizations.uuid)
-});
-
-export const taskAssignmentProgress = pgTable("task_assignment_progress", {
-  uuid: uuid("uuid").defaultRandom().primaryKey(),
-  taskAssignmentId: uuid("task_assignment_id").references(() => taskAssignments.uuid),
-  progressPercent: integer("progress_percent"),
-  comment: text("comment"),
-  updatedBy: uuid("updated_by").references(() => accounts.uuid),
-  createdBy: uuid("created_by").references(() => accounts.uuid),
-  createdAt: timestamp("created_at", { precision: 6 }).defaultNow(),
-  organizationId: uuid("organization_id").references(() => organizations.uuid)
-});
-
-export const taskComments = pgTable("task_comments", {
-  uuid: uuid("uuid").defaultRandom().primaryKey(),
-  taskId: uuid("task_id").references(() => tasks.uuid),
-  accountId: uuid("account_id").references(() => accounts.uuid),
-  content: text("content"),
-  createdAt: timestamp("created_at", { precision: 6 }).defaultNow()
-});
-
 export const auditLogs = pgTable(
   "audit_logs",
   {
@@ -1187,28 +1062,6 @@ export const notifications = pgTable(
   })
 );
 
-export const taskNotifications = pgTable(
-  "task_notifications",
-  {
-    uuid: uuid("uuid").primaryKey().defaultRandom(),
-    taskId: uuid("task_id")
-      .notNull()
-      .references(() => tasks.uuid),
-    notificationId: uuid("notification_id")
-      .notNull()
-      .references(() => notifications.uuid),
-    status: varchar("status", { length: 50 }).default("pending"),
-    sentAt: timestamp("sent_at", { withTimezone: true }),
-    createdAt: timestamp("created_at", { withTimezone: true }).defaultNow(),
-    workspaceId: uuid("workspace_id")
-  },
-  (table) => ({
-    uniqueTaskNotification: unique("unique_task_notification").on(table.taskId, table.notificationId),
-    idxTaskNotificationsTaskId: index("idx_task_notifications_task_id").on(table.taskId),
-    idxTaskNotificationsNotificationId: index("idx_task_notifications_notification_id").on(table.notificationId)
-  })
-);
-
 export const userNotifications = pgTable(
   "user_notifications",
   {
@@ -1229,26 +1082,6 @@ export const userNotifications = pgTable(
     idxUserNotificationsUserId: index("idx_user_notifications_user_id").on(table.userId),
     idxUserNotificationsIsRead: index("idx_user_notifications_is_read").on(table.isRead),
     idxUserNotificationsUnread: index("idx_user_notifications_unread").on(table.userId, table.isRead)
-  })
-);
-
-export const notificationJobs = pgTable(
-  "notification_jobs",
-  {
-    uuid: uuid("uuid").primaryKey().defaultRandom(),
-    taskId: uuid("task_id").references(() => tasks.uuid),
-    notificationType: varchar("notification_type", { length: 50 }).notNull(),
-    scheduledAt: timestamp("scheduled_at", { withTimezone: true }).notNull(),
-    processedAt: timestamp("processed_at", { withTimezone: true }),
-    status: varchar("status", { length: 50 }).default("pending"),
-    retryCount: integer("retry_count").default(0),
-    error: text("error"),
-    createdAt: timestamp("created_at", { withTimezone: true }).defaultNow(),
-    workspaceId: uuid("workspace_id")
-  },
-  (table) => ({
-    idxNotificationJobsStatus: index("idx_notification_jobs_status").on(table.status),
-    idxNotificationJobsScheduledAt: index("idx_notification_jobs_scheduled_at").on(table.scheduledAt)
   })
 );
 

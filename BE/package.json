@@ -29,11 +29,7 @@
     "token-test": "tsx ./scripts/token-test.ts",
     "permissions:sync-routes": "tsx ./scripts/sync-route-permissions.ts",
     "permissions:seed-full-role": "tsx ./scripts/seed-role-full-permissions.ts --roleId=$npm_config_roleId",
-    "studio": "npx drizzle-kit studio",
-    "test:notifications": "NODE_ENV=development tsx ./scripts/test-notification-pipeline.ts",
-    "worker:notifications": "NODE_ENV=development tsx ./scripts/notification-worker.ts --workspace-id=$npm_config_workspace_id",
-    "worker:notifications:dry-run": "NODE_ENV=development DRY_RUN=true tsx ./scripts/notification-worker.ts --workspace-id=$npm_config_workspace_id --once",
-    "worker:notifications:once": "NODE_ENV=development tsx ./scripts/notification-worker.ts --workspace-id=$npm_config_workspace_id --once"
+    "studio": "npx drizzle-kit studio"
   },
   "keywords": [],
   "author": "",

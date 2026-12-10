@@ -1,5 +1,5 @@
-import { authenticate, requirePermission, requireWorkspace } from "@/middleware/rbac.ts";
-import { accounts, tasks, workspaceMemberships, workspaces } from "@/schema.ts";
+import { authenticate, requireWorkspace } from "@/middleware/rbac.ts";
+import { accounts, workspaceMemberships, workspaces } from "@/schema.ts";
 import { db } from "@/services/db/drizzle.ts";
 import { and, eq } from "drizzle-orm";
 import { Router, type Request, type Response } from "express";
@@ -61,53 +61,4 @@ rbacExamplesRouter.get("/workspace/:id/users", authenticate, requireWorkspace, a
 
   res.json(users);
 });
-
-/**
- * GET /tasks
- * Requires task.read
- */
-rbacExamplesRouter.get(
-  "/tasks",
-  authenticate,
-  requireWorkspace,
-  requirePermission("task.read"),
-  async (req: Request, res: Response) => {
-    const workspaceId = req.workspaceId as string;
-    const taskList = await db.select().from(tasks).where(eq(tasks.workspaceId, workspaceId));
-    res.json(taskList);
-  }
-);
-
-/**
- * POST /tasks
- * Requires task.create
- */
-rbacExamplesRouter.post(
-  "/tasks",
-  authenticate,
-  requireWorkspace,
-  requirePermission("task.create"),
-  async (req: Request, res: Response) => {
-    const workspaceId = req.workspaceId as string;
-    const userId = req.user?.id as string;
-    const title = String(req.body?.title || "").trim();
-
-    if (!title) {
-      res.status(400).json({ message: "title is required" });
-      return;
-    }
-
-    const [createdTask] = await db
-      .insert(tasks)
-      .values({
-        workspaceId,
-        title,
-        description: req.body?.description ?? null,
-        createdBy: userId
-      })
-      .returning();
-
-    res.status(201).json(createdTask);
-  }
-);
 

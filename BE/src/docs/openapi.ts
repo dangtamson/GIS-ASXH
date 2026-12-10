@@ -89,27 +89,6 @@ import {
   SimpleAccountSchema,
   SimpleWorkspaceSchema,
   SuccessResponseSchema,
-  TaskAssignmentCreateSchema,
-  TaskAssignmentListQuerySchema,
-  TaskAssignmentSchema,
-  TaskAssignmentUpdateSchema,
-  TaskAssignmentsListResponseDataSchema,
-  TaskCommentCreateSchema,
-  TaskCommentListQuerySchema,
-  TaskCommentSchema,
-  TaskCommentUpdateSchema,
-  TaskCommentsListResponseDataSchema,
-  TaskCreateSchema,
-  TaskDetailResponseDataSchema,
-  TaskListQuerySchema,
-  TaskProgressCreateSchema,
-  TaskProgressListQuerySchema,
-  TaskProgressListResponseDataSchema,
-  TaskProgressSchema,
-  TaskProgressUpdateSchema,
-  TaskSchema,
-  TaskUpdateSchema,
-  TasksListResponseDataSchema,
   UserProfileDataSchema,
   UserWorkspaceInfoSchema,
   // Parameter schemas
@@ -213,12 +192,6 @@ registry.register("DocumentListQuery", DocumentListQuerySchema);
 registry.register("DocumentsListResponseData", DocumentsListResponseDataSchema);
 registry.register("DocumentDetailResponseData", DocumentDetailResponseDataSchema);
 registry.register("DocumentFilesResponseData", DocumentFilesResponseDataSchema);
-registry.register("Task", TaskSchema);
-registry.register("TaskCreate", TaskCreateSchema);
-registry.register("TaskUpdate", TaskUpdateSchema);
-registry.register("TaskListQuery", TaskListQuerySchema);
-registry.register("TasksListResponseData", TasksListResponseDataSchema);
-registry.register("TaskDetailResponseData", TaskDetailResponseDataSchema);
 registry.register("Organization", OrganizationSchema);
 registry.register("OrganizationCreate", OrganizationCreateSchema);
 registry.register("OrganizationUpdate", OrganizationUpdateSchema);
@@ -259,21 +232,6 @@ registry.register("RolePermissionCreate", RolePermissionCreateSchema);
 registry.register("RolePermissionUpdate", RolePermissionUpdateSchema);
 registry.register("RolePermissionListQuery", RolePermissionListQuerySchema);
 registry.register("RolePermissionsListResponseData", RolePermissionsListResponseDataSchema);
-registry.register("TaskComment", TaskCommentSchema);
-registry.register("TaskCommentCreate", TaskCommentCreateSchema);
-registry.register("TaskCommentUpdate", TaskCommentUpdateSchema);
-registry.register("TaskCommentListQuery", TaskCommentListQuerySchema);
-registry.register("TaskCommentsListResponseData", TaskCommentsListResponseDataSchema);
-registry.register("TaskProgress", TaskProgressSchema);
-registry.register("TaskProgressCreate", TaskProgressCreateSchema);
-registry.register("TaskProgressUpdate", TaskProgressUpdateSchema);
-registry.register("TaskProgressListQuery", TaskProgressListQuerySchema);
-registry.register("TaskProgressListResponseData", TaskProgressListResponseDataSchema);
-registry.register("TaskAssignment", TaskAssignmentSchema);
-registry.register("TaskAssignmentCreate", TaskAssignmentCreateSchema);
-registry.register("TaskAssignmentUpdate", TaskAssignmentUpdateSchema);
-registry.register("TaskAssignmentListQuery", TaskAssignmentListQuerySchema);
-registry.register("TaskAssignmentsListResponseData", TaskAssignmentsListResponseDataSchema);
 
 // Security scheme for JWT Bearer token
 registry.registerComponent("securitySchemes", "bearerAuth", {
@@ -1857,160 +1815,6 @@ registry.registerPath({
   }
 });
 
-registry.registerPath({
-  method: "get",
-  path: "/workflow/tasks",
-  summary: "List tasks",
-  description: "Get tasks with filter/search/sort and pagination in the workspace context from x-workspace-id header (SuperAdmin only)",
-  security: [{ bearerAuth: [] }],
-  tags: ["Workflow"],
-  request: {
-    headers: WorkspaceHeaderSchema,
-    query: TaskListQuerySchema
-  },
-  responses: {
-    200: {
-      description: "Task list fetched successfully",
-      content: {
-        "application/json": {
-          schema: SuccessResponseSchema.extend({
-            data: TasksListResponseDataSchema
-          })
-        }
-      }
-    }
-  }
-});
-
-registry.registerPath({
-  method: "post",
-  path: "/workflow/tasks",
-  summary: "Create task",
-  description: "Create task in the workspace context from x-workspace-id header (SuperAdmin only)",
-  security: [{ bearerAuth: [] }],
-  tags: ["Workflow"],
-  request: {
-    headers: WorkspaceHeaderSchema,
-    body: {
-      content: {
-        "application/json": {
-          schema: TaskCreateSchema,
-          examples: {
-            default: {
-              value: {
-                title: "Review legal document",
-                dueDate: "2026-03-30",
-                description: "Review and finalize",
-                attachments: [
-                  {
-                    fileName: "review-notes.txt",
-                    fileContentBase64: "VHJhY2sgY2hhbmdlcyBiZWZvcmUgYXBwcm92YWwu",
-                    mimeType: "text/plain"
-                  }
-                ]
-              }
-            }
-          }
-        }
-      }
-    }
-  },
-  responses: {
-    201: {
-      description: "Task created successfully",
-      content: {
-        "application/json": {
-          schema: SuccessResponseSchema.extend({
-            data: TaskDetailResponseDataSchema
-          })
-        }
-      }
-    }
-  }
-});
-
-registry.registerPath({
-  method: "get",
-  path: "/workflow/tasks/{id}",
-  summary: "Get task by id",
-  description: "Get task detail by UUID in the workspace context from x-workspace-id header (SuperAdmin only)",
-  security: [{ bearerAuth: [] }],
-  tags: ["Workflow"],
-  request: {
-    headers: WorkspaceHeaderSchema,
-    params: z.object({ id: z.uuid() })
-  },
-  responses: {
-    200: {
-      description: "Task fetched successfully",
-      content: {
-        "application/json": {
-          schema: SuccessResponseSchema.extend({
-            data: z.object({ item: TaskSchema })
-          })
-        }
-      }
-    }
-  }
-});
-
-registry.registerPath({
-  method: "patch",
-  path: "/workflow/tasks/{id}",
-  summary: "Update task",
-  description: "Update task by UUID in the workspace context from x-workspace-id header (SuperAdmin only)",
-  security: [{ bearerAuth: [] }],
-  tags: ["Workflow"],
-  request: {
-    headers: WorkspaceHeaderSchema,
-    params: z.object({ id: z.uuid() }),
-    body: {
-      content: {
-        "application/json": {
-          schema: TaskUpdateSchema
-        }
-      }
-    }
-  },
-  responses: {
-    200: {
-      description: "Task updated successfully",
-      content: {
-        "application/json": {
-          schema: SuccessResponseSchema.extend({
-            data: z.object({ item: TaskSchema })
-          })
-        }
-      }
-    }
-  }
-});
-
-registry.registerPath({
-  method: "delete",
-  path: "/workflow/tasks/{id}",
-  summary: "Delete task",
-  description: "Delete task by UUID in the workspace context from x-workspace-id header (SuperAdmin only)",
-  security: [{ bearerAuth: [] }],
-  tags: ["Workflow"],
-  request: {
-    headers: WorkspaceHeaderSchema,
-    params: z.object({ id: z.uuid() })
-  },
-  responses: {
-    200: {
-      description: "Task deleted successfully",
-      content: {
-        "application/json": {
-          schema: SuccessResponseSchema.extend({
-            data: z.object({ item: TaskSchema })
-          })
-        }
-      }
-    }
-  }
-});
-
 function registerAdminCrudPaths(config: {
   basePath: string;
   tag: string;
@@ -2360,53 +2164,6 @@ registerAdminCrudPaths({
   }
 });
 
-registerAdminCrudPaths({
-  basePath: "/workflow/task-comments",
-  tag: "Workflow",
-  entityName: "task-comments",
-  listQuery: TaskCommentListQuerySchema,
-  createSchema: TaskCommentCreateSchema,
-  updateSchema: TaskCommentUpdateSchema,
-  itemSchema: TaskCommentSchema,
-  listDataSchema: TaskCommentsListResponseDataSchema,
-  createExample: {
-    taskId: "55555555-5555-5555-5555-555555555555",
-    accountId: "66666666-6666-6666-6666-666666666666",
-    content: "Need legal review before publish"
-  }
-});
-
-registerAdminCrudPaths({
-  basePath: "/workflow/task-progress",
-  tag: "Workflow",
-  entityName: "task-progress",
-  listQuery: TaskProgressListQuerySchema,
-  createSchema: TaskProgressCreateSchema,
-  updateSchema: TaskProgressUpdateSchema,
-  itemSchema: TaskProgressSchema,
-  listDataSchema: TaskProgressListResponseDataSchema,
-  createExample: {
-    taskId: "55555555-5555-5555-5555-555555555555",
-    progressPercent: 70,
-    comment: "Waiting for stakeholder approval"
-  }
-});
-
-registerAdminCrudPaths({
-  basePath: "/workflow/task-assignments",
-  tag: "Workflow",
-  entityName: "task-assignments",
-  listQuery: TaskAssignmentListQuerySchema,
-  createSchema: TaskAssignmentCreateSchema,
-  updateSchema: TaskAssignmentUpdateSchema,
-  itemSchema: TaskAssignmentSchema,
-  listDataSchema: TaskAssignmentsListResponseDataSchema,
-  createExample: {
-    taskId: "55555555-5555-5555-5555-555555555555",
-    assignedToAccountId: "66666666-6666-6666-6666-666666666666"
-  }
-});
-
 registry.registerPath({
   method: "get",
   path: "/admin/audit-logs",
@@ -2517,7 +2274,6 @@ Individual profile endpoints have been removed. Access profiles through workspac
       { name: "Workspaces", description: "Workspace management" },
       { name: "Members", description: "Workspace member management" },
       { name: "Content", description: "Content domain operations" },
-      { name: "Workflow", description: "Workflow domain operations" },
       { name: "Admin", description: "SuperAdmin operations" }
     ]
   });

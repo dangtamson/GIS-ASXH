@@ -20,7 +20,6 @@ import type { Application, RequestHandler } from "express";
 import { registerContentAdminRoutes } from "./admin/content.ts";
 import { registerMasterDataAdminRoutes } from "./admin/masterData.ts";
 import { registerSystemAdminRoutes } from "./admin/system.ts";
-import { registerWorkflowAdminRoutes } from "./admin/workflow.ts";
 import { setupNotificationAdminRoutes } from "./admin/notifications.ts";
 import { registerPovertyAdminRoutes } from "./admin/poverty.ts";
 import { registerImportAdminRoutes } from "./admin/imports.ts";
@@ -56,7 +55,6 @@ export function adminRoutes(app: Application): void {
   registerMasterDataAdminRoutes(app, adminGuards);
   registerSystemAdminRoutes(app, adminGuards);
   registerContentAdminRoutes(app, adminGuards);
-  registerWorkflowAdminRoutes(app, adminGuards);
   setupNotificationAdminRoutes(app, adminGuards);
   registerImportAdminRoutes(app, adminGuards);
   registerPovertyAdminRoutes(app, adminGuards);

@@ -13,7 +13,6 @@ import { standardRateLimit } from "./middleware/rateLimiter.ts";
 import { adminRoutes } from "./routes/admin.ts";
 import { routes } from "./routes/index.ts";
 import { closeDbPool } from "./services/db/drizzle.ts";
-import { reportRoutes } from "./routes/report.ts";
 
 
 import "./helpers/permissions.ts";
@@ -89,7 +88,6 @@ setupSwagger(app);
 // like /admin/features/available are matched before the generic /admin/features/:id pattern
 adminRoutes(app);
 routes(app);
-reportRoutes(app)
 
 // Use the global error handler after defining routes to make sure it's called last.
 app.use(errorHandler);

@@ -19,10 +19,6 @@ import {
   rolePermissions,
   roles,
   systemConfigs,
-  taskAssignments,
-  taskComments,
-  taskProgress,
-  tasks,
   workspaceFeatures,
   workspaceMemberships,
   workspaces
@@ -251,11 +247,7 @@ type WorkspaceDependencySummary = {
   categories: number;
   categoryItems: number;
   documents: number;
-  tasks: number;
   notifications: number;
-  taskAssignments: number;
-  taskProgress: number;
-  taskComments: number;
   auditLogs: number;
 };
 
@@ -281,33 +273,10 @@ async function getWorkspaceDependencySummary(workspaceId: string): Promise<Works
     .from(documents)
     .where(eq(documents.workspaceId, workspaceId));
 
-  const [tasksCount] = await db
-    .select({ count: sql<number>`count(*)::int` })
-    .from(tasks)
-    .where(eq(tasks.workspaceId, workspaceId));
-
   const [notificationsCount] = await db
     .select({ count: sql<number>`count(*)::int` })
     .from(notifications)
     .where(eq(notifications.workspaceId, workspaceId));
-
-  const [taskAssignmentsCount] = await db
-    .select({ count: sql<number>`count(*)::int` })
-    .from(taskAssignments)
-    .innerJoin(tasks, eq(taskAssignments.taskId, tasks.uuid))
-    .where(eq(tasks.workspaceId, workspaceId));
-
-  const [taskProgressCount] = await db
-    .select({ count: sql<number>`count(*)::int` })
-    .from(taskProgress)
-    .innerJoin(tasks, eq(taskProgress.taskId, tasks.uuid))
-    .where(eq(tasks.workspaceId, workspaceId));
-
-  const [taskCommentsCount] = await db
-    .select({ count: sql<number>`count(*)::int` })
-    .from(taskComments)
-    .innerJoin(tasks, eq(taskComments.taskId, tasks.uuid))
-    .where(eq(tasks.workspaceId, workspaceId));
 
   const [auditLogsCount] = await db
     .select({ count: sql<number>`count(*)::int` })
@@ -319,11 +288,7 @@ async function getWorkspaceDependencySummary(workspaceId: string): Promise<Works
     categories: categoriesCount?.count || 0,
     categoryItems: categoryItemsCount?.count || 0,
     documents: documentsCount?.count || 0,
-    tasks: tasksCount?.count || 0,
     notifications: notificationsCount?.count || 0,
-    taskAssignments: taskAssignmentsCount?.count || 0,
-    taskProgress: taskProgressCount?.count || 0,
-    taskComments: taskCommentsCount?.count || 0,
     auditLogs: auditLogsCount?.count || 0
   };
 }
@@ -1245,19 +1210,7 @@ export const deleteAdminWorkspace = asyncHandler(async (req: Request, res: Respo
   try {
     await db.transaction(async (tx) => {
       if (deletePolicy === "cascade") {
-        await tx
-          .delete(taskComments)
-          .where(sql`${taskComments.taskId} in (select ${tasks.uuid} from ${tasks} where ${tasks.workspaceId} = ${workspaceId})`);
-        await tx
-          .delete(taskProgress)
-          .where(sql`${taskProgress.taskId} in (select ${tasks.uuid} from ${tasks} where ${tasks.workspaceId} = ${workspaceId})`);
-        await tx
-          .delete(taskAssignments)
-          .where(
-            sql`${taskAssignments.taskId} in (select ${tasks.uuid} from ${tasks} where ${tasks.workspaceId} = ${workspaceId})`
-          );
         await tx.delete(notifications).where(eq(notifications.workspaceId, workspaceId));
-        await tx.delete(tasks).where(eq(tasks.workspaceId, workspaceId));
         await tx.delete(documents).where(eq(documents.workspaceId, workspaceId));
         await tx
           .delete(categoryItems)

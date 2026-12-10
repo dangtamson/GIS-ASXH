@@ -36,18 +36,6 @@ export const API_ROUTES = {
   adminDocuments: "/content/documents",
   adminDocumentById: "/content/documents/:id",
   adminDocumentFiles: "/content/documents/:id/files",
-  adminTasks: "/workflow/tasks",
-  adminTasksParentOptions: "/workflow/tasks/parent-options",
-  adminTasksAssigned: "/workflow/tasks/assigned",
-  adminTasksAssignments: "/workflow/tasks/assignments",
-  adminTasksReviews: "/workflow/tasks/reviews",
-  adminTasksRemind: "/workflow/tasks/reminders",
-  adminTaskById: "/workflow/tasks/:id",
-  adminTaskReceive: "/workflow/tasks/:id/receive",
-  adminTaskSendApprovalData: "/workflow/tasks/:id/send-approval-data",
-  adminTaskApproveData: "/workflow/tasks/:id/approve-data",
-  adminTaskRejectApprovalData: "/workflow/tasks/:id/reject-approval-data",
-  adminTaskSendPromulgateData: "/workflow/tasks/:id/send-promulgate-data",
   adminOrganizations: "/admin/organizations",
   adminOrganizationById: "/admin/organizations/:id",
   adminFiles: "/content/files",
@@ -59,8 +47,6 @@ export const API_ROUTES = {
   // adminAiSummaryById: "/content/summary/:id",
   adminNotifications: "/content/notifications",
   adminNotificationById: "/content/notifications/:id",
-  adminNotificationTriggerDueSoon: "/admin/notifications/trigger-due-soon",
-  adminNotificationStats: "/admin/notifications/stats",
   adminNotificationMarkRead: "/admin/notifications/mark-read",
   adminCategoryItems: "/admin/category-items",
   adminCategoryItemById: "/admin/category-items/:id",
@@ -72,14 +58,6 @@ export const API_ROUTES = {
   adminRolePermissionById: "/admin/role-permissions/:roleId/:permissionId",
   adminRoleFeatures: "/admin/roles/:roleId/features",
   adminAvailableFeatures: "/admin/features/available",
-  adminTaskComments: "/workflow/task-comments",
-  adminTaskCommentById: "/workflow/task-comments/:id",
-  adminTaskProgress: "/workflow/task-progress",
-  adminTaskProgressById: "/workflow/task-progress/:id",
-  adminTaskAssignmentProgress: "/workflow/task-assignment-progress",
-  adminTaskAssignmentProgressById: "/workflow/task-assignment-progress/:id",
-  adminTaskAssignments: "/workflow/task-assignments",
-  adminTaskAssignmentById: "/workflow/task-assignments/:id",
   adminAuditLogs: "/admin/audit-logs",
   adminAuditLogStats: "/admin/audit-logs/stats",
   adminFeatures: "/admin/features",
@@ -90,18 +68,6 @@ export const API_ROUTES = {
   adminImportTemplate: "/admin/imports/:module/template",
   adminImportPreview: "/admin/imports/:module/preview",
   adminImportCommit: "/admin/imports/:module/commit",
-  reportTaskByDocument: "/report/reportTaskByDocument",
-  reportTaskByOrganization: "/report/reportTaskByOrganization",
-  reportTaskByField: "/report/reportTaskByField",
-  reportTaskByDocumentType: "/report/reportTaskByDocumentType",
-  reportTaskDetail: "/report/reportTaskDetail",
-  reportTaskDetailExportExcel: "/report/reportTaskDetailExportExcel",
-  reportTaskDetailExportPdf: "/report/reportTaskDetailExportPdf",
-  reportTaskDashboard: "/report/reportTaskDashboard",
-  reportTaskDashboardMainWorkload: "/report/reportTaskDashboardMainWorkload",
-  reportTaskDashboardCoordinationWorkload: "/report/reportTaskDashboardCoordinationWorkload",
-  reportTaskDashboardTotal: "/report/reportTaskDashboardTotal",
-  reportTimelineDashboardTotal: "/report/reportTimelineDashboardTotal",
   povertyHouseholds: "/poverty/households",
   povertyHouseholdsFromMap: "/poverty/households/from-map",
   povertyHouseholdById: "/poverty/households/:id",
@@ -213,7 +179,6 @@ const buildReadPermissionCode = <TResource extends string>(resource: TResource):
 const RESOURCE_PERMISSION_CODES = {
   Category: buildCrudPermissionCodes("category"),
   Document: buildCrudPermissionCodes("document"),
-  Task: buildCrudPermissionCodes("task"),
   Organization: buildCrudPermissionCodes("organization"),
   Notification: buildCrudPermissionCodes("notification"),
   File: buildCrudPermissionCodes("file"),
@@ -286,15 +251,6 @@ export const PERMISSION_CODES = {
   DocumentCreate: RESOURCE_PERMISSION_CODES.Document.Create,
   DocumentUpdate: RESOURCE_PERMISSION_CODES.Document.Update,
   DocumentDelete: RESOURCE_PERMISSION_CODES.Document.Delete,
-  TaskView: RESOURCE_PERMISSION_CODES.Task.View,
-  TaskCreate: RESOURCE_PERMISSION_CODES.Task.Create,
-  TaskUpdate: RESOURCE_PERMISSION_CODES.Task.Update,
-  TaskDelete: RESOURCE_PERMISSION_CODES.Task.Delete,
-  TaskReceive: "task.receive",
-  TaskSendApprovalData: "task.send_approval_data",
-  TaskApproveData: "task.approve_data",
-  TaskRejectApprovalData: "task.reject_approval_data",
-  TaskSendPromulgateData: "task.send_promulgate_data",
   OrganizationView: RESOURCE_PERMISSION_CODES.Organization.View,
   OrganizationCreate: RESOURCE_PERMISSION_CODES.Organization.Create,
   OrganizationUpdate: RESOURCE_PERMISSION_CODES.Organization.Update,
@@ -419,22 +375,6 @@ permissions.set(API_ROUTES.workspaceById, {
     GET: PERMISSION_CODES.WorkspaceView,
     PATCH: PERMISSION_CODES.WorkspaceUpdate,
     DELETE: PERMISSION_CODES.WorkspaceDelete
-  },
-  authenticated: true,
-  workspaceScoped: true
-});
-
-permissions.set(API_ROUTES.adminNotificationTriggerDueSoon, {
-  permissions: {
-    POST: PERMISSION_CODES.NotificationCreate
-  },
-  authenticated: true,
-  workspaceScoped: true
-});
-
-permissions.set(API_ROUTES.adminNotificationStats, {
-  permissions: {
-    GET: PERMISSION_CODES.NotificationView
   },
   authenticated: true,
   workspaceScoped: true
@@ -607,107 +547,6 @@ permissions.set(API_ROUTES.adminDocumentFiles, {
   },
   authenticated: true,
   super: true,
-  workspaceScoped: true
-});
-
-permissions.set(API_ROUTES.adminTasks, {
-  permissions: {
-    GET: PERMISSION_CODES.TaskView,
-    POST: PERMISSION_CODES.TaskCreate
-  },
-  authenticated: true,
-  // super: true,
-  workspaceScoped: true
-});
-
-permissions.set(API_ROUTES.adminTasksParentOptions, {
-  permissions: {
-    GET: PERMISSION_CODES.TaskCreate
-  },
-  authenticated: true,
-  workspaceScoped: true
-});
-
-permissions.set(API_ROUTES.adminTasksAssignments, {
-  permissions: {
-    GET: PERMISSION_CODES.TaskView
-  },
-  authenticated: true,
-  workspaceScoped: true
-})
-
-permissions.set(API_ROUTES.adminTasksAssigned, {
-  permissions: {
-    GET: PERMISSION_CODES.TaskView
-  },
-  authenticated: true,
-  workspaceScoped: true
-});
-
-permissions.set(API_ROUTES.adminTaskById, {
-  permissions: {
-    GET: PERMISSION_CODES.TaskView,
-    PATCH: PERMISSION_CODES.TaskUpdate,
-    DELETE: PERMISSION_CODES.TaskDelete
-  },
-  authenticated: true,
-  // super: true,
-  workspaceScoped: true
-});
-
-permissions.set(API_ROUTES.adminTaskReceive, {
-  permissions: {
-    POST: PERMISSION_CODES.TaskReceive
-  },
-  authenticated: true,
-  workspaceScoped: true
-});
-
-permissions.set(API_ROUTES.adminTasksRemind, {
-  permissions: {
-  },
-  authenticated: true,
-  workspaceScoped: true
-})
-
-permissions.set(API_ROUTES.adminTaskSendApprovalData, {
-  permissions: {
-    POST: PERMISSION_CODES.TaskSendApprovalData
-  },
-  authenticated: true,
-  workspaceScoped: true
-});
-
-permissions.set(API_ROUTES.adminTaskApproveData, {
-  permissions: {
-    POST: PERMISSION_CODES.TaskApproveData
-  },
-  authenticated: true,
-  workspaceScoped: true
-});
-
-
-permissions.set(API_ROUTES.adminTasksReviews, {
-  permissions: {
-    POST: PERMISSION_CODES.TaskApproveData
-  },
-  authenticated: true,
-  workspaceScoped: true
-});
-
-permissions.set(API_ROUTES.adminTaskRejectApprovalData, {
-  permissions: {
-    POST: PERMISSION_CODES.TaskRejectApprovalData
-  },
-  authenticated: true,
-  workspaceScoped: true
-});
-
-permissions.set(API_ROUTES.adminTaskSendPromulgateData, {
-  permissions: {
-    POST: PERMISSION_CODES.TaskSendPromulgateData
-  },
-  authenticated: true,
   workspaceScoped: true
 });
 
@@ -903,82 +742,6 @@ permissions.set(API_ROUTES.adminAvailableFeatures, {
   workspaceScoped: true
 });
 
-permissions.set(API_ROUTES.adminTaskComments, {
-  permissions: {
-    GET: PERMISSION_CODES.TaskView,
-    POST: PERMISSION_CODES.TaskCreate
-  },
-  authenticated: true
-  // super: true
-});
-
-permissions.set(API_ROUTES.adminTaskCommentById, {
-  permissions: {
-    GET: PERMISSION_CODES.TaskView,
-    PATCH: PERMISSION_CODES.TaskUpdate,
-    DELETE: PERMISSION_CODES.TaskDelete
-  },
-  authenticated: true
-  // super: true
-});
-
-permissions.set(API_ROUTES.adminTaskProgress, {
-  permissions: {
-    GET: PERMISSION_CODES.TaskView,
-    POST: PERMISSION_CODES.TaskCreate
-  },
-  authenticated: true
-  // super: true
-});
-
-permissions.set(API_ROUTES.adminTaskProgressById, {
-  permissions: {
-    GET: PERMISSION_CODES.TaskView,
-    PATCH: PERMISSION_CODES.TaskUpdate,
-    DELETE: PERMISSION_CODES.TaskDelete
-  },
-  authenticated: true,
-  // super: true
-});
-
-permissions.set(API_ROUTES.adminTaskAssignmentProgress, {
-  permissions: {
-    GET: PERMISSION_CODES.TaskView,
-    POST: PERMISSION_CODES.TaskCreate
-  },
-  authenticated: true,
-  // super: true
-});
-
-permissions.set(API_ROUTES.adminTaskAssignmentProgressById, {
-  permissions: {
-    GET: PERMISSION_CODES.TaskView,
-    PATCH: PERMISSION_CODES.TaskUpdate,
-    DELETE: PERMISSION_CODES.TaskDelete
-  },
-  authenticated: true,
-  // super: true
-});
-
-permissions.set(API_ROUTES.adminTaskAssignments, {
-  permissions: {
-    GET: PERMISSION_CODES.TaskView,
-    POST: PERMISSION_CODES.TaskCreate
-  },
-  authenticated: true
-  // super: true
-});
-
-permissions.set(API_ROUTES.adminTaskAssignmentById, {
-  permissions: {
-    GET: PERMISSION_CODES.TaskView,
-    PATCH: PERMISSION_CODES.TaskUpdate,
-    DELETE: PERMISSION_CODES.TaskDelete
-  },
-  authenticated: true,
-  // super: true
-});
-
 permissions.set(API_ROUTES.adminAuditLogs, {
   permissions: { GET: PERMISSION_CODES.AuditRead },
   authenticated: true,
@@ -1041,78 +804,6 @@ permissions.set(API_ROUTES.adminImportPreview, {
 
 permissions.set(API_ROUTES.adminImportCommit, {
   permissions: { POST: "" },
-  authenticated: true,
-  workspaceScoped: true
-});
-
-permissions.set(API_ROUTES.reportTaskByDocument, {
-  permissions: { GET: "", POST: "" },
-  authenticated: true,
-  workspaceScoped: true
-});
-
-permissions.set(API_ROUTES.reportTaskByOrganization, {
-  permissions: { GET: "", POST: "" },
-  authenticated: true,
-  workspaceScoped: true
-});
-
-permissions.set(API_ROUTES.reportTaskByField, {
-  permissions: { GET: "", POST: "" },
-  authenticated: true,
-  workspaceScoped: true
-});
-
-permissions.set(API_ROUTES.reportTaskByDocumentType, {
-  permissions: { GET: "", POST: "" },
-  authenticated: true,
-  workspaceScoped: true
-});
-
-permissions.set(API_ROUTES.reportTaskDetail, {
-  permissions: { GET: "", POST: "" },
-  authenticated: true,
-  workspaceScoped: true
-});
-
-permissions.set(API_ROUTES.reportTaskDetailExportExcel, {
-  permissions: { GET: "", POST: "" },
-  authenticated: true,
-  workspaceScoped: true
-});
-
-permissions.set(API_ROUTES.reportTaskDetailExportPdf, {
-  permissions: { GET: "", POST: "" },
-  authenticated: true,
-  workspaceScoped: true
-});
-
-permissions.set(API_ROUTES.reportTaskDashboard, {
-  permissions: { GET: "", POST: "" },
-  authenticated: true,
-  workspaceScoped: true
-});
-
-permissions.set(API_ROUTES.reportTaskDashboardMainWorkload, {
-  permissions: { GET: "", POST: "" },
-  authenticated: true,
-  workspaceScoped: true
-});
-
-permissions.set(API_ROUTES.reportTaskDashboardCoordinationWorkload, {
-  permissions: { GET: "", POST: "" },
-  authenticated: true,
-  workspaceScoped: true
-});
-
-permissions.set(API_ROUTES.reportTaskDashboardTotal, {
-  permissions: { GET: "", POST: "" },
-  authenticated: true,
-  workspaceScoped: true
-});
-
-permissions.set(API_ROUTES.reportTimelineDashboardTotal, {
-  permissions: { GET: "", POST: "" },
   authenticated: true,
   workspaceScoped: true
 });
