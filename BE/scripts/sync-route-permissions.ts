@@ -1,17 +1,10 @@
 import { config } from "@/config.ts";
 import { logger, permissions as routePermissions } from "@/helpers/index.ts";
+import { resolvePermissionLabelVi } from "@/helpers/permissionLabels.ts";
 import { PERMISSION_CODES } from "@/helpers/permissions.ts";
 import { permissions as permissionRecords } from "@/schema.ts";
 import { db } from "@/services/db/drizzle.ts";
 import { inArray } from "drizzle-orm";
-
-function toTitleCase(value: string): string {
-  return value
-    .split(/[._-]/g)
-    .filter(Boolean)
-    .map((part) => part.charAt(0).toUpperCase() + part.slice(1))
-    .join(" ");
-}
 
 function collectPermissionCodesFromRoutes(): string[] {
   const codes = new Set<string>();
@@ -62,11 +55,14 @@ async function syncRoutePermissions(): Promise<void> {
     return;
   }
 
-  const recordsToInsert = missingCodes.map((code) => ({
-    code,
-    name: toTitleCase(code),
-    description: `Auto-synced permission code from route authorization mapping: ${code}`
-  }));
+  const recordsToInsert = missingCodes.map((code) => {
+    const label = resolvePermissionLabelVi(code);
+    return {
+      code,
+      name: label.name,
+      description: label.description
+    };
+  });
 
   await db.insert(permissionRecords).values(recordsToInsert).onConflictDoNothing({ target: permissionRecords.code });
 

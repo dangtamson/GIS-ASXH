@@ -2362,6 +2362,30 @@ const getWardOverviewTotalHouseholdMap = async (
   return new Map<number, number>(rows.map((row) => [row.year, Number(row.totalHouseholds ?? 0)]));
 };
 
+export type DashboardTopGroupLevel = "ward" | "area";
+
+export type DashboardTopLocationItem = {
+  label: string;
+  poorCount: number;
+  nearPoorCount: number;
+  total: number;
+};
+
+export const resolveDashboardTopGroupLevel = (
+  filters: Pick<ReportFilters, "wardCode" | "areaId">,
+  scope?: PovertyAccessScope
+): DashboardTopGroupLevel => {
+  if (filters.wardCode || filters.areaId) {
+    return "area";
+  }
+
+  if (scope && !scope.isSuperAdmin && (scope.wardCodes.length > 0 || scope.areaIds.length > 0)) {
+    return "area";
+  }
+
+  return "ward";
+};
+
 export const getDashboard = async (filters: ReportFilters, scope?: PovertyAccessScope) => {
   const conditions = appendHouseholdScope(householdFilters(filters), scope);
   const whereClause = whereFromConditions(conditions);
@@ -2379,6 +2403,33 @@ export const getDashboard = async (filters: ReportFilters, scope?: PovertyAccess
   const [totals] = await totalsQuery;
 
   const byArea = await getReportSummary(filters, scope);
+  const topGroupLevel = resolveDashboardTopGroupLevel(filters, scope);
+  const topLocationExpr =
+    topGroupLevel === "ward"
+      ? sql<string>`coalesce(${poorHouseholds.wardName}, ${poorHouseholds.areaName}, ${poorHouseholds.provinceName}, 'Chưa xác định')`
+      : sql<string>`coalesce(${poorHouseholds.areaName}, ${poorHouseholds.wardName}, ${poorHouseholds.provinceName}, 'Chưa xác định')`;
+
+  let topLocationsQuery = db
+    .select({
+      label: topLocationExpr,
+      poorCount: sql<number>`count(*) filter (where ${effectivePovertyTypeSql} = 'POOR')`,
+      nearPoorCount: sql<number>`count(*) filter (where ${effectivePovertyTypeSql} = 'NEAR_POOR')`,
+      total: count()
+    })
+    .from(poorHouseholds)
+    .$dynamic();
+  if (whereClause) topLocationsQuery = topLocationsQuery.where(whereClause);
+  const topLocationRows = await topLocationsQuery
+    .groupBy(topLocationExpr)
+    .orderBy(desc(count()), asc(topLocationExpr))
+    .limit(10);
+  const topLocations: DashboardTopLocationItem[] = topLocationRows.map((row) => ({
+    label: row.label,
+    poorCount: Number(row.poorCount ?? 0),
+    nearPoorCount: Number(row.nearPoorCount ?? 0),
+    total: Number(row.total ?? 0)
+  }));
+
   const overview = await getDashboardOverview(filters, scope);
   let yearlyQuery = db
     .select({
@@ -2434,6 +2485,8 @@ export const getDashboard = async (filters: ReportFilters, scope?: PovertyAccess
     totals,
     memberTotals,
     byArea,
+    topGroupLevel,
+    topLocations,
     yearlyTrend,
     monthlyTrendByYear,
     trendAvailableYears,
