@@ -6,8 +6,8 @@ import { Spin } from "antd";
 import {
   fetchMyNotifications,
   formatNotificationRelativeTime,
+  getNotificationHref,
   getNotificationMessage,
-  getNotificationTaskHref,
   getNotificationTitle,
   markMyNotificationRead,
   markAllMyNotificationsRead,
@@ -93,12 +93,7 @@ export default function NotificationDropdown({
     }
   };
 
-  const handleNotificationClick = async (item: NotificationItem, taskHref: string | null) => {
-    if (!taskHref) {
-      closeDropdown();
-      return;
-    }
-
+  const handleNotificationClick = async (item: NotificationItem, href: string | null) => {
     if (item.isRead === false) {
       try {
         await markMyNotificationRead({
@@ -121,7 +116,9 @@ export default function NotificationDropdown({
     }
 
     closeDropdown();
-    router.push(taskHref);
+    if (href) {
+      router.push(href);
+    }
   };
 
   useEffect(() => {
@@ -216,13 +213,13 @@ export default function NotificationDropdown({
           {!isLoading &&
             !errorMessage &&
             items.map((item) => {
-              const taskHref = getNotificationTaskHref(item);
+              const href = getNotificationHref(item);
 
               return (
                 <li key={item.userNotificationId || item.uuid}>
                   <DropdownItem
                     tag="button"
-                    onClick={() => void handleNotificationClick(item, taskHref)}
+                    onClick={() => void handleNotificationClick(item, href)}
                     onItemClick={closeDropdown}
                     className={`flex flex-col gap-1 rounded-lg border-b border-gray-100 p-3 px-4.5 py-3 text-left hover:bg-gray-100 dark:border-gray-800 dark:hover:bg-white/5 ${item.isRead === false ? "bg-red-50/50 dark:bg-red-900/15" : ""
                       }`}

@@ -51,10 +51,6 @@ import HorizontaLDots from "./horizontal-dots.svg";
 import ChatIcon from "./chat.svg";
 import MoreDotIcon from "./more-dot.svg";
 import BellIcon from "./bell.svg";
-import Task from "./task.png";
-import Warning from "./warning.png";
-import Healthy from "./healthy.png";
-import WorkProcess from "./work-process.png";
 
 export {
   DownloadIcon,
@@ -109,9 +105,5 @@ export {
   MailIcon,
   HorizontaLDots,
   ChevronUpIcon,
-  ChatIcon,
-  Task,
-  Warning,
-  Healthy,
-  WorkProcess
+  ChatIcon
 };

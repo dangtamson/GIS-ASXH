@@ -1,6 +1,5 @@
 "use client";
 
-import DashboardOverview from "@/components/app/DashboardOverview";
 import { api } from "@/lib/api";
 import { getAccount, getWorkspaceId } from "@/lib/auth";
 import {
@@ -88,5 +87,16 @@ export default function DefaultFeatureRootPage() {
         );
     }
 
-    return <DashboardOverview />;
+    return (
+        <div className="flex min-h-[50vh] items-center justify-center p-4">
+            <div className="max-w-lg rounded-2xl border border-gray-200 bg-white p-8 text-center shadow-sm">
+                <h1 className="text-xl font-semibold text-gray-900">
+                    Hệ thống GIS An sinh xã hội
+                </h1>
+                <p className="mt-2 text-sm text-gray-600">
+                    Vui lòng chọn chức năng ở thanh điều hướng bên trái để bắt đầu làm việc, hoặc liên hệ quản trị viên nếu tài khoản chưa được cấp quyền truy cập chức năng.
+                </p>
+            </div>
+        </div>
+    );
 }

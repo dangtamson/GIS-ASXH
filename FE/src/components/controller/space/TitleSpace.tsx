@@ -22,10 +22,6 @@ type BreadcrumbConfigItem = {
 const BREADCRUMB_CONFIG: BreadcrumbConfigItem[] = [
     { path: "/", label: "Trang chủ" },
     {
-        path: '/bao-cao',
-        label: 'Báo cáo'
-    },
-    {
         path: '/danh-muc',
         label: 'Danh mục'
     },

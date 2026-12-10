@@ -7,6 +7,7 @@ import { getAccount, getWorkspaceId } from "@/lib/auth";
 import { extractList, getCategoryLabel } from "@/lib/data-utils";
 import { endpoints } from "@/lib/endpoints";
 import { useSidebar } from "../context/SidebarContext";
+import { buildPrimaryNavOrder } from "./sidebar-order";
 import { HandHeart } from "lucide-react";
 import {
   BoxCubeIcon,
@@ -50,10 +51,6 @@ type DynamicFeature = {
   orderIndex?: number;
   icon?: string;
   uuid?: string;
-};
-
-type TaskReminderResponse = {
-  remind?: number;
 };
 
 type MenuType = "main" | "others";
@@ -155,7 +152,6 @@ const AppSidebar: React.FC = () => {
   const [dynamicFeatures, setDynamicFeatures] = useState<DynamicFeature[]>([]);
   const [roleAccessibleFeatures, setRoleAccessibleFeatures] = useState<Set<string>>(new Set());
   const [isLoadingMenu, setIsLoadingMenu] = useState(true);
-  const [assignedTaskReminderCount, setAssignedTaskReminderCount] = useState(0);
 
   const { isSuperAdmin, isWorkspaceAdmin, currentRoleId } = (() => {
     const account = getAccount();
@@ -399,19 +395,6 @@ const AppSidebar: React.FC = () => {
     void loadCategoriesAndFeatures();
   }, [isSuperAdmin, selectedWorkspaceId, currentRoleId]);
 
-  useEffect(() => {
-    const loadTaskReminder = async () => {
-      try {
-        const response = await api.get<TaskReminderResponse>(endpoints.admin.tasksReminder);
-        setAssignedTaskReminderCount(Number(response?.remind ?? 0));
-      } catch (error) {
-        setAssignedTaskReminderCount(0);
-      }
-    };
-
-    void loadTaskReminder();
-  }, [selectedWorkspaceId]);
-
   // Memoized icon factory
   const getIcon = useCallback((iconName?: string | null): React.ReactNode => {
     const iconMap: Record<string, React.ReactNode> = {
@@ -458,35 +441,12 @@ const AppSidebar: React.FC = () => {
       .filter((feature) => canAccessFeature(feature))
       .sort((a, b) => (a.orderIndex ?? 0) - (b.orderIndex ?? 0));
 
-    return mainFeatures.map((feature) => {
-      if (feature.path === "/bao-cao") {
-        const reportSubItems = dynamicFeatures
-          .filter((f) => f.groupName === "reports")
-          .filter((feature) => canAccessFeature(feature))
-          .sort((a, b) => (a.orderIndex ?? 0) - (b.orderIndex ?? 0))
-          .map((f) => ({
-            name: f.name,
-            path: f.path,
-            pro: false,
-            order: f.orderIndex ?? Number.MAX_SAFE_INTEGER,
-          }));
-
-        return {
-          icon: getIcon(feature.icon),
-          name: feature.name,
-          path: feature.path,
-          subItems: reportSubItems,
-        };
-      }
-
-      return {
-        icon: getIcon(feature.icon),
-        name: feature.name,
-        path: feature.path,
-        badgeCount: feature.path === "/nhiem-vu-duoc-giao" ? assignedTaskReminderCount : undefined,
-      };
-    });
-  }, [dynamicFeatures, getIcon, canAccessFeature, assignedTaskReminderCount]);
+    return mainFeatures.map((feature) => ({
+      icon: getIcon(feature.icon),
+      name: feature.name,
+      path: feature.path,
+    }));
+  }, [dynamicFeatures, getIcon, canAccessFeature]);
 
   const adminSubItems = useMemo(() => {
     const dynamicAdminFeatures = dynamicFeatures
@@ -549,10 +509,6 @@ const AppSidebar: React.FC = () => {
   }, [dynamicFeatures, canAccessFeature]);
 
   const primaryNavItems = useMemo<NavItem[]>(() => {
-    if (povertySubItems.length === 0 && socialAssistanceSubItems.length === 0) {
-      return navItems;
-    }
-
     const groups: NavItem[] = [];
     if (povertySubItems.length > 0) {
       groups.push({
@@ -568,22 +524,8 @@ const AppSidebar: React.FC = () => {
         subItems: socialAssistanceSubItems
       });
     }
-    const overviewIndex = navItems.findIndex((item) => {
-      const normalizedName = item.name
-        .normalize("NFD")
-        .replace(/[\u0300-\u036f]/g, "")
-        .toLowerCase()
-        .trim();
 
-      return normalizedName === "tong quan";
-    });
-    const insertIndex = overviewIndex >= 0 ? overviewIndex + 1 : Math.min(1, navItems.length);
-
-    return [
-      ...navItems.slice(0, insertIndex),
-      ...groups,
-      ...navItems.slice(insertIndex),
-    ];
+    return buildPrimaryNavOrder(groups, navItems);
   }, [navItems, povertySubItems, socialAssistanceSubItems]);
 
   const categoryFeatureItems = useMemo(() => {

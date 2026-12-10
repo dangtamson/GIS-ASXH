@@ -1,5 +1,6 @@
 import { api } from "@/lib/api";
 import { endpoints } from "@/lib/endpoints";
+import { getNotificationHref as resolveNotificationHref } from "./notification-href";
 
 export type NotificationItem = {
     uuid: string;
@@ -148,50 +149,6 @@ export function getNotificationMessage(item: NotificationItem): string {
     return (item.message || "Không có nội dung").trim();
 }
 
-function readStringValue(value: unknown): string | null {
-    if (typeof value !== "string") {
-        return null;
-    }
-
-    const normalized = value.trim();
-    return normalized ? normalized : null;
-}
-
-export function getNotificationTaskId(item: NotificationItem): string | null {
-    const metadata = item.metadata;
-
-    if (!metadata || typeof metadata !== "object") {
-        return null;
-    }
-
-    const candidates: unknown[] = [
-        metadata.taskId,
-        metadata.task_id,
-        metadata.taskUuid,
-        metadata.taskUUID,
-        (metadata.task as Record<string, unknown> | undefined)?.id,
-        (metadata.task as Record<string, unknown> | undefined)?.uuid,
-        (metadata.payload as Record<string, unknown> | undefined)?.taskId,
-        (metadata.payload as Record<string, unknown> | undefined)?.task_id,
-        (metadata.data as Record<string, unknown> | undefined)?.taskId,
-        (metadata.data as Record<string, unknown> | undefined)?.task_id
-    ];
-
-    for (const candidate of candidates) {
-        const taskId = readStringValue(candidate);
-        if (taskId) {
-            return taskId;
-        }
-    }
-
-    return null;
-}
-
-export function getNotificationTaskHref(item: NotificationItem): string | null {
-    const taskId = getNotificationTaskId(item);
-    if (!taskId) {
-        return null;
-    }
-
-    return `/nhiem-vu-da-giao/${taskId}`;
+export function getNotificationHref(item: NotificationItem): string | null {
+    return resolveNotificationHref(item.metadata);
 }
