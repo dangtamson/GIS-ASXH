@@ -3,8 +3,23 @@ import type { HouseholdStatus, PovertyType } from "@/types/poverty";
 export const povertyTypeOptions = [
     { label: "Hộ nghèo", value: "POOR" },
     { label: "Hộ cận nghèo", value: "NEAR_POOR" },
-    { label: "Không còn nghèo/cận nghèo", value: "NONE" },
+    { label: "Hộ khó khăn, yếu thế", value: "VULNERABLE" },
+    { label: "Thoát nghèo / Không còn nghèo", value: "NONE" },
 ];
+
+export const householdSupportNeedOptions = [
+    { label: "Nhà ở", value: "HOUSING" },
+    { label: "Học bổng", value: "SCHOLARSHIP" },
+    { label: "Sinh kế", value: "LIVELIHOOD" },
+    { label: "Quà dịp lễ, Tết", value: "HOLIDAY_GIFTS" },
+    { label: "Khám chữa bệnh", value: "HEALTHCARE" },
+    { label: "Tiền mặt / nhu yếu phẩm định kỳ", value: "PERIODIC_CASH_FOOD" },
+    { label: "Hỗ trợ khác", value: "OTHER" },
+] as const;
+
+export function supportNeedLabel(value?: string | null): string {
+    return householdSupportNeedOptions.find((item) => item.value === value)?.label ?? value ?? "-";
+}
 
 export const householdStatusOptions = [
     { label: "Hoạt động", value: "ACTIVE" },
@@ -26,6 +41,10 @@ export function normalizePovertyType(value?: string | null): PovertyType | null 
     if (!normalized) return null;
     if (raw.toUpperCase() === "POOR" || ["poor", "ho ngheo", "ngheo"].includes(normalized)) return "POOR";
     if (raw.toUpperCase() === "NEAR_POOR" || ["near poor", "ho can ngheo", "can ngheo"].includes(normalized)) return "NEAR_POOR";
+    if (
+        raw.toUpperCase() === "VULNERABLE" ||
+        ["vulnerable", "ho kho khan yeu the", "ho kho khan", "ho yeu the", "kho khan yeu the", "kho khan", "yeu the"].includes(normalized)
+    ) return "VULNERABLE";
     if (raw.toUpperCase() === "NONE" || ["none", "khong ngheo", "khong con ngheo", "thoat ngheo", "khong thuoc dien ngheo", "khong con ngheo can ngheo"].includes(normalized)) return "NONE";
     return null;
 }
@@ -34,7 +53,8 @@ export function povertyTypeLabel(value?: string | null): string {
     const normalized = normalizePovertyType(value);
     if (normalized === "POOR") return "Hộ nghèo";
     if (normalized === "NEAR_POOR") return "Hộ cận nghèo";
-    if (normalized === "NONE") return "Không còn nghèo/cận nghèo";
+    if (normalized === "VULNERABLE") return "Hộ khó khăn, yếu thế";
+    if (normalized === "NONE") return "Thoát nghèo / Không còn nghèo";
     return value || "-";
 }
 
@@ -42,6 +62,7 @@ export function povertyTypeColor(value?: string | null): string {
     const normalized = normalizePovertyType(value);
     if (normalized === "POOR") return "red";
     if (normalized === "NEAR_POOR") return "gold";
+    if (normalized === "VULNERABLE") return "purple";
     if (normalized === "NONE") return "default";
     return "default";
 }
@@ -154,6 +175,7 @@ export function getValidGeoPosition(latitudeValue: unknown, longitudeValue: unkn
 
 export function normalizePovertyFormValue(value?: string): PovertyType {
     if (value === "NEAR_POOR") return "NEAR_POOR";
+    if (value === "VULNERABLE") return "VULNERABLE";
     if (value === "NONE") return "NONE";
     return "POOR";
 }

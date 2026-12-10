@@ -4,6 +4,7 @@ import { api, ApiError } from "@/lib/api";
 import { endpoints } from "@/lib/endpoints";
 import type { PovertyArea, PovertyDashboard, WardOption } from "@/types/poverty";
 import { formatNumber } from "@/components/poverty/poverty-utils";
+import { formatCurrency } from "@/components/poverty/poverty-support-utils";
 import {
     buildHouseholdManageHref,
     buildPovertyDashboardQuery,
@@ -15,7 +16,7 @@ import { type DashboardTrendMode, resolveDefaultDashboardTrendYear } from "@/com
 import { TitleSpace } from "@/components/controller";
 import { App, Empty, Select, Spin } from "antd";
 import type { ApexOptions } from "apexcharts";
-import { Activity, ArrowUpRight, Home, UsersRound } from "lucide-react";
+import { Activity, ArrowUpRight, Banknote, HandHeart, Home, UsersRound } from "lucide-react";
 import dynamic from "next/dynamic";
 import { useRouter } from "next/navigation";
 import { type ReactNode, useCallback, useEffect, useMemo, useRef, useState } from "react";
@@ -25,7 +26,7 @@ const Chart = dynamic(() => import("react-apexcharts"), { ssr: false });
 
 type StatCardProps = {
     label: string;
-    value: number;
+    value: number | string;
     helper: string;
     icon: ReactNode;
     onClick?: () => void;
@@ -38,6 +39,7 @@ type StatCardProps = {
 };
 
 function StatCard({ label, value, helper, icon, onClick, tone }: StatCardProps) {
+    const formattedValue = typeof value === "number" ? formatNumber(value) : value;
     const interactiveClass = onClick
         ? "cursor-pointer transition-all duration-150 hover:-translate-y-0.5 hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-500/40"
         : "";
@@ -51,7 +53,7 @@ function StatCard({ label, value, helper, icon, onClick, tone }: StatCardProps) 
                         <p className="truncate text-sm font-medium text-gray-600">{label}</p>
                         {onClick ? <ArrowUpRight size={14} className="shrink-0 text-gray-400" /> : null}
                     </div>
-                    <p className={`mt-2 break-words text-3xl font-semibold ${tone.value}`}>{formatNumber(value)}</p>
+                    <p className={`mt-2 break-words text-3xl font-semibold ${tone.value}`}>{formattedValue}</p>
                     <p className="mt-2 line-clamp-2 text-xs text-gray-500">{helper}</p>
                 </div>
                 <span className={`inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-lg ${tone.icon}`}>
@@ -223,11 +225,16 @@ export default function PovertyDashboardPage() {
 
     const poorCount = Number(data.totals?.poor ?? 0);
     const nearPoorCount = Number(data.totals?.nearPoor ?? 0);
-    const totalPoorAndNearPoor = poorCount + nearPoorCount;
+    const vulnerableCount = Number(data.totals?.vulnerable ?? 0);
+    const includeVulnerableSlice = vulnerableCount > 0;
+    const ratioSeries = includeVulnerableSlice ? [poorCount, nearPoorCount, vulnerableCount] : [poorCount, nearPoorCount];
+    const totalRatioHouseholds = poorCount + nearPoorCount + (includeVulnerableSlice ? vulnerableCount : 0);
 
     const ratioOptions: ApexOptions = useMemo(() => ({
-        labels: ["Hộ nghèo", "Hộ cận nghèo"],
-        colors: ["#e63946", "#f77f00"],
+        labels: includeVulnerableSlice
+            ? ["Hộ nghèo", "Hộ cận nghèo", "Hộ khó khăn, yếu thế"]
+            : ["Hộ nghèo", "Hộ cận nghèo"],
+        colors: includeVulnerableSlice ? ["#e63946", "#f77f00", "#7c3aed"] : ["#e63946", "#f77f00"],
         legend: {
             position: "bottom",
             fontSize: "12px",
@@ -256,7 +263,7 @@ export default function PovertyDashboardPage() {
                             formatter: (w) => {
                                 const totals = (w?.globals?.seriesTotals ?? []) as number[];
                                 const sum = totals.reduce((acc, value) => acc + Number(value ?? 0), 0);
-                                return formatNumber(sum || totalPoorAndNearPoor);
+                                return formatNumber(sum || totalRatioHouseholds);
                             },
                         },
                     },
@@ -268,7 +275,7 @@ export default function PovertyDashboardPage() {
             theme: "light",
             fillSeriesColor: false,
         },
-    }), [totalPoorAndNearPoor]);
+    }), [includeVulnerableSlice, totalRatioHouseholds]);
 
     const topChartData = useMemo(() => resolveDashboardTopChartData(data), [data]);
 
@@ -444,14 +451,14 @@ export default function PovertyDashboardPage() {
                     />
                 </div>
                 <div className="mt-5 grid min-w-0 gap-4 xl:grid-cols-5">
-                    <ChartPanel title="Tỷ lệ loại hộ" description="So sánh cơ cấu hộ nghèo và hộ cận nghèo" className="sm:col-span-2 sm:grid-cols-2 xl:grid-cols-4">
+                    <ChartPanel title="Tỷ lệ loại hộ" description="So sánh cơ cấu hộ nghèo, hộ cận nghèo và hộ yếu thế" className="sm:col-span-2 sm:grid-cols-2 xl:grid-cols-4">
                         <div className="flex min-h-[300px] min-w-0 items-center justify-center">
-                            {totalPoorAndNearPoor > 0 ? (
+                            {totalRatioHouseholds > 0 ? (
                                 <div className="w-full">
                                     <Chart
-                                        key={`ratio-${poorCount}-${nearPoorCount}`}
+                                        key={`ratio-${poorCount}-${nearPoorCount}-${vulnerableCount}`}
                                         options={ratioOptions}
-                                        series={[poorCount, nearPoorCount]}
+                                        series={ratioSeries}
                                         type="donut"
                                         height={300}
                                     />
@@ -461,42 +468,43 @@ export default function PovertyDashboardPage() {
                             )}
                         </div>
                     </ChartPanel>
-                    <div className="rounded-lg border border-violet-100 bg-violet-50/40 p-4 shadow-sm xl:grid-cols-4 sm:col-span-1">
+                    <div className="rounded-lg border border-emerald-100 bg-emerald-50/40 p-4 shadow-sm xl:grid-cols-4 sm:col-span-1">
                         <div className="grid min-w-0 gap-4 sm:grid-cols-2 xl:grid-cols-1">
                             <StatCard
-                                label="Tổng nhân khẩu nghèo/cận nghèo"
-                                value={Number(data.memberTotals?.total ?? 0)}
-                                helper="Tổng nhân khẩu của toàn bộ hộ nghèo và cận nghèo"
+                                label="Chương trình ASXH đang triển khai"
+                                value={Number(data.socialAssistanceSummary?.activeProgramsCount ?? 0)}
+                                helper="Các chương trình an sinh xã hội đã công bố và đang hoạt động"
+                                icon={<HandHeart size={21} />}
+                                onClick={() => router.push("/an-sinh/chuong-trinh")}
+                                tone={{
+                                    card: "border-emerald-100 bg-emerald-50/80",
+                                    icon: "bg-emerald-600 text-white",
+                                    value: "text-emerald-700",
+                                    accent: "bg-emerald-200/70",
+                                }}
+                            />
+                            <StatCard
+                                label="Số hộ dân được hỗ trợ"
+                                value={Number(data.socialAssistanceSummary?.supportedHouseholdsCount ?? 0)}
+                                helper="Số hộ nghèo, cận nghèo, yếu thế đã tiếp nhận hỗ trợ trên địa bàn"
                                 icon={<UsersRound size={21} />}
                                 tone={{
-                                    card: "border-violet-100 bg-violet-50/80",
-                                    icon: "bg-violet-600 text-white",
-                                    value: "text-violet-700",
-                                    accent: "bg-violet-200/70",
+                                    card: "border-teal-100 bg-teal-50/80",
+                                    icon: "bg-teal-600 text-white",
+                                    value: "text-teal-700",
+                                    accent: "bg-teal-200/70",
                                 }}
                             />
                             <StatCard
-                                label="Nhân khẩu hộ nghèo"
-                                value={Number(data.memberTotals?.poor ?? 0)}
-                                helper=""
-                                icon={<Home size={21} />}
+                                label="Tổng số tiền hỗ trợ"
+                                value={formatCurrency(data.socialAssistanceSummary?.totalSupportAmount ?? 0)}
+                                helper="Tổng kinh phí hỗ trợ đã ghi nhận theo bộ lọc địa bàn"
+                                icon={<Banknote size={21} />}
                                 tone={{
-                                    card: "border-fuchsia-100 bg-fuchsia-50/80",
-                                    icon: "bg-fuchsia-600 text-white",
-                                    value: "text-fuchsia-700",
-                                    accent: "bg-fuchsia-200/70",
-                                }}
-                            />
-                            <StatCard
-                                label="Nhân khẩu hộ cận nghèo"
-                                value={Number(data.memberTotals?.nearPoor ?? 0)}
-                                helper=""
-                                icon={<Activity size={21} />}
-                                tone={{
-                                    card: "border-orange-100 bg-orange-50/80",
-                                    icon: "bg-orange-500 text-white",
-                                    value: "text-orange-700",
-                                    accent: "bg-orange-200/70",
+                                    card: "border-cyan-100 bg-cyan-50/80",
+                                    icon: "bg-cyan-600 text-white",
+                                    value: "text-cyan-700",
+                                    accent: "bg-cyan-200/70",
                                 }}
                             />
                         </div>

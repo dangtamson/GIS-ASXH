@@ -89,7 +89,7 @@ const BASE_LAYER_PREVIEW_IMAGES: Record<GoogleLayerKey, string> = {
 };
 
 type GoogleLayerKey = keyof typeof GOOGLE_LAYERS;
-type PovertyVisibilityKey = "POOR" | "NEAR_POOR" | "NONE";
+type PovertyVisibilityKey = "POOR" | "NEAR_POOR" | "VULNERABLE" | "NONE";
 type CheckboxValue = string | number | boolean;
 type PhotoPreviewMap = Record<string, string>;
 type HeatLayerKey = "householdHeat" | "supportHeat" | "wardBoundary";
@@ -111,6 +111,7 @@ const getHouseholdHeatWeight = (marker: PovertyMarker) => {
     const povertyType = normalizePovertyType(marker.povertyType);
     if (povertyType === "POOR") return 1;
     if (povertyType === "NEAR_POOR") return 0.74;
+    if (povertyType === "VULNERABLE") return 0.62;
     if (povertyType === "NONE") return 0.28;
     return 0.5;
 };
@@ -240,7 +241,9 @@ function MarkerPopupContent({
         ? "bg-red-50 text-red-600"
         : povertyType === "NEAR_POOR"
             ? "bg-amber-50 text-amber-600"
-            : "bg-slate-100 text-slate-600";
+            : povertyType === "VULNERABLE"
+                ? "bg-purple-50 text-purple-600"
+                : "bg-slate-100 text-slate-600";
 
     return (
         <div className="flex min-w-[120px] max-w-[200px] items-start gap-2.5 text-[13px] leading-5 text-gray-700">
@@ -1199,11 +1202,12 @@ function MapLayerControls({
                                 options={[
                                     { label: "Hộ nghèo", value: "POOR" },
                                     { label: "Hộ cận nghèo", value: "NEAR_POOR" },
+                                    { label: "Hộ khó khăn, yếu thế", value: "VULNERABLE" },
                                     { label: "Thoát nghèo", value: "NONE" },
                                 ]}
                                 onChange={(values: CheckboxValue[]) => {
                                     const nextValues = values as PovertyVisibilityKey[];
-                                    onVisibleTypesChange(nextValues.length > 0 ? nextValues : ["POOR", "NEAR_POOR", "NONE"]);
+                                    onVisibleTypesChange(nextValues.length > 0 ? nextValues : ["POOR", "NEAR_POOR", "VULNERABLE", "NONE"]);
                                 }}
                             />
                             <div className="mt-2 rounded-md bg-gray-50 px-2 py-1 text-xs text-gray-600">
@@ -1674,7 +1678,7 @@ export default function PovertyLeafletMap({
     const [editForm] = Form.useForm<HouseholdEditForm>();
     const [createForm] = Form.useForm<HouseholdEditForm>();
     const [baseLayer, setBaseLayer] = useState<GoogleLayerKey>("streets");
-    const [visibleTypes, setVisibleTypes] = useState<PovertyVisibilityKey[]>(["POOR", "NEAR_POOR", "NONE"]);
+    const [visibleTypes, setVisibleTypes] = useState<PovertyVisibilityKey[]>(["POOR", "NEAR_POOR", "VULNERABLE", "NONE"]);
     const [visibleHeatLayers, setVisibleHeatLayers] = useState<HeatLayerKey[]>(["wardBoundary", "householdHeat", "supportHeat"]);
     const [activeMarkerId, setActiveMarkerId] = useState<string | null>(focusedMarkerId ?? null);
     const [focusRequestKey, setFocusRequestKey] = useState(0);

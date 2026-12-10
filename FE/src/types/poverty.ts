@@ -1,4 +1,4 @@
-export type PovertyType = "POOR" | "NEAR_POOR" | "NONE";
+export type PovertyType = "POOR" | "NEAR_POOR" | "VULNERABLE" | "NONE";
 export type HouseholdStatus = "ACTIVE" | "INACTIVE";
 
 export type PoorHousehold = {
@@ -19,6 +19,9 @@ export type PoorHousehold = {
     headFullName?: string | null;
     headCitizenId?: string | null;
     memberCount?: number | null;
+    familySituation?: string | null;
+    supportNeeds?: string[] | null;
+    supportNeedNote?: string | null;
     createdAt?: string | null;
     updatedAt?: string | null;
 };
@@ -37,6 +40,9 @@ export type PoorHouseholdCreatePayload = {
     headFullName?: string;
     headCitizenId?: string;
     memberCount?: number;
+    familySituation?: string;
+    supportNeeds?: string[];
+    supportNeedNote?: string;
 };
 
 export type PoorHouseholdUpdatePayload = Partial<PoorHouseholdCreatePayload>;
@@ -76,6 +82,8 @@ export type HouseholdSupportType = "CTCI" | "HOUSING" | "CASH" | "HEALTHCARE" | 
 export type HouseholdSupport = {
     id: string;
     householdId: string;
+    programId?: string | null;
+    programTitle?: string | null;
     supportDate: string;
     supportTypes: HouseholdSupportType[] | string[];
     amounts?: Partial<Record<HouseholdSupportType | string, number | null>> | null;
@@ -360,12 +368,18 @@ export type PovertyDashboard = {
         total?: number;
         poor?: number;
         nearPoor?: number;
+        vulnerable?: number;
         active?: number;
     };
     memberTotals?: {
         total?: number;
         poor?: number;
         nearPoor?: number;
+    };
+    socialAssistanceSummary?: {
+        activeProgramsCount?: number;
+        supportedHouseholdsCount?: number;
+        totalSupportAmount?: number;
     };
     overview?: PovertyDashboardOverview | null;
     byArea?: PovertyReportRow[];

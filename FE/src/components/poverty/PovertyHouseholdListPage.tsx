@@ -9,12 +9,16 @@ import {
     householdStatusColor,
     householdStatusLabel,
     householdStatusOptions,
+    householdSupportNeedOptions,
     povertyTypeColor,
     povertyTypeLabel,
     povertyTypeOptions,
+    supportNeedLabel,
 } from "@/components/poverty/poverty-utils";
-import { ActionButton, AppPagination, TitleSpace } from "@/components/controller";
+import { supportTypeOptions } from "@/components/poverty/poverty-support-utils";
+import { ActionButton, AppPagination, TitleSpace, UploadAttachmentsField } from "@/components/controller";
 import ActionIcon from "@/components/controller/ActionIcon";
+import type { AttachmentType } from "@/components/controller/input/UploadAttachmentField";
 import SharedSpreadsheetImport from "@/components/imports/SharedSpreadsheetImport";
 import PovertyAssessmentTimelineModal from "@/components/poverty/PovertyAssessmentTimelineModal";
 import PovertyHouseholdGridView from "@/components/poverty/PovertyHouseholdGridView";
@@ -30,9 +34,9 @@ import {
 } from "@/components/poverty/poverty-location-utils";
 import { usePermission } from "@/hooks/usePermission";
 import { createInFlightRequestCache } from "@/lib/inflight-request-cache";
-import { Alert, App, Button, Col, Dropdown, Form, Input, InputNumber, Modal, Row, Select, Space, Table, Tag } from "antd";
+import { Alert, App, Button, Checkbox, Col, Dropdown, Form, Input, InputNumber, Modal, Row, Select, Space, Table, Tag } from "antd";
 import type { MenuProps, TableColumnsType } from "antd";
-import { ChevronDown, ChevronUp, LayoutGrid, List, LocateFixed, MapPinned, SlidersHorizontal, Smartphone } from "lucide-react";
+import { ChevronDown, ChevronUp, FileSpreadsheet, LayoutGrid, List, LocateFixed, MapPinned, SlidersHorizontal, Smartphone } from "lucide-react";
 import dynamic from "next/dynamic";
 import { useRouter, useSearchParams } from "next/navigation";
 import { Suspense, useCallback, useEffect, useMemo, useRef, useState } from "react";
@@ -42,15 +46,36 @@ type HouseholdForm = {
     year?: number;
     povertyType?: string;
     status?: string;
+    headFullName?: string;
+    memberCount?: number;
     provinceCode?: string;
     wardCode?: string;
     areaId?: string;
     address?: string;
+    familySituation?: string;
+    supportNeeds?: string[];
+    supportNeedNote?: string;
+    initialSupportProgramId?: string;
+    initialSupportTypes?: string[];
+    initialSupportDate?: string;
+    initialSupportAmount?: number;
+    initialSupportNote?: string;
     latitude?: number;
     longitude?: number;
 };
 
+type ActiveProgramOption = {
+    id: string;
+    title: string;
+};
+
 const currentYear = new Date().getFullYear();
+const todayIsoDate = () => new Date().toISOString().slice(0, 10);
+const fieldPhotoExtensions = ["jpg", "jpeg", "png", "webp", "gif", "heic"];
+const fieldPhotoEntityType = "poor_household";
+const fieldPhotoStorageBucket = "poor_household";
+const toSafeStorageFileName = (fileName: string): string =>
+    fileName.trim().replace(/[^\w.\-]+/g, "_").replace(/^_+|_+$/g, "") || "field-photo";
 
 const PovertyCoordinatePicker = dynamic(() => import("@/components/poverty/PovertyCoordinatePicker"), {
     ssr: false,
@@ -104,12 +129,15 @@ function PovertyHouseholdListContent() {
     const [formAreaOptions, setFormAreaOptions] = useState<PovertyArea[]>([]);
     const [filterWardOptions, setFilterWardOptions] = useState<WardOption[]>([]);
     const [filterAreaOptions, setFilterAreaOptions] = useState<PovertyArea[]>([]);
+    const [activePrograms, setActivePrograms] = useState<ActiveProgramOption[]>([]);
+    const [photoAttachments, setPhotoAttachments] = useState<AttachmentType[]>([]);
     const requestCacheRef = useRef(createInFlightRequestCache());
     const { can: canCreateHousehold } = usePermission("poverty.household.create");
     const { can: canUpdateHousehold } = usePermission("poverty.household.update");
     const { can: canDeleteHousehold } = usePermission("poverty.household.delete");
     const { can: canImportHousehold } = usePermission("poverty.household.import");
     const { can: canExportHousehold } = usePermission("poverty.household.export");
+    const { can: canExportReport } = usePermission("poverty.report.export");
     const { can: canViewHouseholdDetail } = usePermission("poverty.household.detail.view");
     const { can: canViewMap } = usePermission("poverty.map.read");
     const latitudeValue = Form.useWatch("latitude", form);
@@ -242,6 +270,20 @@ function PovertyHouseholdListContent() {
     }, [loadProvinces]);
 
     useEffect(() => {
+        const loadActivePrograms = async () => {
+            try {
+                const response = await api.get<{ items?: ActiveProgramOption[] }>(
+                    `${endpoints.socialAssistance.programs}?status=PUBLISHED`
+                );
+                setActivePrograms(response.items ?? []);
+            } catch {
+                // Account may not have social_assistance.program.view permission; ignore silently.
+            }
+        };
+        void loadActivePrograms();
+    }, []);
+
+    useEffect(() => {
         loadData();
     }, [loadData]);
 
@@ -278,12 +320,15 @@ function PovertyHouseholdListContent() {
     const openCreate = useCallback(() => {
         setEditing(null);
         setFormAreaOptions([]);
+        setPhotoAttachments([]);
         form.resetFields();
         form.setFieldsValue({
             year: currentYear,
             povertyType: "POOR",
             status: "ACTIVE",
             provinceCode: DEFAULT_CANTHO_PROVINCE_CODE,
+            supportNeeds: [],
+            initialSupportDate: todayIsoDate(),
         });
         setCoordinatePickerOpen(false);
         setModalOpen(true);
@@ -292,15 +337,23 @@ function PovertyHouseholdListContent() {
     const openEdit = useCallback((record: PoorHousehold) => {
         setEditing(record);
         setFormAreaOptions([]);
+        setPhotoAttachments([]);
+        form.resetFields();
         form.setFieldsValue({
             code: record.code ?? undefined,
             year: record.year,
             povertyType: String(record.povertyType ?? "POOR"),
             status: String(record.status ?? "ACTIVE"),
+            headFullName: record.headFullName ?? undefined,
+            memberCount: record.memberCount ?? undefined,
             provinceCode: record.provinceCode ?? DEFAULT_CANTHO_PROVINCE_CODE,
             wardCode: record.wardCode ?? undefined,
             areaId: record.areaId ?? undefined,
             address: record.address ?? undefined,
+            familySituation: record.familySituation ?? undefined,
+            supportNeeds: Array.isArray(record.supportNeeds) ? record.supportNeeds : [],
+            supportNeedNote: record.supportNeedNote ?? undefined,
+            initialSupportDate: todayIsoDate(),
             latitude: record.latitude ?? undefined,
             longitude: record.longitude ?? undefined,
         });
@@ -312,20 +365,82 @@ function PovertyHouseholdListContent() {
         form.setFieldsValue({ latitude, longitude });
     }, [form]);
 
+    const updatePhotoAttachments = useCallback((attachments: AttachmentType[]) => {
+        if (attachments.length > 5) {
+            notification.warning({ message: "Mỗi lần chỉ nên tải lên tối đa 5 ảnh hiện trạng" });
+        }
+        setPhotoAttachments(attachments.slice(0, 5));
+    }, [notification]);
+
     const saveHousehold = async () => {
         const rawValues = await form.validateFields();
+        const {
+            initialSupportProgramId,
+            initialSupportTypes,
+            initialSupportDate,
+            initialSupportAmount,
+            initialSupportNote,
+            ...householdPayload
+        } = rawValues;
+
         const values = {
-            ...rawValues,
-            provinceCode: rawValues.provinceCode || DEFAULT_CANTHO_PROVINCE_CODE,
+            ...householdPayload,
+            provinceCode: householdPayload.provinceCode || DEFAULT_CANTHO_PROVINCE_CODE,
         };
         setSaving(true);
         try {
+            let targetHouseholdId = editing?.id;
             if (editing) {
                 await api.patch(endpoints.poverty.household(editing.id), values);
             } else {
-                await api.post(endpoints.poverty.households, values);
+                const created = await api.post<{ item?: PoorHousehold }>(endpoints.poverty.households, values);
+                targetHouseholdId = created.item?.id;
             }
+
+            if (targetHouseholdId && photoAttachments.length > 0) {
+                await Promise.all(
+                    photoAttachments.map((attachment, index) =>
+                        api.post(endpoints.admin.files, {
+                            fileName: attachment.fileName,
+                            fileSize: attachment.fileSize,
+                            mimeType: attachment.mimeType,
+                            fileContentBase64: attachment.fileContentBase64,
+                            storageBucket: fieldPhotoStorageBucket,
+                            storagePath: `image/${targetHouseholdId}/${Date.now()}-${index}-${toSafeStorageFileName(attachment.fileName)}`,
+                            entityType: fieldPhotoEntityType,
+                            entityId: targetHouseholdId,
+                        })
+                    )
+                );
+            }
+
+            const hasInitialSupport =
+                Boolean(initialSupportProgramId) ||
+                (Array.isArray(initialSupportTypes) && initialSupportTypes.length > 0);
+            if (targetHouseholdId && hasInitialSupport) {
+                const resolvedTypes =
+                    Array.isArray(initialSupportTypes) && initialSupportTypes.length > 0
+                        ? initialSupportTypes
+                        : ["OTHER"];
+                const firstType = resolvedTypes[0] ?? "OTHER";
+                const amounts: Record<string, number> =
+                    typeof initialSupportAmount === "number" && initialSupportAmount > 0
+                        ? { [firstType]: initialSupportAmount }
+                        : {};
+                const matchedProgram = activePrograms.find((p) => p.id === initialSupportProgramId);
+
+                await api.post(endpoints.poverty.householdSupports(targetHouseholdId), {
+                    supportDate: initialSupportDate || todayIsoDate(),
+                    supportTypes: resolvedTypes,
+                    amounts,
+                    programId: initialSupportProgramId || undefined,
+                    content: matchedProgram ? `Hỗ trợ từ chương trình: ${matchedProgram.title}` : undefined,
+                    note: initialSupportNote || undefined,
+                });
+            }
+
             notification.success({ message: editing ? "Đã cập nhật hộ" : "Đã thêm hộ" });
+            setPhotoAttachments([]);
             setModalOpen(false);
             await loadData();
         } catch (error) {
@@ -371,6 +486,15 @@ function PovertyHouseholdListContent() {
         router.push(`/ho-ngheo/${record.id}`);
     }, [router]);
 
+    const buildReportFilterQuery = useCallback((values: Record<string, unknown>): string => {
+        const params = new URLSearchParams();
+        Object.entries(values).forEach(([key, value]) => {
+            const text = String(value ?? "").trim();
+            if (text) params.set(key, text);
+        });
+        return params.toString();
+    }, []);
+
     const exportExcel = async () => {
         try {
             const query = buildQuery(filters, 1, limit);
@@ -383,6 +507,52 @@ function PovertyHouseholdListContent() {
             });
         }
     };
+
+    const exportReportExcel = async (mode: "summary" | "detail") => {
+        try {
+            const query = buildReportFilterQuery(filters);
+            const endpoint =
+                mode === "summary"
+                    ? endpoints.poverty.reportExportExcel
+                    : endpoints.poverty.reportDetailExportExcel;
+            const data = await api.get<ExcelPayload>(query ? `${endpoint}?${query}` : endpoint);
+            downloadBase64File(data.fileName, data.mimeType, data.fileContentBase64);
+        } catch (error) {
+            notification.error({
+                message: mode === "summary" ? "Không thể xuất báo cáo tổng hợp" : "Không thể xuất báo cáo chi tiết",
+                description: error instanceof ApiError ? error.message : "Vui lòng thử lại",
+            });
+        }
+    };
+
+    const exportMenuItems: MenuProps["items"] = useMemo(() => {
+        const menuItems: MenuProps["items"] = [];
+        if (canExportHousehold) {
+            menuItems.push({
+                key: "households",
+                label: "Xuất danh sách hộ (Excel)",
+                icon: <FileSpreadsheet size={15} />,
+                onClick: () => void exportExcel(),
+            });
+        }
+        if (canExportReport) {
+            menuItems.push(
+                {
+                    key: "report-summary",
+                    label: "Xuất báo cáo tổng hợp theo địa bàn (Excel)",
+                    icon: <FileSpreadsheet size={15} />,
+                    onClick: () => void exportReportExcel("summary"),
+                },
+                {
+                    key: "report-detail",
+                    label: "Xuất báo cáo chi tiết từng hộ (Excel)",
+                    icon: <FileSpreadsheet size={15} />,
+                    onClick: () => void exportReportExcel("detail"),
+                }
+            );
+        }
+        return menuItems;
+    }, [canExportHousehold, canExportReport, filters, limit]);
 
     const buildExtraActionMenuItems = useCallback((record: PoorHousehold): MenuProps["items"] => {
         const visibleActions = getVisibleHouseholdExtraActions([
@@ -477,6 +647,24 @@ function PovertyHouseholdListContent() {
         { title: "CCCD chủ hộ", dataIndex: "headCitizenId", width: 150, render: (value) => value || "-" },
         { title: "Nhân khẩu", dataIndex: "memberCount", width: 110, align: "right", render: (value) => Number(value ?? 0).toLocaleString("vi-VN") },
         {
+            title: "Nhu cầu hỗ trợ",
+            dataIndex: "supportNeeds",
+            width: 220,
+            render: (value: string[] | null | undefined) => {
+                if (!Array.isArray(value) || value.length === 0) return "-";
+                const visible = value.slice(0, 2);
+                const remaining = value.length - visible.length;
+                return (
+                    <Space size={[4, 4]} wrap>
+                        {visible.map((code) => (
+                            <Tag key={code} color="blue">{supportNeedLabel(code)}</Tag>
+                        ))}
+                        {remaining > 0 ? <Tag>+{remaining}</Tag> : null}
+                    </Space>
+                );
+            },
+        },
+        {
             title: "Địa bàn",
             width: 260,
             ellipsis: true,
@@ -531,7 +719,13 @@ function PovertyHouseholdListContent() {
                         {canImportHousehold ? <div className="min-w-0">
                             <SharedSpreadsheetImport moduleKey="poverty-households" onCommitted={loadData} />
                         </div> : null}
-                        {canExportHousehold ? <ActionButton type="export-excel" onClick={exportExcel} /> : null}
+                        {(canExportHousehold || canExportReport) ? (
+                            <Dropdown menu={{ items: exportMenuItems }} trigger={["click"]} placement="bottomRight">
+                                <span>
+                                    <ActionButton type="export-excel" label="Xuất Excel / Báo cáo" />
+                                </span>
+                            </Dropdown>
+                        ) : null}
                         {(canCreateHousehold || canUpdateHousehold) ? (
                             <Button
                                 className="col-span-2 sm:col-span-1 bg-blue-500 hover:bg-blue-600 text-white"
@@ -690,6 +884,106 @@ function PovertyHouseholdListContent() {
                                 <Col xs={24} sm={12} md={6}><Form.Item name="povertyType" label="Loại hộ" rules={[{ required: true }]}><Select options={povertyTypeOptions} /></Form.Item></Col>
                                 <Col xs={24} sm={12} md={6}><Form.Item name="status" label="Trạng thái"><Select options={householdStatusOptions} /></Form.Item></Col>
                                 <Col xs={24} sm={12} md={4}><Form.Item name="year" label="Năm" rules={[{ required: true }]}><InputNumber className="w-full" min={1900} max={2200} /></Form.Item></Col>
+                                <Col xs={24} sm={16} md={16}><Form.Item name="headFullName" label="Họ tên chủ hộ"><Input placeholder="Nhập họ và tên chủ hộ" /></Form.Item></Col>
+                                <Col xs={24} sm={8} md={8}><Form.Item name="memberCount" label="Số nhân khẩu"><InputNumber className="w-full" min={0} max={99} /></Form.Item></Col>
+                            </Row>
+                        </section>
+
+                        <section className="min-w-0 border-t border-gray-100 pt-4">
+                            <div className="mb-3 text-sm font-semibold text-gray-800">Hoàn cảnh gia đình &amp; Nhu cầu hỗ trợ</div>
+                            <Row gutter={[16, 16]}>
+                                <Col xs={24}>
+                                    <Form.Item name="familySituation" label="Hoàn cảnh gia đình">
+                                        <Input.TextArea
+                                            rows={3}
+                                            placeholder="Mô tả hoàn cảnh gia đình, tình trạng nhà ở, lao động, bệnh tật..."
+                                        />
+                                    </Form.Item>
+                                </Col>
+                                <Col xs={24}>
+                                    <Form.Item name="supportNeeds" label="Nhu cầu hỗ trợ (chọn nhiều)">
+                                        <Checkbox.Group
+                                            className="grid grid-cols-1 gap-2 sm:grid-cols-2 md:grid-cols-3"
+                                            options={householdSupportNeedOptions.map((item) => ({
+                                                label: item.label,
+                                                value: item.value,
+                                            }))}
+                                        />
+                                    </Form.Item>
+                                </Col>
+                                <Col xs={24}>
+                                    <Form.Item name="supportNeedNote" label="Ghi chú nhu cầu hỗ trợ">
+                                        <Input placeholder="Ghi chú cụ thể hơn về nhu cầu cần ưu tiên hỗ trợ..." />
+                                    </Form.Item>
+                                </Col>
+                            </Row>
+                        </section>
+
+                        <section className="min-w-0 border-t border-gray-100 pt-4">
+                            <div className="mb-3">
+                                <div className="text-sm font-semibold text-gray-800">Ảnh chụp hiện trạng nhà</div>
+                                <p className="mt-1 text-xs text-gray-500">Đính kèm tối đa 5 ảnh chụp hiện trạng nhà ở, hoàn cảnh thực tế (JPG, PNG, WEBP).</p>
+                            </div>
+                            <UploadAttachmentsField
+                                value={photoAttachments}
+                                onChange={updatePhotoAttachments}
+                                visibleExtensions={fieldPhotoExtensions}
+                                readOnly={saving}
+                                multiple
+                            />
+                        </section>
+
+                        <section className="min-w-0 border-t border-gray-100 pt-4">
+                            <div className="mb-3">
+                                <div className="text-sm font-semibold text-gray-800">Chương trình hỗ trợ đã tiếp nhận (tùy chọn)</div>
+                                <p className="mt-1 text-xs text-gray-500">Ghi nhận nhanh chính sách / chương trình ASXH mà hộ đã tiếp nhận để liên kết dữ liệu.</p>
+                            </div>
+                            <Row gutter={[16, 16]}>
+                                <Col xs={24} md={12}>
+                                    <Form.Item name="initialSupportProgramId" label="Chương trình ASXH">
+                                        <Select
+                                            allowClear
+                                            showSearch
+                                            optionFilterProp="label"
+                                            placeholder="Chọn chương trình đang triển khai"
+                                            options={activePrograms.map((program) => ({
+                                                value: program.id,
+                                                label: program.title,
+                                            }))}
+                                        />
+                                    </Form.Item>
+                                </Col>
+                                <Col xs={24} md={12}>
+                                    <Form.Item name="initialSupportTypes" label="Loại hỗ trợ đã nhận">
+                                        <Select
+                                            mode="multiple"
+                                            allowClear
+                                            placeholder="Chọn một hoặc nhiều loại hỗ trợ"
+                                            options={supportTypeOptions}
+                                        />
+                                    </Form.Item>
+                                </Col>
+                                <Col xs={24} sm={12} md={8}>
+                                    <Form.Item name="initialSupportDate" label="Ngày tiếp nhận">
+                                        <Input type="date" />
+                                    </Form.Item>
+                                </Col>
+                                <Col xs={24} sm={12} md={8}>
+                                    <Form.Item name="initialSupportAmount" label="Kinh phí hỗ trợ (VNĐ)">
+                                        <InputNumber
+                                            className="w-full"
+                                            style={{ width: "100%" }}
+                                            min={0}
+                                            step={100000}
+                                            placeholder="0"
+                                        />
+                                    </Form.Item>
+                                </Col>
+                                <Col xs={24} md={8}>
+                                    <Form.Item name="initialSupportNote" label="Ghi chú hỗ trợ">
+                                        <Input placeholder="Đơn vị trao tặng / nội dung" />
+                                    </Form.Item>
+                                </Col>
                             </Row>
                         </section>
 
