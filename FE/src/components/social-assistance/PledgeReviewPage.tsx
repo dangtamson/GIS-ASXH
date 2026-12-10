@@ -12,7 +12,7 @@ import { useCallback, useEffect, useState } from "react";
 const STATUS_OPTIONS: Array<{ value: SocialAssistancePledgeStatus | ""; label: string }> = [
     { value: "", label: "Tất cả trạng thái" },
     { value: "PENDING_REVIEW", label: "Chờ rà soát" },
-    { value: "REVIEWED", label: "Đã xác nhận cam kết" },
+    { value: "REVIEWED", label: "Đã xác nhận đăng ký" },
     { value: "RECEIVED", label: "Đã nhận" },
     { value: "RECONCILED", label: "Đã đối soát" },
     { value: "REJECTED", label: "Từ chối" }
@@ -27,7 +27,7 @@ const STATUS_COLORS: Record<SocialAssistancePledgeStatus, string> = {
 };
 const STATUS_LABELS: Record<SocialAssistancePledgeStatus, string> = {
     PENDING_REVIEW: "Chờ rà soát",
-    REVIEWED: "Đã xác nhận cam kết",
+    REVIEWED: "Đã xác nhận đăng ký",
     RECEIVED: "Đã nhận",
     RECONCILED: "Đã đối soát",
     REJECTED: "Từ chối"
@@ -48,7 +48,12 @@ export default function PledgeReviewPage() {
     const [saving, setSaving] = useState(false);
     const [error, setError] = useState<string | null>(null);
     const [search, setSearch] = useState("");
-    const visibleItems = items.filter((item) => `${item.donorName} ${item.programTitle} ${item.contactPhone}`.toLocaleLowerCase("vi").includes(search.trim().toLocaleLowerCase("vi")));
+
+    const visibleItems = items.filter((item) =>
+        `${item.donorName} ${item.donorAddress ?? ""} ${item.programTitle ?? ""} ${item.contactPhone} ${item.itemDescription ?? ""}`
+            .toLocaleLowerCase("vi")
+            .includes(search.trim().toLocaleLowerCase("vi"))
+    );
 
     const loadPledges = useCallback(async (nextStatus: SocialAssistancePledgeStatus | "") => {
         setLoading(true);
@@ -60,7 +65,7 @@ export default function PledgeReviewPage() {
             const response = await api.get<ResponseData>(`${endpoints.socialAssistance.pledges}${suffix}`);
             setItems(response.items ?? []);
         } catch (loadError) {
-            setError(loadError instanceof Error ? loadError.message : "Không thể tải cam kết ủng hộ.");
+            setError(loadError instanceof Error ? loadError.message : "Không thể tải danh sách đăng ký ủng hộ.");
         } finally {
             setLoading(false);
         }
@@ -90,10 +95,10 @@ export default function PledgeReviewPage() {
                 payload
             );
             setSelected(response.item);
-            message.success("Đã cập nhật cam kết.");
+            message.success("Đã cập nhật đăng ký ủng hộ.");
             await loadPledges(statusFilter);
         } catch (saveError) {
-            message.error(saveError instanceof Error ? saveError.message : "Không thể cập nhật cam kết.");
+            message.error(saveError instanceof Error ? saveError.message : "Không thể cập nhật đăng ký ủng hộ.");
         } finally {
             setSaving(false);
         }
@@ -101,31 +106,86 @@ export default function PledgeReviewPage() {
 
     const columns: TableColumnsType<SocialAssistancePledge> = [
         {
-            title: "Nhà tài trợ", dataIndex: "donorName", key: "donorName", render: (name: string, row) => (
-                <button className="text-left font-medium text-blue-700 hover:underline" onClick={() => openPledge(row)}>{name}<span className="mt-1 block text-xs font-normal text-gray-500">{row.contactPhone}</span></button>
+            title: "Tên nhà tài trợ",
+            dataIndex: "donorName",
+            key: "donorName",
+            width: 220,
+            render: (name: string, row) => (
+                <button className="text-left font-medium text-blue-700 hover:underline" onClick={() => openPledge(row)}>
+                    {name}
+                    <span className="mt-0.5 block text-xs font-normal text-slate-500">
+                        {row.donorType === "ORGANIZATION" ? "Tổ chức / Doanh nghiệp" : "Cá nhân"}
+                    </span>
+                </button>
             )
         },
-        { title: "Chương trình", dataIndex: "programTitle", key: "programTitle" },
-        { title: "Hình thức", dataIndex: "pledgeType", key: "pledgeType", render: (type: string, row) => type === "CASH" ? formatCurrency(row.pledgedAmount) : "Hiện vật" },
-        { title: "Trạng thái", dataIndex: "status", key: "status", render: (status: SocialAssistancePledgeStatus) => <Tag color={STATUS_COLORS[status]}>{STATUS_LABELS[status]}</Tag> }
+        {
+            title: "Địa chỉ",
+            dataIndex: "donorAddress",
+            key: "donorAddress",
+            width: 220,
+            render: (address?: string | null) => address || "—"
+        },
+        {
+            title: "SĐT",
+            dataIndex: "contactPhone",
+            key: "contactPhone",
+            width: 130
+        },
+        {
+            title: "Nội dung đăng ký hỗ trợ",
+            key: "content",
+            width: 260,
+            render: (_, row) => (
+                <div>
+                    <div className="font-medium text-slate-800">{row.programTitle || "Chương trình ASXH"}</div>
+                    <div className="mt-0.5 line-clamp-2 text-xs text-slate-500">
+                        {row.pledgeType === "CASH"
+                            ? "Ủng hộ bằng tiền mặt"
+                            : (row.itemDescription || "Ủng hộ bằng hiện vật")}
+                    </div>
+                </div>
+            )
+        },
+        {
+            title: "Số tiền hỗ trợ",
+            dataIndex: "pledgedAmount",
+            key: "pledgedAmount",
+            width: 150,
+            align: "right",
+            render: (_value: number | null, row) => (
+                row.pledgeType === "CASH"
+                    ? <span className="font-semibold text-emerald-700">{formatCurrency(row.pledgedAmount)}</span>
+                    : <Tag>Hiện vật</Tag>
+            )
+        },
+        {
+            title: "Trạng thái",
+            dataIndex: "status",
+            key: "status",
+            width: 155,
+            render: (status: SocialAssistancePledgeStatus) => (
+                <Tag color={STATUS_COLORS[status]}>{STATUS_LABELS[status]}</Tag>
+            )
+        }
     ];
 
     return (
-        <SocialAssistancePage title="Cam kết ủng hộ" icon={HandHeart} actions={
+        <SocialAssistancePage title="Đăng ký ủng hộ" icon={HandHeart} actions={
             <Button icon={<RotateCw size={15} />} loading={loading} onClick={() => void loadPledges(statusFilter)}>Làm mới</Button>
         }>
             {error ? <Alert type="error" showIcon message={error} /> : null}
             <section className="overflow-hidden rounded-lg border border-slate-200 bg-white">
                 <SocialAssistanceToolbar>
-                    <Input aria-label="Tìm cam kết trong danh sách" prefix={<Search size={16} className="text-gray-400" />} allowClear placeholder="Nhà tài trợ, điện thoại, chương trình" value={search} onChange={(event) => setSearch(event.target.value)} />
-                    <Select aria-label="Trạng thái cam kết" value={statusFilter} options={STATUS_OPTIONS} onChange={(value) => { setStatusFilter(value); void loadPledges(value); }} />
-                    <span className="self-center text-sm text-gray-500">{visibleItems.length} cam kết</span>
+                    <Input aria-label="Tìm đăng ký ủng hộ" prefix={<Search size={16} className="text-gray-400" />} allowClear placeholder="Nhà tài trợ, địa chỉ, SĐT, chương trình" value={search} onChange={(event) => setSearch(event.target.value)} />
+                    <Select aria-label="Trạng thái đăng ký ủng hộ" value={statusFilter} options={STATUS_OPTIONS} onChange={(value) => { setStatusFilter(value); void loadPledges(value); }} />
+                    <span className="self-center text-sm text-gray-500">{visibleItems.length} đăng ký ủng hộ</span>
                 </SocialAssistanceToolbar>
                 <Spin spinning={loading}>
-                    <Table rowKey="id" columns={columns} dataSource={visibleItems} pagination={{ pageSize: 25, hideOnSinglePage: true }} scroll={{ x: 700 }} locale={{ emptyText: <Empty description="Không có cam kết phù hợp" /> }} />
+                    <Table rowKey="id" columns={columns} dataSource={visibleItems} pagination={{ pageSize: 25, hideOnSinglePage: true }} scroll={{ x: 1120 }} locale={{ emptyText: <Empty description="Không có đăng ký ủng hộ phù hợp" /> }} />
                 </Spin>
             </section>
-            <Drawer title={selected?.donorName ?? "Chi tiết cam kết"} open={Boolean(selected)} onClose={() => setSelected(null)} width="min(560px, calc(100vw - 24px))">
+            <Drawer title={selected?.donorName ?? "Chi tiết đăng ký ủng hộ"} open={Boolean(selected)} onClose={() => setSelected(null)} width="min(560px, calc(100vw - 24px))">
                 {selected ? (
                     <div className="space-y-4">
                         <div className="flex flex-wrap items-center justify-between gap-2">
@@ -133,9 +193,10 @@ export default function PledgeReviewPage() {
                             <Typography.Text type="secondary">{selected.programTitle}</Typography.Text>
                         </div>
                         <dl className="grid gap-4 break-words rounded-lg bg-gray-50 p-4 text-sm sm:grid-cols-2">
-                            <div><dt className="text-xs text-slate-500">Liên hệ</dt><dd className="mt-1">{selected.contactPhone}</dd></div>
+                            <div><dt className="text-xs text-slate-500">Số điện thoại</dt><dd className="mt-1 font-medium">{selected.contactPhone}</dd></div>
                             <div><dt className="text-xs text-slate-500">Email</dt><dd className="mt-1">{selected.contactEmail || "—"}</dd></div>
-                            <div><dt className="text-xs text-slate-500">Cam kết</dt><dd className="mt-1">{selected.pledgeType === "CASH" ? formatCurrency(selected.pledgedAmount) : selected.itemDescription}</dd></div>
+                            <div className="sm:col-span-2"><dt className="text-xs text-slate-500">Địa chỉ</dt><dd className="mt-1">{selected.donorAddress || "—"}</dd></div>
+                            <div className="sm:col-span-2"><dt className="text-xs text-slate-500">Nội dung đăng ký hỗ trợ</dt><dd className="mt-1 font-medium">{selected.pledgeType === "CASH" ? formatCurrency(selected.pledgedAmount) : selected.itemDescription}</dd></div>
                         </dl>
                         {selected.status === "REVIEWED" && selected.pledgeType === "CASH" ? (
                             <Input type="number" min={1} value={receivedAmount ?? undefined} onChange={(event) => setReceivedAmount(event.target.value ? Number(event.target.value) : null)} addonAfter="đ" placeholder="Số tiền thực nhận" />
@@ -149,7 +210,7 @@ export default function PledgeReviewPage() {
                         <Space wrap>
                             {selected.status === "PENDING_REVIEW" ? (
                                 <>
-                                    <Button type="primary" loading={saving} onClick={() => void updateStatus("REVIEWED")}>Xác nhận cam kết</Button>
+                                    <Button type="primary" loading={saving} onClick={() => void updateStatus("REVIEWED")}>Xác nhận đăng ký</Button>
                                     <Button danger loading={saving} onClick={() => void updateStatus("REJECTED")}>Từ chối</Button>
                                 </>
                             ) : null}

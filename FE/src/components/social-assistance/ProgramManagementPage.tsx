@@ -3,13 +3,19 @@
 import { api } from "@/lib/api";
 import { endpoints } from "@/lib/endpoints";
 import { getSocialAssistanceCategoryLabel } from "@/lib/social-assistance-utils";
+import { UploadAttachmentsField } from "@/components/controller";
+import type { AttachmentType } from "@/components/controller/input/UploadAttachmentField";
 import { SocialAssistancePage, SocialAssistanceToolbar } from "./SocialAssistanceLayout";
-import type { SocialAssistanceProgram, SocialAssistanceProgramStatus } from "@/types/social-assistance";
+import type {
+    SocialAssistanceProgram,
+    SocialAssistanceProgramDocument,
+    SocialAssistanceProgramStatus
+} from "@/types/social-assistance";
 import { Alert, App, Button, DatePicker, Form, Input, Modal, Popconfirm, Select, Space, Table, Tag, Tooltip } from "antd";
 import type { TableColumnsType } from "antd";
 import dayjs, { type Dayjs } from "dayjs";
-import { FolderHeart, Pencil, Plus, Radio, Search, X } from "lucide-react";
-import { useEffect, useState } from "react";
+import { Download, FileText, FolderHeart, Pencil, Plus, Radio, Search, Trash2, X } from "lucide-react";
+import { useCallback, useEffect, useState } from "react";
 
 const CATEGORY_OPTIONS = [
     { value: "FOOD", label: "Lương thực, thực phẩm" },
@@ -28,9 +34,15 @@ const STATUS_COLORS: Record<SocialAssistanceProgramStatus, string> = {
 };
 const STATUS_LABELS: Record<SocialAssistanceProgramStatus, string> = {
     DRAFT: "Bản nháp",
-    PUBLISHED: "Đang công khai",
+    PUBLISHED: "Đang triển khai",
     CLOSED: "Đã đóng"
 };
+
+const PROGRAM_DOC_ENTITY_TYPE = "social_assistance_program";
+const PROGRAM_DOC_BUCKET = "social_assistance_program";
+const PROGRAM_DOC_EXTENSIONS = ["pdf", "doc", "docx", "xls", "xlsx", "jpg", "jpeg", "png", "webp"];
+const toSafeFileName = (fileName: string): string =>
+    fileName.trim().replace(/[^\w.\-]+/g, "_").replace(/^_+|_+$/g, "") || "program-document";
 
 type ProgramResponse = { items: SocialAssistanceProgram[] };
 type ProgramItemResponse = { item: SocialAssistanceProgram };
@@ -50,10 +62,14 @@ export default function ProgramManagementPage() {
     const [error, setError] = useState<string | null>(null);
     const [search, setSearch] = useState("");
     const [statusFilter, setStatusFilter] = useState<SocialAssistanceProgramStatus>();
+    const [docAttachments, setDocAttachments] = useState<AttachmentType[]>([]);
+    const [existingDocs, setExistingDocs] = useState<SocialAssistanceProgramDocument[]>([]);
+    const [loadingDocs, setLoadingDocs] = useState(false);
+
     const visibleItems = items.filter((item) => (!statusFilter || item.status === statusFilter)
         && `${item.title} ${getSocialAssistanceCategoryLabel(item.category)}`.toLocaleLowerCase("vi").includes(search.trim().toLocaleLowerCase("vi")));
 
-    const loadPrograms = async () => {
+    const loadPrograms = useCallback(async () => {
         setLoading(true);
         setError(null);
         try {
@@ -64,20 +80,37 @@ export default function ProgramManagementPage() {
         } finally {
             setLoading(false);
         }
-    };
+    }, []);
+
+    const loadProgramDocs = useCallback(async (programId: string) => {
+        setLoadingDocs(true);
+        try {
+            const response = await api.get<{ items?: SocialAssistanceProgramDocument[] }>(
+                `${endpoints.admin.files}?entityType=${PROGRAM_DOC_ENTITY_TYPE}&entityId=${encodeURIComponent(programId)}&limit=50`
+            );
+            setExistingDocs(response.items ?? []);
+        } catch {
+            setExistingDocs([]);
+        } finally {
+            setLoadingDocs(false);
+        }
+    }, []);
 
     useEffect(() => {
         void loadPrograms();
-    }, []);
+    }, [loadPrograms]);
 
     const openCreate = () => {
         setEditing(null);
+        setDocAttachments([]);
+        setExistingDocs([]);
         form.resetFields();
         setModalOpen(true);
     };
 
     const openEdit = (program: SocialAssistanceProgram) => {
         setEditing(program);
+        setDocAttachments([]);
         form.setFieldsValue({
             title: program.title,
             publicDescription: program.publicDescription,
@@ -87,6 +120,28 @@ export default function ProgramManagementPage() {
             endDate: dayjs(program.endDate)
         });
         setModalOpen(true);
+        void loadProgramDocs(program.id);
+    };
+
+    const downloadDoc = async (doc: SocialAssistanceProgramDocument) => {
+        try {
+            const response = await api.get<{ downloadUrl?: string }>(endpoints.admin.fileDownload(doc.uuid));
+            if (response.downloadUrl) {
+                window.open(response.downloadUrl, "_blank", "noopener,noreferrer");
+            }
+        } catch (downloadError) {
+            message.error(downloadError instanceof Error ? downloadError.message : "Không thể tải văn bản.");
+        }
+    };
+
+    const deleteDoc = async (doc: SocialAssistanceProgramDocument) => {
+        try {
+            await api.delete(`${endpoints.admin.files}/${doc.uuid}`);
+            setExistingDocs((current) => current.filter((item) => item.uuid !== doc.uuid));
+            message.success("Đã xóa văn bản đính kèm.");
+        } catch (deleteError) {
+            message.error(deleteError instanceof Error ? deleteError.message : "Không thể xóa văn bản.");
+        }
     };
 
     const saveProgram = async () => {
@@ -98,15 +153,36 @@ export default function ProgramManagementPage() {
                 startDate: values.startDate.format("YYYY-MM-DD"),
                 endDate: values.endDate.format("YYYY-MM-DD")
             };
+            let savedProgramId = editing?.id;
             if (editing) {
                 const response = await api.patch<ProgramItemResponse>(endpoints.socialAssistance.program(editing.id), payload);
+                savedProgramId = response.item.id;
                 setItems((current) => current.map((item) => item.id === response.item.id ? response.item : item));
-                message.success("Đã cập nhật chương trình.");
             } else {
-                await api.post(endpoints.socialAssistance.programs, payload);
-                message.success("Đã tạo chương trình ở trạng thái bản nháp.");
+                const response = await api.post<ProgramItemResponse>(endpoints.socialAssistance.programs, payload);
+                savedProgramId = response.item?.id;
                 await loadPrograms();
             }
+
+            if (savedProgramId && docAttachments.length > 0) {
+                await Promise.all(
+                    docAttachments.map((attachment, index) =>
+                        api.post(endpoints.admin.files, {
+                            fileName: attachment.fileName,
+                            fileSize: attachment.fileSize,
+                            mimeType: attachment.mimeType,
+                            fileContentBase64: attachment.fileContentBase64,
+                            storageBucket: PROGRAM_DOC_BUCKET,
+                            storagePath: `documents/${savedProgramId}/${Date.now()}-${index}-${toSafeFileName(attachment.fileName)}`,
+                            entityType: PROGRAM_DOC_ENTITY_TYPE,
+                            entityId: savedProgramId
+                        })
+                    )
+                );
+            }
+
+            message.success(editing ? "Đã cập nhật chương trình." : "Đã tạo chương trình ở trạng thái bản nháp.");
+            setDocAttachments([]);
             setModalOpen(false);
         } catch (saveError) {
             if (saveError instanceof Error && "errorFields" in saveError) return;
@@ -127,7 +203,7 @@ export default function ProgramManagementPage() {
     };
 
     const columns: TableColumnsType<SocialAssistanceProgram> = [
-        { title: "Chương trình", dataIndex: "title", key: "title", width: 220 },
+        { title: "Chương trình", dataIndex: "title", key: "title", width: 240 },
         { title: "Nhóm hỗ trợ", dataIndex: "category", key: "category", width: 160, render: getSocialAssistanceCategoryLabel },
         { title: "Thời gian", key: "dates", render: (_, row) => `${dayjs(row.startDate).format("DD/MM/YYYY")} – ${dayjs(row.endDate).format("DD/MM/YYYY")}` },
         {
@@ -139,10 +215,10 @@ export default function ProgramManagementPage() {
         {
             title: "Thao tác",
             key: "actions",
-            width: 190,
+            width: 210,
             render: (_, row) => (
                 <Space wrap>
-                    <Tooltip title="Sửa chương trình"><Button aria-label="Sửa chương trình" icon={<Pencil size={15} />} onClick={() => openEdit(row)} /></Tooltip>
+                    <Tooltip title="Sửa chương trình & văn bản"><Button aria-label="Sửa chương trình" icon={<Pencil size={15} />} onClick={() => openEdit(row)} /></Tooltip>
                     {row.status === "DRAFT" ? (
                         <Button icon={<Radio size={15} />} onClick={() => void setProgramStatus(row, "PUBLISHED")}>Công khai</Button>
                     ) : null}
@@ -172,6 +248,7 @@ export default function ProgramManagementPage() {
                 onCancel={() => setModalOpen(false)}
                 onOk={() => void saveProgram()}
                 confirmLoading={saving}
+                width={720}
                 okText="Lưu"
                 cancelText="Hủy"
                 destroyOnHidden
@@ -198,6 +275,43 @@ export default function ProgramManagementPage() {
                         </Form.Item>
                     </div>
                 </Form>
+
+                <div className="mt-4 border-t border-slate-200 pt-4">
+                    <div className="mb-2 flex items-center gap-2 text-sm font-semibold text-slate-800">
+                        <FileText size={16} className="text-red-600" />
+                        <span>Văn bản chính thức đính kèm (Kế hoạch / Công văn / Quyết định)</span>
+                    </div>
+                    <p className="mb-3 text-xs text-slate-500">
+                        Hỗ trợ tải lên file PDF, Word, Excel hoặc ảnh scan để người dân và đơn vị tra cứu công khai.
+                    </p>
+                    {editing && (loadingDocs || existingDocs.length > 0) ? (
+                        <div className="mb-3 space-y-2 rounded-lg border border-slate-200 bg-slate-50 p-3">
+                            <div className="text-xs font-medium text-slate-600">
+                                {loadingDocs ? "Đang tải danh sách văn bản..." : `Đã đính kèm (${existingDocs.length})`}
+                            </div>
+                            {existingDocs.map((doc) => (
+                                <div key={doc.uuid} className="flex items-center justify-between gap-2 rounded bg-white px-3 py-2 text-sm shadow-xs">
+                                    <span className="truncate font-medium text-slate-800">{doc.fileName}</span>
+                                    <Space size={4}>
+                                        <Button size="small" icon={<Download size={14} />} onClick={() => void downloadDoc(doc)}>
+                                            Tải về
+                                        </Button>
+                                        <Popconfirm title="Xóa văn bản này?" okText="Xóa" cancelText="Hủy" onConfirm={() => void deleteDoc(doc)}>
+                                            <Button size="small" danger icon={<Trash2 size={14} />} />
+                                        </Popconfirm>
+                                    </Space>
+                                </div>
+                            ))}
+                        </div>
+                    ) : null}
+                    <UploadAttachmentsField
+                        value={docAttachments}
+                        onChange={(next) => setDocAttachments(next.slice(0, 5))}
+                        visibleExtensions={PROGRAM_DOC_EXTENSIONS}
+                        readOnly={saving}
+                        multiple
+                    />
+                </div>
             </Modal>
         </SocialAssistancePage>
     );

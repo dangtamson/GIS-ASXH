@@ -3,6 +3,8 @@
 import { api } from "@/lib/api";
 import { endpoints } from "@/lib/endpoints";
 import { getSocialAssistanceCategoryLabel, getSocialAssistanceRequestStatusLabel } from "@/lib/social-assistance-utils";
+import { DEFAULT_CANTHO_PROVINCE_CODE } from "@/components/poverty/poverty-location-utils";
+import type { WardOption } from "@/types/poverty";
 import { SocialAssistancePage, SocialAssistanceToolbar } from "./SocialAssistanceLayout";
 import type {
     PotentialSocialAssistanceDuplicate,
@@ -10,9 +12,10 @@ import type {
     SocialAssistanceRequestList,
     SocialAssistanceRequestStatus
 } from "@/types/social-assistance";
-import { Alert, Button, Drawer, Empty, Input, Select, Space, Spin, Table, Tag, Tooltip, Typography, message } from "antd";
+import { Alert, Button, Drawer, Empty, Form, Input, Modal, Radio, Select, Space, Spin, Table, Tag, Tooltip, Typography, message } from "antd";
 import type { TableColumnsType } from "antd";
-import { Check, ChevronLeft, ChevronRight, Eye, Inbox, RotateCw, Settings2, X } from "lucide-react";
+import dayjs from "dayjs";
+import { Check, ChevronLeft, ChevronRight, Eye, Inbox, RotateCw, Send, Settings2, X } from "lucide-react";
 import { useCallback, useEffect, useState } from "react";
 
 const STATUS_OPTIONS: Array<{ value: SocialAssistanceRequestStatus | ""; label: string }> = [
@@ -41,11 +44,31 @@ const SOURCE_LABELS: Record<string, string> = {
     OTHER: "Khác"
 };
 
+const ASSIGNMENT_TYPE_LABELS: Record<string, string> = {
+    SURVEY: "Khảo sát xác minh",
+    SUPPORT: "Trực tiếp hỗ trợ"
+};
+
 const PAGE_SIZE = 25;
 
+type AssignFormValues = {
+    assignedWardCode: string;
+    assignmentType: "SURVEY" | "SUPPORT";
+    assignmentNote?: string;
+};
+
+const formatDateTime = (value?: string | null) => {
+    if (!value) return "—";
+    const parsed = dayjs(value);
+    return parsed.isValid() ? parsed.format("DD/MM/YYYY HH:mm") : value;
+};
+
 export default function RequestQueuePage() {
+    const [assignForm] = Form.useForm<AssignFormValues>();
     const [items, setItems] = useState<SocialAssistanceRequest[]>([]);
+    const [wardOptions, setWardOptions] = useState<WardOption[]>([]);
     const [selected, setSelected] = useState<SocialAssistanceRequest | null>(null);
+    const [assignTarget, setAssignTarget] = useState<SocialAssistanceRequest | null>(null);
     const [potentialDuplicates, setPotentialDuplicates] = useState<PotentialSocialAssistanceDuplicate[]>([]);
     const [statusFilter, setStatusFilter] = useState<SocialAssistanceRequestStatus | "">("");
     const [page, setPage] = useState(1);
@@ -53,6 +76,7 @@ export default function RequestQueuePage() {
     const [loading, setLoading] = useState(true);
     const [detailLoading, setDetailLoading] = useState(false);
     const [savingStatus, setSavingStatus] = useState(false);
+    const [assigning, setAssigning] = useState(false);
     const [statusNote, setStatusNote] = useState("");
     const [error, setError] = useState<string | null>(null);
 
@@ -80,6 +104,20 @@ export default function RequestQueuePage() {
         void loadRequests(1, "");
     }, [loadRequests]);
 
+    useEffect(() => {
+        const loadWards = async () => {
+            try {
+                const response = await api.get<{ items?: WardOption[] }>(
+                    endpoints.poverty.locationWards(DEFAULT_CANTHO_PROVINCE_CODE)
+                );
+                setWardOptions(response.items ?? []);
+            } catch {
+                // Ignore silently if ward catalog unavailable.
+            }
+        };
+        void loadWards();
+    }, []);
+
     const openRequest = async (requestId: string) => {
         setDetailLoading(true);
         setStatusNote("");
@@ -97,6 +135,42 @@ export default function RequestQueuePage() {
         }
     };
 
+    const openAssignModal = (request: SocialAssistanceRequest) => {
+        setAssignTarget(request);
+        assignForm.setFieldsValue({
+            assignedWardCode: request.assignedWardCode || request.wardCode,
+            assignmentType: request.assignmentType || "SURVEY",
+            assignmentNote: request.assignmentNote || ""
+        });
+    };
+
+    const submitAssignment = async () => {
+        if (!assignTarget) return;
+        try {
+            const values = await assignForm.validateFields();
+            setAssigning(true);
+            const result = await api.post<{ item: SocialAssistanceRequest }>(
+                endpoints.socialAssistance.requestAssign(assignTarget.id),
+                {
+                    assignedWardCode: values.assignedWardCode,
+                    assignmentType: values.assignmentType,
+                    assignmentNote: values.assignmentNote?.trim() || undefined
+                }
+            );
+            if (selected && selected.id === result.item.id) {
+                setSelected(result.item);
+            }
+            setAssignTarget(null);
+            message.success("Đã phân công về xã/phường và gửi thông báo.");
+            await loadRequests(page, statusFilter);
+        } catch (assignError) {
+            if (assignError instanceof Error && "errorFields" in assignError) return;
+            message.error(assignError instanceof Error ? assignError.message : "Không thể phân công yêu cầu.");
+        } finally {
+            setAssigning(false);
+        }
+    };
+
     const changeStatus = async (status: SocialAssistanceRequestStatus) => {
         if (!selected) return;
         if (status === "REJECTED" && !statusNote.trim()) {
@@ -110,7 +184,7 @@ export default function RequestQueuePage() {
                 endpoints.socialAssistance.requestStatus(selected.id),
                 { status, internalReason: statusNote.trim() || undefined }
             );
-            setSelected(result.item);
+            setSelected({ ...selected, ...result.item });
             message.success("Đã cập nhật trạng thái hồ sơ.");
             await loadRequests(page, statusFilter);
         } catch (saveError) {
@@ -120,39 +194,84 @@ export default function RequestQueuePage() {
         }
     };
 
+    const resolveWardLabel = (wardCode?: string | null, wardName?: string | null) => {
+        if (wardName) return wardName;
+        if (!wardCode) return "—";
+        const matched = wardOptions.find((w) => w.code === wardCode);
+        return matched ? (matched.fullName || matched.name) : wardCode;
+    };
+
     const columns: TableColumnsType<SocialAssistanceRequest> = [
         {
-            title: "Mã hồ sơ",
+            title: "Mã hồ sơ / Thời gian tạo",
             dataIndex: "receiptCode",
             key: "receiptCode",
-            width: 205,
-            render: (value: string) => <span className="font-mono text-xs">{value}</span>
+            width: 190,
+            render: (value: string, row) => (
+                <div>
+                    <span className="font-mono text-xs font-medium text-slate-800">{value}</span>
+                    <span className="mt-1 block text-xs text-slate-500">{formatDateTime(row.createdAt)}</span>
+                </div>
+            )
         },
         {
-            title: "Người liên hệ",
+            title: "Người liên hệ / SĐT",
             dataIndex: "contactName",
             key: "contactName",
+            width: 185,
             render: (value: string, row) => (
                 <button className="text-left font-medium text-blue-700 hover:underline" onClick={() => void openRequest(row.id)}>
-                    {value}<span className="mt-1 block text-xs font-normal text-gray-500">{getSocialAssistanceCategoryLabel(row.needCategory)}</span>
+                    {value}
+                    <span className="mt-1 block text-xs font-normal text-slate-600">{row.phone}</span>
                 </button>
             )
         },
         {
-            title: "Địa bàn",
+            title: "Địa bàn / Địa chỉ",
             key: "location",
-            render: (_, row) => `${row.wardCode}${row.areaId ? ` · ${row.areaId.slice(0, 8)}` : ""}`
+            width: 240,
+            render: (_, row) => (
+                <div>
+                    <div className="font-medium text-slate-800">{resolveWardLabel(row.wardCode, row.wardName)}</div>
+                    <div className="mt-0.5 line-clamp-2 text-xs text-slate-500">{row.address || "—"}</div>
+                </div>
+            )
         },
         {
-            title: "Nguồn",
-            dataIndex: "source",
-            key: "source",
-            render: (source: string) => SOURCE_LABELS[source] ?? source
+            title: "Nhu cầu hỗ trợ",
+            key: "need",
+            width: 250,
+            render: (_, row) => (
+                <div>
+                    <Tag color="blue">{getSocialAssistanceCategoryLabel(row.needCategory)}</Tag>
+                    <p className="mt-1 line-clamp-2 text-xs text-slate-600">{row.needDescription}</p>
+                </div>
+            )
+        },
+        {
+            title: "Phân công xử lý",
+            key: "assignment",
+            width: 190,
+            render: (_, row) => (
+                row.assignedWardCode ? (
+                    <div className="space-y-1">
+                        <Tag color={row.assignmentType === "SUPPORT" ? "green" : "purple"}>
+                            {ASSIGNMENT_TYPE_LABELS[row.assignmentType ?? ""] ?? "Đã phân công"}
+                        </Tag>
+                        <div className="text-xs font-medium text-slate-700">
+                            {resolveWardLabel(row.assignedWardCode, row.assignedWardName)}
+                        </div>
+                    </div>
+                ) : (
+                    <span className="text-xs text-slate-400">Chưa phân công</span>
+                )
+            )
         },
         {
             title: "Trạng thái",
             dataIndex: "status",
             key: "status",
+            width: 140,
             render: (status: SocialAssistanceRequestStatus) => (
                 <Tag color={STATUS_COLORS[status]}>{getSocialAssistanceRequestStatusLabel(status)}</Tag>
             )
@@ -160,9 +279,24 @@ export default function RequestQueuePage() {
         {
             title: "Thao tác",
             key: "action",
-            width: 90,
+            width: 150,
+            fixed: "right",
             render: (_, row) => (
-                <Tooltip title="Xem hồ sơ"><Button aria-label="Xem hồ sơ" icon={<Eye size={15} />} onClick={() => void openRequest(row.id)} /></Tooltip>
+                <Space size={6}>
+                    <Tooltip title="Xem hồ sơ">
+                        <Button aria-label="Xem hồ sơ" icon={<Eye size={15} />} onClick={() => void openRequest(row.id)} />
+                    </Tooltip>
+                    <Tooltip title="Phân công khảo sát / hỗ trợ">
+                        <Button
+                            type="primary"
+                            ghost
+                            icon={<Send size={14} />}
+                            onClick={() => openAssignModal(row)}
+                        >
+                            Phân công
+                        </Button>
+                    </Tooltip>
+                </Space>
             )
         }
     ];
@@ -194,7 +328,7 @@ export default function RequestQueuePage() {
                         pagination={false}
                         size="middle"
                         locale={{ emptyText: <Empty description="Chưa có hồ sơ trong phạm vi này" /> }}
-                        scroll={{ x: 850 }}
+                        scroll={{ x: 1280 }}
                     />
                 </Spin>
                 <div className="flex items-center justify-between border-t border-slate-100 px-4 py-3">
@@ -222,19 +356,42 @@ export default function RequestQueuePage() {
                 onClose={() => setSelected(null)}
                 width="min(640px, calc(100vw - 24px))"
                 loading={detailLoading}
+                extra={selected ? (
+                    <Button type="primary" ghost icon={<Send size={14} />} onClick={() => openAssignModal(selected)}>
+                        Phân công
+                    </Button>
+                ) : null}
             >
                 {selected ? (
                     <div className="space-y-5">
                         <div className="flex flex-wrap items-center justify-between gap-2">
                             <Tag color={STATUS_COLORS[selected.status]}>{getSocialAssistanceRequestStatusLabel(selected.status)}</Tag>
-                            <span className="text-xs text-slate-500">Nguồn: {SOURCE_LABELS[selected.source] ?? selected.source}</span>
+                            <span className="text-xs text-slate-500">
+                                Nguồn: {SOURCE_LABELS[selected.source] ?? selected.source} · Tạo lúc {formatDateTime(selected.createdAt)}
+                            </span>
                         </div>
                         <dl className="grid gap-3 sm:grid-cols-2">
                             <div><dt className="text-xs text-slate-500">Người liên hệ</dt><dd className="mt-1 font-medium">{selected.contactName}</dd></div>
                             <div><dt className="text-xs text-slate-500">Điện thoại</dt><dd className="mt-1 font-medium">{selected.phone}</dd></div>
-                            <div><dt className="text-xs text-slate-500">Tỉnh / xã</dt><dd className="mt-1 font-medium">{selected.provinceCode} / {selected.wardCode}</dd></div>
-                            <div><dt className="text-xs text-slate-500">Địa chỉ</dt><dd className="mt-1 font-medium">{selected.address}</dd></div>
+                            <div><dt className="text-xs text-slate-500">Xã / Phường</dt><dd className="mt-1 font-medium">{resolveWardLabel(selected.wardCode, selected.wardName)}</dd></div>
+                            <div><dt className="text-xs text-slate-500">Địa chỉ chi tiết</dt><dd className="mt-1 font-medium">{selected.address}</dd></div>
                         </dl>
+                        {selected.assignedWardCode ? (
+                            <div className="rounded-lg border border-blue-100 bg-blue-50/60 p-3 text-sm">
+                                <div className="flex flex-wrap items-center justify-between gap-2">
+                                    <span className="font-semibold text-blue-900">
+                                        Đã phân công: {ASSIGNMENT_TYPE_LABELS[selected.assignmentType ?? ""] ?? "Xử lý"}
+                                    </span>
+                                    <span className="text-xs text-blue-700">{formatDateTime(selected.assignedAt)}</span>
+                                </div>
+                                <p className="mt-1 text-slate-700">
+                                    Đơn vị tiếp nhận: <strong>{resolveWardLabel(selected.assignedWardCode, selected.assignedWardName)}</strong>
+                                </p>
+                                {selected.assignmentNote ? (
+                                    <p className="mt-1 text-xs text-slate-600">Ghi chú: {selected.assignmentNote}</p>
+                                ) : null}
+                            </div>
+                        ) : null}
                         <div>
                             <p className="text-xs text-slate-500">Nhu cầu</p>
                             <p className="mt-1 font-medium">{getSocialAssistanceCategoryLabel(selected.needCategory)}</p>
@@ -306,6 +463,54 @@ export default function RequestQueuePage() {
                     </div>
                 ) : null}
             </Drawer>
+
+            <Modal
+                title={`Phân công xử lý hồ sơ ${assignTarget?.receiptCode ?? ""}`}
+                open={Boolean(assignTarget)}
+                onCancel={() => setAssignTarget(null)}
+                onOk={() => void submitAssignment()}
+                confirmLoading={assigning}
+                okText="Xác nhận phân công"
+                cancelText="Hủy"
+                destroyOnHidden
+            >
+                <Form form={assignForm} layout="vertical">
+                    <Form.Item
+                        label="Loại phân công"
+                        name="assignmentType"
+                        rules={[{ required: true, message: "Vui lòng chọn loại phân công" }]}
+                    >
+                        <Radio.Group
+                            options={[
+                                { label: "Khảo sát xác minh thực tế", value: "SURVEY" },
+                                { label: "Trực tiếp triển khai hỗ trợ", value: "SUPPORT" }
+                            ]}
+                        />
+                    </Form.Item>
+                    <Form.Item
+                        label="Phân công về Xã/Phường"
+                        name="assignedWardCode"
+                        rules={[{ required: true, message: "Vui lòng chọn xã/phường" }]}
+                    >
+                        <Select
+                            showSearch
+                            optionFilterProp="label"
+                            placeholder="Chọn xã/phường tiếp nhận"
+                            options={wardOptions.map((item) => ({
+                                value: item.code,
+                                label: item.fullName || item.name
+                            }))}
+                        />
+                    </Form.Item>
+                    <Form.Item label="Ghi chú / chỉ đạo phân công" name="assignmentNote">
+                        <Input.TextArea
+                            rows={3}
+                            maxLength={2000}
+                            placeholder="Nhập yêu cầu khảo sát, thời hạn phản hồi hoặc nội dung hỗ trợ..."
+                        />
+                    </Form.Item>
+                </Form>
+            </Modal>
         </SocialAssistancePage>
     );
 }

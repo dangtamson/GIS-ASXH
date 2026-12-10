@@ -10,6 +10,7 @@ import { Check, ChevronRight, HandCoins, Plus } from "lucide-react";
 import { useEffect, useState } from "react";
 import DistributionBatchManagementPage from "./DistributionBatchManagementPage";
 import DistributionOrderManagementPage from "./DistributionOrderManagementPage";
+import CoordinationDashboardPage from "./CoordinationDashboardPage";
 
 type AllocationStatus = "PLANNED" | "APPROVED" | "DELIVERED" | "RECONCILED";
 type Allocation = {
@@ -53,7 +54,7 @@ const currency = (amount: number | null) => amount == null ? "—" : `${amount.t
 export default function AllocationManagementPage() {
     const [form] = Form.useForm<FormValues>();
     const { message } = App.useApp();
-    const [activeView, setActiveView] = useState<"requests" | "batches" | "orders">("requests");
+    const [activeView, setActiveView] = useState<"requests" | "batches" | "orders" | "coordination">("requests");
     const allocationType = Form.useWatch("allocationType", form);
     const [allocations, setAllocations] = useState<Allocation[]>([]);
     const [programs, setPrograms] = useState<SocialAssistanceProgram[]>([]);
@@ -166,14 +167,15 @@ export default function AllocationManagementPage() {
         ) : null}>
             <Tabs
                 activeKey={activeView}
-                onChange={(key) => setActiveView(key as "requests" | "batches" | "orders")}
+                onChange={(key) => setActiveView(key as "requests" | "batches" | "orders" | "coordination")}
                 items={[
                     { key: "requests", label: "Theo hồ sơ" },
                     { key: "batches", label: "Theo đợt công văn" },
-                    { key: "orders", label: "Công văn đa thành phần" }
+                    { key: "orders", label: "Công văn đa thành phần" },
+                    { key: "coordination", label: "Điều phối & Tổng hợp" }
                 ]}
             />
-            {activeView === "batches" ? <DistributionBatchManagementPage /> : activeView === "orders" ? <DistributionOrderManagementPage /> : (
+            {activeView === "batches" ? <DistributionBatchManagementPage /> : activeView === "orders" ? <DistributionOrderManagementPage /> : activeView === "coordination" ? <CoordinationDashboardPage /> : (
                 <>
                     {error ? <Alert type="error" showIcon message={error} /> : null}
                     {priorSupportCount != null && priorSupportCount > 0 ? (

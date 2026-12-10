@@ -48,11 +48,18 @@ export type SocialAssistanceRequest = {
     address: string;
     provinceCode: string;
     wardCode: string;
+    wardName?: string | null;
     areaId: string | null;
     latitude: number | null;
     longitude: number | null;
     status: SocialAssistanceRequestStatus;
     internalReason: string | null;
+    assignedWardCode?: string | null;
+    assignedWardName?: string | null;
+    assignedOrganizationId?: string | null;
+    assignmentType?: "SURVEY" | "SUPPORT" | null;
+    assignedAt?: string | null;
+    assignmentNote?: string | null;
     createdAt: string | null;
 };
 
@@ -239,6 +246,14 @@ export type SocialAssistanceProgram = {
     status: SocialAssistanceProgramStatus;
 };
 
+export type SocialAssistanceProgramDocument = {
+    uuid: string;
+    fileName: string;
+    fileSize?: number | null;
+    mimeType?: string | null;
+    createdAt?: string | null;
+};
+
 export type SocialAssistancePledgeType = "CASH" | "IN_KIND";
 export type SocialAssistancePledgeStatus = "PENDING_REVIEW" | "REVIEWED" | "RECEIVED" | "RECONCILED" | "REJECTED";
 
@@ -248,6 +263,7 @@ export type SocialAssistancePledge = {
     programTitle?: string;
     donorType: "INDIVIDUAL" | "ORGANIZATION";
     donorName: string;
+    donorAddress?: string | null;
     contactPhone: string;
     contactEmail?: string | null;
     pledgeType: SocialAssistancePledgeType;

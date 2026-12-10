@@ -81,12 +81,17 @@ export const endpoints = {
         requests: "/social-assistance/requests",
         request: (id: string) => `/social-assistance/requests/${encodeURIComponent(id)}`,
         requestStatus: (id: string) => `/social-assistance/requests/${encodeURIComponent(id)}/status`,
+        requestAssign: (id: string) => `/social-assistance/requests/${encodeURIComponent(id)}/assign`,
         publicPortal: "/social-assistance/public-portal",
         publicPortalFromWard: (wardSlug: string) =>
             `/public/social-assistance/from-ward/${encodeURIComponent(wardSlug)}`,
         programs: "/social-assistance/programs",
         program: (id: string) => `/social-assistance/programs/${encodeURIComponent(id)}`,
         publicPrograms: (slug: string) => `/public/social-assistance/${encodeURIComponent(slug)}/programs`,
+        publicProgramDocuments: (slug: string, programId: string) =>
+            `/public/social-assistance/${encodeURIComponent(slug)}/programs/${encodeURIComponent(programId)}/documents`,
+        publicProgramDocumentDownload: (slug: string, programId: string, fileId: string) =>
+            `/public/social-assistance/${encodeURIComponent(slug)}/programs/${encodeURIComponent(programId)}/documents/${encodeURIComponent(fileId)}/download`,
         publicPledge: (slug: string) => `/public/social-assistance/${encodeURIComponent(slug)}/pledges`,
         pledges: "/social-assistance/pledges",
         pledgeReconcile: (id: string) => `/social-assistance/pledges/${encodeURIComponent(id)}/reconcile`,
