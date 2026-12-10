@@ -129,8 +129,10 @@ export const API_ROUTES = {
   publicPovertyHouseholdBySlug: "/public/poverty/wards/:slug/households/:householdId",
   publicSocialAssistanceRequests: "/public/social-assistance/:slug/requests",
   publicSocialAssistancePrograms: "/public/social-assistance/:slug/programs",
+  publicSocialAssistanceOverview: "/public/social-assistance/:slug/overview",
   publicSocialAssistanceProgramDocuments: "/public/social-assistance/:slug/programs/:id/documents",
   publicSocialAssistanceProgramDocumentDownload: "/public/social-assistance/:slug/programs/:id/documents/:fileId/download",
+  publicSocialAssistanceProgramBeneficiaries: "/public/social-assistance/:slug/programs/:id/beneficiaries",
   publicSocialAssistanceAllocations: "/public/social-assistance/:slug/allocations",
   publicSocialAssistanceDistributionOrders: "/public/social-assistance/:slug/distribution-orders",
   publicSocialAssistancePledges: "/public/social-assistance/:slug/pledges",
@@ -1192,6 +1194,16 @@ permissions.set(API_ROUTES.publicSocialAssistanceProgramDocuments, {
 });
 
 permissions.set(API_ROUTES.publicSocialAssistanceProgramDocumentDownload, {
+  permissions: {},
+  authenticated: false
+});
+
+permissions.set(API_ROUTES.publicSocialAssistanceOverview, {
+  permissions: {},
+  authenticated: false
+});
+
+permissions.set(API_ROUTES.publicSocialAssistanceProgramBeneficiaries, {
   permissions: {},
   authenticated: false
 });

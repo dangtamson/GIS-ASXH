@@ -134,6 +134,13 @@
       "when": 1796897600000,
       "tag": "0031_phase4_tt_dieu_hanh_and_map_merge",
       "breakpoints": true
+    },
+    {
+      "idx": 19,
+      "version": "7",
+      "when": 1796898100000,
+      "tag": "0032_phase5_admin_cleanup_and_fund_config",
+      "breakpoints": true
     }
   ]
 }
