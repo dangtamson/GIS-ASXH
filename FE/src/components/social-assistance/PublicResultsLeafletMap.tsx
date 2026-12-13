@@ -12,7 +12,7 @@ import type {
     SocialAssistancePublicMapItem,
     SocialAssistanceTargetStatus
 } from "@/types/social-assistance";
-import { Layers, Maximize2, Navigation } from "lucide-react";
+import { ChevronLeft, ChevronRight, HandHeart, Layers, Maximize2, Navigation } from "lucide-react";
 
 const GOOGLE_SUBDOMAINS = ["mt0", "mt1", "mt2", "mt3"];
 const BASE_LAYERS = {
@@ -30,6 +30,8 @@ type Props = {
     targets?: SocialAssistanceProgramTarget[];
     focusedTargetId?: string | null;
     highlightedWardCode?: string | null;
+    publicSlug?: string;
+    selectActionLabel?: string;
     onFocusTarget?: (target: SocialAssistanceProgramTarget) => void;
     onSelectTarget?: (target: SocialAssistanceProgramTarget) => void;
     onSelectWard?: (wardCode: string) => void;
@@ -247,12 +249,226 @@ function FocusTargetController({
 const formatBudget = (amount: number | null | undefined) =>
     amount != null && amount > 0 ? `${amount.toLocaleString("vi-VN")} đ` : null;
 
+function TargetPopupBody({
+    target,
+    publicSlug,
+    selectActionLabel,
+    onSelectTarget
+}: {
+    target: SocialAssistanceProgramTarget;
+    publicSlug?: string;
+    selectActionLabel?: string;
+    onSelectTarget?: (target: SocialAssistanceProgramTarget) => void;
+}) {
+    const [photoIndex, setPhotoIndex] = useState(0);
+    const gallery = useMemo(() => {
+        const urls: string[] = [];
+        for (const p of target.photos ?? []) {
+            if (p.previewUrl) urls.push(p.previewUrl);
+        }
+        if (target.imageUrl && !urls.includes(target.imageUrl)) {
+            urls.push(target.imageUrl);
+        }
+        if (urls.length === 0) {
+            urls.push(resolveTargetCoverImage(target));
+        }
+        return urls;
+    }, [target]);
+
+    const currentPhoto = gallery[photoIndex % gallery.length] ?? resolveTargetCoverImage(target);
+    const statusLabel = TARGET_STATUS_LABELS[target.status] ?? "Đang kêu gọi";
+    const budgetText = formatBudget(target.estimatedBudget);
+    const budgetPercent =
+        target.estimatedBudget && target.estimatedBudget > 0
+            ? Math.min(100, Math.round((target.raisedAmount / target.estimatedBudget) * 100))
+            : null;
+    const customEntries = Object.entries(target.customFields ?? {});
+    const mapsUrl = `https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(
+        `${target.latitude},${target.longitude}`
+    )}&travelmode=driving`;
+    const pledgeUrl = publicSlug
+        ? `/an-sinh/${encodeURIComponent(publicSlug)}/ung-ho?programId=${encodeURIComponent(target.programId)}`
+        : null;
+    const programDetailUrl = publicSlug
+        ? `/an-sinh/${encodeURIComponent(publicSlug)}/chuong-trinh/${encodeURIComponent(target.programId)}`
+        : null;
+
+    return (
+        <div
+            className="space-y-2 text-slate-800"
+            style={{ fontFamily: "var(--font-plus-jakarta), sans-serif", width: 290 }}
+        >
+            <div className="relative overflow-hidden rounded-lg border border-slate-200 bg-slate-100" style={{ height: 124 }}>
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img
+                    src={currentPhoto}
+                    alt={target.name}
+                    width={290}
+                    height={124}
+                    className="h-full w-full object-cover"
+                />
+                {gallery.length > 1 ? (
+                    <>
+                        <button
+                            type="button"
+                            aria-label="Ảnh trước"
+                            onClick={(e) => {
+                                e.stopPropagation();
+                                setPhotoIndex((prev) => (prev - 1 + gallery.length) % gallery.length);
+                            }}
+                            className="absolute left-1.5 top-1/2 -translate-y-1/2 rounded-full bg-black/55 p-1 text-white hover:bg-black/75"
+                        >
+                            <ChevronLeft size={14} />
+                        </button>
+                        <button
+                            type="button"
+                            aria-label="Ảnh sau"
+                            onClick={(e) => {
+                                e.stopPropagation();
+                                setPhotoIndex((prev) => (prev + 1) % gallery.length);
+                            }}
+                            className="absolute right-1.5 top-1/2 -translate-y-1/2 rounded-full bg-black/55 p-1 text-white hover:bg-black/75"
+                        >
+                            <ChevronRight size={14} />
+                        </button>
+                        <span className="absolute bottom-1.5 right-1.5 rounded-full bg-black/60 px-2 py-0.5 text-[10px] font-semibold text-white">
+                            {(photoIndex % gallery.length) + 1}/{gallery.length}
+                        </span>
+                    </>
+                ) : null}
+            </div>
+
+            <div className="max-h-[215px] space-y-2 overflow-y-auto pr-0.5">
+                <div className="flex flex-wrap items-center gap-1.5">
+                    <span className="rounded-full bg-teal-50 px-2 py-0.5 text-[11px] font-semibold text-[#0f5c6e] ring-1 ring-teal-200/80">
+                        {target.targetType}
+                    </span>
+                    <span
+                        className={`rounded-full px-2 py-0.5 text-[11px] font-semibold ${
+                            target.status === "COMPLETED"
+                                ? "bg-emerald-50 text-emerald-700"
+                                : target.status === "IN_PROGRESS"
+                                    ? "bg-sky-50 text-sky-700"
+                                    : "bg-red-50 text-red-700"
+                        }`}
+                    >
+                        {statusLabel}
+                    </span>
+                </div>
+
+                <div>
+                    <p className="!m-0 text-sm font-bold leading-snug text-slate-900">{target.name}</p>
+                    {target.programTitle ? (
+                        programDetailUrl ? (
+                            <a
+                                href={programDetailUrl}
+                                className="mt-0.5 block text-xs font-medium text-[#0f5c6e] hover:underline"
+                            >
+                                Chương trình: {target.programTitle}
+                            </a>
+                        ) : (
+                            <p className="!mb-0 !mt-0.5 text-xs font-medium text-[#0f5c6e]">
+                                Chương trình: {target.programTitle}
+                            </p>
+                        )
+                    ) : null}
+                </div>
+
+                {(target.address || target.wardName) ? (
+                    <p className="!m-0 text-xs text-slate-600">
+                        {[target.address, target.wardName].filter(Boolean).join(", ")}
+                    </p>
+                ) : null}
+
+                {(target.quantityLabel || budgetText) ? (
+                    <div className="space-y-1.5 rounded-lg bg-slate-50 px-2.5 py-2 text-xs">
+                        {target.quantityLabel ? (
+                            <div><strong>Quy mô:</strong> {target.quantityLabel}</div>
+                        ) : null}
+                        {budgetText ? (
+                            <div>
+                                <div className="flex items-center justify-between gap-2">
+                                    <span>Kinh phí dự kiến:</span>
+                                    <strong className="text-[#b91c1c]">{budgetText}</strong>
+                                </div>
+                                {budgetPercent !== null ? (
+                                    <div className="mt-1">
+                                        <div className="flex items-center justify-between text-[11px] text-slate-500">
+                                            <span>Đã vận động: {target.raisedAmount.toLocaleString("vi-VN")} đ</span>
+                                            <strong className="text-[#0f766e]">{budgetPercent}%</strong>
+                                        </div>
+                                        <div className="mt-1 h-1.5 w-full overflow-hidden rounded-full bg-slate-200">
+                                            <div
+                                                className="h-full rounded-full bg-[#0f766e]"
+                                                style={{ width: `${budgetPercent}%` }}
+                                            />
+                                        </div>
+                                    </div>
+                                ) : null}
+                            </div>
+                        ) : null}
+                    </div>
+                ) : null}
+
+                {target.description ? (
+                    <p className="!m-0 whitespace-pre-wrap text-xs leading-5 text-slate-600">
+                        {target.description}
+                    </p>
+                ) : null}
+
+                {customEntries.length > 0 ? (
+                    <div className="flex flex-wrap gap-1 text-[11px]">
+                        {customEntries.map(([key, val]) => (
+                            <span key={key} className="rounded bg-slate-100 px-1.5 py-0.5 text-slate-700">
+                                {key}: <strong>{val}</strong>
+                            </span>
+                        ))}
+                    </div>
+                ) : null}
+            </div>
+
+            <div className="flex items-center justify-between gap-2 border-t border-slate-100 pt-2">
+                {pledgeUrl ? (
+                    <a
+                        href={pledgeUrl}
+                        className="inline-flex items-center gap-1.5 rounded-lg !bg-[#c81e1e] px-3 py-1.5 text-xs font-bold !text-white hover:!bg-[#a61818]"
+                    >
+                        <HandHeart size={13} />
+                        <span>Ủng hộ ngay</span>
+                    </a>
+                ) : onSelectTarget ? (
+                    <button
+                        type="button"
+                        onClick={() => onSelectTarget(target)}
+                        className="rounded-lg bg-[#0f5c6e] px-3 py-1.5 text-xs font-semibold text-white hover:bg-[#0c4756]"
+                    >
+                        {selectActionLabel || "Chỉnh sửa"}
+                    </button>
+                ) : (
+                    <span />
+                )}
+                <a
+                    href={mapsUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center gap-1 rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-1.5 text-xs font-semibold !text-[#0f5c6e] hover:border-teal-200 hover:bg-teal-50"
+                >
+                    <Navigation size={12} />
+                    <span>Chỉ đường</span>
+                </a>
+            </div>
+        </div>
+    );
+}
+
 export default function PublicResultsLeafletMap({
     features,
     items = [],
     targets = [],
     focusedTargetId = null,
     highlightedWardCode = null,
+    publicSlug,
+    selectActionLabel,
     onFocusTarget,
     onSelectTarget,
     onSelectWard,
@@ -428,12 +644,6 @@ export default function PublicResultsLeafletMap({
 
                 {visibleGeoTargets.map((target) => {
                     const isFocused = target.id === focusedTargetId;
-                    const statusLabel = TARGET_STATUS_LABELS[target.status] ?? "Đang kêu gọi";
-                    const budgetText = formatBudget(target.estimatedBudget);
-                    const customEntries = Object.entries(target.customFields ?? {}).slice(0, 3);
-                    const mapsUrl = `https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(
-                        `${target.latitude},${target.longitude}`
-                    )}&travelmode=driving`;
 
                     return (
                         <Marker
@@ -450,96 +660,19 @@ export default function PublicResultsLeafletMap({
                             }}
                         >
                             <Popup
-                                maxWidth={300}
-                                minWidth={250}
+                                maxWidth={320}
+                                minWidth={290}
                                 autoPan
                                 keepInView
                                 autoPanPaddingTopLeft={[20, 72]}
                                 autoPanPaddingBottomRight={[20, 28]}
                             >
-                                <div className="space-y-2 text-slate-800" style={{ fontFamily: "var(--font-plus-jakarta), sans-serif", width: 268 }}>
-                                    <div className="overflow-hidden rounded-lg border border-slate-200 bg-slate-100" style={{ height: 112 }}>
-                                        {/* eslint-disable-next-line @next/next/no-img-element */}
-                                        <img
-                                            src={resolveTargetCoverImage(target)}
-                                            alt={target.name}
-                                            width={268}
-                                            height={112}
-                                            className="h-full w-full object-cover"
-                                        />
-                                    </div>
-                                    <div className="flex flex-wrap items-center gap-1.5">
-                                        <span className="rounded-full bg-teal-50 px-2 py-0.5 text-[11px] font-semibold text-[#0f5c6e] ring-1 ring-teal-200/80">
-                                            {target.targetType}
-                                        </span>
-                                        <span
-                                            className={`rounded-full px-2 py-0.5 text-[11px] font-semibold ${
-                                                target.status === "COMPLETED"
-                                                    ? "bg-emerald-50 text-emerald-700"
-                                                    : target.status === "IN_PROGRESS"
-                                                        ? "bg-sky-50 text-sky-700"
-                                                        : "bg-red-50 text-red-700"
-                                            }`}
-                                        >
-                                            {statusLabel}
-                                        </span>
-                                    </div>
-                                    <div>
-                                        <p className="!m-0 text-sm font-bold text-slate-900">{target.name}</p>
-                                        {target.programTitle ? (
-                                            <p className="!mb-0 !mt-0.5 text-xs font-medium text-[#0f5c6e]">
-                                                Chương trình: {target.programTitle}
-                                            </p>
-                                        ) : null}
-                                    </div>
-                                    {(target.address || target.wardName) ? (
-                                        <p className="!m-0 text-xs text-slate-600">
-                                            {[target.address, target.wardName].filter(Boolean).join(", ")}
-                                        </p>
-                                    ) : null}
-                                    {(target.quantityLabel || budgetText) ? (
-                                        <div className="rounded-lg bg-slate-50 px-2.5 py-1.5 text-xs">
-                                            {target.quantityLabel ? (
-                                                <div><strong>Quy mô:</strong> {target.quantityLabel}</div>
-                                            ) : null}
-                                            {budgetText ? (
-                                                <div>
-                                                    <strong>Kinh phí dự kiến:</strong>{" "}
-                                                    <span className="font-bold text-[#b91c1c]">{budgetText}</span>
-                                                </div>
-                                            ) : null}
-                                        </div>
-                                    ) : null}
-                                    {customEntries.length > 0 ? (
-                                        <div className="flex flex-wrap gap-1 text-[11px]">
-                                            {customEntries.map(([key, val]) => (
-                                                <span key={key} className="rounded bg-slate-100 px-1.5 py-0.5 text-slate-700">
-                                                    {key}: <strong>{val}</strong>
-                                                </span>
-                                            ))}
-                                        </div>
-                                    ) : null}
-                                    <div className="flex items-center justify-between gap-2 border-t border-slate-100 pt-2">
-                                        {onSelectTarget ? (
-                                            <button
-                                                type="button"
-                                                onClick={() => onSelectTarget(target)}
-                                                className="rounded-lg bg-[#0f5c6e] px-2.5 py-1.5 text-xs font-semibold text-white hover:bg-[#0c4756]"
-                                            >
-                                                Xem chi tiết
-                                            </button>
-                                        ) : <span />}
-                                        <a
-                                            href={mapsUrl}
-                                            target="_blank"
-                                            rel="noopener noreferrer"
-                                            className="inline-flex items-center gap-1 text-xs font-semibold text-[#0f5c6e] hover:underline"
-                                        >
-                                            <Navigation size={12} />
-                                            <span>Chỉ đường</span>
-                                        </a>
-                                    </div>
-                                </div>
+                                <TargetPopupBody
+                                    target={target}
+                                    publicSlug={publicSlug}
+                                    selectActionLabel={selectActionLabel}
+                                    onSelectTarget={onSelectTarget}
+                                />
                             </Popup>
                         </Marker>
                     );

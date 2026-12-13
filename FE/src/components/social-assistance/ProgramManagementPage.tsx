@@ -647,6 +647,7 @@ export default function ProgramManagementPage() {
                                 targets={filteredMapTargets}
                                 focusedTargetId={focusedTargetId}
                                 highlightedWardCode={mapWardFilter ?? null}
+                                selectActionLabel="Chỉnh sửa"
                                 onFocusTarget={(target) => setFocusedTargetId(target.id)}
                                 onSelectTarget={openTargetEditorFromMap}
                                 onSelectWard={(code) => setMapWardFilter((prev) => (prev === code ? undefined : code))}

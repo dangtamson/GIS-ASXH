@@ -37,7 +37,6 @@ import dynamic from "next/dynamic";
 import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
 import { PublicAssistanceLayout } from "./SocialAssistanceLayout";
-import PublicTargetDetailModal from "./PublicTargetDetailModal";
 
 const PublicResultsMap = dynamic(() => import("./PublicResultsLeafletMap"), { ssr: false });
 type WardProperties = { adcode?: number; name?: string; parent?: { adcode?: number } };
@@ -58,7 +57,6 @@ export default function PublicProgramDetailPage({
     const [loadedKey, setLoadedKey] = useState<string | null>(null);
     const [error, setError] = useState<string | null>(null);
     const [focusedTargetId, setFocusedTargetId] = useState<string | null>(null);
-    const [detailTarget, setDetailTarget] = useState<SocialAssistanceProgramTarget | null>(null);
 
     const requestKey = `${slug}:${programId}`;
     const loading = loadedKey !== requestKey;
@@ -244,8 +242,8 @@ export default function PublicProgramDetailPage({
                                                                     items={mapItems}
                                                                     targets={targets}
                                                                     focusedTargetId={focusedTargetId}
+                                                                    publicSlug={slug}
                                                                     onFocusTarget={(target) => setFocusedTargetId(target.id)}
-                                                                    onSelectTarget={(target) => setDetailTarget(target)}
                                                                     heightClassName="h-[380px] sm:h-[440px]"
                                                                 />
                                                             </div>
@@ -286,16 +284,9 @@ export default function PublicProgramDetailPage({
                                                                                         ? `${target.estimatedBudget.toLocaleString("vi-VN")} đ`
                                                                                         : target.quantityLabel || ""}
                                                                                 </span>
-                                                                                <button
-                                                                                    type="button"
-                                                                                    onClick={(e) => {
-                                                                                        e.stopPropagation();
-                                                                                        setDetailTarget(target);
-                                                                                    }}
-                                                                                    className="text-xs font-semibold text-[#0f5c6e] hover:underline"
-                                                                                >
-                                                                                    Xem chi tiết →
-                                                                                </button>
+                                                                                <span className="text-xs font-semibold text-[#0f5c6e]">
+                                                                                    Xem trên bản đồ ↑
+                                                                                </span>
                                                                             </div>
                                                                         </div>
                                                                     </article>
@@ -414,12 +405,6 @@ export default function PublicProgramDetailPage({
                 </Spin>
             </div>
 
-            <PublicTargetDetailModal
-                slug={slug}
-                target={detailTarget}
-                open={Boolean(detailTarget)}
-                onClose={() => setDetailTarget(null)}
-            />
         </PublicAssistanceLayout>
     );
 }

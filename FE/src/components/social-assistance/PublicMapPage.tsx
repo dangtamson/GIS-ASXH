@@ -31,7 +31,6 @@ import {
 import dynamic from "next/dynamic";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { PublicAssistanceLayout } from "./SocialAssistanceLayout";
-import PublicTargetDetailModal from "./PublicTargetDetailModal";
 
 const ResultsMap = dynamic(() => import("./PublicResultsLeafletMap"), { ssr: false });
 type WardProperties = { adcode?: number; name?: string; parent?: { adcode?: number } };
@@ -71,7 +70,6 @@ export default function PublicMapPage({ slug }: { slug: string }) {
     const [sideTab, setSideTab] = useState<"targets" | "ward">("targets");
     const [panelOpen, setPanelOpen] = useState(true);
     const [focusedTargetId, setFocusedTargetId] = useState<string | null>(null);
-    const [detailTarget, setDetailTarget] = useState<SocialAssistanceProgramTarget | null>(null);
     const [wardDetailModalOpen, setWardDetailModalOpen] = useState(false);
     const hasHydratedOverviewRef = useRef(false);
 
@@ -356,8 +354,8 @@ export default function PublicMapPage({ slug }: { slug: string }) {
                                     targets={filteredTargets}
                                     focusedTargetId={focusedTargetId}
                                     highlightedWardCode={wardCode ?? null}
+                                    publicSlug={slug}
                                     onFocusTarget={(target) => setFocusedTargetId(target.id)}
-                                    onSelectTarget={(target) => setDetailTarget(target)}
                                     onSelectWard={(clickedCode) => {
                                         setWardCode((prev) => (prev === clickedCode ? undefined : clickedCode));
                                         setSideTab("ward");
@@ -422,16 +420,9 @@ export default function PublicMapPage({ slug }: { slug: string }) {
                                                                                 ? `${target.estimatedBudget.toLocaleString("vi-VN")} đ`
                                                                                 : target.quantityLabel || ""}
                                                                         </span>
-                                                                        <button
-                                                                            type="button"
-                                                                            onClick={(e) => {
-                                                                                e.stopPropagation();
-                                                                                setDetailTarget(target);
-                                                                            }}
-                                                                            className="text-xs font-semibold text-[#0f5c6e] hover:underline"
-                                                                        >
-                                                                            Xem chi tiết →
-                                                                        </button>
+                                                                        <span className="text-xs font-semibold text-[#0f5c6e]">
+                                                                            Xem trên bản đồ →
+                                                                        </span>
                                                                     </div>
                                                                 </div>
                                                             </div>
@@ -552,13 +543,6 @@ export default function PublicMapPage({ slug }: { slug: string }) {
                     </section>
                 </Spin>
             </div>
-
-            <PublicTargetDetailModal
-                slug={slug}
-                target={detailTarget}
-                open={Boolean(detailTarget)}
-                onClose={() => setDetailTarget(null)}
-            />
 
             <Modal
                 title={`Tổng hợp địa bàn · ${selectedWardSummary?.wardName ?? "Toàn Thành phố Cần Thơ"}`}
