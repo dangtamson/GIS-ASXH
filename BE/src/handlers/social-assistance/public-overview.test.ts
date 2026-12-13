@@ -53,5 +53,11 @@ describe("Phase 5 public overview & PII masking helpers", () => {
       transferNote: "Ung ho Quy Vi nguoi ngheo",
       qrImageUrl: "https://example.com/qr.png"
     });
+
+    const uploadedOverride = resolvePoorFundAccountConfig(
+      { poorFundAccount: { qrImageUrl: "https://example.com/old.png" } },
+      "https://storage.example.com/signed-qr.png"
+    );
+    expect(uploadedOverride.qrImageUrl).toBe("https://storage.example.com/signed-qr.png");
   });
 });

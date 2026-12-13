@@ -8,11 +8,65 @@ import type { Request, Response } from "express";
 import nodemailer from "nodemailer";
 import { z } from "zod";
 import { getFilesForEntity, uploadFilesForEntity } from "@/handlers/admin/resources/shared/fileAttachments.ts";
+import { getSupabaseAdmin } from "@/services/supabase.ts";
+
+const POOR_FUND_QR_ENTITY_TYPE = "poor_fund_qr";
+const POOR_FUND_QR_BUCKETS = ["public-assets", "documents", "files"] as const;
+
+const signStoragePath = async (filePath: string): Promise<string | null> => {
+  const [bucket, ...rest] = filePath.split("/");
+  const storagePath = rest.join("/");
+  if (!bucket || !storagePath) return null;
+  try {
+    const supabaseAdmin = getSupabaseAdmin();
+    const { data, error } = await supabaseAdmin.storage.from(bucket).createSignedUrl(storagePath, 3600);
+    if (error || !data?.signedUrl) return null;
+    return data.signedUrl;
+  } catch {
+    return null;
+  }
+};
+
+const attachPoorFundQrPreview = async (
+  workspaceId: string,
+  general: Record<string, unknown>
+): Promise<Record<string, unknown>> => {
+  const uploadedQrFiles = await getFilesForEntity({
+    entityType: POOR_FUND_QR_ENTITY_TYPE,
+    entityId: workspaceId
+  });
+  const latestQrFile = uploadedQrFiles[0];
+  if (!latestQrFile) {
+    return general;
+  }
+  const signedUrl = await signStoragePath(latestQrFile.filePath);
+  if (!signedUrl) {
+    return general;
+  }
+  const poorFund = asSection(general.poorFundAccount);
+  return {
+    ...general,
+    poorFundAccount: {
+      ...poorFund,
+      qrImageUrl: signedUrl,
+      qrFileName: latestQrFile.fileName,
+      qrFileUuid: latestQrFile.uuid,
+      qrUploaded: true
+    }
+  };
+};
 
 const isEmptyObject = (obj: unknown): boolean =>
-  obj && typeof obj === "object" && !Array.isArray(obj) && Object.keys(obj).length === 0;
+  Boolean(obj && typeof obj === "object" && !Array.isArray(obj) && Object.keys(obj).length === 0);
 
 const systemConfigSectionSchema = z.record(z.string(), z.unknown());
+
+const poorFundQrAttachmentSchema = z.object({
+  fileName: z.string().trim().min(1),
+  fileContentBase64: z.string().min(1),
+  mimeType: z.string().trim().max(150).optional(),
+  fileSize: z.number().int().nonnegative().optional()
+});
 
 const updateSystemConfigSchema = z
   .object({
@@ -21,7 +75,9 @@ const updateSystemConfigSchema = z
     email: systemConfigSectionSchema.optional(),
     smartReader: systemConfigSectionSchema.optional(),
     openaiConfig: systemConfigSectionSchema.optional(),
-    securityPolicy: systemConfigSectionSchema.optional()
+    securityPolicy: systemConfigSectionSchema.optional(),
+    poorFundQr: poorFundQrAttachmentSchema.optional(),
+    removePoorFundQr: z.boolean().optional()
   })
   .refine(
     (value) =>
@@ -30,7 +86,9 @@ const updateSystemConfigSchema = z
       value.email !== undefined ||
       value.smartReader !== undefined ||
       value.openaiConfig !== undefined ||
-      value.securityPolicy !== undefined,
+      value.securityPolicy !== undefined ||
+      value.poorFundQr !== undefined ||
+      value.removePoorFundQr !== undefined,
     {
       message: "At least one config section is required"
     }
@@ -102,13 +160,14 @@ export const getSystemConfigAdmin = asyncHandler(async (req: Request, res: Respo
   }
 
   const [item] = await db.select().from(systemConfigs).where(eq(systemConfigs.workspaceId, workspaceId)).limit(1);
+  const resolvedGeneral = await attachPoorFundQrPreview(workspaceId, asSection(item?.general));
 
   const response = apiResponse.success(
     HttpStatusCode.OK,
     {
       item: {
         workspaceId,
-        general: asSection(item?.general),
+        general: resolvedGeneral,
         sso: isPermit ? asSection(item?.sso) : undefined,
         email: isPermit ? asSection(item?.email) : undefined,
         smartReader: isPermit ? asSection(item?.smartReader) : undefined,
@@ -167,9 +226,91 @@ export const upsertSystemConfigAdmin = asyncHandler(async (req: Request, res: Re
 
   const payload = parsed.data;
 
+  // Handle Poor Fund QR image upload / removal
+  if (payload.removePoorFundQr || payload.poorFundQr) {
+    await db
+      .update(files)
+      .set({ deletedAt: new Date() })
+      .where(
+        and(
+          eq(files.entityType, POOR_FUND_QR_ENTITY_TYPE),
+          eq(files.entityId, workspaceId),
+          isNull(files.deletedAt)
+        )
+      );
+  }
 
-  const nextGeneral =
-    payload.general && !isEmptyObject(payload.general) ? payload.general : asSection(existing?.general);
+  let uploadedQrMeta: { uuid: string; filePath: string; fileName: string } | null = null;
+  if (payload.poorFundQr) {
+    let lastUploadError: unknown = null;
+    for (const bucket of POOR_FUND_QR_BUCKETS) {
+      try {
+        const uploaded = await uploadFilesForEntity({
+          attachments: [
+            {
+              ...payload.poorFundQr,
+              storageBucket: bucket
+            }
+          ],
+          entityId: workspaceId,
+          entityType: POOR_FUND_QR_ENTITY_TYPE,
+          defaultUploadedBy: req.accountId || undefined
+        });
+        if (uploaded[0]) {
+          uploadedQrMeta = {
+            uuid: uploaded[0].uuid,
+            filePath: uploaded[0].filePath,
+            fileName: payload.poorFundQr.fileName
+          };
+          break;
+        }
+      } catch (uploadError) {
+        lastUploadError = uploadError;
+      }
+    }
+    if (!uploadedQrMeta) {
+      throw lastUploadError instanceof Error
+        ? lastUploadError
+        : HttpErrors.InternalError("Không thể tải ảnh mã QR lên hệ thống lưu trữ");
+    }
+  }
+
+  const nextGeneral: Record<string, unknown> =
+    payload.general && !isEmptyObject(payload.general)
+      ? { ...payload.general }
+      : { ...asSection(existing?.general) };
+
+  const existingPoorFund = asSection(asSection(existing?.general).poorFundAccount);
+  const incomingPoorFund = asSection(nextGeneral.poorFundAccount);
+  const mergedPoorFund: Record<string, unknown> = {
+    ...existingPoorFund,
+    ...incomingPoorFund
+  };
+  if (uploadedQrMeta) {
+    mergedPoorFund.qrFileUuid = uploadedQrMeta.uuid;
+    mergedPoorFund.qrFilePath = uploadedQrMeta.filePath;
+    mergedPoorFund.qrFileName = uploadedQrMeta.fileName;
+    mergedPoorFund.qrUploaded = true;
+    // Clear external URL override so the newly uploaded QR image takes effect cleanly
+    mergedPoorFund.qrImageUrl = "";
+  } else if (payload.removePoorFundQr) {
+    delete mergedPoorFund.qrFileUuid;
+    delete mergedPoorFund.qrFilePath;
+    delete mergedPoorFund.qrFileName;
+    mergedPoorFund.qrUploaded = false;
+    if (!String(incomingPoorFund.qrImageUrl ?? "").trim()) {
+      mergedPoorFund.qrImageUrl = "";
+    }
+  } else if (
+    mergedPoorFund.qrUploaded &&
+    String(incomingPoorFund.qrImageUrl ?? "").includes("/storage/v1/object/sign/")
+  ) {
+    // Never persist expiring signed preview URLs into JSONB; signed URL is resolved dynamically from files table
+    mergedPoorFund.qrImageUrl = "";
+  }
+  if (Object.keys(mergedPoorFund).length > 0) {
+    nextGeneral.poorFundAccount = mergedPoorFund;
+  }
 
   const nextSso = payload.sso && !isEmptyObject(payload.sso) ? payload.sso : asSection(existing?.sso);
 
@@ -220,7 +361,12 @@ export const upsertSystemConfigAdmin = asyncHandler(async (req: Request, res: Re
     throw new Error("Unable to save system config");
   }
 
-  const response = apiResponse.success(HttpStatusCode.OK, { item }, "System config saved successfully");
+  const resolvedGeneral = await attachPoorFundQrPreview(workspaceId, asSection(item.general));
+  const response = apiResponse.success(
+    HttpStatusCode.OK,
+    { item: { ...item, general: resolvedGeneral } },
+    "System config saved successfully"
+  );
   res.status(response.code).send(response);
 });
 

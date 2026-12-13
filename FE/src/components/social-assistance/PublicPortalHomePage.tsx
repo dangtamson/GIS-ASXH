@@ -15,7 +15,7 @@ import type {
     SocialAssistanceProgram,
     SocialAssistanceProgramTarget
 } from "@/types/social-assistance";
-import { Alert, Button, Empty, Modal, Spin, Tag, Typography } from "antd";
+import { Alert, Button, Empty, Modal, Spin, Tag } from "antd";
 import dayjs from "dayjs";
 import {
     ArrowRight,
@@ -36,6 +36,7 @@ import {
 import Link from "next/link";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { PublicAssistanceLayout } from "./SocialAssistanceLayout";
+import PoorFundTransferCard from "./PoorFundTransferCard";
 import PublicTargetDetailModal from "./PublicTargetDetailModal";
 
 type ListResponse<T> = { items: T[] };
@@ -572,65 +573,33 @@ export default function PublicPortalHomePage({ slug }: { slug: string }) {
 
             {/* Modal: Quỹ Vì người nghèo */}
             <Modal
-                title='Ủng hộ Quỹ "Vì người nghèo" TP. Cần Thơ'
+                centered
+                title="Thông tin chuyển khoản ủng hộ"
                 open={fundModalOpen}
                 onCancel={() => setFundModalOpen(false)}
                 footer={
-                    <div className="flex flex-wrap justify-end gap-2">
-                        <Button onClick={() => setFundModalOpen(false)}>Đóng</Button>
-                        <Link href={`${basePath}/ung-ho`}>
-                            <Button type="primary" icon={<HandHeart size={15} />}>
-                                Đăng ký thông tin ủng hộ
-                            </Button>
-                        </Link>
+                    <div className="flex flex-wrap items-center justify-between gap-2 pt-1">
+                        <span className="text-xs text-slate-500">
+                            Cần xác nhận hoặc ghi nhận đóng góp trực tuyến?
+                        </span>
+                        <div className="flex flex-wrap gap-2">
+                            <Button onClick={() => setFundModalOpen(false)}>Đóng</Button>
+                            <Link href={`${basePath}/ung-ho`} onClick={() => setFundModalOpen(false)}>
+                                <Button type="primary" icon={<HandHeart size={15} />}>
+                                    Đăng ký thông tin ủng hộ
+                                </Button>
+                            </Link>
+                        </div>
                     </div>
                 }
-                width={560}
+                width={680}
+                styles={{
+                    header: { marginBottom: 10 },
+                    body: { paddingTop: 2, paddingBottom: 4 },
+                    footer: { marginTop: 12 }
+                }}
             >
-                <div className="space-y-4">
-                    <Alert
-                        type="info"
-                        showIcon
-                        message="Thông tin chuyển khoản chính thức của Ủy ban MTTQ Việt Nam TP. Cần Thơ"
-                    />
-                    <dl className="space-y-3 rounded-xl border border-slate-200 bg-slate-50 p-4 text-sm">
-                        <div>
-                            <dt className="text-xs text-slate-500">Đơn vị thụ hưởng</dt>
-                            <dd className="mt-0.5 font-semibold text-slate-900">{overview?.fundAccount.accountName}</dd>
-                        </div>
-                        <div>
-                            <dt className="text-xs text-slate-500">Ngân hàng / Kho bạc</dt>
-                            <dd className="mt-0.5 font-medium text-slate-800">{overview?.fundAccount.bankName}</dd>
-                        </div>
-                        <div>
-                            <dt className="text-xs text-slate-500">Số tài khoản</dt>
-                            <dd className="mt-0.5">
-                                <Typography.Text copyable strong className="font-mono text-base text-teal-700">
-                                    {overview?.fundAccount.accountNumber}
-                                </Typography.Text>
-                            </dd>
-                        </div>
-                        <div>
-                            <dt className="text-xs text-slate-500">Nội dung chuyển khoản gợi ý</dt>
-                            <dd className="mt-0.5">
-                                <Typography.Text copyable className="text-slate-800">
-                                    {overview?.fundAccount.transferNote}
-                                </Typography.Text>
-                            </dd>
-                        </div>
-                    </dl>
-                    {overview?.fundAccount.qrImageUrl ? (
-                        <div className="flex flex-col items-center rounded-xl border border-slate-200 bg-white p-4">
-                            {/* eslint-disable-next-line @next/next/no-img-element */}
-                            <img
-                                src={overview.fundAccount.qrImageUrl}
-                                alt="Mã QR Quỹ Vì người nghèo"
-                                className="max-h-56 w-auto rounded-lg object-contain"
-                            />
-                            <span className="mt-2 text-xs text-slate-500">Quét mã QR bằng ứng dụng ngân hàng</span>
-                        </div>
-                    ) : null}
-                </div>
+                <PoorFundTransferCard fundAccount={overview?.fundAccount} variant="modal" />
             </Modal>
 
             <PublicTargetDetailModal

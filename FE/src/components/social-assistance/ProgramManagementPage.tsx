@@ -63,6 +63,7 @@ import {
 } from "lucide-react";
 import dynamic from "next/dynamic";
 import { useCallback, useEffect, useMemo, useState } from "react";
+import PoorFundQrUploadField, { type PendingPoorFundQrFile } from "./PoorFundQrUploadField";
 
 const AdminTargetsMap = dynamic(() => import("./PublicResultsLeafletMap"), { ssr: false });
 
@@ -130,7 +131,6 @@ type SystemConfigPayload = {
 export default function ProgramManagementPage() {
     const [form] = Form.useForm<ProgramFormValues>();
     const [fundForm] = Form.useForm<PoorFundFormValues>();
-    const watchedQrUrl = Form.useWatch("qrImageUrl", fundForm);
     const { message } = App.useApp();
 
     const [activeTab, setActiveTab] = useState<"programs" | "map">("programs");
@@ -166,6 +166,11 @@ export default function ProgramManagementPage() {
     const [portalSaving, setPortalSaving] = useState(false);
     const [systemConfigSnapshot, setSystemConfigSnapshot] = useState<NonNullable<SystemConfigPayload["item"]> | null>(null);
     const [fundSaving, setFundSaving] = useState(false);
+    const [savedQrUrl, setSavedQrUrl] = useState("");
+    const [savedQrFileName, setSavedQrFileName] = useState("");
+    const [pendingQrFile, setPendingQrFile] = useState<PendingPoorFundQrFile | null>(null);
+    const [qrRemoved, setQrRemoved] = useState(false);
+    const [externalQrUrl, setExternalQrUrl] = useState("");
 
     const visibleItems = items.filter((item) => (!statusFilter || item.status === statusFilter)
         && `${item.title} ${getSocialAssistanceCategoryLabel(item.category)}`.toLocaleLowerCase("vi").includes(search.trim().toLocaleLowerCase("vi")));
@@ -229,12 +234,19 @@ export default function ProgramManagementPage() {
                 setSystemConfigSnapshot(item);
                 const general = (item.general ?? {}) as Record<string, unknown>;
                 const poorFund = (general.poorFundAccount ?? {}) as Record<string, unknown>;
+                const isUploaded = Boolean(poorFund.qrUploaded);
+                const resolvedQrUrl = String(poorFund.qrImageUrl ?? "");
+                setSavedQrUrl(isUploaded ? resolvedQrUrl : "");
+                setSavedQrFileName(isUploaded ? String(poorFund.qrFileName ?? "") : "");
+                setExternalQrUrl(isUploaded ? "" : resolvedQrUrl);
+                setPendingQrFile(null);
+                setQrRemoved(false);
                 fundForm.setFieldsValue({
                     accountName: String(poorFund.accountName ?? ""),
                     bankName: String(poorFund.bankName ?? ""),
                     accountNumber: String(poorFund.accountNumber ?? ""),
                     transferNote: String(poorFund.transferNote ?? ""),
-                    qrImageUrl: String(poorFund.qrImageUrl ?? "")
+                    qrImageUrl: isUploaded ? "" : resolvedQrUrl
                 });
             }
         } finally {
@@ -248,6 +260,7 @@ export default function ProgramManagementPage() {
             setFundSaving(true);
             const currentItem = systemConfigSnapshot ?? {};
             const currentGeneral = (currentItem.general ?? {}) as Record<string, unknown>;
+            const trimmedExternalQr = externalQrUrl.trim();
             await api.put(endpoints.admin.systemConfig, {
                 general: {
                     ...currentGeneral,
@@ -256,13 +269,22 @@ export default function ProgramManagementPage() {
                         bankName: values.bankName?.trim() ?? "",
                         accountNumber: values.accountNumber?.trim() ?? "",
                         transferNote: values.transferNote?.trim() ?? "",
-                        qrImageUrl: values.qrImageUrl?.trim() ?? ""
+                        qrImageUrl: pendingQrFile ? "" : trimmedExternalQr
                     }
                 },
                 sso: currentItem.sso,
                 email: currentItem.email,
                 smartReader: currentItem.smartReader,
-                openaiConfig: currentItem.openaiConfig
+                openaiConfig: currentItem.openaiConfig,
+                poorFundQr: pendingQrFile
+                    ? {
+                        fileName: pendingQrFile.fileName,
+                        fileContentBase64: pendingQrFile.fileContentBase64,
+                        mimeType: pendingQrFile.mimeType,
+                        fileSize: pendingQrFile.fileSize
+                    }
+                    : undefined,
+                removePoorFundQr: qrRemoved || (!pendingQrFile && Boolean(trimmedExternalQr) && Boolean(savedQrUrl))
             });
             message.success('Đã lưu thông tin Quỹ "Vì người nghèo".');
             await loadPortal();
@@ -938,20 +960,31 @@ export default function ProgramManagementPage() {
                                             <Form.Item label="Nội dung chuyển khoản gợi ý" name="transferNote">
                                                 <Input placeholder="VD: Ung ho Quy Vi nguoi ngheo TP Can Tho" />
                                             </Form.Item>
-                                            <Form.Item label="Đường dẫn ảnh mã QR (tùy chọn)" name="qrImageUrl">
-                                                <Input placeholder="https://... (hỗ trợ link ảnh QR VietQR hoặc ảnh tải lên)" />
-                                            </Form.Item>
-                                            {watchedQrUrl ? (
-                                                <div className="mb-4 flex flex-col items-center rounded-xl border border-slate-200 bg-slate-50 p-3">
-                                                    {/* eslint-disable-next-line @next/next/no-img-element */}
-                                                    <img
-                                                        src={watchedQrUrl}
-                                                        alt="Xem trước mã QR"
-                                                        className="max-h-44 w-auto rounded-lg object-contain"
-                                                    />
-                                                    <span className="mt-1.5 text-xs text-slate-500">Xem trước mã QR</span>
-                                                </div>
-                                            ) : null}
+                                            <div className="mb-4">
+                                                <PoorFundQrUploadField
+                                                    savedQrUrl={savedQrUrl}
+                                                    savedQrFileName={savedQrFileName}
+                                                    pendingFile={pendingQrFile}
+                                                    removed={qrRemoved}
+                                                    externalUrl={externalQrUrl}
+                                                    onSelectFile={(file) => {
+                                                        setPendingQrFile(file);
+                                                        setQrRemoved(false);
+                                                        setExternalQrUrl("");
+                                                    }}
+                                                    onRemove={() => {
+                                                        setPendingQrFile(null);
+                                                        setQrRemoved(true);
+                                                        setExternalQrUrl("");
+                                                    }}
+                                                    onExternalUrlChange={(url) => {
+                                                        setExternalQrUrl(url);
+                                                        if (url.trim()) {
+                                                            setPendingQrFile(null);
+                                                        }
+                                                    }}
+                                                />
+                                            </div>
                                             <Button type="primary" block loading={fundSaving} onClick={() => void savePoorFundConfig()}>
                                                 Lưu thông tin Quỹ &ldquo;Vì người nghèo&rdquo;
                                             </Button>

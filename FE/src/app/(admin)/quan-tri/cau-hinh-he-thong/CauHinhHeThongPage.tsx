@@ -9,6 +9,7 @@ import {ActionButton, AppInput, AppSelect, AvatarUploadField, TitleSpace} from "
 import moment from 'moment-timezone';
 import {extractList} from "@/lib/data-utils";
 import {isSafeFeaturePath} from "@/lib/default-feature";
+import PoorFundQrUploadField, { type PendingPoorFundQrFile } from "@/components/social-assistance/PoorFundQrUploadField";
 
 type ConfigSection = Record<string, unknown>;
 
@@ -72,6 +73,11 @@ export default function CauHinhHeThongPage() {
     const [saving, setSaving] = useState(false);
     const [testingEmail, setTestingEmail] = useState(false);
     const [featureOptions, setFeatureOptions] = useState<Array<{ value: string; label: string }>>([]);
+    const [savedQrUrl, setSavedQrUrl] = useState("");
+    const [savedQrFileName, setSavedQrFileName] = useState("");
+    const [pendingQrFile, setPendingQrFile] = useState<PendingPoorFundQrFile | null>(null);
+    const [qrRemoved, setQrRemoved] = useState(false);
+    const [externalQrUrl, setExternalQrUrl] = useState("");
 
     const [generalForm] = Form.useForm()
     const [ssoForm] = Form.useForm()
@@ -108,6 +114,13 @@ export default function CauHinhHeThongPage() {
 
 
             const poorFundData = asSection(generalData.poorFundAccount);
+            const isQrUploaded = Boolean(poorFundData.qrUploaded);
+            const resolvedQrUrl = String(poorFundData.qrImageUrl ?? "");
+            setSavedQrUrl(isQrUploaded ? resolvedQrUrl : "");
+            setSavedQrFileName(isQrUploaded ? String(poorFundData.qrFileName ?? "") : "");
+            setExternalQrUrl(isQrUploaded ? "" : resolvedQrUrl);
+            setPendingQrFile(null);
+            setQrRemoved(false);
 
             generalForm.setFieldsValue(({
                 systemName: String(generalData.systemName ?? ""),
@@ -127,7 +140,7 @@ export default function CauHinhHeThongPage() {
                     bankName: String(poorFundData.bankName ?? ""),
                     accountNumber: String(poorFundData.accountNumber ?? ""),
                     transferNote: String(poorFundData.transferNote ?? ""),
-                    qrImageUrl: String(poorFundData.qrImageUrl ?? ""),
+                    qrImageUrl: isQrUploaded ? "" : resolvedQrUrl,
                 },
             }))
 
@@ -203,22 +216,37 @@ export default function CauHinhHeThongPage() {
                 readerForm.validateFields(),
                 openaiForm.validateFields()
             ]);
+            const trimmedExternalQr = externalQrUrl.trim();
             await api.put<SystemConfigResponse>(endpoints.admin.systemConfig, {
                 general: {
                     ...general,
                     favicon: undefined,
+                    poorFundAccount: {
+                        ...(general.poorFundAccount ?? {}),
+                        qrImageUrl: pendingQrFile ? "" : trimmedExternalQr,
+                    },
                 },
                 sso,
                 email,
                 smartReader,
                 openaiConfig,
-                favicon: general.favicon
+                favicon: general.favicon,
+                poorFundQr: pendingQrFile
+                    ? {
+                        fileName: pendingQrFile.fileName,
+                        fileContentBase64: pendingQrFile.fileContentBase64,
+                        mimeType: pendingQrFile.mimeType,
+                        fileSize: pendingQrFile.fileSize,
+                    }
+                    : undefined,
+                removePoorFundQr: qrRemoved || (!pendingQrFile && Boolean(trimmedExternalQr) && Boolean(savedQrUrl)),
             });
 
             notification.success({
                 title: "Thành công",
                 description: "Đã lưu cấu hình hệ thống.",
             });
+            await loadConfig();
         } catch (err) {
             if (err instanceof ApiError) {
                 notification.error({ title: "Lỗi", description: err.message });
@@ -410,9 +438,29 @@ export default function CauHinhHeThongPage() {
                             </Form.Item>
                         </Col>
                         <Col md={24} lg={24} className={'w-full'}>
-                            <Form.Item label='Đường dẫn ảnh mã QR (tùy chọn)' name={['poorFundAccount', 'qrImageUrl']}>
-                                <AppInput placeholder='https://...' />
-                            </Form.Item>
+                            <PoorFundQrUploadField
+                                savedQrUrl={savedQrUrl}
+                                savedQrFileName={savedQrFileName}
+                                pendingFile={pendingQrFile}
+                                removed={qrRemoved}
+                                externalUrl={externalQrUrl}
+                                onSelectFile={(file) => {
+                                    setPendingQrFile(file);
+                                    setQrRemoved(false);
+                                    setExternalQrUrl("");
+                                }}
+                                onRemove={() => {
+                                    setPendingQrFile(null);
+                                    setQrRemoved(true);
+                                    setExternalQrUrl("");
+                                }}
+                                onExternalUrlChange={(url) => {
+                                    setExternalQrUrl(url);
+                                    if (url.trim()) {
+                                        setPendingQrFile(null);
+                                    }
+                                }}
+                            />
                         </Col>
                     </Row>
                     </Form>

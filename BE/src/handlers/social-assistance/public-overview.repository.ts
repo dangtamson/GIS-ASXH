@@ -1,5 +1,6 @@
-import { and, asc, desc, eq, ilike, inArray, or, sql, type SQL } from "drizzle-orm";
+import { and, asc, desc, eq, ilike, inArray, isNull, or, sql, type SQL } from "drizzle-orm";
 import {
+    files,
     householdSupports,
     poorHouseholds,
     socialAssistanceDistributionBeneficiaries,
@@ -13,7 +14,24 @@ import {
     workspaces
 } from "@/schema.ts";
 import { db } from "@/services/db/drizzle.ts";
+import { getSupabaseAdmin } from "@/services/supabase.ts";
 import { buildSocialAssistancePortalAliases } from "./portal.alias.ts";
+
+const POOR_FUND_QR_ENTITY_TYPE = "poor_fund_qr";
+
+const signPoorFundQrUrl = async (filePath: string): Promise<string | null> => {
+    const [bucket, ...rest] = filePath.split("/");
+    const storagePath = rest.join("/");
+    if (!bucket || !storagePath) return null;
+    try {
+        const supabaseAdmin = getSupabaseAdmin();
+        const { data, error } = await supabaseAdmin.storage.from(bucket).createSignedUrl(storagePath, 3600);
+        if (error || !data?.signedUrl) return null;
+        return data.signedUrl;
+    } catch {
+        return null;
+    }
+};
 
 export type PoorFundAccountConfig = {
     accountName: string;
@@ -50,19 +68,22 @@ const DEFAULT_POOR_FUND_ACCOUNT: PoorFundAccountConfig = {
 };
 
 export const resolvePoorFundAccountConfig = (
-    generalConfig: Record<string, unknown> | null | undefined
+    generalConfig: Record<string, unknown> | null | undefined,
+    uploadedQrUrl?: string | null
 ): PoorFundAccountConfig => {
     const raw =
         generalConfig && typeof generalConfig.poorFundAccount === "object" && generalConfig.poorFundAccount !== null
             ? (generalConfig.poorFundAccount as Record<string, unknown>)
             : {};
 
+    const resolvedQr = String(uploadedQrUrl ?? "").trim() || String(raw.qrImageUrl ?? "").trim();
+
     return {
         accountName: String(raw.accountName ?? "").trim() || DEFAULT_POOR_FUND_ACCOUNT.accountName,
         bankName: String(raw.bankName ?? "").trim() || DEFAULT_POOR_FUND_ACCOUNT.bankName,
         accountNumber: String(raw.accountNumber ?? "").trim() || DEFAULT_POOR_FUND_ACCOUNT.accountNumber,
         transferNote: String(raw.transferNote ?? "").trim() || DEFAULT_POOR_FUND_ACCOUNT.transferNote,
-        qrImageUrl: String(raw.qrImageUrl ?? "").trim()
+        qrImageUrl: resolvedQr
     };
 };
 
@@ -134,8 +155,22 @@ export const getPublicPortalOverview = async (
         .from(systemConfigs)
         .where(eq(systemConfigs.workspaceId, portal.workspaceId))
         .limit(1);
+    const [latestQrFile] = await db
+        .select({ filePath: files.filePath })
+        .from(files)
+        .where(
+            and(
+                eq(files.entityType, POOR_FUND_QR_ENTITY_TYPE),
+                eq(files.entityId, portal.workspaceId),
+                isNull(files.deletedAt)
+            )
+        )
+        .orderBy(desc(files.createdAt))
+        .limit(1);
+    const signedQrUrl = latestQrFile ? await signPoorFundQrUrl(latestQrFile.filePath) : null;
     const fundAccount = resolvePoorFundAccountConfig(
-        (configRow?.general as Record<string, unknown> | null | undefined) ?? null
+        (configRow?.general as Record<string, unknown> | null | undefined) ?? null,
+        signedQrUrl
     );
 
     const activePrograms = await db

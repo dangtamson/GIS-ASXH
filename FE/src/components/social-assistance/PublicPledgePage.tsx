@@ -9,10 +9,11 @@ import type {
     SocialAssistanceProgram
 } from "@/types/social-assistance";
 import { Alert, Button, Checkbox, Form, Input, InputNumber, Result, Select, Spin, Typography } from "antd";
-import { ArrowLeft, HandHeart, Landmark, Send } from "lucide-react";
+import { ArrowLeft, HandHeart, Send } from "lucide-react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
+import PoorFundTransferCard from "./PoorFundTransferCard";
 import { PublicAssistanceLayout } from "./SocialAssistanceLayout";
 
 type FormValues = {
@@ -318,62 +319,7 @@ export default function PublicPledgePage({ slug }: { slug: string }) {
 
                     {/* Right Column: Official Poor Fund Bank & QR Info */}
                     <aside className="space-y-4 lg:sticky lg:top-24">
-                        <section className="overflow-hidden rounded-2xl border border-teal-200/80 bg-white shadow-xs">
-                            <div className="flex items-center gap-3 border-b border-teal-100 bg-teal-50/70 px-5 py-4">
-                                <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-[#0f766e] text-white shadow-xs">
-                                    <Landmark size={20} />
-                                </span>
-                                <div>
-                                    <h3 className="text-sm font-bold text-slate-900">Quỹ &ldquo;Vì người nghèo&rdquo; TP. Cần Thơ</h3>
-                                    <p className="text-xs text-slate-600">Tài khoản tiếp nhận chuyển khoản chính thức</p>
-                                </div>
-                            </div>
-
-                            <div className="space-y-4 p-5">
-                                <dl className="space-y-3 rounded-xl border border-slate-200/80 bg-slate-50/80 p-4 text-sm">
-                                    <div>
-                                        <dt className="text-xs text-slate-500">Đơn vị thụ hưởng</dt>
-                                        <dd className="mt-0.5 font-semibold text-slate-900">
-                                            {overview?.fundAccount.accountName || "Quỹ Vì người nghèo TP. Cần Thơ"}
-                                        </dd>
-                                    </div>
-                                    <div>
-                                        <dt className="text-xs text-slate-500">Ngân hàng / Kho bạc</dt>
-                                        <dd className="mt-0.5 font-medium text-slate-800">
-                                            {overview?.fundAccount.bankName || "Đang cập nhật"}
-                                        </dd>
-                                    </div>
-                                    <div>
-                                        <dt className="text-xs text-slate-500">Số tài khoản</dt>
-                                        <dd className="mt-0.5">
-                                            <Typography.Text copyable strong className="font-mono text-base text-[#0f766e]">
-                                                {overview?.fundAccount.accountNumber || "Đang cập nhật"}
-                                            </Typography.Text>
-                                        </dd>
-                                    </div>
-                                    <div>
-                                        <dt className="text-xs text-slate-500">Nội dung chuyển khoản gợi ý</dt>
-                                        <dd className="mt-0.5">
-                                            <Typography.Text copyable className="text-slate-800">
-                                                {overview?.fundAccount.transferNote || "Ung ho Quy Vi nguoi ngheo TP Can Tho"}
-                                            </Typography.Text>
-                                        </dd>
-                                    </div>
-                                </dl>
-
-                                {overview?.fundAccount.qrImageUrl ? (
-                                    <div className="flex flex-col items-center rounded-xl border border-slate-200 bg-white p-4">
-                                        {/* eslint-disable-next-line @next/next/no-img-element */}
-                                        <img
-                                            src={overview.fundAccount.qrImageUrl}
-                                            alt="Mã QR Quỹ Vì người nghèo TP. Cần Thơ"
-                                            className="max-h-56 w-auto rounded-lg object-contain"
-                                        />
-                                        <span className="mt-2 text-xs text-slate-500">Quét mã QR bằng ứng dụng ngân hàng</span>
-                                    </div>
-                                ) : null}
-                            </div>
-                        </section>
+                        <PoorFundTransferCard fundAccount={overview?.fundAccount} variant="sidebar" />
                     </aside>
                 </div>
             </Spin>
