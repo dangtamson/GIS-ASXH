@@ -192,6 +192,28 @@ function FitMapContent({
     return null;
 }
 
+function MapResizeObserver() {
+    const map = useMap();
+    useEffect(() => {
+        const container = map.getContainer();
+        if (!container) return;
+        let rafId: number | null = null;
+        const invalidate = () => {
+            if (rafId !== null) window.cancelAnimationFrame(rafId);
+            rafId = window.requestAnimationFrame(() => {
+                map.invalidateSize({ animate: false });
+            });
+        };
+        const observer = new ResizeObserver(invalidate);
+        observer.observe(container);
+        return () => {
+            observer.disconnect();
+            if (rafId !== null) window.cancelAnimationFrame(rafId);
+        };
+    }, [map]);
+    return null;
+}
+
 function FocusTargetController({
     focusedTargetId,
     targets,
@@ -206,11 +228,18 @@ function FocusTargetController({
         if (!focusedTargetId) return;
         const target = targets.find((t) => t.id === focusedTargetId);
         if (!target || typeof target.latitude !== "number" || typeof target.longitude !== "number") return;
-        map.flyTo([target.latitude, target.longitude], Math.max(map.getZoom(), 15), { duration: 0.65 });
+        const targetZoom = Math.max(map.getZoom(), 15);
         const marker = markerRefs.current[focusedTargetId];
-        if (marker) {
-            window.setTimeout(() => marker.openPopup(), 350);
-        }
+        const openAfterMove = () => {
+            if (marker) {
+                marker.openPopup();
+            }
+        };
+        map.once("moveend", openAfterMove);
+        map.flyTo([target.latitude, target.longitude], targetZoom, { duration: 0.55 });
+        return () => {
+            map.off("moveend", openAfterMove);
+        };
     }, [focusedTargetId, map, markerRefs, targets]);
     return null;
 }
@@ -329,6 +358,7 @@ export default function PublicResultsLeafletMap({
                     attribution="Map data &copy; Google"
                 />
                 <ZoomControl position="bottomright" />
+                <MapResizeObserver />
                 <FitMapContent
                     data={features}
                     targets={visibleGeoTargets}
@@ -419,14 +449,23 @@ export default function PublicResultsLeafletMap({
                                 }
                             }}
                         >
-                            <Popup maxWidth={310} minWidth={250}>
-                                <div className="space-y-2.5 text-slate-800" style={{ fontFamily: "var(--font-plus-jakarta), sans-serif" }}>
-                                    <div className="overflow-hidden rounded-lg border border-slate-200 bg-slate-100">
+                            <Popup
+                                maxWidth={300}
+                                minWidth={250}
+                                autoPan
+                                keepInView
+                                autoPanPaddingTopLeft={[20, 72]}
+                                autoPanPaddingBottomRight={[20, 28]}
+                            >
+                                <div className="space-y-2 text-slate-800" style={{ fontFamily: "var(--font-plus-jakarta), sans-serif", width: 268 }}>
+                                    <div className="overflow-hidden rounded-lg border border-slate-200 bg-slate-100" style={{ height: 112 }}>
                                         {/* eslint-disable-next-line @next/next/no-img-element */}
                                         <img
                                             src={resolveTargetCoverImage(target)}
                                             alt={target.name}
-                                            className="h-32 w-full object-cover"
+                                            width={268}
+                                            height={112}
+                                            className="h-full w-full object-cover"
                                         />
                                     </div>
                                     <div className="flex flex-wrap items-center gap-1.5">

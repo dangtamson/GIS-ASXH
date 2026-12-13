@@ -228,106 +228,94 @@ export default function PublicMapPage({ slug }: { slug: string }) {
             <div className="min-w-0 space-y-4">
                 {error ? <Alert type="error" showIcon message={error} className="!rounded-xl" /> : null}
 
-                {/* Structured 2-Tier Map Search & Filter Bar */}
+                {/* Single-Row Compact Map Search & Filter Bar */}
                 <section
                     aria-label="Bộ lọc bản đồ số TP. Cần Thơ"
-                    className="rounded-2xl border border-slate-200/85 bg-white p-4 shadow-xs"
+                    className="rounded-2xl border border-slate-200/85 bg-white px-3 py-2.5 shadow-xs"
                 >
-                    <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2 lg:grid-cols-12">
-                        <div className="sm:col-span-2 lg:col-span-4">
+                    <div className="flex flex-wrap items-center gap-2 lg:flex-nowrap">
+                        <div className="w-full sm:w-auto lg:min-w-[210px] lg:flex-1">
                             <Input.Search
                                 aria-label="Tìm kiếm đối tượng, công trình hoặc hộ dân"
                                 allowClear
                                 enterButton="Tìm"
-                                placeholder="Tìm tên cầu, nhà ở, hộ dân, địa chỉ..."
+                                placeholder="Tìm cầu, nhà ở, hộ dân, địa chỉ..."
                                 value={searchInput}
                                 onChange={(e) => setSearchInput(e.target.value)}
                                 onSearch={(val) => setSubmittedSearch(val.trim())}
                             />
                         </div>
-                        <div className="lg:col-span-3">
-                            <Select
-                                aria-label="Chương trình vận động"
-                                allowClear
-                                showSearch
-                                optionFilterProp="label"
-                                className="w-full"
-                                placeholder="Tất cả chương trình vận động"
-                                value={programId}
-                                options={programs.map((p) => ({ value: p.id, label: p.title }))}
-                                onChange={setProgramId}
-                            />
-                        </div>
-                        <div className="lg:col-span-2">
-                            <Select
-                                aria-label="Loại đối tượng"
-                                allowClear
-                                showSearch
-                                optionFilterProp="label"
-                                className="w-full"
-                                placeholder="Loại đối tượng"
-                                value={targetType}
-                                options={allTargetTypeOptions}
-                                onChange={setTargetType}
-                            />
-                        </div>
-                        <div className="lg:col-span-3">
-                            <Select
-                                aria-label="Xã / Phường"
-                                allowClear
-                                showSearch
-                                optionFilterProp="label"
-                                className="w-full"
-                                placeholder="Toàn TP. Cần Thơ (chọn xã/phường)"
-                                value={wardCode}
-                                options={CANTHO_WARDS.map((w) => ({ value: w.code, label: w.name }))}
-                                onChange={setWardCode}
-                            />
-                        </div>
-                    </div>
-
-                    <div className="mt-3 flex flex-wrap items-center justify-between gap-2.5 border-t border-slate-100 pt-3">
-                        <div className="flex flex-wrap items-center gap-2">
-                            <Select
-                                aria-label="Trạng thái"
-                                allowClear
-                                size="middle"
-                                className="!w-40"
-                                placeholder="Mọi trạng thái"
-                                value={statusFilter}
-                                options={[
-                                    { value: "NEEDING_SUPPORT", label: "Đang kêu gọi" },
-                                    { value: "IN_PROGRESS", label: "Đang triển khai" },
-                                    { value: "COMPLETED", label: "Đã hoàn thành" }
-                                ]}
-                                onChange={setStatusFilter}
-                            />
-                            <Select
-                                aria-label="Năm"
-                                allowClear
-                                size="middle"
-                                className="!w-32"
-                                placeholder="Mọi năm"
-                                value={selectedYear}
-                                options={(overview?.availableYears ?? []).map((year) => ({ value: year, label: `Năm ${year}` }))}
-                                onChange={setSelectedYear}
-                            />
-                            <span className="hidden rounded-full bg-teal-50 px-3 py-1 text-xs font-semibold text-[#0f5c6e] ring-1 ring-teal-100 sm:inline-flex">
-                                {filteredTargets.length} đối tượng trên bản đồ
-                            </span>
-                        </div>
-                        <div className="flex items-center gap-2">
-                            <Button icon={<RotateCcw size={15} />} onClick={handleReset}>
-                                Đặt lại
-                            </Button>
-                            <Button
-                                icon={panelOpen ? <PanelRightClose size={15} /> : <PanelRightOpen size={15} />}
-                                onClick={() => setPanelOpen((prev) => !prev)}
-                                title={panelOpen ? "Thu gọn bảng bên để xem bản đồ rộng hơn" : "Mở bảng danh sách & tổng hợp địa bàn"}
-                            >
-                                {panelOpen ? "Mở rộng bản đồ" : "Hiện danh sách"}
-                            </Button>
-                        </div>
+                        <Select
+                            aria-label="Chương trình vận động"
+                            allowClear
+                            showSearch
+                            optionFilterProp="label"
+                            className="!w-[calc(50%-4px)] sm:!w-44 xl:!w-52 shrink-0"
+                            placeholder="Chương trình"
+                            value={programId}
+                            options={programs.map((p) => ({ value: p.id, label: p.title }))}
+                            onChange={setProgramId}
+                        />
+                        <Select
+                            aria-label="Loại đối tượng"
+                            allowClear
+                            showSearch
+                            optionFilterProp="label"
+                            className="!w-[calc(50%-4px)] sm:!w-36 xl:!w-40 shrink-0"
+                            placeholder="Loại đối tượng"
+                            value={targetType}
+                            options={allTargetTypeOptions}
+                            onChange={setTargetType}
+                        />
+                        <Select
+                            aria-label="Xã / Phường"
+                            allowClear
+                            showSearch
+                            optionFilterProp="label"
+                            className="!w-[calc(50%-4px)] sm:!w-40 xl:!w-44 shrink-0"
+                            placeholder="Toàn TP. Cần Thơ"
+                            value={wardCode}
+                            options={CANTHO_WARDS.map((w) => ({ value: w.code, label: w.name }))}
+                            onChange={setWardCode}
+                        />
+                        <Select
+                            aria-label="Trạng thái"
+                            allowClear
+                            className="!w-[calc(50%-4px)] sm:!w-34 xl:!w-36 shrink-0"
+                            placeholder="Trạng thái"
+                            value={statusFilter}
+                            options={[
+                                { value: "NEEDING_SUPPORT", label: "Đang kêu gọi" },
+                                { value: "IN_PROGRESS", label: "Đang triển khai" },
+                                { value: "COMPLETED", label: "Đã hoàn thành" }
+                            ]}
+                            onChange={setStatusFilter}
+                        />
+                        <Select
+                            aria-label="Năm"
+                            allowClear
+                            className="!w-24 sm:!w-28 shrink-0"
+                            placeholder="Năm"
+                            value={selectedYear}
+                            options={(overview?.availableYears ?? []).map((year) => ({ value: year, label: `${year}` }))}
+                            onChange={setSelectedYear}
+                        />
+                        <Button
+                            icon={<RotateCcw size={14} />}
+                            onClick={handleReset}
+                            title="Đặt lại bộ lọc"
+                            className="shrink-0"
+                        >
+                            <span className="hidden 2xl:inline">Đặt lại</span>
+                        </Button>
+                        <Button
+                            icon={panelOpen ? <PanelRightClose size={14} /> : <PanelRightOpen size={14} />}
+                            onClick={() => setPanelOpen((prev) => !prev)}
+                            title={panelOpen ? "Thu gọn bảng bên để xem bản đồ rộng hơn" : "Mở bảng danh sách & tổng hợp địa bàn"}
+                            className="shrink-0"
+                        >
+                            <span className="hidden xl:inline">{panelOpen ? "Rộng bản đồ" : "Hiện danh sách"}</span>
+                        </Button>
                     </div>
                 </section>
 
@@ -375,12 +363,12 @@ export default function PublicMapPage({ slug }: { slug: string }) {
                                         setSideTab("ward");
                                         setPanelOpen(true);
                                     }}
-                                    heightClassName="h-[calc(100vh-250px)] min-h-[580px]"
+                                    heightClassName="h-[calc(100vh-195px)] min-h-[600px]"
                                 />
                             </div>
 
                             {panelOpen ? (
-                                <aside className="flex max-h-[calc(100vh-235px)] min-h-[580px] flex-col bg-slate-50/40 p-4">
+                                <aside className="flex max-h-[calc(100vh-195px)] min-h-[600px] flex-col bg-slate-50/40 p-4">
                                     <div className="mb-3">
                                         <Segmented
                                             block
