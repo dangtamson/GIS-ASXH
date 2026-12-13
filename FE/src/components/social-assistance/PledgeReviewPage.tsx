@@ -4,9 +4,10 @@ import { api } from "@/lib/api";
 import { endpoints } from "@/lib/endpoints";
 import { SocialAssistancePage, SocialAssistanceToolbar } from "./SocialAssistanceLayout";
 import type { SocialAssistancePledge, SocialAssistancePledgeStatus } from "@/types/social-assistance";
-import { Alert, App, Button, Drawer, Empty, Input, InputNumber, Select, Space, Spin, Table, Tag, Typography } from "antd";
+import { Alert, App, Button, Drawer, Empty, Input, InputNumber, Select, Spin, Table, Tag, Typography } from "antd";
 import type { TableColumnsType } from "antd";
-import { Check, HandHeart, RotateCw, Search } from "lucide-react";
+import dayjs from "dayjs";
+import { Building2, Calendar, Check, FolderHeart, HandHeart, Mail, MapPin, Phone, RotateCw, Search, User } from "lucide-react";
 import { useCallback, useEffect, useState } from "react";
 
 const STATUS_OPTIONS: Array<{ value: SocialAssistancePledgeStatus | ""; label: string }> = [
@@ -185,61 +186,220 @@ export default function PledgeReviewPage() {
                     <Table rowKey="id" columns={columns} dataSource={visibleItems} pagination={{ pageSize: 25, hideOnSinglePage: true }} scroll={{ x: 1120 }} locale={{ emptyText: <Empty description="Không có đăng ký ủng hộ phù hợp" /> }} />
                 </Spin>
             </section>
-            <Drawer title={selected?.donorName ?? "Chi tiết đăng ký ủng hộ"} open={Boolean(selected)} onClose={() => setSelected(null)} zIndex={1050} width="min(560px, calc(100vw - 24px))">
-                {selected ? (
-                    <div className="space-y-4">
-                        <div className="flex flex-wrap items-center justify-between gap-2">
-                            <Tag color={STATUS_COLORS[selected.status]}>{STATUS_LABELS[selected.status]}</Tag>
-                            <Typography.Text type="secondary">{selected.programTitle}</Typography.Text>
+            <Drawer
+                title={
+                    selected ? (
+                        <div className="flex flex-wrap items-center gap-2 pr-2">
+                            <span className="text-base font-bold text-slate-900">{selected.donorName}</span>
+                            <Tag color={STATUS_COLORS[selected.status]} className="!m-0">
+                                {STATUS_LABELS[selected.status]}
+                            </Tag>
                         </div>
-                        <dl className="grid gap-4 break-words rounded-lg bg-gray-50 p-4 text-sm sm:grid-cols-2">
-                            <div><dt className="text-xs text-slate-500">Số điện thoại</dt><dd className="mt-1 font-medium">{selected.contactPhone}</dd></div>
-                            <div><dt className="text-xs text-slate-500">Email</dt><dd className="mt-1">{selected.contactEmail || "—"}</dd></div>
-                            <div className="sm:col-span-2"><dt className="text-xs text-slate-500">Địa chỉ</dt><dd className="mt-1">{selected.donorAddress || "—"}</dd></div>
-                            <div className="sm:col-span-2"><dt className="text-xs text-slate-500">Nội dung đăng ký hỗ trợ</dt><dd className="mt-1 font-medium">{selected.pledgeType === "CASH" ? formatCurrency(selected.pledgedAmount) : selected.itemDescription}</dd></div>
-                        </dl>
-                        {(selected.status === "PENDING_REVIEW" || selected.status === "REVIEWED") && selected.pledgeType === "CASH" ? (
-                            <InputNumber
-                                className="!w-full"
-                                style={{ width: "100%" }}
-                                min={1}
-                                step={100000}
-                                value={receivedAmount ?? undefined}
-                                onChange={(value) => setReceivedAmount(typeof value === "number" ? value : null)}
-                                formatter={(value) => (value == null ? "" : `${value}`.replace(/\B(?=(\d{3})+(?!\d))/g, ","))}
-                                parser={(value) => Number((value ?? "").replace(/[^\d]/g, "")) || 0}
-                                addonAfter="đ"
-                                placeholder="Số tiền thực nhận (VD: 5,000,000)"
-                            />
-                        ) : null}
-                        {(selected.status === "PENDING_REVIEW" || selected.status === "REVIEWED") && selected.pledgeType === "IN_KIND" ? (
-                            <Input.TextArea value={receivedDescription} onChange={(event) => setReceivedDescription(event.target.value)} placeholder="Hiện vật thực nhận" autoSize={{ minRows: 2, maxRows: 4 }} />
-                        ) : null}
-                        {selected.status !== "RECONCILED" && selected.status !== "REJECTED" ? (
-                            <Input.TextArea value={internalNote} onChange={(event) => setInternalNote(event.target.value)} placeholder="Ghi chú nội bộ (không bắt buộc)" autoSize={{ minRows: 2, maxRows: 4 }} />
-                        ) : null}
-                        <Space wrap>
-                            {selected.status === "PENDING_REVIEW" || selected.status === "REVIEWED" ? (
-                                <>
-                                    <Button type="primary" icon={<Check size={15} />} loading={saving} onClick={() => void updateStatus("RECEIVED")}>
-                                        Xác nhận đã tiếp nhận
-                                    </Button>
-                                    {selected.status === "PENDING_REVIEW" ? (
-                                        <Button loading={saving} onClick={() => void updateStatus("REVIEWED")}>
-                                            Đánh dấu đã liên hệ
-                                        </Button>
-                                    ) : null}
+                    ) : (
+                        "Chi tiết đăng ký ủng hộ"
+                    )
+                }
+                open={Boolean(selected)}
+                onClose={() => setSelected(null)}
+                zIndex={1050}
+                width="min(580px, calc(100vw - 24px))"
+                footer={
+                    selected && selected.status !== "RECONCILED" && selected.status !== "REJECTED" ? (
+                        <div className="flex flex-wrap items-center justify-between gap-2 py-1">
+                            <div>
+                                {selected.status === "PENDING_REVIEW" || selected.status === "REVIEWED" ? (
                                     <Button danger loading={saving} onClick={() => void updateStatus("REJECTED")}>
                                         Từ chối
                                     </Button>
-                                </>
-                            ) : null}
-                            {selected.status === "RECEIVED" ? (
-                                <Button type="primary" icon={<Check size={15} />} loading={saving} onClick={() => void updateStatus("RECONCILED")}>
-                                    Hoàn tất đối soát
-                                </Button>
-                            ) : null}
-                        </Space>
+                                ) : null}
+                            </div>
+                            <div className="flex flex-wrap items-center gap-2">
+                                {selected.status === "PENDING_REVIEW" ? (
+                                    <Button loading={saving} onClick={() => void updateStatus("REVIEWED")}>
+                                        Đánh dấu đã liên hệ
+                                    </Button>
+                                ) : null}
+                                {selected.status === "PENDING_REVIEW" || selected.status === "REVIEWED" ? (
+                                    <Button type="primary" icon={<Check size={15} />} loading={saving} onClick={() => void updateStatus("RECEIVED")}>
+                                        Xác nhận đã tiếp nhận
+                                    </Button>
+                                ) : null}
+                                {selected.status === "RECEIVED" ? (
+                                    <Button type="primary" icon={<Check size={15} />} loading={saving} onClick={() => void updateStatus("RECONCILED")}>
+                                        Hoàn tất đối soát
+                                    </Button>
+                                ) : null}
+                            </div>
+                        </div>
+                    ) : null
+                }
+            >
+                {selected ? (
+                    <div className="space-y-4">
+                        {/* Section 1: Program & Pledge Summary */}
+                        <div className="rounded-xl border border-teal-200/80 bg-gradient-to-br from-teal-50/60 via-white to-slate-50/70 p-4">
+                            <div className="flex flex-wrap items-start justify-between gap-3">
+                                <div className="min-w-0 flex-1">
+                                    <span className="inline-flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wide text-[#0f5c6e]">
+                                        <FolderHeart size={13} />
+                                        Chương trình vận động
+                                    </span>
+                                    <p className="!mb-0 !mt-1 text-sm font-bold leading-snug text-slate-900">
+                                        {selected.programTitle || "Chương trình An sinh xã hội"}
+                                    </p>
+                                </div>
+                                <Tag color={selected.donorType === "ORGANIZATION" ? "geekblue" : "purple"} className="!m-0 inline-flex items-center gap-1">
+                                    {selected.donorType === "ORGANIZATION" ? <Building2 size={12} /> : <User size={12} />}
+                                    <span>{selected.donorType === "ORGANIZATION" ? "Tổ chức / DN" : "Cá nhân"}</span>
+                                </Tag>
+                            </div>
+
+                            <div className="mt-3 flex flex-wrap items-end justify-between gap-3 border-t border-teal-100 pt-3">
+                                <div>
+                                    <span className="block text-xs text-slate-500">
+                                        {selected.pledgeType === "CASH" ? "Số tiền đăng ký ủng hộ" : "Hiện vật đăng ký ủng hộ"}
+                                    </span>
+                                    {selected.pledgeType === "CASH" ? (
+                                        <span className="mt-0.5 block font-mono text-xl font-extrabold text-emerald-700">
+                                            {formatCurrency(selected.pledgedAmount)}
+                                        </span>
+                                    ) : (
+                                        <p className="!mb-0 !mt-1 text-sm font-semibold text-slate-900">
+                                            {selected.itemDescription || "—"}
+                                        </p>
+                                    )}
+                                </div>
+                                {selected.createdAt ? (
+                                    <span className="inline-flex items-center gap-1 text-xs text-slate-500">
+                                        <Calendar size={13} />
+                                        {dayjs(selected.createdAt).format("DD/MM/YYYY HH:mm")}
+                                    </span>
+                                ) : null}
+                            </div>
+                        </div>
+
+                        {/* Section 2: Donor Contact Information */}
+                        <div className="rounded-xl border border-slate-200 bg-white p-4">
+                            <p className="!mb-3 text-xs font-bold uppercase tracking-wide text-slate-500">
+                                Thông tin liên hệ nhà tài trợ
+                            </p>
+                            <dl className="grid gap-3.5 text-sm sm:grid-cols-2">
+                                <div>
+                                    <dt className="flex items-center gap-1.5 text-xs text-slate-500">
+                                        <Phone size={12} />
+                                        Số điện thoại
+                                    </dt>
+                                    <dd className="mt-1 font-medium text-slate-900">
+                                        <Typography.Text copyable className="!font-mono !font-semibold !text-slate-900">
+                                            {selected.contactPhone}
+                                        </Typography.Text>
+                                    </dd>
+                                </div>
+                                <div>
+                                    <dt className="flex items-center gap-1.5 text-xs text-slate-500">
+                                        <Mail size={12} />
+                                        Email
+                                    </dt>
+                                    <dd className="mt-1 break-all text-slate-800">{selected.contactEmail || "Chưa cung cấp"}</dd>
+                                </div>
+                                <div className="sm:col-span-2">
+                                    <dt className="flex items-center gap-1.5 text-xs text-slate-500">
+                                        <MapPin size={12} />
+                                        Địa chỉ
+                                    </dt>
+                                    <dd className="mt-1 text-slate-800">{selected.donorAddress || "Chưa cung cấp"}</dd>
+                                </div>
+                            </dl>
+                        </div>
+
+                        {/* Section 3: Processing & Receipt Confirmation */}
+                        {selected.status !== "RECONCILED" && selected.status !== "REJECTED" ? (
+                            <div className="space-y-3.5 rounded-xl border border-slate-200 bg-slate-50/70 p-4">
+                                <p className="!m-0 text-xs font-bold uppercase tracking-wide text-slate-600">
+                                    Xác nhận tiếp nhận &amp; ghi chú xử lý
+                                </p>
+
+                                {(selected.status === "PENDING_REVIEW" || selected.status === "REVIEWED") && selected.pledgeType === "CASH" ? (
+                                    <div>
+                                        <label className="mb-1.5 block text-xs font-semibold text-slate-700">
+                                            Số tiền thực nhận (VNĐ) <span className="text-red-500">*</span>
+                                        </label>
+                                        <InputNumber<number>
+                                            className="!w-full font-mono"
+                                            style={{ width: "100%" }}
+                                            size="large"
+                                            min={1}
+                                            step={100000}
+                                            value={receivedAmount ?? undefined}
+                                            onChange={(value) => setReceivedAmount(typeof value === "number" ? value : null)}
+                                            formatter={(value) => (value == null ? "" : `${value}`.replace(/\B(?=(\d{3})+(?!\d))/g, ","))}
+                                            parser={(value) => Number((value ?? "").replace(/[^\d]/g, "")) || 0}
+                                            suffix="đ"
+                                            placeholder="Nhập số tiền thực nhận (VD: 50,000,000)"
+                                        />
+                                    </div>
+                                ) : null}
+
+                                {(selected.status === "PENDING_REVIEW" || selected.status === "REVIEWED") && selected.pledgeType === "IN_KIND" ? (
+                                    <div>
+                                        <label className="mb-1.5 block text-xs font-semibold text-slate-700">
+                                            Hiện vật thực nhận <span className="text-red-500">*</span>
+                                        </label>
+                                        <Input.TextArea
+                                            value={receivedDescription}
+                                            onChange={(event) => setReceivedDescription(event.target.value)}
+                                            placeholder="Mô tả số lượng, tình trạng hiện vật đã tiếp nhận..."
+                                            autoSize={{ minRows: 2, maxRows: 4 }}
+                                        />
+                                    </div>
+                                ) : null}
+
+                                {selected.status === "RECEIVED" ? (
+                                    <div className="rounded-lg border border-emerald-200 bg-emerald-50/70 px-3.5 py-2.5 text-sm">
+                                        <span className="text-xs text-emerald-700">Đã xác nhận tiếp nhận: </span>
+                                        <strong className="font-mono text-emerald-900">
+                                            {selected.pledgeType === "CASH"
+                                                ? formatCurrency(selected.receivedAmount ?? selected.pledgedAmount)
+                                                : (selected.receivedDescription || selected.itemDescription)}
+                                        </strong>
+                                    </div>
+                                ) : null}
+
+                                <div>
+                                    <label className="mb-1.5 block text-xs font-semibold text-slate-700">
+                                        Ghi chú nội bộ (không bắt buộc)
+                                    </label>
+                                    <Input.TextArea
+                                        value={internalNote}
+                                        onChange={(event) => setInternalNote(event.target.value)}
+                                        placeholder="Ghi nhận số biên lai, mã giao dịch ngân hàng hoặc thông tin phối hợp..."
+                                        autoSize={{ minRows: 3, maxRows: 5 }}
+                                    />
+                                </div>
+                            </div>
+                        ) : (
+                            <div className="space-y-2 rounded-xl border border-slate-200 bg-slate-50/70 p-4 text-sm">
+                                <p className="!m-0 text-xs font-bold uppercase tracking-wide text-slate-500">
+                                    Kết quả xử lý
+                                </p>
+                                {selected.status === "RECONCILED" ? (
+                                    <div>
+                                        <span className="text-xs text-slate-500">Thực nhận đã đối soát: </span>
+                                        <strong className="font-mono text-emerald-700">
+                                            {selected.pledgeType === "CASH"
+                                                ? formatCurrency(selected.receivedAmount ?? selected.pledgedAmount)
+                                                : (selected.receivedDescription || selected.itemDescription || "—")}
+                                        </strong>
+                                    </div>
+                                ) : null}
+                                {selected.internalNote ? (
+                                    <div>
+                                        <span className="text-xs text-slate-500">Ghi chú nội bộ: </span>
+                                        <p className="!mb-0 !mt-0.5 whitespace-pre-wrap text-slate-700">{selected.internalNote}</p>
+                                    </div>
+                                ) : null}
+                            </div>
+                        )}
                     </div>
                 ) : null}
             </Drawer>

@@ -1720,6 +1720,10 @@ span.flatpickr-weekday,
 
 /* Ensure Ant Design InputNumber with w-full always spans full container width (overrides AntD default 90px) */
 .ant-input-number.w-full,
-.ant-input-number-group-wrapper.w-full {
+.ant-input-number-affix-wrapper.w-full,
+.ant-input-number-group-wrapper.w-full,
+.ant-input-number-group-wrapper.w-full .ant-input-number-wrapper,
+.ant-input-number-group-wrapper.\!w-full,
+.ant-input-number-group-wrapper.\!w-full .ant-input-number-wrapper {
   width: 100% !important;
 }
