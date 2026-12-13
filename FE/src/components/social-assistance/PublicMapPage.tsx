@@ -29,7 +29,7 @@ import {
     RotateCcw
 } from "lucide-react";
 import dynamic from "next/dynamic";
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { PublicAssistanceLayout } from "./SocialAssistanceLayout";
 import PublicTargetDetailModal from "./PublicTargetDetailModal";
 
@@ -73,6 +73,7 @@ export default function PublicMapPage({ slug }: { slug: string }) {
     const [focusedTargetId, setFocusedTargetId] = useState<string | null>(null);
     const [detailTarget, setDetailTarget] = useState<SocialAssistanceProgramTarget | null>(null);
     const [wardDetailModalOpen, setWardDetailModalOpen] = useState(false);
+    const hasHydratedOverviewRef = useRef(false);
 
     const loading = loadedSlug !== slug;
 
@@ -129,9 +130,12 @@ export default function PublicMapPage({ slug }: { slug: string }) {
     }, [programId, selectedYear, slug, submittedSearch, wardCode]);
 
     useEffect(() => {
-        if (!loading) {
-            void loadFilteredOverview();
+        if (loading) return;
+        if (!hasHydratedOverviewRef.current) {
+            hasHydratedOverviewRef.current = true;
+            return;
         }
+        void loadFilteredOverview();
     }, [loadFilteredOverview, loading]);
 
     const allTargetTypeOptions = useMemo(() => {

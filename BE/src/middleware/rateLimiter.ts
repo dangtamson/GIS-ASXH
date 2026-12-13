@@ -58,12 +58,12 @@ export const authRateLimit = createRateLimiter({
 
 export const socialAssistanceIntakeRateLimit = createRateLimiter({
   windowMs: 60 * 60 * 1000,
-  max: 20,
-  message: "Too many support requests from this IP, please try again later."
+  max: Number(process.env.SOCIAL_ASSISTANCE_INTAKE_RATE_LIMIT_MAX) || 60,
+  message: "Bạn đang gửi quá nhiều yêu cầu, vui lòng thử lại sau ít phút."
 });
 
 export const socialAssistanceLocationRateLimit = createRateLimiter({
-  windowMs: 15 * 60 * 1000,
-  max: 120,
-  message: "Too many location lookups from this IP, please try again later."
+  windowMs: 5 * 60 * 1000,
+  max: Number(process.env.SOCIAL_ASSISTANCE_PUBLIC_READ_RATE_LIMIT_MAX) || 2000,
+  message: "Bạn đang gửi quá nhiều yêu cầu tra cứu, vui lòng thử lại sau ít phút."
 });
