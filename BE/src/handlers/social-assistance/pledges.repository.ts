@@ -85,15 +85,27 @@ export const createPublicSocialAssistancePledge = async (
 };
 
 export const listSocialAssistancePledges = async (workspaceId: string, status?: string) => {
-    return db
-        .select()
+    const rows = await db
+        .select({
+            pledge: socialAssistancePledges,
+            programTitle: socialAssistancePrograms.title
+        })
         .from(socialAssistancePledges)
+        .leftJoin(
+            socialAssistancePrograms,
+            eq(socialAssistancePledges.programId, socialAssistancePrograms.id)
+        )
         .where(
             status
                 ? and(eq(socialAssistancePledges.workspaceId, workspaceId), eq(socialAssistancePledges.status, status))
                 : eq(socialAssistancePledges.workspaceId, workspaceId)
         )
         .orderBy(desc(socialAssistancePledges.createdAt));
+
+    return rows.map((row) => ({
+        ...row.pledge,
+        programTitle: row.programTitle ?? null
+    }));
 };
 
 export const updateSocialAssistancePledgeReconciliation = async (
@@ -124,5 +136,16 @@ export const updateSocialAssistancePledgeReconciliation = async (
         })
         .where(and(eq(socialAssistancePledges.id, id), eq(socialAssistancePledges.workspaceId, workspaceId)))
         .returning();
-    return updated ?? null;
+    if (!updated) return null;
+
+    const [program] = await db
+        .select({ title: socialAssistancePrograms.title })
+        .from(socialAssistancePrograms)
+        .where(eq(socialAssistancePrograms.id, updated.programId))
+        .limit(1);
+
+    return {
+        ...updated,
+        programTitle: program?.title ?? null
+    };
 };

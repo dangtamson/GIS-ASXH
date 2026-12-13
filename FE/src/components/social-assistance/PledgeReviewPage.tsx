@@ -95,7 +95,10 @@ export default function PledgeReviewPage() {
                 endpoints.socialAssistance.pledgeReconcile(selected.id),
                 payload
             );
-            setSelected(response.item);
+            setSelected((prev) => ({
+                ...response.item,
+                programTitle: response.item.programTitle ?? prev?.programTitle
+            }));
             message.success("Đã cập nhật đăng ký ủng hộ.");
             await loadPledges(statusFilter);
         } catch (saveError) {
@@ -134,16 +137,16 @@ export default function PledgeReviewPage() {
             width: 130
         },
         {
-            title: "Nội dung đăng ký hỗ trợ",
+            title: "Chương trình vận động / Hình thức",
             key: "content",
-            width: 260,
+            width: 280,
             render: (_, row) => (
                 <div>
-                    <div className="font-medium text-slate-800">{row.programTitle || "Chương trình ASXH"}</div>
+                    <div className="font-semibold text-[#0f5c6e]">{row.programTitle || "Chưa gắn chương trình"}</div>
                     <div className="mt-0.5 line-clamp-2 text-xs text-slate-500">
                         {row.pledgeType === "CASH"
-                            ? "Ủng hộ bằng tiền mặt"
-                            : (row.itemDescription || "Ủng hộ bằng hiện vật")}
+                            ? "Ủng hộ tiền mặt / chuyển khoản"
+                            : (row.itemDescription || "Ủng hộ hiện vật")}
                     </div>
                 </div>
             )
