@@ -24,6 +24,7 @@ export const publicSocialAssistancePledgeSchema = z
         pledgeType: z.enum(SOCIAL_ASSISTANCE_PLEDGE_TYPES),
         pledgedAmount: z.coerce.number().positive().max(1_000_000_000_000).optional(),
         itemDescription: z.string().trim().min(1).max(2000).optional(),
+        donorNote: z.string().trim().max(2000).optional(),
         consent: z.literal(true)
     })
     .strict()

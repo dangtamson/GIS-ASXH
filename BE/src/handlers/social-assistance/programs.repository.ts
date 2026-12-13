@@ -25,7 +25,7 @@ export const createSocialAssistanceProgram = async (
 };
 
 export const listSocialAssistancePrograms = async (workspaceId: string, status?: string) => {
-    const query = db
+    const programs = await db
         .select()
         .from(socialAssistancePrograms)
         .where(
@@ -34,7 +34,80 @@ export const listSocialAssistancePrograms = async (workspaceId: string, status?:
                 : eq(socialAssistancePrograms.workspaceId, workspaceId)
         )
         .orderBy(asc(socialAssistancePrograms.startDate));
-    return query;
+
+    if (programs.length === 0) return [];
+
+    const programIds = programs.map((p) => p.id);
+    const pledgeRows = await db
+        .select({
+            id: socialAssistancePledges.id,
+            programId: socialAssistancePledges.programId,
+            donorType: socialAssistancePledges.donorType,
+            donorName: socialAssistancePledges.donorName,
+            contactPhone: socialAssistancePledges.contactPhone,
+            pledgeType: socialAssistancePledges.pledgeType,
+            pledgedAmount: socialAssistancePledges.pledgedAmount,
+            receivedAmount: socialAssistancePledges.receivedAmount,
+            itemDescription: socialAssistancePledges.itemDescription,
+            receivedDescription: socialAssistancePledges.receivedDescription,
+            donorNote: socialAssistancePledges.donorNote,
+            status: socialAssistancePledges.status,
+            reviewedAt: socialAssistancePledges.reviewedAt,
+            createdAt: socialAssistancePledges.createdAt
+        })
+        .from(socialAssistancePledges)
+        .where(
+            and(
+                eq(socialAssistancePledges.workspaceId, workspaceId),
+                inArray(socialAssistancePledges.programId, programIds),
+                inArray(socialAssistancePledges.status, ["RECEIVED", "RECONCILED"])
+            )
+        )
+        .orderBy(desc(socialAssistancePledges.reviewedAt), desc(socialAssistancePledges.createdAt));
+
+    const pledgesByProgram = new Map<
+        string,
+        Array<{
+            id: string;
+            donorType: string;
+            donorName: string;
+            contactPhone: string;
+            pledgeType: string;
+            amount: number | null;
+            itemDescription: string | null;
+            donorNote: string | null;
+            status: string;
+            receivedAt: Date | null;
+        }>
+    >();
+    for (const row of pledgeRows) {
+        if (!row.programId) continue;
+        const list = pledgesByProgram.get(row.programId) ?? [];
+        list.push({
+            id: row.id,
+            donorType: row.donorType,
+            donorName: row.donorName,
+            contactPhone: row.contactPhone,
+            pledgeType: row.pledgeType,
+            amount: row.pledgeType === "CASH" ? toSafeMoney(row.receivedAmount ?? row.pledgedAmount) : null,
+            itemDescription: row.pledgeType === "IN_KIND" ? (row.receivedDescription || row.itemDescription || null) : null,
+            donorNote: row.donorNote ?? null,
+            status: row.status,
+            receivedAt: row.reviewedAt ?? row.createdAt ?? null
+        });
+        pledgesByProgram.set(row.programId, list);
+    }
+
+    return programs.map((program) => {
+        const linkedPledges = pledgesByProgram.get(program.id) ?? [];
+        const confirmedPledgeAmount = linkedPledges.reduce((sum, item) => sum + (item.amount ?? 0), 0);
+        return {
+            ...program,
+            confirmedPledgeCount: linkedPledges.length,
+            confirmedPledgeAmount,
+            linkedPledges
+        };
+    });
 };
 
 export const updateSocialAssistanceProgram = async (
@@ -146,6 +219,7 @@ export const listPublicSocialAssistancePrograms = async (slug: string) => {
         }
     >();
     for (const row of pledgeRows) {
+        if (!row.programId) continue;
         const current = pledgesByProgram.get(row.programId) ?? { count: 0, amount: 0, items: [] };
         const cashAmount = row.pledgeType === "CASH" ? toSafeMoney(row.receivedAmount ?? row.pledgedAmount) : null;
         current.count += 1;

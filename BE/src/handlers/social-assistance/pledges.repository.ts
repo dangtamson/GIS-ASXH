@@ -85,6 +85,7 @@ export const createPublicSocialAssistancePledge = async (
             pledgeType: input.pledgeType,
             pledgedAmount: input.pledgeType === "CASH" ? input.pledgedAmount : null,
             itemDescription: input.pledgeType === "IN_KIND" ? input.itemDescription : null,
+            donorNote: input.donorNote?.trim() || null,
             status: "PENDING_REVIEW",
             consentAt: new Date()
         })

@@ -8,6 +8,7 @@ import { TARGET_STATUS_COLORS, TARGET_STATUS_LABELS } from "@/lib/social-assista
 import { UploadAttachmentsField } from "@/components/controller";
 import type { AttachmentType } from "@/components/controller/input/UploadAttachmentField";
 import { SocialAssistancePage, SocialAssistanceToolbar } from "./SocialAssistanceLayout";
+import { LinkedReceivedPledgesList, LinkedReceivedPledgesSummaryCell } from "./LinkedReceivedPledgesPanel";
 import ProgramTargetManagerDrawer from "./ProgramTargetManagerDrawer";
 import type {
     SocialAssistanceProgram,
@@ -43,12 +44,14 @@ import type { TableColumnsType } from "antd";
 import type { FeatureCollection, Geometry } from "geojson";
 import dayjs, { type Dayjs } from "dayjs";
 import {
+    CalendarDays,
     Copy,
     Download,
     ExternalLink,
     FileText,
     FolderHeart,
     Globe,
+    HandHeart,
     ImageIcon,
     Landmark,
     MapPin,
@@ -150,6 +153,7 @@ export default function ProgramManagementPage() {
     // Target manager drawer state
     const [targetDrawerProgram, setTargetDrawerProgram] = useState<SocialAssistanceProgram | null>(null);
     const [initialEditTarget, setInitialEditTarget] = useState<SocialAssistanceProgramTarget | null>(null);
+    const [pledgeModalProgram, setPledgeModalProgram] = useState<SocialAssistanceProgram | null>(null);
 
     // Admin map filter state
     const [mapProgramFilter, setMapProgramFilter] = useState<string>();
@@ -382,7 +386,18 @@ export default function ProgramManagementPage() {
             if (editing) {
                 const response = await api.patch<ProgramItemResponse>(endpoints.socialAssistance.program(editing.id), payload);
                 savedProgramId = response.item.id;
-                setItems((current) => current.map((item) => item.id === response.item.id ? response.item : item));
+                setItems((current) =>
+                    current.map((item) =>
+                        item.id === response.item.id
+                            ? {
+                                ...response.item,
+                                linkedPledges: response.item.linkedPledges ?? item.linkedPledges,
+                                confirmedPledgeCount: response.item.confirmedPledgeCount ?? item.confirmedPledgeCount,
+                                confirmedPledgeAmount: response.item.confirmedPledgeAmount ?? item.confirmedPledgeAmount
+                            }
+                            : item
+                    )
+                );
             } else {
                 const response = await api.post<ProgramItemResponse>(endpoints.socialAssistance.programs, payload);
                 savedProgramId = response.item?.id;
@@ -426,7 +441,18 @@ export default function ProgramManagementPage() {
     const setProgramStatus = async (program: SocialAssistanceProgram, status: SocialAssistanceProgramStatus) => {
         try {
             const response = await api.patch<ProgramItemResponse>(endpoints.socialAssistance.program(program.id), { status });
-            setItems((current) => current.map((item) => item.id === response.item.id ? response.item : item));
+            setItems((current) =>
+                current.map((item) =>
+                    item.id === response.item.id
+                        ? {
+                            ...response.item,
+                            linkedPledges: response.item.linkedPledges ?? item.linkedPledges,
+                            confirmedPledgeCount: response.item.confirmedPledgeCount ?? item.confirmedPledgeCount,
+                            confirmedPledgeAmount: response.item.confirmedPledgeAmount ?? item.confirmedPledgeAmount
+                        }
+                        : item
+                )
+            );
             message.success(status === "PUBLISHED" ? "Đã công khai chương trình vận động." : "Đã kết thúc chương trình.");
         } catch (statusError) {
             message.error(statusError instanceof Error ? statusError.message : "Không thể đổi trạng thái.");
@@ -481,25 +507,35 @@ export default function ProgramManagementPage() {
             title: "Chương trình vận động",
             dataIndex: "title",
             key: "title",
-            width: 280,
+            width: "34%",
             render: (value: string, row) => (
-                <div>
-                    <div className="font-medium text-slate-900">{value}</div>
-                    <p className="mt-0.5 line-clamp-2 text-xs text-slate-500">{row.publicDescription}</p>
+                <div className="min-w-0 space-y-1">
+                    <div className="font-semibold text-slate-900">{value}</div>
+                    <div className="flex flex-wrap items-center gap-1.5 text-[11px] text-slate-500">
+                        <Tag color="blue" className="!m-0 !text-[11px]">
+                            {getSocialAssistanceCategoryLabel(row.category)}
+                        </Tag>
+                        <span className="inline-flex items-center gap-1">
+                            <CalendarDays size={11} className="shrink-0 text-slate-400" />
+                            {dayjs(row.startDate).format("DD/MM/YYYY")} – {dayjs(row.endDate).format("DD/MM/YYYY")}
+                        </span>
+                    </div>
+                    {row.publicDescription ? (
+                        <p className="!m-0 line-clamp-2 text-xs text-slate-500">{row.publicDescription}</p>
+                    ) : null}
                 </div>
             )
         },
-        { title: "Nhóm hỗ trợ", dataIndex: "category", key: "category", width: 150, render: getSocialAssistanceCategoryLabel },
         {
             title: "Đối tượng hỗ trợ",
             key: "targets",
-            width: 175,
+            width: "16%",
             render: (_, row) => {
                 const count = targetCountByProgram.get(row.id) ?? 0;
                 return (
                     <Button
                         size="small"
-                        icon={<MapPin size={14} />}
+                        icon={<MapPin size={13} />}
                         onClick={() => {
                             setInitialEditTarget(null);
                             setTargetDrawerProgram(row);
@@ -511,31 +547,71 @@ export default function ProgramManagementPage() {
                 );
             }
         },
-        { title: "Thời gian", key: "dates", width: 175, render: (_, row) => `${dayjs(row.startDate).format("DD/MM/YYYY")} – ${dayjs(row.endDate).format("DD/MM/YYYY")}` },
+        {
+            title: "Ủng hộ đã tiếp nhận",
+            key: "linkedPledges",
+            width: "22%",
+            render: (_, row) => (
+                <LinkedReceivedPledgesSummaryCell
+                    pledges={row.linkedPledges}
+                    totalCount={row.confirmedPledgeCount}
+                    totalCashAmount={row.confirmedPledgeAmount}
+                    onOpen={() => setPledgeModalProgram(row)}
+                />
+            )
+        },
         {
             title: "Trạng thái",
             dataIndex: "status",
             key: "status",
-            width: 130,
-            render: (status: SocialAssistanceProgramStatus) => <Tag color={STATUS_COLORS[status]}>{STATUS_LABELS[status]}</Tag>
+            width: "15%",
+            render: (status: SocialAssistanceProgramStatus) => (
+                <Tag color={STATUS_COLORS[status]} className="!m-0">
+                    {STATUS_LABELS[status]}
+                </Tag>
+            )
         },
         {
             title: "Thao tác",
             key: "actions",
-            width: 210,
+            width: "13%",
+            align: "right",
             render: (_, row) => (
-                <Space wrap>
-                    <Tooltip title="Sửa chương trình & văn bản"><Button aria-label="Sửa chương trình" icon={<Pencil size={15} />} onClick={() => openEdit(row)} /></Tooltip>
+                <Space size={6} wrap={false}>
+                    <Button
+                        size="small"
+                        type="primary"
+                        icon={<Pencil size={13} />}
+                        onClick={() => openEdit(row)}
+                    >
+                        Sửa
+                    </Button>
                     {row.status !== "PUBLISHED" ? (
-                        <Button type="primary" ghost icon={<Radio size={15} />} onClick={() => void setProgramStatus(row, "PUBLISHED")}>
-                            Công khai
-                        </Button>
-                    ) : null}
-                    {row.status === "PUBLISHED" ? (
-                        <Popconfirm title="Kết thúc chương trình này?" okText="Kết thúc" cancelText="Hủy" onConfirm={() => void setProgramStatus(row, "CLOSED")}>
-                            <Button danger icon={<X size={15} />}>Kết thúc</Button>
+                        <Tooltip title="Công khai chương trình">
+                            <Button
+                                size="small"
+                                aria-label="Công khai chương trình"
+                                icon={<Radio size={13} />}
+                                onClick={() => void setProgramStatus(row, "PUBLISHED")}
+                            />
+                        </Tooltip>
+                    ) : (
+                        <Popconfirm
+                            title="Kết thúc chương trình này?"
+                            okText="Kết thúc"
+                            cancelText="Hủy"
+                            onConfirm={() => void setProgramStatus(row, "CLOSED")}
+                        >
+                            <Tooltip title="Kết thúc chương trình">
+                                <Button
+                                    size="small"
+                                    danger
+                                    aria-label="Kết thúc chương trình"
+                                    icon={<X size={13} />}
+                                />
+                            </Tooltip>
                         </Popconfirm>
-                    ) : null}
+                    )}
                 </Space>
             )
         }
@@ -592,7 +668,17 @@ export default function ProgramManagementPage() {
                         <Select aria-label="Trạng thái chương trình" allowClear placeholder="Tất cả trạng thái" value={statusFilter} options={Object.entries(STATUS_LABELS).map(([value, label]) => ({ value, label }))} onChange={setStatusFilter} />
                         <span className="self-center text-sm text-gray-500">{visibleItems.length} chương trình</span>
                     </SocialAssistanceToolbar>
-                    <Table rowKey="id" columns={columns} dataSource={visibleItems} loading={loading} pagination={{ pageSize: 20, hideOnSinglePage: true }} scroll={{ x: 1020 }} locale={{ emptyText: "Chưa có chương trình vận động nào" }} />
+                    <Table
+                        rowKey="id"
+                        columns={columns}
+                        dataSource={visibleItems}
+                        loading={loading}
+                        size="middle"
+                        tableLayout="fixed"
+                        pagination={{ pageSize: 20, hideOnSinglePage: true }}
+                        scroll={{ x: 960 }}
+                        locale={{ emptyText: "Chưa có chương trình vận động nào" }}
+                    />
                 </section>
             ) : (
                 <section className="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-xs">
@@ -759,6 +845,28 @@ export default function ProgramManagementPage() {
                 }}
                 onChanged={loadProgramsAndTargets}
             />
+
+            <Modal
+                title={
+                    <span className="inline-flex items-center gap-2">
+                        <HandHeart size={18} className="text-emerald-600" />
+                        <span>Ủng hộ đã tiếp nhận · {pledgeModalProgram?.title ?? ""}</span>
+                    </span>
+                }
+                open={Boolean(pledgeModalProgram)}
+                onCancel={() => setPledgeModalProgram(null)}
+                footer={<Button onClick={() => setPledgeModalProgram(null)}>Đóng</Button>}
+                width={640}
+                zIndex={1055}
+                destroyOnHidden
+            >
+                <div className="max-h-[65vh] overflow-y-auto pt-1">
+                    <LinkedReceivedPledgesList
+                        pledges={pledgeModalProgram?.linkedPledges}
+                        emptyText="Chương trình này chưa có lượt ủng hộ nào được xác nhận tiếp nhận."
+                    />
+                </div>
+            </Modal>
 
             <Modal
                 title={editing ? "Cập nhật chương trình vận động" : "Đăng nhu cầu / Chương trình vận động mới"}

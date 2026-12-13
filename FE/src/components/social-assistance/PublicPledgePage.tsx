@@ -28,6 +28,7 @@ type FormValues = {
     pledgeType: SocialAssistancePledgeType;
     pledgedAmount?: number;
     itemDescription?: string;
+    donorNote?: string;
     consent: true;
 };
 
@@ -382,6 +383,14 @@ export default function PublicPledgePage({ slug }: { slug: string }) {
                                         </Form.Item>
                                     )}
                                 </div>
+
+                                <Form.Item label="Ghi chú (không bắt buộc)" name="donorNote">
+                                    <Input.TextArea
+                                        autoSize={{ minRows: 2, maxRows: 4 }}
+                                        maxLength={2000}
+                                        placeholder="Thời gian thuận tiện liên hệ, mong muốn trao tặng trực tiếp hoặc lời nhắn gửi đến địa phương..."
+                                    />
+                                </Form.Item>
 
                                 <Form.Item
                                     name="consent"

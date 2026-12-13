@@ -554,6 +554,7 @@ export const socialAssistancePledges = applicationSchema.table(
     pledgeType: varchar("pledge_type", { length: 16 }).notNull(),
     pledgedAmount: numeric("pledged_amount", { precision: 14, scale: 2, mode: "number" }),
     itemDescription: text("item_description"),
+    donorNote: text("donor_note"),
     receivedAmount: numeric("received_amount", { precision: 14, scale: 2, mode: "number" }),
     receivedDescription: text("received_description"),
     status: varchar("status", { length: 32 }).notNull().default("PENDING_REVIEW"),

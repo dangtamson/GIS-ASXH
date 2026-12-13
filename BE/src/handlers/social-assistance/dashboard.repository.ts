@@ -14,7 +14,7 @@ type DashboardRequestRow = {
 };
 
 type DashboardPledgeRow = {
-    programId: string;
+    programId: string | null;
     pledgeType: string;
     pledgedAmount: number | null;
     receivedAmount: number | null;
@@ -117,6 +117,7 @@ export const aggregateSocialAssistanceDashboard = (
     };
 
     for (const pledge of pledges) {
+        if (!pledge.programId) continue;
         const program = getProgram(pledge.programId);
         program.pledgeCount += 1;
         if (pledge.pledgeType === "CASH") {

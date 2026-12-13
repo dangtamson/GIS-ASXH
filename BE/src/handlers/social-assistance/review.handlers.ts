@@ -19,6 +19,7 @@ import {
     attachWardNamesToRequests,
     findPotentialDuplicateRequests,
     getSocialAssistanceRequestById,
+    listLinkedPledgesForRequestsMap,
     listRequestEvidencePhotosMap,
     listSocialAssistanceRequests,
     resolveWardNameMap,
@@ -63,9 +64,16 @@ export const listSocialAssistanceRequestsAdmin = asyncHandler(async (req: Reques
             await resolveWardNameMap(result.items.flatMap((item) => [item.wardCode, item.assignedWardCode]))
         )
         : result.items;
+    const linkedPledgesMap = typeof listLinkedPledgesForRequestsMap === "function"
+        ? await listLinkedPledgesForRequestsMap(req.workspaceId, result.items.map((item) => item.id))
+        : new Map();
+    const itemsWithPledges = enrichedItems.map((item) => ({
+        ...item,
+        linkedPledges: linkedPledgesMap.get(item.id) ?? []
+    }));
     const response = apiResponse.success(
         HttpStatusCode.OK,
-        { ...result, items: enrichedItems },
+        { ...result, items: itemsWithPledges },
         "Social assistance requests retrieved"
     );
     res.status(response.code).send(response);
@@ -94,12 +102,18 @@ export const getSocialAssistanceRequestAdmin = asyncHandler(async (req: Request,
         )[0] ?? item
         : item;
 
-    const evidencePhotosMap = typeof listRequestEvidencePhotosMap === "function"
-        ? await listRequestEvidencePhotosMap([item.id])
-        : new Map();
+    const [evidencePhotosMap, linkedPledgesMap] = await Promise.all([
+        typeof listRequestEvidencePhotosMap === "function"
+            ? listRequestEvidencePhotosMap([item.id])
+            : Promise.resolve(new Map()),
+        typeof listLinkedPledgesForRequestsMap === "function"
+            ? listLinkedPledgesForRequestsMap(req.workspaceId, [item.id])
+            : Promise.resolve(new Map())
+    ]);
     const itemWithPhotos = {
         ...enrichedItem,
-        evidencePhotos: evidencePhotosMap.get(item.id) ?? []
+        evidencePhotos: evidencePhotosMap.get(item.id) ?? [],
+        linkedPledges: linkedPledgesMap.get(item.id) ?? []
     };
 
     const potentialDuplicates = await findPotentialDuplicateRequests(req.workspaceId, {

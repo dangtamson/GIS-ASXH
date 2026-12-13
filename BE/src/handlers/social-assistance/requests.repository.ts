@@ -7,6 +7,7 @@ import {
     notifications,
     organizations,
     provinces,
+    socialAssistancePledges,
     socialAssistancePublicPortals,
     socialAssistanceRequests,
     userNotifications,
@@ -48,6 +49,77 @@ const signEvidenceUrl = async (filePath: string): Promise<string | null> => {
     } catch {
         return null;
     }
+};
+
+export type LinkedReceivedPledgeRecord = {
+    id: string;
+    donorType: string;
+    donorName: string;
+    contactPhone: string;
+    pledgeType: string;
+    amount: number | null;
+    itemDescription: string | null;
+    donorNote: string | null;
+    status: string;
+    receivedAt: Date | null;
+};
+
+export const listLinkedPledgesForRequestsMap = async (
+    workspaceId: string,
+    requestIds: string[]
+): Promise<Map<string, LinkedReceivedPledgeRecord[]>> => {
+    const map = new Map<string, LinkedReceivedPledgeRecord[]>();
+    if (requestIds.length === 0) return map;
+    try {
+        const rows = await db
+            .select({
+                id: socialAssistancePledges.id,
+                requestId: socialAssistancePledges.requestId,
+                donorType: socialAssistancePledges.donorType,
+                donorName: socialAssistancePledges.donorName,
+                contactPhone: socialAssistancePledges.contactPhone,
+                pledgeType: socialAssistancePledges.pledgeType,
+                pledgedAmount: socialAssistancePledges.pledgedAmount,
+                receivedAmount: socialAssistancePledges.receivedAmount,
+                itemDescription: socialAssistancePledges.itemDescription,
+                receivedDescription: socialAssistancePledges.receivedDescription,
+                donorNote: socialAssistancePledges.donorNote,
+                status: socialAssistancePledges.status,
+                reviewedAt: socialAssistancePledges.reviewedAt,
+                createdAt: socialAssistancePledges.createdAt
+            })
+            .from(socialAssistancePledges)
+            .where(
+                and(
+                    eq(socialAssistancePledges.workspaceId, workspaceId),
+                    inArray(socialAssistancePledges.requestId, requestIds),
+                    inArray(socialAssistancePledges.status, ["RECEIVED", "RECONCILED"])
+                )
+            )
+            .orderBy(desc(socialAssistancePledges.reviewedAt), desc(socialAssistancePledges.createdAt));
+
+        for (const row of rows) {
+            if (!row.requestId) continue;
+            const list = map.get(row.requestId) ?? [];
+            const cashAmt = row.pledgeType === "CASH" ? Number(row.receivedAmount ?? row.pledgedAmount ?? 0) : null;
+            list.push({
+                id: row.id,
+                donorType: row.donorType,
+                donorName: row.donorName,
+                contactPhone: row.contactPhone,
+                pledgeType: row.pledgeType,
+                amount: cashAmt !== null && Number.isFinite(cashAmt) ? cashAmt : null,
+                itemDescription: row.pledgeType === "IN_KIND" ? (row.receivedDescription || row.itemDescription || null) : null,
+                donorNote: row.donorNote ?? null,
+                status: row.status,
+                receivedAt: row.reviewedAt ?? row.createdAt ?? null
+            });
+            map.set(row.requestId, list);
+        }
+    } catch {
+        // Non-blocking fallback
+    }
+    return map;
 };
 
 export const listRequestEvidencePhotosMap = async (

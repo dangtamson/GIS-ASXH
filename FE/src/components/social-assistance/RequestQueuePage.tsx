@@ -6,6 +6,7 @@ import { getSocialAssistanceCategoryLabel, getSocialAssistanceRequestStatusLabel
 import { DEFAULT_CANTHO_PROVINCE_CODE } from "@/components/poverty/poverty-location-utils";
 import type { WardOption } from "@/types/poverty";
 import { SocialAssistancePage, SocialAssistanceToolbar } from "./SocialAssistanceLayout";
+import { LinkedReceivedPledgesList, LinkedReceivedPledgesSummaryCell } from "./LinkedReceivedPledgesPanel";
 import type {
     PotentialSocialAssistanceDuplicate,
     SocialAssistanceRequest,
@@ -38,6 +39,7 @@ import {
     ChevronLeft,
     ChevronRight,
     Eye,
+    HandHeart,
     Inbox,
     MapPin,
     Phone,
@@ -211,7 +213,11 @@ export default function RequestQueuePage() {
                 }
             );
             if (selected && selected.id === result.item.id) {
-                setSelected(result.item);
+                setSelected((prev) => ({
+                    ...result.item,
+                    evidencePhotos: result.item.evidencePhotos ?? prev?.evidencePhotos,
+                    linkedPledges: result.item.linkedPledges ?? prev?.linkedPledges
+                }));
             }
             setAssignTarget(null);
             message.success("Đã phân công về xã/phường và gửi thông báo.");
@@ -248,7 +254,8 @@ export default function RequestQueuePage() {
             );
             setSelected((prev) => ({
                 ...result.item,
-                evidencePhotos: result.item.evidencePhotos ?? prev?.evidencePhotos
+                evidencePhotos: result.item.evidencePhotos ?? prev?.evidencePhotos,
+                linkedPledges: result.item.linkedPledges ?? prev?.linkedPledges
             }));
             setNextStatus(result.item.status);
             message.success(
@@ -279,7 +286,7 @@ export default function RequestQueuePage() {
         {
             title: "Người yêu cầu / Thời gian",
             key: "contact",
-            width: "22%",
+            width: "20%",
             render: (_, row) => (
                 <div className="min-w-0">
                     <button
@@ -303,7 +310,7 @@ export default function RequestQueuePage() {
         {
             title: "Địa bàn & Phân công",
             key: "location",
-            width: "23%",
+            width: "19%",
             render: (_, row) => {
                 const assignedWard = resolveWardLabel(row.assignedWardCode || row.wardCode, row.assignedWardName || row.wardName);
                 return (
@@ -320,9 +327,9 @@ export default function RequestQueuePage() {
             }
         },
         {
-            title: "Nhu cầu & Kết quả hỗ trợ",
+            title: "Nhu cầu & Kết quả",
             key: "need",
-            width: "27%",
+            width: "21%",
             render: (_, row) => (
                 <div className="min-w-0 space-y-1">
                     <Tag color="blue" className="!m-0">{getSocialAssistanceCategoryLabel(row.needCategory)}</Tag>
@@ -336,10 +343,21 @@ export default function RequestQueuePage() {
             )
         },
         {
+            title: "Ủng hộ đã tiếp nhận",
+            key: "linkedPledges",
+            width: "15%",
+            render: (_, row) => (
+                <LinkedReceivedPledgesSummaryCell
+                    pledges={row.linkedPledges}
+                    onOpen={() => void openRequest(row.id)}
+                />
+            )
+        },
+        {
             title: "Trạng thái",
             dataIndex: "status",
             key: "status",
-            width: "14%",
+            width: "12%",
             render: (status: SocialAssistanceRequestStatus) => (
                 <div className="space-y-1">
                     <Tag color={STATUS_COLORS[status]} className="!m-0">
@@ -356,8 +374,8 @@ export default function RequestQueuePage() {
         },
         {
             title: "Thao tác",
-            key: "action",
-            width: "14%",
+            key: "actions",
+            width: "13%",
             align: "right",
             render: (_, row) => (
                 <Space size={6} wrap={false}>
@@ -419,7 +437,7 @@ export default function RequestQueuePage() {
                         pagination={false}
                         size="middle"
                         tableLayout="fixed"
-                        scroll={{ x: 900 }}
+                        scroll={{ x: 960 }}
                         locale={{ emptyText: <Empty description="Chưa có hồ sơ trong phạm vi này" /> }}
                     />
                 </Spin>
@@ -576,6 +594,25 @@ export default function RequestQueuePage() {
                                 </div>
                             ) : null}
                         </div>
+
+                        {/* Linked Received Pledges */}
+                        {(selected.linkedPledges && selected.linkedPledges.length > 0)
+                            || selected.status === "VERIFIED"
+                            || selected.status === "SUPPORTED" ? (
+                                <div className="space-y-2.5 rounded-xl border border-emerald-200/80 bg-emerald-50/30 p-4">
+                                    <div className="flex items-center gap-1.5 text-xs font-bold uppercase tracking-wide text-emerald-800">
+                                        <HandHeart size={14} className="text-emerald-600" />
+                                        <span>
+                                            Ủng hộ đã tiếp nhận liên kết ({selected.linkedPledges?.length ?? 0})
+                                        </span>
+                                    </div>
+                                    <LinkedReceivedPledgesList
+                                        pledges={selected.linkedPledges}
+                                        emptyText="Chưa có lượt ủng hộ nào được xác nhận tiếp nhận cho hồ sơ này."
+                                        compact
+                                    />
+                                </div>
+                            ) : null}
 
                         {potentialDuplicates.length > 0 ? (
                             <Alert

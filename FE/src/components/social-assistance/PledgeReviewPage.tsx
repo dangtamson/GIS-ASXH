@@ -341,6 +341,12 @@ export default function PledgeReviewPage() {
                                     </dt>
                                     <dd className="mt-1 text-slate-800">{selected.donorAddress || "Chưa cung cấp"}</dd>
                                 </div>
+                                {selected.donorNote ? (
+                                    <div className="sm:col-span-2 rounded-lg border border-amber-200/80 bg-amber-50/50 px-3 py-2">
+                                        <dt className="text-xs font-semibold text-amber-800">Ghi chú từ nhà tài trợ</dt>
+                                        <dd className="mt-0.5 whitespace-pre-wrap text-slate-800">{selected.donorNote}</dd>
+                                    </div>
+                                ) : null}
                             </dl>
                         </div>
 

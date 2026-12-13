@@ -73,6 +73,7 @@ export type SocialAssistanceRequest = {
     supportAmount?: number | null;
     supportedAt?: string | null;
     evidencePhotos?: SocialAssistanceTargetPhoto[];
+    linkedPledges?: LinkedReceivedPledge[];
     createdAt: string | null;
 };
 
@@ -259,6 +260,19 @@ export type PublicConfirmedPledge = {
     receivedAt: string | null;
 };
 
+export type LinkedReceivedPledge = {
+    id: string;
+    donorType: "INDIVIDUAL" | "ORGANIZATION";
+    donorName: string;
+    contactPhone?: string;
+    pledgeType: SocialAssistancePledgeType;
+    amount: number | null;
+    itemDescription: string | null;
+    donorNote?: string | null;
+    status: SocialAssistancePledgeStatus;
+    receivedAt: string | null;
+};
+
 export type SocialAssistanceProgram = {
     id: string;
     title: string;
@@ -275,6 +289,7 @@ export type SocialAssistanceProgram = {
     confirmedPledgeAmount?: number;
     totalRaisedAmount?: number;
     confirmedPledges?: PublicConfirmedPledge[];
+    linkedPledges?: LinkedReceivedPledge[];
 };
 
 export type SocialAssistanceProgramDocument = {
@@ -383,6 +398,7 @@ export type SocialAssistancePledge = {
     pledgeType: SocialAssistancePledgeType;
     pledgedAmount: number | null;
     itemDescription: string | null;
+    donorNote?: string | null;
     receivedAmount: number | null;
     receivedDescription: string | null;
     status: SocialAssistancePledgeStatus;
