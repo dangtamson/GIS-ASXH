@@ -6,6 +6,8 @@ export type SocialAssistanceTargetStatus = (typeof SOCIAL_ASSISTANCE_TARGET_STAT
 export const SOCIAL_ASSISTANCE_TARGET_FILE_ENTITY_TYPE = "social_assistance_program_target";
 
 export const DEFAULT_SOCIAL_ASSISTANCE_TARGET_TYPES = [
+    "Cầu",
+    "Nhà ở",
     "Cầu dân sinh",
     "Nhà Đại đoàn kết",
     "Hộ nghèo / Hoàn cảnh khó khăn",

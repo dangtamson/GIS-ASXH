@@ -5,7 +5,7 @@ import { GeoJSON, MapContainer, Marker, Popup, TileLayer, ZoomControl, useMap } 
 import type { FeatureCollection, Geometry } from "geojson";
 import { getPublicSocialAssistanceMapMeasureValue } from "@/lib/social-assistance-utils";
 import type { SocialAssistanceMapMeasure } from "@/lib/social-assistance-utils";
-import { TARGET_STATUS_LABELS } from "@/lib/social-assistance-target-import";
+import { normalizeVietnameseLookupKey, TARGET_STATUS_LABELS } from "@/lib/social-assistance-target-import";
 import { useEffect, useMemo, useRef, useState } from "react";
 import type {
     SocialAssistanceProgramTarget,
@@ -23,74 +23,171 @@ const BASE_LAYERS = {
 type BaseLayerKey = keyof typeof BASE_LAYERS;
 
 type WardProperties = { adcode?: number; name?: string; parent?: { adcode?: number } };
+
 type Props = {
     features: FeatureCollection<Geometry, WardProperties>;
     items?: SocialAssistancePublicMapItem[];
     targets?: SocialAssistanceProgramTarget[];
     focusedTargetId?: string | null;
+    highlightedWardCode?: string | null;
     onSelectTarget?: (target: SocialAssistanceProgramTarget) => void;
+    onSelectWard?: (wardCode: string) => void;
     measure?: SocialAssistanceMapMeasure;
     heightClassName?: string;
     showLayerControls?: boolean;
+    defaultLayerPanelOpen?: boolean;
 };
 
-const STATUS_PIN_COLORS: Record<SocialAssistanceTargetStatus, { fill: string; ring: string }> = {
-    NEEDING_SUPPORT: { fill: "#dc2626", ring: "#fecaca" },
-    IN_PROGRESS: { fill: "#0284c7", ring: "#bae6fd" },
-    COMPLETED: { fill: "#0f766e", ring: "#99f6e4" }
+type LayerVisualMeta = {
+    key: string;
+    label: string;
+    color: string;
+    iconKind: "bridge" | "house" | "school" | "health" | "people" | "default";
 };
 
-const createTargetPinIcon = (status: SocialAssistanceTargetStatus, isFocused: boolean) => {
-    const palette = STATUS_PIN_COLORS[status] ?? STATUS_PIN_COLORS.NEEDING_SUPPORT;
-    const size = isFocused ? 40 : 32;
+const DYNAMIC_COLORS = ["#7c3aed", "#0891b2", "#be123c", "#0f766e", "#4f46e5", "#b45309"];
+
+const resolveTargetLayerVisual = (rawType: string): LayerVisualMeta => {
+    const normalized = normalizeVietnameseLookupKey(rawType || "Đối tượng hỗ trợ");
+    if (normalized.includes("cau") || normalized.includes("bridge")) {
+        return { key: "cau", label: rawType.trim() || "Cầu", color: "#0284c7", iconKind: "bridge" };
+    }
+    if (normalized.includes("nha") || normalized.includes("house") || normalized.includes("housing")) {
+        return { key: "nha-o", label: rawType.trim() || "Nhà ở", color: "#d97706", iconKind: "house" };
+    }
+    if (normalized.includes("truong") || normalized.includes("hoc") || normalized.includes("giao duc")) {
+        return { key: `type:${normalized}`, label: rawType.trim(), color: "#7c3aed", iconKind: "school" };
+    }
+    if (normalized.includes("y te") || normalized.includes("suc khoe") || normalized.includes("benh")) {
+        return { key: `type:${normalized}`, label: rawType.trim(), color: "#e11d48", iconKind: "health" };
+    }
+    if (normalized.includes("ho ") || normalized === "ho" || normalized.includes("gia dinh") || normalized.includes("hoan canh")) {
+        return { key: `type:${normalized}`, label: rawType.trim(), color: "#dc2626", iconKind: "people" };
+    }
+    let hash = 0;
+    for (let i = 0; i < normalized.length; i++) hash = (hash * 31 + normalized.charCodeAt(i)) >>> 0;
+    return {
+        key: `type:${normalized || "other"}`,
+        label: rawType.trim() || "Đối tượng hỗ trợ",
+        color: DYNAMIC_COLORS[hash % DYNAMIC_COLORS.length],
+        iconKind: "default"
+    };
+};
+
+const getInnerGlyphSvg = (iconKind: LayerVisualMeta["iconKind"]): string => {
+    switch (iconKind) {
+        case "bridge":
+            // Stylized arch bridge glyph
+            return `<path d="M9.5 21h17M11.5 21v-4.5c1.8-3 11.2-3 13 0V21M14.5 16.5V21M21.5 16.5V21M18 14.5V21" stroke="#ffffff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" fill="none"/>`;
+        case "house":
+            // Stylized house glyph
+            return `<path d="M10.5 17.5L18 11.5l7.5 6M12.5 16.2V22h11v-5.8M16.2 22v-3.5h3.6V22" stroke="#ffffff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" fill="none"/>`;
+        case "school":
+            return `<path d="M10 15.5l8-3.5 8 3.5-8 3.5-8-3.5zM13 17.2v3.6c1.5 1.2 8.5 1.2 10 0v-3.6" stroke="#ffffff" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" fill="none"/>`;
+        case "health":
+            return `<path d="M18 12v10M13 17h10" stroke="#ffffff" stroke-width="2.4" stroke-linecap="round"/>`;
+        case "people":
+            return `<circle cx="18" cy="14" r="2.6" fill="#ffffff"/><path d="M13 22c0-2.6 2.2-4.2 5-4.2s5 1.6 5 4.2" stroke="#ffffff" stroke-width="1.9" stroke-linecap="round" fill="none"/>`;
+        default:
+            return `<circle cx="18" cy="16.5" r="4.5" fill="#ffffff"/>`;
+    }
+};
+
+const STATUS_DOT_COLOR: Record<SocialAssistanceTargetStatus, string> = {
+    NEEDING_SUPPORT: "#ef4444",
+    IN_PROGRESS: "#0284c7",
+    COMPLETED: "#10b981"
+};
+
+const createTargetPinIcon = (
+    targetType: string,
+    status: SocialAssistanceTargetStatus,
+    isFocused: boolean
+) => {
+    const visual = resolveTargetLayerVisual(targetType);
+    const statusDot = STATUS_DOT_COLOR[status] ?? STATUS_DOT_COLOR.NEEDING_SUPPORT;
+    const width = isFocused ? 42 : 34;
+    const height = Math.round(width * 1.24);
+
     const svg = `
-      <div style="position:relative;display:flex;align-items:center;justify-content:center;width:${size}px;height:${size}px;">
-        ${isFocused ? `<span style="position:absolute;inset:-4px;border-radius:999px;background:${palette.ring};opacity:0.65;"></span>` : ""}
-        <svg viewBox="0 0 36 44" width="${size}" height="${Math.round(size * 1.22)}" style="filter:drop-shadow(0 3px 6px rgba(15,23,42,0.35));position:relative;">
-          <path d="M18 2C9.7 2 3 8.7 3 17c0 10.7 13.4 23.4 14.1 24a1.3 1.3 0 0 0 1.8 0C19.6 40.4 33 27.7 33 17 33 8.7 26.3 2 18 2z" fill="${palette.fill}" stroke="#ffffff" stroke-width="2.5"/>
-          <circle cx="18" cy="16.5" r="6.5" fill="#ffffff"/>
-          <circle cx="18" cy="16.5" r="3" fill="${palette.fill}"/>
+      <div style="position:relative;display:flex;align-items:center;justify-content:center;width:${width}px;height:${height}px;">
+        ${isFocused ? `<span style="position:absolute;top:-3px;left:-3px;right:-3px;bottom:4px;border-radius:999px;background:${visual.color};opacity:0.28;"></span>` : ""}
+        <svg viewBox="0 0 36 45" width="${width}" height="${height}" style="filter:drop-shadow(0 3px 6px rgba(15,23,42,0.34));position:relative;">
+          <path d="M18 2C9.7 2 3 8.7 3 17c0 10.7 13.4 23.4 14.1 24a1.3 1.3 0 0 0 1.8 0C19.6 40.4 33 27.7 33 17 33 8.7 26.3 2 18 2z" fill="${visual.color}" stroke="#ffffff" stroke-width="2.4"/>
+          ${getInnerGlyphSvg(visual.iconKind)}
+          <circle cx="29" cy="8" r="5" fill="${statusDot}" stroke="#ffffff" stroke-width="1.8"/>
         </svg>
       </div>
     `;
     return L.divIcon({
         className: "sa-target-pin-marker",
         html: svg,
-        iconSize: [size, Math.round(size * 1.22)],
-        iconAnchor: [size / 2, Math.round(size * 1.15)],
-        popupAnchor: [0, -Math.round(size * 1.05)]
+        iconSize: [width, height],
+        iconAnchor: [width / 2, height - 2],
+        popupAnchor: [0, -(height - 4)]
     });
 };
+
+function LayerBadgeIcon({ iconKind, color }: { iconKind: LayerVisualMeta["iconKind"]; color: string }) {
+    return (
+        <span
+            className="inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-md text-white shadow-xs"
+            style={{ backgroundColor: color }}
+        >
+            <svg viewBox="0 0 36 36" className="h-3.5 w-3.5" aria-hidden="true">
+                <g transform="translate(0, 1)" dangerouslySetInnerHTML={{ __html: getInnerGlyphSvg(iconKind) }} />
+            </svg>
+        </span>
+    );
+}
 
 function FitMapContent({
     data,
     targets,
+    highlightedWardCode,
     fitTrigger
 }: {
     data: FeatureCollection<Geometry, WardProperties>;
     targets: SocialAssistanceProgramTarget[];
+    highlightedWardCode?: string | null;
     fitTrigger: number;
 }) {
     const map = useMap();
-    useEffect(() => {
-        const coords = targets
-            .filter((t) => typeof t.latitude === "number" && typeof t.longitude === "number")
-            .map((t) => [t.latitude as number, t.longitude as number] as [number, number]);
 
-        if (coords.length > 0 && fitTrigger > 0) {
-            const bounds = L.latLngBounds(coords);
-            if (bounds.isValid()) {
-                map.fitBounds(bounds, { padding: [48, 48], maxZoom: 15, animate: true });
-                return;
+    useEffect(() => {
+        if (fitTrigger > 0) {
+            const coords = targets
+                .filter((t) => typeof t.latitude === "number" && typeof t.longitude === "number")
+                .map((t) => [t.latitude as number, t.longitude as number] as [number, number]);
+            if (coords.length > 0) {
+                const bounds = L.latLngBounds(coords);
+                if (bounds.isValid()) {
+                    map.fitBounds(bounds, { padding: [56, 56], maxZoom: 15, animate: true });
+                    return;
+                }
+            }
+        }
+
+        if (highlightedWardCode) {
+            const wardFeature = data.features.find(
+                (f) => String(f.properties?.adcode ?? "") === highlightedWardCode
+            );
+            if (wardFeature) {
+                const wardBounds = L.geoJSON(wardFeature).getBounds();
+                if (wardBounds.isValid()) {
+                    map.fitBounds(wardBounds, { padding: [48, 48], maxZoom: 13, animate: true });
+                    return;
+                }
             }
         }
 
         const layer = L.geoJSON(data);
         const bounds = layer.getBounds();
         if (bounds.isValid()) {
-            map.fitBounds(bounds, { padding: [24, 24], maxZoom: 12, animate: false });
+            map.fitBounds(bounds, { padding: [24, 24], maxZoom: 11, animate: false });
         }
-    }, [data, fitTrigger, map, targets]);
+    }, [data, fitTrigger, highlightedWardCode, map, targets]);
+
     return null;
 }
 
@@ -125,16 +222,19 @@ export default function PublicResultsLeafletMap({
     items = [],
     targets = [],
     focusedTargetId = null,
+    highlightedWardCode = null,
     onSelectTarget,
+    onSelectWard,
     measure = "recipients",
     heightClassName = "h-[62vh] min-h-[420px]",
-    showLayerControls = true
+    showLayerControls = true,
+    defaultLayerPanelOpen = false
 }: Props) {
     const [baseLayer, setBaseLayer] = useState<BaseLayerKey>("streets");
     const [showBoundaries, setShowBoundaries] = useState(true);
-    const [showTargets, setShowTargets] = useState(true);
-    const [controlsOpen, setControlsOpen] = useState(false);
+    const [controlsOpen, setControlsOpen] = useState(defaultLayerPanelOpen);
     const [fitTrigger, setFitTrigger] = useState(0);
+    const [hiddenLayerKeys, setHiddenLayerKeys] = useState<Record<string, boolean>>({});
     const markerRefs = useRef<Record<string, L.Marker | null>>({});
 
     const geoTargets = useMemo(
@@ -148,6 +248,47 @@ export default function PublicResultsLeafletMap({
             ),
         [targets]
     );
+
+    // Build independent toggleable layers: always include preset Cầu & Nhà ở first, plus all dynamic target types
+    const targetLayers = useMemo(() => {
+        const layerMap = new Map<string, LayerVisualMeta & { count: number }>();
+        layerMap.set("cau", { key: "cau", label: "Cầu", color: "#0284c7", iconKind: "bridge", count: 0 });
+        layerMap.set("nha-o", { key: "nha-o", label: "Nhà ở", color: "#d97706", iconKind: "house", count: 0 });
+
+        for (const target of geoTargets) {
+            const visual = resolveTargetLayerVisual(target.targetType);
+            const existing = layerMap.get(visual.key);
+            if (existing) {
+                existing.count += 1;
+            } else {
+                layerMap.set(visual.key, { ...visual, count: 1 });
+            }
+        }
+        return [...layerMap.values()];
+    }, [geoTargets]);
+
+    const visibleGeoTargets = useMemo(
+        () =>
+            geoTargets.filter((target) => {
+                const visual = resolveTargetLayerVisual(target.targetType);
+                return !hiddenLayerKeys[visual.key];
+            }),
+        [geoTargets, hiddenLayerKeys]
+    );
+
+    const toggleLayerKey = (key: string) => {
+        setHiddenLayerKeys((prev) => ({ ...prev, [key]: !prev[key] }));
+    };
+
+    const setAllLayersVisible = (visible: boolean) => {
+        if (visible) {
+            setHiddenLayerKeys({});
+            return;
+        }
+        const next: Record<string, boolean> = {};
+        for (const layer of targetLayers) next[layer.key] = true;
+        setHiddenLayerKeys(next);
+    };
 
     const wardTotals = useMemo(() => {
         const totals = new Map<string, { recipientCount: number; deliveredCashAmount: number; deliveredItemCount: number }>();
@@ -171,7 +312,7 @@ export default function PublicResultsLeafletMap({
         <div className="relative w-full">
             <MapContainer
                 center={[10.0452, 105.7469]}
-                zoom={11}
+                zoom={10}
                 minZoom={3}
                 maxZoom={21}
                 zoomControl={false}
@@ -186,26 +327,48 @@ export default function PublicResultsLeafletMap({
                     attribution="Map data &copy; Google"
                 />
                 <ZoomControl position="bottomright" />
-                <FitMapContent data={features} targets={geoTargets} fitTrigger={fitTrigger} />
-                <FocusTargetController focusedTargetId={focusedTargetId} targets={geoTargets} markerRefs={markerRefs} />
+                <FitMapContent
+                    data={features}
+                    targets={visibleGeoTargets}
+                    highlightedWardCode={highlightedWardCode}
+                    fitTrigger={fitTrigger}
+                />
+                <FocusTargetController
+                    focusedTargetId={focusedTargetId}
+                    targets={visibleGeoTargets}
+                    markerRefs={markerRefs}
+                />
 
                 {showBoundaries ? (
                     <GeoJSON
-                        key={JSON.stringify([measure, [...wardTotals], geoTargets.length > 0])}
+                        key={JSON.stringify([measure, highlightedWardCode ?? "", [...wardTotals], visibleGeoTargets.length > 0])}
                         data={features}
                         style={(feature) => {
                             const properties = feature?.properties as WardProperties | undefined;
                             const provinceCode = String(properties?.parent?.adcode ?? "");
                             const wardCode = String(properties?.adcode ?? "");
+                            const isHighlighted = Boolean(highlightedWardCode && wardCode === highlightedWardCode);
                             const total = wardTotals.get(`${provinceCode}:${wardCode}`);
                             const ratio = total ? getPublicSocialAssistanceMapMeasureValue(total, measure) / maxMeasureValue : 0;
-                            const fillColor = !total ? "#cbd5e1" : ratio > 0.66 ? "#0f5c6e" : ratio > 0.33 ? "#0d9488" : "#99f6e4";
+                            const fillColor = isHighlighted
+                                ? "#0f766e"
+                                : !total
+                                    ? "#cbd5e1"
+                                    : ratio > 0.66
+                                        ? "#0f5c6e"
+                                        : ratio > 0.33
+                                            ? "#0d9488"
+                                            : "#99f6e4";
                             return {
-                                color: "#0f4c5c",
-                                weight: 1.3,
-                                opacity: 0.78,
+                                color: isHighlighted ? "#b91c1c" : "#0f4c5c",
+                                weight: isHighlighted ? 2.8 : 1.25,
+                                opacity: isHighlighted ? 1 : 0.78,
                                 fillColor,
-                                fillOpacity: geoTargets.length > 0 ? (total ? 0.24 : 0.1) : (total ? 0.52 : 0.18)
+                                fillOpacity: isHighlighted
+                                    ? 0.42
+                                    : visibleGeoTargets.length > 0
+                                        ? (total ? 0.24 : 0.1)
+                                        : (total ? 0.48 : 0.18)
                             };
                         }}
                         onEachFeature={(feature, layer) => {
@@ -213,145 +376,174 @@ export default function PublicResultsLeafletMap({
                             const provinceCode = String(properties.parent?.adcode ?? "");
                             const wardCode = String(properties.adcode ?? "");
                             const total = wardTotals.get(`${provinceCode}:${wardCode}`);
-                            const wardTargetCount = geoTargets.filter((t) => t.wardCode === wardCode).length;
-                            if (total || wardTargetCount > 0) {
-                                const wardName = properties.name ?? `Xã/phường ${wardCode}`;
-                                layer.bindPopup(
-                                    `<div style="min-width:190px;font-family:var(--font-plus-jakarta),sans-serif;padding:2px 0;">` +
-                                    `<div style="font-weight:700;font-size:13px;color:#0f172a;margin-bottom:6px;padding-bottom:5px;border-bottom:1px solid #e2e8f0;">${wardName}</div>` +
-                                    (wardTargetCount > 0
-                                        ? `<div style="display:flex;justify-content:space-between;gap:12px;font-size:12px;color:#475569;margin-bottom:3px;"><span>Điểm cần hỗ trợ</span><strong style="color:#dc2626;">${wardTargetCount} điểm</strong></div>`
-                                        : "") +
-                                    (total
-                                        ? `<div style="display:flex;justify-content:space-between;gap:12px;font-size:12px;color:#475569;margin-bottom:3px;"><span>Lượt / hộ ghi nhận</span><strong style="color:#0f5c6e;">${total.recipientCount.toLocaleString("vi-VN")}</strong></div>`
-                                        : "") +
-                                    `</div>`
-                                );
-                            }
+                            const wardTargetCount = visibleGeoTargets.filter((t) => t.wardCode === wardCode).length;
+                            const wardName = properties.name ?? `Xã/phường ${wardCode}`;
+                            layer.on("click", () => {
+                                onSelectWard?.(wardCode);
+                            });
+                            layer.bindPopup(
+                                `<div style="min-width:190px;font-family:var(--font-plus-jakarta),sans-serif;padding:2px 0;">` +
+                                `<div style="font-weight:700;font-size:13px;color:#0f172a;margin-bottom:6px;padding-bottom:5px;border-bottom:1px solid #e2e8f0;">${wardName}</div>` +
+                                `<div style="display:flex;justify-content:space-between;gap:12px;font-size:12px;color:#475569;margin-bottom:3px;"><span>Điểm cần hỗ trợ</span><strong style="color:#dc2626;">${wardTargetCount} điểm</strong></div>` +
+                                (total
+                                    ? `<div style="display:flex;justify-content:space-between;gap:12px;font-size:12px;color:#475569;"><span>Hộ / lượt ghi nhận</span><strong style="color:#0f5c6e;">${total.recipientCount.toLocaleString("vi-VN")}</strong></div>`
+                                    : "") +
+                                `</div>`
+                            );
                         }}
                     />
                 ) : null}
 
-                {showTargets
-                    ? geoTargets.map((target) => {
-                        const isFocused = target.id === focusedTargetId;
-                        const statusLabel = TARGET_STATUS_LABELS[target.status] ?? "Đang kêu gọi";
-                        const budgetText = formatBudget(target.estimatedBudget);
-                        const customEntries = Object.entries(target.customFields ?? {}).slice(0, 3);
-                        const mapsUrl = `https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(
-                            `${target.latitude},${target.longitude}`
-                        )}&travelmode=driving`;
+                {visibleGeoTargets.map((target) => {
+                    const isFocused = target.id === focusedTargetId;
+                    const statusLabel = TARGET_STATUS_LABELS[target.status] ?? "Đang kêu gọi";
+                    const budgetText = formatBudget(target.estimatedBudget);
+                    const customEntries = Object.entries(target.customFields ?? {}).slice(0, 3);
+                    const mapsUrl = `https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(
+                        `${target.latitude},${target.longitude}`
+                    )}&travelmode=driving`;
 
-                        return (
-                            <Marker
-                                key={target.id}
-                                position={[target.latitude as number, target.longitude as number]}
-                                icon={createTargetPinIcon(target.status, isFocused)}
-                                ref={(instance) => {
-                                    markerRefs.current[target.id] = instance;
-                                }}
-                                eventHandlers={{
-                                    click: () => {
-                                        if (onSelectTarget) onSelectTarget(target);
-                                    }
-                                }}
-                            >
-                                <Popup maxWidth={310} minWidth={250}>
-                                    <div className="space-y-2.5 text-slate-800" style={{ fontFamily: "var(--font-plus-jakarta), sans-serif" }}>
-                                        {target.coverImageUrl ? (
-                                            <div className="overflow-hidden rounded-lg border border-slate-200 bg-slate-100">
-                                                {/* eslint-disable-next-line @next/next/no-img-element */}
-                                                <img
-                                                    src={target.coverImageUrl}
-                                                    alt={target.name}
-                                                    className="h-32 w-full object-cover"
-                                                />
-                                            </div>
-                                        ) : null}
-                                        <div className="flex flex-wrap items-center gap-1.5">
-                                            <span className="rounded-full bg-teal-50 px-2 py-0.5 text-[11px] font-semibold text-[#0f5c6e] ring-1 ring-teal-200/80">
-                                                {target.targetType}
-                                            </span>
-                                            <span
-                                                className={`rounded-full px-2 py-0.5 text-[11px] font-semibold ${
-                                                    target.status === "COMPLETED"
-                                                        ? "bg-emerald-50 text-emerald-700"
-                                                        : target.status === "IN_PROGRESS"
-                                                            ? "bg-sky-50 text-sky-700"
-                                                            : "bg-red-50 text-red-700"
-                                                }`}
-                                            >
-                                                {statusLabel}
-                                            </span>
+                    return (
+                        <Marker
+                            key={target.id}
+                            position={[target.latitude as number, target.longitude as number]}
+                            icon={createTargetPinIcon(target.targetType, target.status, isFocused)}
+                            ref={(instance) => {
+                                markerRefs.current[target.id] = instance;
+                            }}
+                            eventHandlers={{
+                                click: () => {
+                                    if (onSelectTarget) onSelectTarget(target);
+                                }
+                            }}
+                        >
+                            <Popup maxWidth={310} minWidth={250}>
+                                <div className="space-y-2.5 text-slate-800" style={{ fontFamily: "var(--font-plus-jakarta), sans-serif" }}>
+                                    {target.coverImageUrl ? (
+                                        <div className="overflow-hidden rounded-lg border border-slate-200 bg-slate-100">
+                                            {/* eslint-disable-next-line @next/next/no-img-element */}
+                                            <img
+                                                src={target.coverImageUrl}
+                                                alt={target.name}
+                                                className="h-32 w-full object-cover"
+                                            />
                                         </div>
-                                        <div>
-                                            <p className="!m-0 text-sm font-bold text-slate-900">{target.name}</p>
-                                            {target.programTitle ? (
-                                                <p className="!mb-0 !mt-0.5 text-xs font-medium text-[#0f5c6e]">
-                                                    Chương trình: {target.programTitle}
-                                                </p>
-                                            ) : null}
-                                        </div>
-                                        {(target.address || target.wardName) ? (
-                                            <p className="!m-0 text-xs text-slate-600">
-                                                {[target.address, target.wardName].filter(Boolean).join(", ")}
+                                    ) : null}
+                                    <div className="flex flex-wrap items-center gap-1.5">
+                                        <span className="rounded-full bg-teal-50 px-2 py-0.5 text-[11px] font-semibold text-[#0f5c6e] ring-1 ring-teal-200/80">
+                                            {target.targetType}
+                                        </span>
+                                        <span
+                                            className={`rounded-full px-2 py-0.5 text-[11px] font-semibold ${
+                                                target.status === "COMPLETED"
+                                                    ? "bg-emerald-50 text-emerald-700"
+                                                    : target.status === "IN_PROGRESS"
+                                                        ? "bg-sky-50 text-sky-700"
+                                                        : "bg-red-50 text-red-700"
+                                            }`}
+                                        >
+                                            {statusLabel}
+                                        </span>
+                                    </div>
+                                    <div>
+                                        <p className="!m-0 text-sm font-bold text-slate-900">{target.name}</p>
+                                        {target.programTitle ? (
+                                            <p className="!mb-0 !mt-0.5 text-xs font-medium text-[#0f5c6e]">
+                                                Chương trình: {target.programTitle}
                                             </p>
                                         ) : null}
-                                        {(target.quantityLabel || budgetText) ? (
-                                            <div className="rounded-lg bg-slate-50 px-2.5 py-1.5 text-xs">
-                                                {target.quantityLabel ? (
-                                                    <div><strong>Quy mô:</strong> {target.quantityLabel}</div>
-                                                ) : null}
-                                                {budgetText ? (
-                                                    <div>
-                                                        <strong>Kinh phí dự kiến:</strong>{" "}
-                                                        <span className="font-bold text-[#b91c1c]">{budgetText}</span>
-                                                    </div>
-                                                ) : null}
-                                            </div>
-                                        ) : null}
-                                        {customEntries.length > 0 ? (
-                                            <div className="flex flex-wrap gap-1 text-[11px]">
-                                                {customEntries.map(([key, val]) => (
-                                                    <span key={key} className="rounded bg-slate-100 px-1.5 py-0.5 text-slate-700">
-                                                        {key}: <strong>{val}</strong>
-                                                    </span>
-                                                ))}
-                                            </div>
-                                        ) : null}
-                                        <div className="flex items-center justify-between gap-2 border-t border-slate-100 pt-2">
-                                            {onSelectTarget ? (
-                                                <button
-                                                    type="button"
-                                                    onClick={() => onSelectTarget(target)}
-                                                    className="rounded-lg bg-[#0f5c6e] px-2.5 py-1.5 text-xs font-semibold text-white hover:bg-[#0c4756]"
-                                                >
-                                                    Xem chi tiết
-                                                </button>
-                                            ) : <span />}
-                                            <a
-                                                href={mapsUrl}
-                                                target="_blank"
-                                                rel="noopener noreferrer"
-                                                className="inline-flex items-center gap-1 text-xs font-semibold text-[#0f5c6e] hover:underline"
-                                            >
-                                                <Navigation size={12} />
-                                                <span>Chỉ đường</span>
-                                            </a>
-                                        </div>
                                     </div>
-                                </Popup>
-                            </Marker>
-                        );
-                    })
-                    : null}
+                                    {(target.address || target.wardName) ? (
+                                        <p className="!m-0 text-xs text-slate-600">
+                                            {[target.address, target.wardName].filter(Boolean).join(", ")}
+                                        </p>
+                                    ) : null}
+                                    {(target.quantityLabel || budgetText) ? (
+                                        <div className="rounded-lg bg-slate-50 px-2.5 py-1.5 text-xs">
+                                            {target.quantityLabel ? (
+                                                <div><strong>Quy mô:</strong> {target.quantityLabel}</div>
+                                            ) : null}
+                                            {budgetText ? (
+                                                <div>
+                                                    <strong>Kinh phí dự kiến:</strong>{" "}
+                                                    <span className="font-bold text-[#b91c1c]">{budgetText}</span>
+                                                </div>
+                                            ) : null}
+                                        </div>
+                                    ) : null}
+                                    {customEntries.length > 0 ? (
+                                        <div className="flex flex-wrap gap-1 text-[11px]">
+                                            {customEntries.map(([key, val]) => (
+                                                <span key={key} className="rounded bg-slate-100 px-1.5 py-0.5 text-slate-700">
+                                                    {key}: <strong>{val}</strong>
+                                                </span>
+                                            ))}
+                                        </div>
+                                    ) : null}
+                                    <div className="flex items-center justify-between gap-2 border-t border-slate-100 pt-2">
+                                        {onSelectTarget ? (
+                                            <button
+                                                type="button"
+                                                onClick={() => onSelectTarget(target)}
+                                                className="rounded-lg bg-[#0f5c6e] px-2.5 py-1.5 text-xs font-semibold text-white hover:bg-[#0c4756]"
+                                            >
+                                                Xem chi tiết
+                                            </button>
+                                        ) : <span />}
+                                        <a
+                                            href={mapsUrl}
+                                            target="_blank"
+                                            rel="noopener noreferrer"
+                                            className="inline-flex items-center gap-1 text-xs font-semibold text-[#0f5c6e] hover:underline"
+                                        >
+                                            <Navigation size={12} />
+                                            <span>Chỉ đường</span>
+                                        </a>
+                                    </div>
+                                </div>
+                            </Popup>
+                        </Marker>
+                    );
+                })}
             </MapContainer>
 
-            {/* Map Overlay Controls: Base Layer + Toggle Layers + Fit Targets */}
+            {/* Quick Per-Type Target Layer Chips (Top-Left: Cầu, Nhà ở, + dynamic types!) */}
+            {showLayerControls ? (
+                <div className="pointer-events-none absolute left-3 top-3 z-[400] flex max-w-[calc(100%-170px)] flex-wrap items-center gap-1.5">
+                    {targetLayers.map((layer) => {
+                        const isActive = !hiddenLayerKeys[layer.key];
+                        return (
+                            <button
+                                key={layer.key}
+                                type="button"
+                                aria-pressed={isActive}
+                                onClick={() => toggleLayerKey(layer.key)}
+                                className={`pointer-events-auto inline-flex items-center gap-1.5 rounded-xl border px-2.5 py-1.5 text-xs font-semibold shadow-sm backdrop-blur-md transition ${
+                                    isActive
+                                        ? "border-slate-200 bg-white/95 text-slate-800 hover:border-teal-300"
+                                        : "border-slate-200/70 bg-white/60 text-slate-400 line-through opacity-75 hover:opacity-100"
+                                }`}
+                            >
+                                <LayerBadgeIcon iconKind={layer.iconKind} color={isActive ? layer.color : "#94a3b8"} />
+                                <span>{layer.label}</span>
+                                <span
+                                    className={`rounded-full px-1.5 py-0.2 text-[10px] font-bold ${
+                                        isActive ? "bg-slate-100 text-slate-700" : "bg-slate-100/70 text-slate-400"
+                                    }`}
+                                >
+                                    {layer.count}
+                                </span>
+                            </button>
+                        );
+                    })}
+                </div>
+            ) : null}
+
+            {/* Top-Right Controls: Fit Targets + Full Layer Control Panel */}
             {showLayerControls ? (
                 <div className="pointer-events-none absolute right-3 top-3 z-[400] flex flex-col items-end gap-2">
                     <div className="pointer-events-auto flex items-center gap-1.5">
-                        {geoTargets.length > 0 ? (
+                        {visibleGeoTargets.length > 0 ? (
                             <button
                                 type="button"
                                 title="Thu phóng vừa tất cả điểm đối tượng"
@@ -359,7 +551,7 @@ export default function PublicResultsLeafletMap({
                                 className="inline-flex h-9 items-center gap-1.5 rounded-xl border border-slate-200/90 bg-white/95 px-3 text-xs font-semibold text-slate-700 shadow-md backdrop-blur-md transition hover:border-teal-300 hover:text-[#0f5c6e]"
                             >
                                 <Maximize2 size={14} />
-                                <span className="hidden sm:inline">Vừa khung ({geoTargets.length})</span>
+                                <span className="hidden sm:inline">Vừa khung ({visibleGeoTargets.length})</span>
                             </button>
                         ) : null}
                         <button
@@ -373,7 +565,7 @@ export default function PublicResultsLeafletMap({
                     </div>
 
                     {controlsOpen ? (
-                        <div className="pointer-events-auto w-56 space-y-3 rounded-xl border border-slate-200 bg-white/95 p-3 text-xs shadow-lg backdrop-blur-md">
+                        <div className="pointer-events-auto w-64 space-y-3 rounded-xl border border-slate-200 bg-white/95 p-3.5 text-xs shadow-lg backdrop-blur-md">
                             <div>
                                 <p className="mb-1.5 font-semibold text-slate-700">Nền bản đồ</p>
                                 <div className="grid grid-cols-3 gap-1">
@@ -393,23 +585,51 @@ export default function PublicResultsLeafletMap({
                                     ))}
                                 </div>
                             </div>
-                            <div className="space-y-1.5 border-t border-slate-100 pt-2">
-                                <p className="font-semibold text-slate-700">Lớp dữ liệu hiển thị</p>
-                                <label className="flex cursor-pointer items-center gap-2 text-slate-700">
-                                    <input
-                                        type="checkbox"
-                                        checked={showTargets}
-                                        onChange={(e) => setShowTargets(e.target.checked)}
-                                    />
-                                    <span>Điểm đối tượng hỗ trợ ({geoTargets.length})</span>
-                                </label>
-                                <label className="flex cursor-pointer items-center gap-2 text-slate-700">
+
+                            <div className="space-y-2 border-t border-slate-100 pt-2.5">
+                                <div className="flex items-center justify-between">
+                                    <p className="font-semibold text-slate-700">Lớp đối tượng hỗ trợ</p>
+                                    <div className="flex gap-2 text-[11px]">
+                                        <button type="button" onClick={() => setAllLayersVisible(true)} className="font-semibold text-[#0f5c6e] hover:underline">
+                                            Tất cả
+                                        </button>
+                                        <button type="button" onClick={() => setAllLayersVisible(false)} className="text-slate-500 hover:underline">
+                                            Ẩn hết
+                                        </button>
+                                    </div>
+                                </div>
+                                <div className="max-h-44 space-y-1.5 overflow-y-auto pr-1">
+                                    {targetLayers.map((layer) => {
+                                        const checked = !hiddenLayerKeys[layer.key];
+                                        return (
+                                            <label key={layer.key} className="flex cursor-pointer items-center justify-between gap-2 rounded-lg px-1.5 py-1 hover:bg-slate-50">
+                                                <span className="flex min-w-0 items-center gap-2">
+                                                    <input
+                                                        type="checkbox"
+                                                        checked={checked}
+                                                        onChange={() => toggleLayerKey(layer.key)}
+                                                    />
+                                                    <LayerBadgeIcon iconKind={layer.iconKind} color={layer.color} />
+                                                    <span className="truncate font-medium text-slate-700">{layer.label}</span>
+                                                </span>
+                                                <span className="shrink-0 rounded-full bg-slate-100 px-1.5 py-0.5 text-[10px] font-bold text-slate-600">
+                                                    {layer.count}
+                                                </span>
+                                            </label>
+                                        );
+                                    })}
+                                </div>
+                            </div>
+
+                            <div className="space-y-1.5 border-t border-slate-100 pt-2.5">
+                                <p className="font-semibold text-slate-700">Lớp địa giới hành chính</p>
+                                <label className="flex cursor-pointer items-center gap-2 px-1.5 text-slate-700">
                                     <input
                                         type="checkbox"
                                         checked={showBoundaries}
                                         onChange={(e) => setShowBoundaries(e.target.checked)}
                                     />
-                                    <span>Ranh giới xã/phường</span>
+                                    <span>Ranh giới toàn TP. Cần Thơ</span>
                                 </label>
                             </div>
                         </div>
@@ -417,19 +637,20 @@ export default function PublicResultsLeafletMap({
                 </div>
             ) : null}
 
-            {/* Compact Legend */}
-            {geoTargets.length > 0 && showTargets ? (
+            {/* Bottom-Left Compact Status Dot Legend */}
+            {showLayerControls ? (
                 <div className="pointer-events-none absolute bottom-3 left-3 z-[400] flex flex-wrap items-center gap-2.5 rounded-xl border border-slate-200/90 bg-white/95 px-3 py-1.5 text-[11px] font-medium text-slate-700 shadow-md backdrop-blur-md">
-                    <span className="inline-flex items-center gap-1.5">
-                        <span className="h-2.5 w-2.5 rounded-full bg-[#dc2626]" />
+                    <span className="font-semibold text-slate-500">Chấm trạng thái:</span>
+                    <span className="inline-flex items-center gap-1">
+                        <span className="h-2.5 w-2.5 rounded-full bg-[#ef4444]" />
                         Đang kêu gọi
                     </span>
-                    <span className="inline-flex items-center gap-1.5">
+                    <span className="inline-flex items-center gap-1">
                         <span className="h-2.5 w-2.5 rounded-full bg-[#0284c7]" />
                         Đang triển khai
                     </span>
-                    <span className="inline-flex items-center gap-1.5">
-                        <span className="h-2.5 w-2.5 rounded-full bg-[#0f766e]" />
+                    <span className="inline-flex items-center gap-1">
+                        <span className="h-2.5 w-2.5 rounded-full bg-[#10b981]" />
                         Đã hoàn thành
                     </span>
                 </div>

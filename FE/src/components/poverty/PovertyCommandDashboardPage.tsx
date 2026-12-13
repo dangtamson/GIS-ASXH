@@ -648,6 +648,8 @@ function PovertyCommandCenterContent() {
                                     features={WARD_BOUNDARIES}
                                     targets={filteredCampaignTargets}
                                     focusedTargetId={focusedTargetId}
+                                    highlightedWardCode={selectedWardCode ?? null}
+                                    onSelectWard={(code) => setSelectedWardCode((prev) => (prev === code ? undefined : code))}
                                     heightClassName="h-[600px]"
                                 />
                             </div>

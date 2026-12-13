@@ -213,6 +213,35 @@ export const parseProgramTargetImportRows = (
     return { validItems, errors };
 };
 
+export const PRESET_TARGET_LAYERS = [
+    {
+        key: "cau",
+        label: "Cầu",
+        matchers: ["cau", "bridge"],
+        color: "#0284c7",
+        bgClass: "bg-sky-50 text-sky-700 border-sky-200"
+    },
+    {
+        key: "nha-o",
+        label: "Nhà ở",
+        matchers: ["nha", "house", "housing"],
+        color: "#d97706",
+        bgClass: "bg-amber-50 text-amber-800 border-amber-200"
+    }
+] as const;
+
+export const DEFAULT_TARGET_TYPE_PRESETS = [
+    "Cầu",
+    "Nhà ở",
+    "Cầu dân sinh",
+    "Nhà Đại đoàn kết",
+    "Hộ nghèo / Hoàn cảnh khó khăn",
+    "Điểm trường / Học sinh khó khăn",
+    "Tuyến đường / Hạ tầng nông thôn",
+    "Công trình nước sạch / Vệ sinh",
+    "Y tế / Chăm sóc sức khỏe"
+] as const;
+
 export const normalizeVietnameseLookupKey = (value: string): string => normalizeHeader(value);
 
 export const downloadProgramTargetTemplateExcel = async (programTitle?: string) => {
@@ -221,7 +250,7 @@ export const downloadProgramTargetTemplateExcel = async (programTitle?: string) 
         {
             "STT": 1,
             "Tên đối tượng": "Cầu Kênh Rạch Gòi",
-            "Loại đối tượng": "Cầu dân sinh",
+            "Loại đối tượng": "Cầu",
             "Xã / Phường": "Phường Hưng Phú",
             "Địa chỉ chi tiết": "Khu vực 3, phường Hưng Phú, TP. Cần Thơ",
             "Vĩ độ (Latitude)": 10.01245,
@@ -238,21 +267,21 @@ export const downloadProgramTargetTemplateExcel = async (programTitle?: string) 
         },
         {
             "STT": 2,
-            "Tên đối tượng": "Cầu Kênh Tám Ngàn",
-            "Loại đối tượng": "Cầu dân sinh",
+            "Tên đối tượng": "Nhà Đại đoàn kết hộ ông Nguyễn Văn Minh",
+            "Loại đối tượng": "Nhà ở",
             "Xã / Phường": "Xã Giai Xuân",
             "Địa chỉ chi tiết": "Ấp Thới Thạnh, xã Giai Xuân, TP. Cần Thơ",
             "Vĩ độ (Latitude)": 10.0258,
             "Kinh độ (Longitude)": 105.6894,
-            "Quy mô / Thông số": "Dài 28m × Rộng 3,5m",
-            "Kinh phí dự kiến (VNĐ)": 420000000,
-            "Đã vận động (VNĐ)": 420000000,
-            "Trạng thái": "Đang triển khai",
-            "Mô tả hiện trạng": "Đã tiếp nhận đủ kinh phí, đang thi công mố cầu bê tông cốt thép.",
+            "Quy mô / Thông số": "Nhà cấp 4 · Diện tích 48m²",
+            "Kinh phí dự kiến (VNĐ)": 70000000,
+            "Đã vận động (VNĐ)": 30000000,
+            "Trạng thái": "Đang kêu gọi",
+            "Mô tả hiện trạng": "Nhà lá cũ dột nát, gia đình hộ nghèo có 4 nhân khẩu cần xây mới nhà Đại đoàn kết.",
             "Link hình ảnh": "",
-            "Chiều dài": "28m",
-            "Chiều rộng": "3,5m",
-            "Số hộ hưởng lợi": "230 hộ"
+            "Diện tích": "48m²",
+            "Hiện trạng": "Nhà lá xuống cấp",
+            "Số nhân khẩu": "4 người"
         }
     ];
 

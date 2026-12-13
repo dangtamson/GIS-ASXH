@@ -1,11 +1,10 @@
 "use client";
 
-import canThoBoundaryGeoJson from "@/components/poverty/command-dashboard/data/cantho.json";
 import { endpoints } from "@/lib/endpoints";
 import { publicApiGet } from "@/lib/public-api";
 import { getSocialAssistanceCategoryLabel } from "@/lib/social-assistance-utils";
-import { povertyTypeColor, povertyTypeLabel } from "@/components/poverty/poverty-utils";
 import {
+    normalizeVietnameseLookupKey,
     TARGET_STATUS_COLORS,
     TARGET_STATUS_LABELS
 } from "@/lib/social-assistance-target-import";
@@ -13,16 +12,12 @@ import type {
     PublicPortalOverviewResponse,
     SocialAssistanceDispatch,
     SocialAssistanceProgram,
-    SocialAssistanceProgramTarget,
-    SocialAssistancePublicMapItem,
-    SocialAssistanceTargetStatus
+    SocialAssistanceProgramTarget
 } from "@/types/social-assistance";
-import { Alert, Button, Empty, Input, Modal, Segmented, Select, Spin, Table, Tag, Typography } from "antd";
-import type { FeatureCollection, Geometry } from "geojson";
+import { Alert, Button, Empty, Modal, Spin, Tag, Typography } from "antd";
 import dayjs from "dayjs";
 import {
     ArrowRight,
-    Banknote,
     Calendar,
     CheckCircle2,
     Download,
@@ -31,54 +26,30 @@ import {
     HandHeart,
     HeartHandshake,
     ImageIcon,
-    Info,
     Landmark,
+    Layers,
     MapPin,
     MapPinned,
     Paperclip,
-    RotateCcw,
-    Search,
     UsersRound
 } from "lucide-react";
-import dynamic from "next/dynamic";
 import Link from "next/link";
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { PublicAssistanceLayout, PublicAssistanceToolbar } from "./SocialAssistanceLayout";
+import { PublicAssistanceLayout } from "./SocialAssistanceLayout";
 import PublicTargetDetailModal from "./PublicTargetDetailModal";
 
-const PublicResultsMap = dynamic(() => import("./PublicResultsLeafletMap"), { ssr: false });
-type BoundaryProperties = { adcode?: number; name?: string; parent?: { adcode?: number }; center?: number[] };
 type ListResponse<T> = { items: T[] };
-const WARD_BOUNDARIES = canThoBoundaryGeoJson as FeatureCollection<Geometry, BoundaryProperties>;
-const WARD_NAMES = new Map(
-    WARD_BOUNDARIES.features.map((feature) => [String(feature.properties?.adcode ?? ""), feature.properties?.name ?? ""])
-);
 
 export default function PublicPortalHomePage({ slug }: { slug: string }) {
     const [programs, setPrograms] = useState<SocialAssistanceProgram[]>([]);
     const [dispatches, setDispatches] = useState<SocialAssistanceDispatch[]>([]);
     const [targets, setTargets] = useState<SocialAssistanceProgramTarget[]>([]);
-    const [targetTypes, setTargetTypes] = useState<string[]>([]);
-    const [mapItems, setMapItems] = useState<SocialAssistancePublicMapItem[]>([]);
     const [overview, setOverview] = useState<PublicPortalOverviewResponse | null>(null);
     const [loading, setLoading] = useState(true);
-    const [overviewLoading, setOverviewLoading] = useState(false);
     const [loadError, setLoadError] = useState<string | null>(null);
     const [openingFileId, setOpeningFileId] = useState<string | null>(null);
-
-    const [selectedYear, setSelectedYear] = useState<number>();
-    const [programId, setProgramId] = useState<string>();
-    const [selectedTargetType, setSelectedTargetType] = useState<string>();
-    const [selectedTargetStatus, setSelectedTargetStatus] = useState<SocialAssistanceTargetStatus>();
-    const [selectedWard, setSelectedWard] = useState<string>();
-    const [searchInput, setSearchInput] = useState("");
-    const [submittedSearch, setSubmittedSearch] = useState("");
-    const [sidePanelMode, setSidePanelMode] = useState<"targets" | "ward">("targets");
-    const [focusedTargetId, setFocusedTargetId] = useState<string | null>(null);
     const [detailTarget, setDetailTarget] = useState<SocialAssistanceProgramTarget | null>(null);
-
     const [fundModalOpen, setFundModalOpen] = useState(false);
-    const [wardDetailModalOpen, setWardDetailModalOpen] = useState(false);
 
     const basePath = `/an-sinh/${encodeURIComponent(slug)}`;
 
@@ -86,28 +57,19 @@ export default function PublicPortalHomePage({ slug }: { slug: string }) {
         setLoading(true);
         setLoadError(null);
         try {
-            const [programsRes, mapRes, overviewRes, dispatchesRes, targetsRes] = await Promise.allSettled([
+            const [programsRes, overviewRes, dispatchesRes, targetsRes] = await Promise.allSettled([
                 publicApiGet<ListResponse<SocialAssistanceProgram>>(endpoints.socialAssistance.publicPrograms(slug)),
-                publicApiGet<ListResponse<SocialAssistancePublicMapItem>>(endpoints.socialAssistance.publicMap(slug)),
                 publicApiGet<PublicPortalOverviewResponse>(endpoints.socialAssistance.publicOverview(slug)),
                 publicApiGet<ListResponse<SocialAssistanceDispatch>>(endpoints.socialAssistance.publicDispatches(slug)),
-                publicApiGet<{ items: SocialAssistanceProgramTarget[]; targetTypes?: string[] }>(
+                publicApiGet<{ items: SocialAssistanceProgramTarget[] }>(
                     endpoints.socialAssistance.publicTargets(slug)
                 )
             ]);
             if (programsRes.status === "fulfilled") setPrograms(programsRes.value.items ?? []);
-            if (mapRes.status === "fulfilled") setMapItems(mapRes.value.items ?? []);
             if (overviewRes.status === "fulfilled") setOverview(overviewRes.value);
             if (dispatchesRes.status === "fulfilled") setDispatches(dispatchesRes.value.items ?? []);
-            if (targetsRes.status === "fulfilled") {
-                const loadedTargets = targetsRes.value.items ?? [];
-                setTargets(loadedTargets);
-                setTargetTypes(targetsRes.value.targetTypes ?? []);
-                if (loadedTargets.length === 0) setSidePanelMode("ward");
-            } else {
-                setSidePanelMode("ward");
-            }
-            if (programsRes.status === "rejected" && mapRes.status === "rejected" && overviewRes.status === "rejected") {
+            if (targetsRes.status === "fulfilled") setTargets(targetsRes.value.items ?? []);
+            if (programsRes.status === "rejected" && overviewRes.status === "rejected") {
                 setLoadError("Cổng thông tin hiện chưa mở hoặc không kết nối được. Vui lòng thử lại sau.");
             }
         } finally {
@@ -115,34 +77,9 @@ export default function PublicPortalHomePage({ slug }: { slug: string }) {
         }
     }, [slug]);
 
-    const loadFilteredOverview = useCallback(async () => {
-        setOverviewLoading(true);
-        try {
-            const result = await publicApiGet<PublicPortalOverviewResponse>(
-                endpoints.socialAssistance.publicOverview(slug, {
-                    year: selectedYear,
-                    wardCode: selectedWard,
-                    programId,
-                    search: submittedSearch || undefined
-                })
-            );
-            setOverview(result);
-        } catch {
-            // Keep previous overview state on transient errors
-        } finally {
-            setOverviewLoading(false);
-        }
-    }, [programId, selectedWard, selectedYear, slug, submittedSearch]);
-
     useEffect(() => {
         void loadInitial();
     }, [loadInitial]);
-
-    useEffect(() => {
-        if (!loading) {
-            void loadFilteredOverview();
-        }
-    }, [loadFilteredOverview, loading]);
 
     const openDispatchFile = async (dispatchId: string, fileId: string) => {
         setOpeningFileId(fileId);
@@ -160,111 +97,18 @@ export default function PublicPortalHomePage({ slug }: { slug: string }) {
         }
     };
 
-    const visibleMapItems = useMemo(() => {
-        const filtered = mapItems.filter((item) =>
-            (!programId || item.programId === programId)
-            && (!selectedWard || item.wardCode === selectedWard)
-        );
-        if (filtered.length > 0) return filtered;
-
-        return (overview?.wardSummaries ?? [])
-            .filter((ward) => !selectedWard || ward.wardCode === selectedWard)
-            .map((ward) => ({
-                periodStart: String(selectedYear ?? new Date().getFullYear()),
-                periodEnd: String(selectedYear ?? new Date().getFullYear()),
-                programId: programId ?? "overview",
-                programTitle: "Tổng hợp địa bàn",
-                provinceCode: "92",
-                wardCode: ward.wardCode,
-                recipientCount: ward.supportedCount || ward.totalCount,
-                deliveredCashAmount: 0,
-                deliveredItemCount: 0
-            }));
-    }, [mapItems, overview?.wardSummaries, programId, selectedWard, selectedYear]);
-
-    const mapFeatures = useMemo(() => {
-        const targetCodes = selectedWard
-            ? new Set([`92:${selectedWard}`])
-            : new Set(visibleMapItems.map((item) => `${item.provinceCode}:${item.wardCode}`));
-        const matched = WARD_BOUNDARIES.features.filter((feature) =>
-            targetCodes.size === 0
-                ? true
-                : targetCodes.has(`${String(feature.properties?.parent?.adcode ?? "")}:${String(feature.properties?.adcode ?? "")}`)
-        );
-        return {
-            type: "FeatureCollection" as const,
-            features: matched.length > 0 ? matched : WARD_BOUNDARIES.features
-        };
-    }, [selectedWard, visibleMapItems]);
-
-    const wardSelectOptions = useMemo(() => {
-        const map = new Map<string, string>();
-        for (const [code, name] of WARD_NAMES.entries()) {
-            if (code) map.set(code, name);
+    const layerCounts = useMemo(() => {
+        let bridges = 0;
+        let houses = 0;
+        let others = 0;
+        for (const t of targets) {
+            const norm = normalizeVietnameseLookupKey(t.targetType);
+            if (norm.includes("cau") || norm.includes("bridge")) bridges += 1;
+            else if (norm.includes("nha") || norm.includes("house")) houses += 1;
+            else others += 1;
         }
-        for (const ward of overview?.wardSummaries ?? []) {
-            if (ward.wardCode) map.set(ward.wardCode, ward.wardName);
-        }
-        return [...map.entries()]
-            .map(([value, label]) => ({ value, label }))
-            .sort((a, b) => a.label.localeCompare(b.label, "vi"));
-    }, [overview?.wardSummaries]);
-
-    const selectedWardSummary = useMemo(() => {
-        if (!overview) return null;
-        if (selectedWard) {
-            return (
-                overview.wardSummaries.find((w) => w.wardCode === selectedWard) ?? {
-                    wardCode: selectedWard,
-                    wardName: WARD_NAMES.get(selectedWard) || `Xã/phường ${selectedWard}`,
-                    poorCount: 0,
-                    nearPoorCount: 0,
-                    vulnerableCount: 0,
-                    totalCount: 0,
-                    supportedCount: 0,
-                    unsupportedCount: 0,
-                    activeProgramsCount: overview.totals.activeProgramsCount
-                }
-            );
-        }
-        return {
-            wardCode: "",
-            wardName: "Toàn Thành phố Cần Thơ",
-            poorCount: overview.totals.poor,
-            nearPoorCount: overview.totals.nearPoor,
-            vulnerableCount: overview.totals.vulnerable,
-            totalCount: overview.totals.total,
-            supportedCount: overview.totals.supportedCount,
-            unsupportedCount: overview.totals.unsupportedCount,
-            activeProgramsCount: overview.totals.activeProgramsCount
-        };
-    }, [overview, selectedWard]);
-
-    const filteredTargets = useMemo(() => {
-        const keyword = (submittedSearch || searchInput).trim().toLocaleLowerCase("vi");
-        return targets.filter((target) => {
-            if (programId && target.programId !== programId) return false;
-            if (selectedTargetType && target.targetType !== selectedTargetType) return false;
-            if (selectedTargetStatus && target.status !== selectedTargetStatus) return false;
-            if (selectedWard && target.wardCode !== selectedWard) return false;
-            if (!keyword) return true;
-            const customText = Object.entries(target.customFields ?? {}).flat().join(" ");
-            return `${target.name} ${target.targetType} ${target.wardName ?? ""} ${target.address ?? ""} ${target.programTitle ?? ""} ${target.description ?? ""} ${customText}`
-                .toLocaleLowerCase("vi")
-                .includes(keyword);
-        });
-    }, [programId, searchInput, selectedTargetStatus, selectedTargetType, selectedWard, submittedSearch, targets]);
-
-    const handleResetFilters = () => {
-        setSelectedYear(undefined);
-        setProgramId(undefined);
-        setSelectedTargetType(undefined);
-        setSelectedTargetStatus(undefined);
-        setSelectedWard(undefined);
-        setSearchInput("");
-        setSubmittedSearch("");
-        setFocusedTargetId(null);
-    };
+        return { bridges, houses, others, total: targets.length };
+    }, [targets]);
 
     return (
         <PublicAssistanceLayout slug={slug} title="Bản đồ An sinh Xã hội số TP. Cần Thơ" hidePageHeader>
@@ -280,7 +124,6 @@ export default function PublicPortalHomePage({ slug }: { slug: string }) {
                             alt="Thành phố Cần Thơ - Cầu Cần Thơ, Sông Hậu và Bến Ninh Kiều"
                             className="absolute inset-0 h-full w-full object-cover object-[62%_48%]"
                         />
-                        {/* Deep Mekong slate-teal scrim blends seamlessly with Sông Hậu water while keeping Cầu Cần Thơ & Bến Ninh Kiều vivid */}
                         <div
                             className="pointer-events-none absolute inset-0"
                             style={{
@@ -319,18 +162,18 @@ export default function PublicPortalHomePage({ slug }: { slug: string }) {
                             <div className="mt-6 flex flex-wrap items-center justify-between gap-3">
                                 <div className="flex flex-wrap items-center gap-3">
                                     <Link
-                                        href={`${basePath}/chuong-trinh`}
+                                        href={`${basePath}/ban-do`}
                                         className="inline-flex items-center gap-2 rounded-xl !bg-[#c81e1e] px-5 py-2.5 text-sm font-bold !text-white shadow-lg shadow-black/25 ring-1 ring-amber-300/45 transition hover:!bg-[#a61818]"
                                     >
-                                        <HandHeart size={16} />
-                                        <span>Xem chương trình vận động</span>
+                                        <MapPinned size={16} />
+                                        <span>Mở Bản đồ số TP. Cần Thơ</span>
                                     </Link>
                                     <Link
-                                        href={`${basePath}/phan-bo`}
+                                        href={`${basePath}/chuong-trinh`}
                                         className="inline-flex items-center gap-2 rounded-xl !bg-white/95 px-5 py-2.5 text-sm font-bold !text-[#0c3547] shadow-lg shadow-black/20 ring-1 ring-white/80 transition hover:!bg-white hover:!text-[#0f766e]"
                                     >
-                                        <FileText size={16} className="text-[#0f766e]" />
-                                        <span>Tra cứu công văn hỗ trợ</span>
+                                        <HandHeart size={16} className="text-[#0f766e]" />
+                                        <span>Chương trình vận động</span>
                                     </Link>
                                 </div>
 
@@ -352,21 +195,21 @@ export default function PublicPortalHomePage({ slug }: { slug: string }) {
                             iconTone="bg-rose-50 text-[#b91c1c] ring-1 ring-rose-100"
                             label="Hộ nghèo"
                             value={(overview?.totals.poor ?? 0).toLocaleString("vi-VN")}
-                            detailHref="#ban-do-an-sinh"
+                            detailHref={`${basePath}/ban-do`}
                         />
                         <HeroKpiCard
                             icon={<UsersRound size={18} />}
                             iconTone="bg-amber-50 text-amber-700 ring-1 ring-amber-100"
                             label="Cận nghèo & yếu thế"
                             value={((overview?.totals.nearPoor ?? 0) + (overview?.totals.vulnerable ?? 0)).toLocaleString("vi-VN")}
-                            detailHref="#ban-do-an-sinh"
+                            detailHref={`${basePath}/ban-do`}
                         />
                         <HeroKpiCard
                             icon={<CheckCircle2 size={18} />}
                             iconTone="bg-teal-50 text-[#0f766e] ring-1 ring-teal-100"
                             label="Số hộ đã được hỗ trợ"
                             value={(overview?.totals.supportedCount ?? 0).toLocaleString("vi-VN")}
-                            detailHref="#ban-do-an-sinh"
+                            detailHref={`${basePath}/ban-do`}
                         />
                         <HeroKpiCard
                             icon={<FolderHeart size={18} />}
@@ -378,7 +221,7 @@ export default function PublicPortalHomePage({ slug }: { slug: string }) {
                     </div>
                 </section>
 
-                {/* 2-Way Support Action Banner with 3 Harmonious Action Cards */}
+                {/* 2-Way Support Action Banner */}
                 <section aria-label="Kết nối hỗ trợ hai chiều" className="rounded-2xl border border-slate-200/80 bg-white p-5 shadow-xs">
                     <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
                         <div>
@@ -440,445 +283,249 @@ export default function PublicPortalHomePage({ slug }: { slug: string }) {
                     </div>
                 </section>
 
-                {/* Chương trình vận động đang triển khai (Front-and-center for citizens & businesses) */}
-                <section aria-label="Chương trình vận động đang triển khai" className="space-y-4">
-                    <div className="flex flex-wrap items-center justify-between gap-3">
-                        <div>
-                            <h2 className="text-lg font-bold text-slate-900 sm:text-xl">Chương trình vận động đang triển khai</h2>
-                            <p className="text-sm text-slate-500">
-                                Các nhu cầu hỗ trợ và chương trình vận động công khai — người dân, doanh nghiệp có thể xem chi tiết và đăng ký ủng hộ ngay.
-                            </p>
-                        </div>
-                        <Link
-                            href={`${basePath}/chuong-trinh`}
-                            className="inline-flex items-center gap-1.5 rounded-xl bg-teal-50 px-3.5 py-2 text-sm font-semibold !text-[#0f5c6e] ring-1 ring-teal-200/70 hover:bg-teal-100"
-                        >
-                            <span>Xem tất cả ({programs.length})</span>
-                            <ArrowRight size={15} />
-                        </Link>
-                    </div>
-                    {programs.length > 0 ? (
-                        <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
-                            {programs.slice(0, 6).map((program) => (
-                                <article
-                                    key={program.id}
-                                    className="group flex flex-col overflow-hidden rounded-2xl border border-slate-200/85 bg-white shadow-xs transition hover:-translate-y-0.5 hover:border-teal-200 hover:shadow-md"
-                                >
-                                    <div className="h-1 w-full bg-gradient-to-r from-[#0c3547] via-[#0f766e] to-[#d97706]" aria-hidden="true" />
-                                    <div className="flex flex-1 flex-col p-5">
-                                        <div className="flex flex-wrap items-center justify-between gap-2">
-                                            <Tag color="cyan" className="!m-0 !rounded-full !font-semibold">
-                                                {getSocialAssistanceCategoryLabel(program.category)}
-                                            </Tag>
-                                            <span className="inline-flex items-center gap-1 text-xs font-medium text-slate-500">
-                                                <Calendar size={13} />
-                                                {dayjs(program.startDate).format("DD/MM/YYYY")} – {dayjs(program.endDate).format("DD/MM/YYYY")}
-                                            </span>
-                                        </div>
-                                        <h3 className="mt-3 line-clamp-2 text-base font-bold text-slate-900 group-hover:text-[#0f5c6e]">
-                                            {program.title}
-                                        </h3>
-                                        <p className="mt-2 line-clamp-3 flex-1 text-sm leading-6 text-slate-600">
-                                            {program.publicDescription}
-                                        </p>
-                                        <div className="mt-4 flex items-center justify-between gap-2 border-t border-slate-100 pt-3.5">
-                                            <Link href={`${basePath}/chuong-trinh`} className="text-sm font-semibold !text-[#0f5c6e] hover:underline">
-                                                Xem chi tiết &amp; văn bản
-                                            </Link>
-                                            <Link
-                                                href={`${basePath}/chuong-trinh#pledge`}
-                                                className="inline-flex items-center gap-1 rounded-lg bg-rose-50 px-3 py-1.5 text-xs font-bold !text-[#b91c1c] ring-1 ring-rose-200/80 hover:bg-rose-100"
-                                            >
-                                                <HandHeart size={14} />
-                                                <span>Ủng hộ ngay</span>
-                                            </Link>
-                                        </div>
-                                    </div>
-                                </article>
-                            ))}
-                        </div>
-                    ) : (
-                        <div className="rounded-2xl border border-stone-200 bg-white py-10">
-                            <Empty description="Chưa có chương trình vận động đang công khai" />
-                        </div>
-                    )}
-                </section>
-
-                {/* Công văn hỗ trợ công khai mới nhất */}
-                <section aria-label="Công văn hỗ trợ công khai" className="space-y-4">
-                    <div className="flex flex-wrap items-center justify-between gap-3">
-                        <div>
-                            <h2 className="text-lg font-bold text-slate-900 sm:text-xl">Công văn hỗ trợ công khai</h2>
-                            <p className="text-sm text-slate-500">
-                                Văn bản triển khai, thông báo hỗ trợ và tệp đính kèm chính thức để người dân, doanh nghiệp tra cứu minh bạch.
-                            </p>
-                        </div>
-                        <Link
-                            href={`${basePath}/phan-bo`}
-                            className="inline-flex items-center gap-1.5 rounded-xl bg-teal-50 px-3.5 py-2 text-sm font-semibold !text-[#0f766e] ring-1 ring-teal-200/80 hover:bg-teal-100"
-                        >
-                            <span>Xem tất cả công văn ({dispatches.length})</span>
-                            <ArrowRight size={15} />
-                        </Link>
-                    </div>
-                    {dispatches.length > 0 ? (
-                        <div className="grid gap-4 md:grid-cols-2">
-                            {dispatches.slice(0, 4).map((dispatch) => (
-                                <article
-                                    key={dispatch.id}
-                                    className="flex flex-col rounded-2xl border border-stone-200/90 bg-white p-5 shadow-xs transition hover:border-teal-200 hover:shadow-md"
-                                >
-                                    <div className="flex flex-wrap items-center gap-2">
-                                        <span className="inline-flex items-center gap-1 rounded-md bg-red-50 px-2.5 py-0.5 text-xs font-bold text-[#b91c1c] ring-1 ring-red-200/70">
-                                            <FileText size={12} />
-                                            Số: {dispatch.documentNumber}
-                                        </span>
-                                        <span className="text-xs text-slate-500">
-                                            {dayjs(dispatch.documentDate).format("DD/MM/YYYY")}
-                                        </span>
-                                        {dispatch.programTitle ? (
-                                            <Tag color="cyan" className="!m-0 text-xs">{dispatch.programTitle}</Tag>
-                                        ) : null}
-                                    </div>
-                                    <h3 className="mt-2.5 line-clamp-2 text-base font-bold text-slate-900">{dispatch.title}</h3>
-                                    <p className="mt-1.5 line-clamp-2 flex-1 text-sm text-slate-600">{dispatch.content}</p>
-                                    <div className="mt-3.5 flex flex-wrap items-center gap-2 border-t border-stone-100 pt-3">
-                                        {dispatch.files?.length ? (
-                                            dispatch.files.slice(0, 2).map((file) => (
-                                                <Button
-                                                    key={file.uuid}
-                                                    size="small"
-                                                    type="primary"
-                                                    ghost
-                                                    loading={openingFileId === file.uuid}
-                                                    icon={<Download size={13} />}
-                                                    onClick={() => void openDispatchFile(dispatch.id, file.uuid)}
-                                                >
-                                                    <span className="max-w-[180px] truncate">{file.fileName}</span>
-                                                </Button>
-                                            ))
-                                        ) : (
-                                            <span className="inline-flex items-center gap-1 text-xs text-slate-400">
-                                                <Paperclip size={12} />
-                                                Xem chi tiết tại mục Công văn hỗ trợ
-                                            </span>
-                                        )}
-                                    </div>
-                                </article>
-                            ))}
-                        </div>
-                    ) : (
-                        <div className="rounded-2xl border border-stone-200 bg-white py-8">
-                            <Empty description="Chưa có công văn hỗ trợ nào được công khai" />
-                        </div>
-                    )}
-                </section>
-
-                {/* Filter Toolbar: Year / Program / Dynamic Target Type / Status / Ward / Search */}
-                <PublicAssistanceToolbar
-                    title="Tra cứu bản đồ đối tượng cần hỗ trợ & an sinh TP. Cần Thơ"
-                    subtitle="Lọc trực tiếp theo chương trình vận động, loại đối tượng (cầu, nhà ở, điểm trường...), trạng thái kêu gọi, xã/phường hoặc tìm kiếm"
-                    layout="grid"
+                {/* Dedicated Map Portal Highlight Card (replaces cramped inline map on Homepage) */}
+                <section
+                    aria-label="Khám phá Bản đồ số TP. Cần Thơ"
+                    className="overflow-hidden rounded-2xl border border-teal-200/80 bg-gradient-to-r from-[#0c3547] via-[#0f5c6e] to-[#0f766e] p-6 text-white shadow-md sm:p-7"
                 >
-                    <Input
-                        aria-label="Tìm kiếm đối tượng, công trình hoặc hộ dân"
-                        allowClear
-                        prefix={<Search size={15} className="text-slate-400" />}
-                        placeholder="Tìm tên cầu, nhà ở, hộ dân, địa chỉ..."
-                        value={searchInput}
-                        onChange={(event) => setSearchInput(event.target.value)}
-                        onPressEnter={() => setSubmittedSearch(searchInput.trim())}
-                    />
-                    <Select
-                        aria-label="Chương trình vận động"
-                        allowClear
-                        showSearch
-                        optionFilterProp="label"
-                        placeholder="Tất cả chương trình vận động"
-                        value={programId}
-                        options={programs.map((program) => ({ value: program.id, label: program.title }))}
-                        onChange={setProgramId}
-                    />
-                    <Select
-                        aria-label="Loại đối tượng cần hỗ trợ"
-                        allowClear
-                        showSearch
-                        optionFilterProp="label"
-                        placeholder="Tất cả loại đối tượng"
-                        value={selectedTargetType}
-                        options={targetTypes.map((type) => ({ value: type, label: type }))}
-                        onChange={setSelectedTargetType}
-                    />
-                    <Select
-                        aria-label="Trạng thái kêu gọi"
-                        allowClear
-                        placeholder="Tất cả trạng thái"
-                        value={selectedTargetStatus}
-                        options={[
-                            { value: "NEEDING_SUPPORT", label: "Đang kêu gọi" },
-                            { value: "IN_PROGRESS", label: "Đang triển khai" },
-                            { value: "COMPLETED", label: "Đã hoàn thành" }
-                        ]}
-                        onChange={setSelectedTargetStatus}
-                    />
-                    <Select
-                        aria-label="Địa bàn xã/phường"
-                        allowClear
-                        showSearch
-                        optionFilterProp="label"
-                        placeholder="Tất cả xã/phường"
-                        value={selectedWard}
-                        options={wardSelectOptions}
-                        onChange={setSelectedWard}
-                    />
-                    <Select
-                        aria-label="Năm"
-                        allowClear
-                        placeholder="Tất cả năm"
-                        value={selectedYear}
-                        options={(overview?.availableYears ?? []).map((year) => ({ value: year, label: `Năm ${year}` }))}
-                        onChange={setSelectedYear}
-                    />
-                    <div className="flex items-center gap-2 lg:ml-auto">
-                        <Button type="primary" icon={<Search size={15} />} onClick={() => setSubmittedSearch(searchInput.trim())}>
-                            Tìm kiếm
-                        </Button>
-                        <Button icon={<RotateCcw size={15} />} onClick={handleResetFilters}>
-                            Đặt lại
-                        </Button>
-                    </div>
-                </PublicAssistanceToolbar>
-
-                {/* 2D Leaflet Map + Right Interactive Targets & Ward Summary Panel */}
-                <section id="ban-do-an-sinh" aria-label="Bản đồ an sinh 2D" className="min-w-0 overflow-hidden rounded-2xl border border-slate-200/90 bg-white shadow-sm">
-                    <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-200/80 bg-slate-50/70 px-5 py-4">
-                        <div className="flex min-w-0 items-center gap-3">
-                            <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-teal-50 text-[#0f5c6e] ring-1 ring-teal-100">
-                                <MapPinned size={19} />
+                    <div className="flex flex-wrap items-center justify-between gap-5">
+                        <div className="max-w-2xl space-y-2">
+                            <span className="inline-flex items-center gap-1.5 rounded-full bg-white/15 px-3 py-1 text-xs font-semibold text-amber-200 ring-1 ring-white/20">
+                                <Layers size={13} />
+                                Bản đồ GIS chuyên biệt toàn màn hình
                             </span>
-                            <div className="min-w-0">
-                                <h2 className="truncate text-base font-bold text-slate-900">
-                                    Bản đồ số 2D · {selectedWardSummary?.wardName ?? "Thành phố Cần Thơ"}
-                                </h2>
-                                <p className="text-xs text-slate-500">
-                                    Hiển thị {filteredTargets.length} đối tượng cần hỗ trợ — bấm vào ghim trên bản đồ để xem hình ảnh, thông số &amp; chỉ đường
-                                </p>
-                            </div>
+                            <h2 className="text-xl font-bold tracking-tight text-white sm:text-2xl">
+                                Xem Bản đồ Đối tượng cần hỗ trợ &amp; Tổng hợp địa bàn TP. Cần Thơ
+                            </h2>
+                            <p className="text-sm leading-6 text-slate-100/90">
+                                Bật/tắt độc lập từng lớp đối tượng (<strong>Cầu: {layerCounts.bridges}</strong>, <strong>Nhà ở: {layerCounts.houses}</strong>{layerCounts.others > 0 ? `, khác: ${layerCounts.others}` : ""}), xem ảnh hiện trạng thực tế, lọc theo chương trình/xã phường và tra cứu số liệu toàn thành phố trên không gian bản đồ rộng rãi.
+                            </p>
                         </div>
                         <Link
-                            className="inline-flex min-h-9 items-center gap-1.5 rounded-xl !bg-teal-50 px-3.5 text-sm font-semibold !text-[#0f5c6e] ring-1 ring-teal-100 hover:!bg-teal-100"
                             href={`${basePath}/ban-do`}
+                            className="inline-flex items-center gap-2 rounded-xl !bg-white px-5 py-3 text-sm font-bold !text-[#0c3547] shadow-lg transition hover:!bg-amber-50"
                         >
-                            <span>Mở toàn màn hình</span>
-                            <ArrowRight size={15} />
+                            <MapPinned size={17} className="text-[#b91c1c]" />
+                            <span>Mở trang Bản đồ số</span>
+                            <ArrowRight size={16} />
                         </Link>
                     </div>
+                </section>
 
-                    <Spin spinning={loading || overviewLoading}>
-                        <div className="grid min-w-0 lg:grid-cols-[minmax(0,1.75fr)_minmax(350px,.95fr)]">
-                            <div className="min-w-0 border-b border-slate-200/80 lg:border-b-0 lg:border-r">
-                                <PublicResultsMap
-                                    features={mapFeatures}
-                                    items={visibleMapItems}
-                                    targets={filteredTargets}
-                                    focusedTargetId={focusedTargetId}
-                                    onSelectTarget={(target) => {
-                                        setFocusedTargetId(target.id);
-                                        setDetailTarget(target);
-                                    }}
-                                    heightClassName="h-[460px] sm:h-[580px]"
-                                />
-                            </div>
-
-                            {/* Right Side Panel: Switch between Support Targets List & Ward Summary */}
-                            <aside className="flex max-h-[580px] flex-col justify-between bg-slate-50/40 p-4 sm:p-5">
-                                <div className="mb-3">
-                                    <Segmented
-                                        block
-                                        value={sidePanelMode}
-                                        onChange={(val) => setSidePanelMode(val as "targets" | "ward")}
-                                        options={[
-                                            { label: `Đối tượng hỗ trợ (${filteredTargets.length})`, value: "targets" },
-                                            { label: "Tổng hợp địa bàn", value: "ward" }
-                                        ]}
-                                    />
+                {/* Chương trình vận động đang triển khai */}
+                <Spin spinning={loading}>
+                    <div className="space-y-7">
+                        <section aria-label="Chương trình vận động đang triển khai" className="space-y-4">
+                            <div className="flex flex-wrap items-center justify-between gap-3">
+                                <div>
+                                    <h2 className="text-lg font-bold text-slate-900 sm:text-xl">Chương trình vận động đang triển khai</h2>
+                                    <p className="text-sm text-slate-500">
+                                        Các nhu cầu hỗ trợ và chương trình vận động công khai — người dân, doanh nghiệp có thể xem chi tiết và đăng ký ủng hộ ngay.
+                                    </p>
                                 </div>
-
-                                {sidePanelMode === "targets" ? (
-                                    <div className="flex flex-1 flex-col overflow-hidden">
-                                        {filteredTargets.length > 0 ? (
-                                            <div className="flex-1 space-y-2.5 overflow-y-auto pr-1">
-                                                {filteredTargets.map((target) => (
-                                                    <article
-                                                        key={target.id}
-                                                        onClick={() => setFocusedTargetId(target.id)}
-                                                        className={`cursor-pointer rounded-xl border bg-white p-3 transition hover:border-teal-300 hover:shadow-xs ${
-                                                            focusedTargetId === target.id
-                                                                ? "border-[#0f5c6e] ring-1 ring-teal-200"
-                                                                : "border-slate-200/90"
-                                                        }`}
-                                                    >
-                                                        <div className="flex items-start gap-3">
-                                                            {target.coverImageUrl ? (
-                                                                // eslint-disable-next-line @next/next/no-img-element
-                                                                <img
-                                                                    src={target.coverImageUrl}
-                                                                    alt={target.name}
-                                                                    className="h-16 w-20 shrink-0 rounded-lg border border-slate-200 object-cover"
-                                                                />
-                                                            ) : (
-                                                                <span className="grid h-16 w-20 shrink-0 place-items-center rounded-lg border border-dashed border-slate-200 bg-slate-50 text-slate-400">
-                                                                    <ImageIcon size={18} />
-                                                                </span>
-                                                            )}
-                                                            <div className="min-w-0 flex-1">
-                                                                <div className="flex flex-wrap items-center gap-1">
-                                                                    <Tag color="cyan" className="!m-0 text-[11px]">{target.targetType}</Tag>
-                                                                    <Tag color={TARGET_STATUS_COLORS[target.status]} className="!m-0 text-[11px]">
-                                                                        {TARGET_STATUS_LABELS[target.status]}
-                                                                    </Tag>
-                                                                </div>
-                                                                <h3 className="mt-1 line-clamp-1 text-sm font-bold text-slate-900">
-                                                                    {target.name}
-                                                                </h3>
-                                                                <p className="line-clamp-1 text-xs text-slate-500">
-                                                                    <MapPin size={11} className="mr-1 inline text-red-600" />
-                                                                    {[target.wardName, target.address].filter(Boolean).join(" · ") || target.programTitle}
-                                                                </p>
-                                                                <div className="mt-1.5 flex items-center justify-between gap-2">
-                                                                    <span className="text-xs font-bold text-[#b91c1c]">
-                                                                        {target.estimatedBudget
-                                                                            ? `${target.estimatedBudget.toLocaleString("vi-VN")} đ`
-                                                                            : target.quantityLabel || "Xem chi tiết"}
-                                                                    </span>
-                                                                    <button
-                                                                        type="button"
-                                                                        onClick={(e) => {
-                                                                            e.stopPropagation();
-                                                                            setDetailTarget(target);
-                                                                        }}
-                                                                        className="text-xs font-semibold text-[#0f5c6e] hover:underline"
-                                                                    >
-                                                                        Chi tiết &amp; ảnh →
-                                                                    </button>
-                                                                </div>
-                                                            </div>
+                                <Link
+                                    href={`${basePath}/chuong-trinh`}
+                                    className="inline-flex items-center gap-1.5 rounded-xl bg-teal-50 px-3.5 py-2 text-sm font-semibold !text-[#0f5c6e] ring-1 ring-teal-200/70 hover:bg-teal-100"
+                                >
+                                    <span>Xem tất cả ({programs.length})</span>
+                                    <ArrowRight size={15} />
+                                </Link>
+                            </div>
+                            {programs.length > 0 ? (
+                                <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+                                    {programs.slice(0, 6).map((program) => {
+                                        const count = targets.filter((t) => t.programId === program.id).length;
+                                        return (
+                                            <article
+                                                key={program.id}
+                                                className="group flex flex-col overflow-hidden rounded-2xl border border-slate-200/85 bg-white shadow-xs transition hover:-translate-y-0.5 hover:border-teal-200 hover:shadow-md"
+                                            >
+                                                <div className="h-1 w-full bg-gradient-to-r from-[#0c3547] via-[#0f766e] to-[#d97706]" aria-hidden="true" />
+                                                <div className="flex flex-1 flex-col p-5">
+                                                    <div className="flex flex-wrap items-center justify-between gap-2">
+                                                        <Tag color="cyan" className="!m-0 !rounded-full !font-semibold">
+                                                            {getSocialAssistanceCategoryLabel(program.category)}
+                                                        </Tag>
+                                                        <span className="inline-flex items-center gap-1 text-xs font-medium text-slate-500">
+                                                            <Calendar size={13} />
+                                                            {dayjs(program.startDate).format("DD/MM/YYYY")} – {dayjs(program.endDate).format("DD/MM/YYYY")}
+                                                        </span>
+                                                    </div>
+                                                    <h3 className="mt-3 line-clamp-2 text-base font-bold text-slate-900 group-hover:text-[#0f5c6e]">
+                                                        {program.title}
+                                                    </h3>
+                                                    {count > 0 ? (
+                                                        <div className="mt-2">
+                                                            <span className="inline-flex items-center gap-1 rounded-md bg-rose-50 px-2 py-0.5 text-xs font-semibold text-[#b91c1c]">
+                                                                <MapPin size={12} />
+                                                                {count} đối tượng cần hỗ trợ trên bản đồ
+                                                            </span>
                                                         </div>
-                                                    </article>
-                                                ))}
-                                            </div>
-                                        ) : (
-                                            <div className="flex flex-1 items-center justify-center rounded-xl border border-dashed border-slate-200 bg-white p-6">
-                                                <Empty description="Chưa có đối tượng hỗ trợ phù hợp bộ lọc" />
-                                            </div>
-                                        )}
+                                                    ) : null}
+                                                    <p className="mt-2 line-clamp-3 flex-1 text-sm leading-6 text-slate-600">
+                                                        {program.publicDescription}
+                                                    </p>
+                                                    <div className="mt-4 flex items-center justify-between gap-2 border-t border-slate-100 pt-3.5">
+                                                        <Link href={`${basePath}/chuong-trinh`} className="text-sm font-semibold !text-[#0f5c6e] hover:underline">
+                                                            Xem chi tiết &amp; văn bản
+                                                        </Link>
+                                                        <Link
+                                                            href={`${basePath}/chuong-trinh#pledge`}
+                                                            className="inline-flex items-center gap-1 rounded-lg bg-rose-50 px-3 py-1.5 text-xs font-bold !text-[#b91c1c] ring-1 ring-rose-200/80 hover:bg-rose-100"
+                                                        >
+                                                            <HandHeart size={14} />
+                                                            <span>Ủng hộ ngay</span>
+                                                        </Link>
+                                                    </div>
+                                                </div>
+                                            </article>
+                                        );
+                                    })}
+                                </div>
+                            ) : (
+                                <div className="rounded-2xl border border-slate-200 bg-white py-10">
+                                    <Empty description="Chưa có chương trình vận động đang công khai" />
+                                </div>
+                            )}
+                        </section>
+
+                        {/* Đối tượng cần hỗ trợ nổi bật (nếu có dữ liệu) */}
+                        {targets.length > 0 ? (
+                            <section aria-label="Đối tượng cần hỗ trợ nổi bật" className="space-y-4">
+                                <div className="flex flex-wrap items-center justify-between gap-3">
+                                    <div>
+                                        <h2 className="text-lg font-bold text-slate-900 sm:text-xl">Đối tượng cần hỗ trợ nổi bật</h2>
+                                        <p className="text-sm text-slate-500">
+                                            Các công trình cầu dân sinh, nhà ở, điểm cần trợ giúp cụ thể kèm hình ảnh và tọa độ.
+                                        </p>
                                     </div>
-                                ) : (
-                                    <div className="flex flex-1 flex-col justify-between overflow-y-auto">
-                                        <div className="space-y-4">
-                                            <div>
-                                                <p className="text-xs font-semibold uppercase tracking-wide text-[#0f5c6e]">
-                                                    Thông tin địa bàn
-                                                </p>
-                                                <h3 className="mt-1 text-lg font-bold text-slate-900">
-                                                    {selectedWardSummary?.wardName ?? "Toàn Thành phố Cần Thơ"}
-                                                </h3>
-                                            </div>
-
-                                            <div className="grid grid-cols-3 gap-2.5">
-                                                <div className="rounded-xl border border-rose-100 bg-rose-50/70 p-3">
-                                                    <p className="text-[11px] font-medium text-rose-700">Hộ nghèo</p>
-                                                    <p className="mt-1 text-xl font-bold text-rose-800">
-                                                        {(selectedWardSummary?.poorCount ?? 0).toLocaleString("vi-VN")}
-                                                    </p>
+                                    <Link
+                                        href={`${basePath}/ban-do`}
+                                        className="inline-flex items-center gap-1.5 rounded-xl bg-teal-50 px-3.5 py-2 text-sm font-semibold !text-[#0f5c6e] ring-1 ring-teal-200/70 hover:bg-teal-100"
+                                    >
+                                        <span>Xem trên bản đồ ({targets.length})</span>
+                                        <ArrowRight size={15} />
+                                    </Link>
+                                </div>
+                                <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+                                    {targets.slice(0, 4).map((target) => (
+                                        <article
+                                            key={target.id}
+                                            onClick={() => setDetailTarget(target)}
+                                            className="group flex cursor-pointer flex-col overflow-hidden rounded-2xl border border-slate-200/85 bg-white shadow-xs transition hover:-translate-y-0.5 hover:border-teal-200 hover:shadow-md"
+                                        >
+                                            {target.coverImageUrl ? (
+                                                // eslint-disable-next-line @next/next/no-img-element
+                                                <img
+                                                    src={target.coverImageUrl}
+                                                    alt={target.name}
+                                                    className="h-40 w-full object-cover"
+                                                />
+                                            ) : (
+                                                <div className="grid h-40 place-items-center bg-slate-100 text-slate-400">
+                                                    <ImageIcon size={28} />
                                                 </div>
-                                                <div className="rounded-xl border border-amber-100 bg-amber-50/70 p-3">
-                                                    <p className="text-[11px] font-medium text-amber-700">Cận nghèo</p>
-                                                    <p className="mt-1 text-xl font-bold text-amber-800">
-                                                        {(selectedWardSummary?.nearPoorCount ?? 0).toLocaleString("vi-VN")}
-                                                    </p>
-                                                </div>
-                                                <div className="rounded-xl border border-purple-100 bg-purple-50/70 p-3">
-                                                    <p className="text-[11px] font-medium text-purple-700">Yếu thế</p>
-                                                    <p className="mt-1 text-xl font-bold text-purple-800">
-                                                        {(selectedWardSummary?.vulnerableCount ?? 0).toLocaleString("vi-VN")}
-                                                    </p>
-                                                </div>
-                                            </div>
-
-                                            <div className="grid grid-cols-2 gap-2.5">
-                                                <div className="rounded-xl border border-teal-100 bg-white p-3.5 shadow-xs">
-                                                    <p className="text-xs text-slate-500">Đã hỗ trợ</p>
-                                                    <p className="mt-1 text-xl font-bold text-teal-700">
-                                                        {(selectedWardSummary?.supportedCount ?? 0).toLocaleString("vi-VN")} hộ
-                                                    </p>
-                                                </div>
-                                                <div className="rounded-xl border border-slate-200 bg-white p-3.5 shadow-xs">
-                                                    <p className="text-xs text-slate-500">Chưa hỗ trợ</p>
-                                                    <p className="mt-1 text-xl font-bold text-slate-800">
-                                                        {(selectedWardSummary?.unsupportedCount ?? 0).toLocaleString("vi-VN")} hộ
-                                                    </p>
-                                                </div>
-                                            </div>
-
-                                            <div className="rounded-xl border border-slate-200 bg-white p-3.5 shadow-xs">
-                                                <div className="flex items-center justify-between gap-2">
-                                                    <span className="text-xs font-medium text-slate-600">Chương trình đang vận động</span>
-                                                    <Tag color="cyan" className="!m-0 font-semibold">
-                                                        {(selectedWardSummary?.activeProgramsCount ?? programs.length).toLocaleString("vi-VN")} chương trình
+                                            )}
+                                            <div className="flex flex-1 flex-col p-4">
+                                                <div className="flex flex-wrap gap-1.5">
+                                                    <Tag color="cyan" className="!m-0 text-[11px]">{target.targetType}</Tag>
+                                                    <Tag color={TARGET_STATUS_COLORS[target.status]} className="!m-0 text-[11px]">
+                                                        {TARGET_STATUS_LABELS[target.status]}
                                                     </Tag>
                                                 </div>
-                                            </div>
-
-                                            {submittedSearch ? (
-                                                <div className="rounded-xl border border-slate-200 bg-white p-3.5">
-                                                    <p className="mb-2 text-xs font-semibold text-slate-700">
-                                                        Kết quả tra cứu hộ dân (đã ẩn thông tin định danh): {(overview?.maskedHouseholds ?? []).length}
-                                                    </p>
-                                                    {(overview?.maskedHouseholds ?? []).length > 0 ? (
-                                                        <div className="max-h-40 space-y-2 overflow-y-auto pr-1">
-                                                            {(overview?.maskedHouseholds ?? []).slice(0, 15).map((item) => (
-                                                                <div key={item.id} className="rounded-lg border border-slate-100 bg-slate-50 px-3 py-2 text-xs">
-                                                                    <div className="flex items-center justify-between gap-2">
-                                                                        <span className="font-semibold text-slate-900">{item.fullName}</span>
-                                                                        <Tag color={povertyTypeColor(item.povertyType)} className="!m-0">
-                                                                            {povertyTypeLabel(item.povertyType)}
-                                                                        </Tag>
-                                                                    </div>
-                                                                    <p className="mt-0.5 text-slate-500">
-                                                                        {[item.areaName, item.wardName].filter(Boolean).join(" · ")} ·{" "}
-                                                                        {item.supported ? "Đã hỗ trợ" : "Chưa hỗ trợ"}
-                                                                    </p>
-                                                                </div>
-                                                            ))}
-                                                        </div>
-                                                    ) : (
-                                                        <p className="text-xs text-slate-500">Không tìm thấy hộ phù hợp.</p>
-                                                    )}
+                                                <h3 className="mt-2 line-clamp-2 text-sm font-bold text-slate-900 group-hover:text-[#0f5c6e]">
+                                                    {target.name}
+                                                </h3>
+                                                <p className="mt-1 line-clamp-1 text-xs text-slate-500">
+                                                    <MapPin size={11} className="mr-1 inline text-red-600" />
+                                                    {[target.wardName, target.address].filter(Boolean).join(" · ") || "TP. Cần Thơ"}
+                                                </p>
+                                                <div className="mt-auto pt-3 text-xs font-bold text-[#b91c1c]">
+                                                    {target.estimatedBudget
+                                                        ? `${target.estimatedBudget.toLocaleString("vi-VN")} đ`
+                                                        : target.quantityLabel || "Xem chi tiết →"}
                                                 </div>
-                                            ) : null}
-                                        </div>
+                                            </div>
+                                        </article>
+                                    ))}
+                                </div>
+                            </section>
+                        ) : null}
 
-                                        <div className="mt-4 border-t border-slate-200 pt-3">
-                                            <Button
-                                                type="primary"
-                                                block
-                                                size="large"
-                                                icon={<Info size={16} />}
-                                                onClick={() => setWardDetailModalOpen(true)}
-                                            >
-                                                Xem tổng hợp chi tiết địa bàn
-                                            </Button>
-                                        </div>
-                                    </div>
-                                )}
-                            </aside>
-                        </div>
-                    </Spin>
-                </section>
+                        {/* Công văn hỗ trợ công khai mới nhất */}
+                        <section aria-label="Công văn hỗ trợ công khai" className="space-y-4">
+                            <div className="flex flex-wrap items-center justify-between gap-3">
+                                <div>
+                                    <h2 className="text-lg font-bold text-slate-900 sm:text-xl">Công văn hỗ trợ công khai</h2>
+                                    <p className="text-sm text-slate-500">
+                                        Văn bản triển khai, thông báo hỗ trợ và tệp đính kèm chính thức để người dân, doanh nghiệp tra cứu minh bạch.
+                                    </p>
+                                </div>
+                                <Link
+                                    href={`${basePath}/phan-bo`}
+                                    className="inline-flex items-center gap-1.5 rounded-xl bg-teal-50 px-3.5 py-2 text-sm font-semibold !text-[#0f766e] ring-1 ring-teal-200/80 hover:bg-teal-100"
+                                >
+                                    <span>Xem tất cả công văn ({dispatches.length})</span>
+                                    <ArrowRight size={15} />
+                                </Link>
+                            </div>
+                            {dispatches.length > 0 ? (
+                                <div className="grid gap-4 md:grid-cols-2">
+                                    {dispatches.slice(0, 4).map((dispatch) => (
+                                        <article
+                                            key={dispatch.id}
+                                            className="flex flex-col rounded-2xl border border-slate-200/90 bg-white p-5 shadow-xs transition hover:border-teal-200 hover:shadow-md"
+                                        >
+                                            <div className="flex flex-wrap items-center gap-2">
+                                                <span className="inline-flex items-center gap-1 rounded-md bg-rose-50 px-2.5 py-0.5 text-xs font-bold text-[#b91c1c] ring-1 ring-rose-200/70">
+                                                    <FileText size={12} />
+                                                    Số: {dispatch.documentNumber}
+                                                </span>
+                                                <span className="text-xs text-slate-500">
+                                                    {dayjs(dispatch.documentDate).format("DD/MM/YYYY")}
+                                                </span>
+                                                {dispatch.programTitle ? (
+                                                    <Tag color="cyan" className="!m-0 text-xs">{dispatch.programTitle}</Tag>
+                                                ) : null}
+                                            </div>
+                                            <h3 className="mt-2.5 line-clamp-2 text-base font-bold text-slate-900">{dispatch.title}</h3>
+                                            <p className="mt-1.5 line-clamp-2 flex-1 text-sm text-slate-600">{dispatch.content}</p>
+                                            <div className="mt-3.5 flex flex-wrap items-center gap-2 border-t border-slate-100 pt-3">
+                                                {dispatch.files?.length ? (
+                                                    dispatch.files.slice(0, 2).map((file) => (
+                                                        <Button
+                                                            key={file.uuid}
+                                                            size="small"
+                                                            type="primary"
+                                                            ghost
+                                                            loading={openingFileId === file.uuid}
+                                                            icon={<Download size={13} />}
+                                                            onClick={() => void openDispatchFile(dispatch.id, file.uuid)}
+                                                        >
+                                                            <span className="max-w-[180px] truncate">{file.fileName}</span>
+                                                        </Button>
+                                                    ))
+                                                ) : (
+                                                    <span className="inline-flex items-center gap-1 text-xs text-slate-400">
+                                                        <Paperclip size={12} />
+                                                        Xem chi tiết tại mục Công văn hỗ trợ
+                                                    </span>
+                                                )}
+                                            </div>
+                                        </article>
+                                    ))}
+                                </div>
+                            ) : (
+                                <div className="rounded-2xl border border-slate-200 bg-white py-8">
+                                    <Empty description="Chưa có công văn hỗ trợ nào được công khai" />
+                                </div>
+                            )}
+                        </section>
+                    </div>
+                </Spin>
             </div>
 
-            {/* Modal: Quỹ Vì người nghèo (Bank & QR + Pledge button) */}
+            {/* Modal: Quỹ Vì người nghèo */}
             <Modal
                 title='Ủng hộ Quỹ "Vì người nghèo" TP. Cần Thơ'
                 open={fundModalOpen}
@@ -901,7 +548,7 @@ export default function PublicPortalHomePage({ slug }: { slug: string }) {
                         showIcon
                         message="Thông tin chuyển khoản chính thức của Ủy ban MTTQ Việt Nam TP. Cần Thơ"
                     />
-                    <dl className="space-y-3 rounded-xl border border-stone-200 bg-stone-50 p-4 text-sm">
+                    <dl className="space-y-3 rounded-xl border border-slate-200 bg-slate-50 p-4 text-sm">
                         <div>
                             <dt className="text-xs text-slate-500">Đơn vị thụ hưởng</dt>
                             <dd className="mt-0.5 font-semibold text-slate-900">{overview?.fundAccount.accountName}</dd>
@@ -928,7 +575,7 @@ export default function PublicPortalHomePage({ slug }: { slug: string }) {
                         </div>
                     </dl>
                     {overview?.fundAccount.qrImageUrl ? (
-                        <div className="flex flex-col items-center rounded-xl border border-stone-200 bg-white p-4">
+                        <div className="flex flex-col items-center rounded-xl border border-slate-200 bg-white p-4">
                             {/* eslint-disable-next-line @next/next/no-img-element */}
                             <img
                                 src={overview.fundAccount.qrImageUrl}
@@ -941,64 +588,6 @@ export default function PublicPortalHomePage({ slug }: { slug: string }) {
                 </div>
             </Modal>
 
-            {/* Modal: Thông tin chi tiết địa bàn */}
-            <Modal
-                title={`Thông tin chi tiết · ${selectedWardSummary?.wardName ?? "Thành phố Cần Thơ"}`}
-                open={wardDetailModalOpen}
-                onCancel={() => setWardDetailModalOpen(false)}
-                footer={<Button type="primary" onClick={() => setWardDetailModalOpen(false)}>Đóng</Button>}
-                width={760}
-            >
-                <div className="space-y-4">
-                    <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-                        <div className="rounded-lg bg-rose-50 p-3">
-                            <p className="text-xs text-rose-700">Hộ nghèo</p>
-                            <p className="mt-1 text-lg font-bold text-rose-800">{(selectedWardSummary?.poorCount ?? 0).toLocaleString("vi-VN")}</p>
-                        </div>
-                        <div className="rounded-lg bg-amber-50 p-3">
-                            <p className="text-xs text-amber-700">Cận nghèo</p>
-                            <p className="mt-1 text-lg font-bold text-amber-800">{(selectedWardSummary?.nearPoorCount ?? 0).toLocaleString("vi-VN")}</p>
-                        </div>
-                        <div className="rounded-lg bg-teal-50 p-3">
-                            <p className="text-xs text-teal-700">Đã hỗ trợ</p>
-                            <p className="mt-1 text-lg font-bold text-teal-800">{(selectedWardSummary?.supportedCount ?? 0).toLocaleString("vi-VN")}</p>
-                        </div>
-                        <div className="rounded-lg bg-stone-100 p-3">
-                            <p className="text-xs text-slate-600">Chưa hỗ trợ</p>
-                            <p className="mt-1 text-lg font-bold text-slate-800">{(selectedWardSummary?.unsupportedCount ?? 0).toLocaleString("vi-VN")}</p>
-                        </div>
-                    </div>
-
-                    <Table
-                        rowKey="wardCode"
-                        size="small"
-                        pagination={{ pageSize: 8, hideOnSinglePage: true }}
-                        dataSource={
-                            selectedWard
-                                ? (overview?.wardSummaries ?? []).filter((w) => w.wardCode === selectedWard)
-                                : (overview?.wardSummaries ?? [])
-                        }
-                        columns={[
-                            { title: "Xã / Phường", dataIndex: "wardName", key: "wardName" },
-                            { title: "Hộ nghèo", dataIndex: "poorCount", key: "poorCount", align: "right" },
-                            { title: "Cận nghèo", dataIndex: "nearPoorCount", key: "nearPoorCount", align: "right" },
-                            { title: "Yếu thế", dataIndex: "vulnerableCount", key: "vulnerableCount", align: "right" },
-                            { title: "Đã hỗ trợ", dataIndex: "supportedCount", key: "supportedCount", align: "right" },
-                            { title: "Chưa hỗ trợ", dataIndex: "unsupportedCount", key: "unsupportedCount", align: "right" }
-                        ]}
-                    />
-
-                    <div className="flex items-center justify-between rounded-lg border border-red-100 bg-red-50/50 px-4 py-3 text-sm">
-                        <span className="flex items-center gap-2 font-medium text-slate-700">
-                            <Banknote size={16} className="text-[#b91c1c]" />
-                            Tổng kinh phí hỗ trợ đã ghi nhận:
-                        </span>
-                        <strong className="text-[#b91c1c]">
-                            {(overview?.totals.totalSupportAmount ?? 0).toLocaleString("vi-VN")} đ
-                        </strong>
-                    </div>
-                </div>
-            </Modal>
             <PublicTargetDetailModal
                 slug={slug}
                 target={detailTarget}

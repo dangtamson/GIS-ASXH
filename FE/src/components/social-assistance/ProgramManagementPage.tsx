@@ -176,17 +176,6 @@ export default function ProgramManagementPage() {
         });
     }, [allTargets, mapProgramFilter, mapSearch, mapStatusFilter, mapTypeFilter, mapWardFilter]);
 
-    const mapFeatures = useMemo(() => {
-        if (!mapWardFilter) return WARD_BOUNDARIES;
-        const matched = WARD_BOUNDARIES.features.filter(
-            (feature) => String(feature.properties?.adcode ?? "") === mapWardFilter
-        );
-        return {
-            type: "FeatureCollection" as const,
-            features: matched.length > 0 ? matched : WARD_BOUNDARIES.features
-        };
-    }, [mapWardFilter]);
-
     const loadProgramsAndTargets = useCallback(async () => {
         setLoading(true);
         setError(null);
@@ -585,11 +574,13 @@ export default function ProgramManagementPage() {
                     <div className="grid min-w-0 lg:grid-cols-[minmax(0,1.75fr)_minmax(340px,.9fr)]">
                         <div className="min-w-0 border-b border-slate-200 lg:border-b-0 lg:border-r">
                             <AdminTargetsMap
-                                features={mapFeatures}
+                                features={WARD_BOUNDARIES}
                                 targets={filteredMapTargets}
                                 focusedTargetId={focusedTargetId}
+                                highlightedWardCode={mapWardFilter ?? null}
                                 onSelectTarget={openTargetEditorFromMap}
-                                heightClassName="h-[560px]"
+                                onSelectWard={(code) => setMapWardFilter((prev) => (prev === code ? undefined : code))}
+                                heightClassName="h-[580px]"
                             />
                         </div>
 

@@ -90,7 +90,8 @@ export function PublicAssistanceLayout({
     const pathname = usePathname();
     const basePath = `/an-sinh/${encodeURIComponent(slug)}`;
     const links = [
-        { href: basePath, label: "Trang chủ & Bản đồ" },
+        { href: basePath, label: "Trang chủ" },
+        { href: `${basePath}/ban-do`, label: "Bản đồ số" },
         { href: `${basePath}/chuong-trinh`, label: "Chương trình vận động" },
         { href: `${basePath}/phan-bo`, label: "Công văn hỗ trợ" }
     ];
@@ -160,10 +161,10 @@ export function PublicAssistanceLayout({
                                 </span>
                             </Link>
 
-                            <nav aria-label="Điều hướng an sinh" className="grid w-full grid-cols-3 gap-1 rounded-xl bg-slate-100/90 p-1 sm:flex sm:w-auto sm:flex-wrap sm:items-center">
+                            <nav aria-label="Điều hướng an sinh" className="grid w-full grid-cols-2 gap-1 rounded-xl bg-slate-100/90 p-1 sm:flex sm:w-auto sm:flex-wrap sm:items-center">
                                 {links.map(({ href, label }) => {
                                     const isActive = href === basePath
-                                        ? pathname === basePath || pathname === `${basePath}/ban-do`
+                                        ? pathname === basePath
                                         : pathname === href || pathname.startsWith(`${href}/`);
                                     return (
                                         <Link
@@ -221,7 +222,7 @@ export function PublicAssistanceLayout({
                                         className="inline-flex min-h-10 items-center gap-2 rounded-xl border border-slate-200 !bg-slate-50 px-3.5 text-sm font-semibold !text-slate-700 transition-colors hover:border-teal-200 hover:!bg-teal-50 hover:!text-[#0f5c6e]"
                                     >
                                         <ArrowLeft size={16} />
-                                        <span>Trang chủ &amp; Bản đồ</span>
+                                        <span>Về trang chủ</span>
                                     </Link>
                                 ) : null}
                             </div>
