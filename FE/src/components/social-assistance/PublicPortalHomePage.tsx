@@ -30,8 +30,7 @@ import {
     Layers,
     MapPin,
     MapPinned,
-    Paperclip,
-    UsersRound
+    Paperclip
 } from "lucide-react";
 import Link from "next/link";
 import { useCallback, useEffect, useMemo, useState } from "react";
@@ -147,6 +146,29 @@ export default function PublicPortalHomePage({ slug }: { slug: string }) {
         return { bridges, houses, requests, others, total: targets.length };
     }, [targets]);
 
+    const formatCompactVnd = (amount: number) => {
+        if (amount >= 1_000_000_000) {
+            return `${(amount / 1_000_000_000).toLocaleString("vi-VN", { maximumFractionDigits: 1 })} Tỷ đ`;
+        }
+        if (amount >= 1_000_000) {
+            return `${(amount / 1_000_000).toLocaleString("vi-VN", { maximumFractionDigits: 1 })} Tr đ`;
+        }
+        return `${amount.toLocaleString("vi-VN")} đ`;
+    };
+
+    const communityStats = overview?.communityStats;
+    const activeProgramsCount = communityStats?.activeProgramsCount ?? overview?.totals.activeProgramsCount ?? programs.length;
+    const programTargetsCount = communityStats?.programTargetsCount ?? (layerCounts.total - layerCounts.requests);
+    const totalRaisedAmount = communityStats?.totalRaisedAmount
+        ?? programs.reduce((sum, p) => sum + (p.totalRaisedAmount ?? p.confirmedPledgeAmount ?? 0), 0);
+    const confirmedPledgeCount = communityStats?.confirmedPledgeCount
+        ?? programs.reduce((sum, p) => sum + (p.confirmedPledgeCount ?? 0), 0);
+    const requestsTotal = communityStats?.requestsTotal ?? layerCounts.requests;
+    const requestsVerifiedCount = communityStats?.requestsVerifiedCount ?? 0;
+    const requestsInReviewCount = communityStats?.requestsInReviewCount ?? 0;
+    const requestsSupportedCount = communityStats?.requestsSupportedCount ?? 0;
+    const completedProgramTargetsCount = communityStats?.completedProgramTargetsCount ?? 0;
+
     return (
         <PublicAssistanceLayout slug={slug} title="Bản đồ An sinh Xã hội số TP. Cần Thơ" hidePageHeader>
             <div className="space-y-7">
@@ -261,38 +283,60 @@ export default function PublicPortalHomePage({ slug }: { slug: string }) {
                         </div>
                     </div>
 
-                    {/* Harmonious Elevated KPI Strip */}
+                    {/* Harmonious Elevated KPI Strip — Programs & Community Requests */}
                     <div
-                        aria-label="Tổng quan nhanh"
+                        aria-label="Số liệu chương trình vận động và yêu cầu hỗ trợ cộng đồng"
                         className="relative z-20 mx-3 -mt-10 grid grid-cols-2 gap-3.5 sm:mx-6 lg:grid-cols-4"
                     >
                         <HeroKpiCard
-                            icon={<UsersRound size={18} />}
-                            iconTone="bg-rose-50 text-[#b91c1c] ring-1 ring-rose-100"
-                            label="Hộ nghèo"
-                            value={(overview?.totals.poor ?? 0).toLocaleString("vi-VN")}
-                            detailHref={`${basePath}/ban-do`}
+                            icon={<FolderHeart size={18} />}
+                            iconTone="bg-sky-50 text-[#0369a1] ring-1 ring-sky-100"
+                            label="Chương trình đang vận động"
+                            value={activeProgramsCount.toLocaleString("vi-VN")}
+                            subtitle={
+                                programTargetsCount > 0
+                                    ? `${programTargetsCount.toLocaleString("vi-VN")} đối tượng đang kêu gọi`
+                                    : "Công khai trên toàn thành phố"
+                            }
+                            detailHref={`${basePath}/chuong-trinh`}
                         />
                         <HeroKpiCard
-                            icon={<UsersRound size={18} />}
+                            icon={<HandHeart size={18} />}
                             iconTone="bg-amber-50 text-amber-700 ring-1 ring-amber-100"
-                            label="Cận nghèo & yếu thế"
-                            value={((overview?.totals.nearPoor ?? 0) + (overview?.totals.vulnerable ?? 0)).toLocaleString("vi-VN")}
+                            label="Nguồn lực ủng hộ tiếp nhận"
+                            value={
+                                totalRaisedAmount > 0
+                                    ? formatCompactVnd(totalRaisedAmount)
+                                    : confirmedPledgeCount > 0
+                                        ? `${confirmedPledgeCount.toLocaleString("vi-VN")} lượt`
+                                        : "0 đ"
+                            }
+                            subtitle={
+                                confirmedPledgeCount > 0
+                                    ? `${confirmedPledgeCount.toLocaleString("vi-VN")} lượt nhà hảo tâm đồng hành`
+                                    : "Tiếp nhận tiền mặt & hiện vật"
+                            }
+                            detailHref={`${basePath}/chuong-trinh`}
+                        />
+                        <HeroKpiCard
+                            icon={<HeartHandshake size={18} />}
+                            iconTone="bg-rose-50 text-[#b91c1c] ring-1 ring-rose-100"
+                            label="Yêu cầu hỗ trợ cộng đồng"
+                            value={requestsTotal.toLocaleString("vi-VN")}
+                            subtitle={`${requestsVerifiedCount.toLocaleString("vi-VN")} đã xác minh · ${requestsInReviewCount.toLocaleString("vi-VN")} đang xác minh`}
                             detailHref={`${basePath}/ban-do`}
                         />
                         <HeroKpiCard
                             icon={<CheckCircle2 size={18} />}
                             iconTone="bg-teal-50 text-[#0f766e] ring-1 ring-teal-100"
-                            label="Số hộ đã được hỗ trợ"
-                            value={(overview?.totals.supportedCount ?? 0).toLocaleString("vi-VN")}
+                            label="Yêu cầu đã được hỗ trợ"
+                            value={requestsSupportedCount.toLocaleString("vi-VN")}
+                            subtitle={
+                                completedProgramTargetsCount > 0
+                                    ? `${completedProgramTargetsCount.toLocaleString("vi-VN")} công trình đã hoàn thành`
+                                    : "Công khai kết quả trên Bản đồ số"
+                            }
                             detailHref={`${basePath}/ban-do`}
-                        />
-                        <HeroKpiCard
-                            icon={<FolderHeart size={18} />}
-                            iconTone="bg-sky-50 text-[#0369a1] ring-1 ring-sky-100"
-                            label="Chương trình đang vận động"
-                            value={(overview?.totals.activeProgramsCount ?? programs.length).toLocaleString("vi-VN")}
-                            detailHref={`${basePath}/chuong-trinh`}
                         />
                     </div>
                 </section>
@@ -767,12 +811,14 @@ function HeroKpiCard({
     iconTone,
     label,
     value,
+    subtitle,
     detailHref
 }: {
     icon: React.ReactNode;
     iconTone: string;
     label: string;
     value: string;
+    subtitle?: string;
     detailHref: string;
 }) {
     return (
@@ -781,10 +827,15 @@ function HeroKpiCard({
                 <span className="text-xs font-semibold text-slate-600">{label}</span>
                 <span className={`grid h-8 w-8 shrink-0 place-items-center rounded-xl ${iconTone}`}>{icon}</span>
             </div>
-            <p className="mt-2.5 text-2xl font-extrabold tabular-nums text-slate-900 sm:text-3xl">{value}</p>
+            <div className="mt-2">
+                <p className="!m-0 text-2xl font-extrabold tabular-nums text-slate-900 sm:text-3xl">{value}</p>
+                {subtitle ? (
+                    <p className="!mb-0 !mt-1 line-clamp-1 text-[11px] font-medium text-slate-500">{subtitle}</p>
+                ) : null}
+            </div>
             <Link
                 href={detailHref}
-                className="mt-2 inline-flex items-center gap-1 text-xs font-semibold !text-[#0f5c6e] hover:!text-[#0f766e] hover:underline"
+                className="mt-2.5 inline-flex items-center gap-1 text-xs font-semibold !text-[#0f5c6e] hover:!text-[#0f766e] hover:underline"
             >
                 <span>Xem chi tiết</span>
                 <ArrowRight size={12} />

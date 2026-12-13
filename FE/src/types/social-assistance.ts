@@ -506,6 +506,20 @@ export type PublicMaskedBeneficiary = {
     supportItemName: string | null;
 };
 
+export type PublicCommunityOverviewStats = {
+    activeProgramsCount: number;
+    programTargetsCount: number;
+    completedProgramTargetsCount: number;
+    requestsTotal: number;
+    requestsPublicCount: number;
+    requestsInReviewCount: number;
+    requestsVerifiedCount: number;
+    requestsSupportedCount: number;
+    confirmedPledgeCount: number;
+    confirmedPledgeCashAmount: number;
+    totalRaisedAmount: number;
+};
+
 export type PublicPortalOverviewResponse = {
     totals: {
         poor: number;
@@ -517,6 +531,7 @@ export type PublicPortalOverviewResponse = {
         totalSupportAmount: number;
         activeProgramsCount: number;
     };
+    communityStats?: PublicCommunityOverviewStats;
     availableYears: number[];
     wardSummaries: PublicWardOverviewSummary[];
     fundAccount: PublicPoorFundAccount;

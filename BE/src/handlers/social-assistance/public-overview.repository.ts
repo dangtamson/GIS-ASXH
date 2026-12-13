@@ -1,4 +1,4 @@
-import { and, asc, desc, eq, ilike, inArray, isNull, or, sql, type SQL } from "drizzle-orm";
+import { and, asc, desc, eq, inArray, isNull, ne, sql, type SQL } from "drizzle-orm";
 import {
     files,
     householdSupports,
@@ -7,8 +7,11 @@ import {
     socialAssistanceDistributionComponents,
     socialAssistanceDistributionOrders,
     socialAssistanceDistributionTargets,
+    socialAssistancePledges,
     socialAssistancePrograms,
+    socialAssistanceProgramTargets,
     socialAssistancePublicPortals,
+    socialAssistanceRequests,
     systemConfigs,
     wards,
     workspaces
@@ -183,6 +186,85 @@ export const getPublicPortalOverview = async (
             )
         );
     const activeProgramsCount = activePrograms.length;
+    const activeProgramIds = activePrograms.map((p) => p.id);
+
+    const [activeTargetRows, requestRows, confirmedPledgeRows] = await Promise.all([
+        activeProgramIds.length > 0
+            ? db
+                  .select({
+                      status: socialAssistanceProgramTargets.status,
+                      raisedAmount: socialAssistanceProgramTargets.raisedAmount
+                  })
+                  .from(socialAssistanceProgramTargets)
+                  .where(
+                      and(
+                          eq(socialAssistanceProgramTargets.workspaceId, portal.workspaceId),
+                          inArray(socialAssistanceProgramTargets.programId, activeProgramIds)
+                      )
+                  )
+            : Promise.resolve([]),
+        db
+            .select({ status: socialAssistanceRequests.status })
+            .from(socialAssistanceRequests)
+            .where(
+                and(
+                    eq(socialAssistanceRequests.workspaceId, portal.workspaceId),
+                    ne(socialAssistanceRequests.status, "REJECTED")
+                )
+            ),
+        db
+            .select({
+                pledgeType: socialAssistancePledges.pledgeType,
+                receivedAmount: socialAssistancePledges.receivedAmount,
+                pledgedAmount: socialAssistancePledges.pledgedAmount
+            })
+            .from(socialAssistancePledges)
+            .where(
+                and(
+                    eq(socialAssistancePledges.workspaceId, portal.workspaceId),
+                    inArray(socialAssistancePledges.status, ["RECEIVED", "RECONCILED"])
+                )
+            )
+    ]);
+
+    let targetRaisedTotal = 0;
+    let completedProgramTargetsCount = 0;
+    for (const target of activeTargetRows) {
+        if (target.status === "COMPLETED") completedProgramTargetsCount += 1;
+        const raised = Number(target.raisedAmount ?? 0);
+        if (Number.isFinite(raised) && raised > 0) targetRaisedTotal += raised;
+    }
+
+    let requestsInReviewCount = 0;
+    let requestsVerifiedCount = 0;
+    let requestsSupportedCount = 0;
+    for (const req of requestRows) {
+        if (req.status === "IN_REVIEW") requestsInReviewCount += 1;
+        else if (req.status === "VERIFIED") requestsVerifiedCount += 1;
+        else if (req.status === "SUPPORTED") requestsSupportedCount += 1;
+    }
+
+    let confirmedPledgeCashAmount = 0;
+    for (const pledge of confirmedPledgeRows) {
+        if (pledge.pledgeType === "CASH") {
+            const amount = Number(pledge.receivedAmount ?? pledge.pledgedAmount ?? 0);
+            if (Number.isFinite(amount) && amount > 0) confirmedPledgeCashAmount += amount;
+        }
+    }
+
+    const communityStats = {
+        activeProgramsCount,
+        programTargetsCount: activeTargetRows.length,
+        completedProgramTargetsCount,
+        requestsTotal: requestRows.length,
+        requestsPublicCount: requestsInReviewCount + requestsVerifiedCount + requestsSupportedCount,
+        requestsInReviewCount,
+        requestsVerifiedCount,
+        requestsSupportedCount,
+        confirmedPledgeCount: confirmedPledgeRows.length,
+        confirmedPledgeCashAmount,
+        totalRaisedAmount: targetRaisedTotal + confirmedPledgeCashAmount
+    };
 
     const householdConditions: SQL[] = [eq(poorHouseholds.provinceCode, "92")];
     if (filters.year) {
@@ -332,6 +414,7 @@ export const getPublicPortalOverview = async (
             totalSupportAmount,
             activeProgramsCount
         },
+        communityStats,
         availableYears,
         wardSummaries: [...wardSummaryMap.values()].sort((a, b) => b.totalCount - a.totalCount),
         fundAccount,
