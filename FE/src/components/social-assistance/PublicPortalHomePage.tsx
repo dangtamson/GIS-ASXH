@@ -41,6 +41,27 @@ import PublicTargetDetailModal from "./PublicTargetDetailModal";
 
 type ListResponse<T> = { items: T[] };
 
+const HERO_BANNER_SLIDES = [
+    {
+        src: "/images/cantho/cantho-banner.jpg",
+        alt: "Thành phố Cần Thơ - Cầu Cần Thơ, Sông Hậu và Bến Ninh Kiều",
+        caption: "Cầu Cần Thơ · Bến Ninh Kiều · Sông Hậu",
+        objectPosition: "object-[62%_48%]"
+    },
+    {
+        src: "/images/cantho/cantho-banner-2.jpg",
+        alt: "Chợ nổi Cái Răng TP. Cần Thơ lúc bình minh",
+        caption: "Chợ nổi Cái Răng · Bình minh sông nước Tây Đô",
+        objectPosition: "object-[58%_54%]"
+    },
+    {
+        src: "/images/cantho/cantho-banner-3.jpg",
+        alt: "Cầu đi bộ Ninh Kiều và đường chân trời TP. Cần Thơ bên Sông Hậu",
+        caption: "Cầu đi bộ Ninh Kiều · Đô thị bên Sông Hậu",
+        objectPosition: "object-[62%_56%]"
+    }
+] as const;
+
 export default function PublicPortalHomePage({ slug }: { slug: string }) {
     const [programs, setPrograms] = useState<SocialAssistanceProgram[]>([]);
     const [dispatches, setDispatches] = useState<SocialAssistanceDispatch[]>([]);
@@ -51,6 +72,19 @@ export default function PublicPortalHomePage({ slug }: { slug: string }) {
     const [openingFileId, setOpeningFileId] = useState<string | null>(null);
     const [detailTarget, setDetailTarget] = useState<SocialAssistanceProgramTarget | null>(null);
     const [fundModalOpen, setFundModalOpen] = useState(false);
+    const [activeSlideIndex, setActiveSlideIndex] = useState(0);
+    const [heroPaused, setHeroPaused] = useState(false);
+
+    useEffect(() => {
+        if (heroPaused) return;
+        if (typeof window !== "undefined" && window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+            return;
+        }
+        const timer = window.setInterval(() => {
+            setActiveSlideIndex((prev) => (prev + 1) % HERO_BANNER_SLIDES.length);
+        }, 6500);
+        return () => window.clearInterval(timer);
+    }, [heroPaused]);
 
     const basePath = `/an-sinh/${encodeURIComponent(slug)}`;
 
@@ -116,15 +150,28 @@ export default function PublicPortalHomePage({ slug }: { slug: string }) {
             <div className="space-y-7">
                 {loadError ? <Alert type="warning" showIcon message={loadError} className="!rounded-xl" /> : null}
 
-                {/* Can Tho City Hero Banner (Harmonious Mekong-Teal Scrim + Golden-Hour Cau Can Tho) */}
+                {/* Can Tho City Hero Banner (Smooth 3-Scene Crossfade + Mekong-Teal Scrim) */}
                 <section aria-label="Banner Thành phố Cần Thơ" className="relative">
-                    <div className="relative min-h-[360px] overflow-hidden rounded-3xl bg-[#0c2d3e] text-white shadow-xl shadow-slate-900/12 sm:min-h-[410px] lg:min-h-[455px]">
-                        {/* eslint-disable-next-line @next/next/no-img-element */}
-                        <img
-                            src="/images/cantho/cantho-banner.jpg"
-                            alt="Thành phố Cần Thơ - Cầu Cần Thơ, Sông Hậu và Bến Ninh Kiều"
-                            className="absolute inset-0 h-full w-full object-cover object-[62%_48%]"
-                        />
+                    <div
+                        onMouseEnter={() => setHeroPaused(true)}
+                        onMouseLeave={() => setHeroPaused(false)}
+                        className="relative min-h-[360px] overflow-hidden rounded-3xl bg-[#0c2d3e] text-white shadow-xl shadow-slate-900/12 sm:min-h-[410px] lg:min-h-[455px]"
+                    >
+                        {HERO_BANNER_SLIDES.map((slide, index) => {
+                            const isActive = index === activeSlideIndex;
+                            return (
+                                /* eslint-disable-next-line @next/next/no-img-element */
+                                <img
+                                    key={slide.src}
+                                    src={slide.src}
+                                    alt={slide.alt}
+                                    aria-hidden={!isActive}
+                                    className={`absolute inset-0 h-full w-full object-cover ${slide.objectPosition} transition-[opacity,transform] duration-[1400ms] ease-in-out will-change-[opacity,transform] ${
+                                        isActive ? "opacity-100 scale-100" : "opacity-0 scale-[1.04]"
+                                    }`}
+                                />
+                            );
+                        })}
                         <div
                             className="pointer-events-none absolute inset-0"
                             style={{
@@ -178,10 +225,36 @@ export default function PublicPortalHomePage({ slug }: { slug: string }) {
                                     </Link>
                                 </div>
 
-                                <span className="inline-flex items-center gap-1.5 rounded-full bg-[#081f2e]/55 px-3.5 py-1.5 text-xs font-medium text-amber-50/95 ring-1 ring-white/20 backdrop-blur-md">
-                                    <MapPinned size={13} className="text-amber-300" />
-                                    <span>TP. Cần Thơ · Cầu Cần Thơ · Bến Ninh Kiều · Sông Hậu</span>
-                                </span>
+                                <div className="flex flex-wrap items-center gap-2.5">
+                                    <span className="inline-flex items-center gap-1.5 rounded-full bg-[#081f2e]/55 px-3.5 py-1.5 text-xs font-medium text-amber-50/95 ring-1 ring-white/20 backdrop-blur-md transition-all duration-500">
+                                        <MapPinned size={13} className="text-amber-300" />
+                                        <span>{HERO_BANNER_SLIDES[activeSlideIndex]?.caption}</span>
+                                    </span>
+                                    <div
+                                        role="tablist"
+                                        aria-label="Chọn hình nền TP. Cần Thơ"
+                                        className="inline-flex items-center gap-1.5 rounded-full bg-[#081f2e]/55 px-2.5 py-1.5 ring-1 ring-white/20 backdrop-blur-md"
+                                    >
+                                        {HERO_BANNER_SLIDES.map((slide, index) => {
+                                            const isActive = index === activeSlideIndex;
+                                            return (
+                                                <button
+                                                    key={slide.src}
+                                                    type="button"
+                                                    role="tab"
+                                                    aria-selected={isActive}
+                                                    aria-label={slide.caption}
+                                                    onClick={() => setActiveSlideIndex(index)}
+                                                    className={`h-2 rounded-full transition-all duration-500 ${
+                                                        isActive
+                                                            ? "w-6 bg-amber-300 shadow-xs"
+                                                            : "w-2 bg-white/45 hover:bg-white/80"
+                                                    }`}
+                                                />
+                                            );
+                                        })}
+                                    </div>
+                                </div>
                             </div>
                         </div>
                     </div>
