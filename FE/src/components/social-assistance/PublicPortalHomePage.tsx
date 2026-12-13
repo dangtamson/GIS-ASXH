@@ -335,30 +335,74 @@ export default function PublicPortalHomePage({ slug }: { slug: string }) {
                     </div>
                 </section>
 
-                {/* Dedicated Map Portal Highlight Card (replaces cramped inline map on Homepage) */}
+                {/* Dedicated Map Portal Highlight Banner */}
                 <section
-                    aria-label="Khám phá Bản đồ số TP. Cần Thơ"
-                    className="overflow-hidden rounded-2xl border border-teal-200/80 bg-gradient-to-r from-[#0c3547] via-[#0f5c6e] to-[#0f766e] p-6 text-white shadow-md sm:p-7"
+                    aria-label="Bản đồ số An sinh TP. Cần Thơ"
+                    className="relative overflow-hidden rounded-2xl border border-teal-300/30 bg-gradient-to-r from-[#092938] via-[#0e4e60] to-[#0f766e] px-6 py-6 text-white shadow-md sm:px-8 sm:py-7"
                 >
-                    <div className="flex flex-wrap items-center justify-between gap-5">
-                        <div className="max-w-2xl space-y-2">
-                            <span className="inline-flex items-center gap-1.5 rounded-full bg-white/15 px-3 py-1 text-xs font-semibold text-amber-200 ring-1 ring-white/20">
+                    {/* Subtle GIS coordinate dot pattern */}
+                    <div
+                        aria-hidden="true"
+                        className="pointer-events-none absolute inset-0 opacity-20"
+                        style={{
+                            backgroundImage:
+                                "radial-gradient(rgba(153, 246, 228, 0.45) 1px, transparent 1px)",
+                            backgroundSize: "20px 20px"
+                        }}
+                    />
+
+                    {/* Atmospheric Can Tho City Boundary Watermark on Right */}
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img
+                        src="/images/cantho/cantho-map-outline.svg"
+                        alt=""
+                        aria-hidden="true"
+                        className="pointer-events-none absolute -right-6 top-1/2 h-[270px] w-[270px] -translate-y-1/2 select-none object-contain opacity-85 sm:right-2 sm:h-[320px] sm:w-[320px] lg:right-10"
+                    />
+                    <div
+                        aria-hidden="true"
+                        className="pointer-events-none absolute inset-y-0 left-0 w-3/5 bg-gradient-to-r from-[#092938] via-[#0b3a4d]/85 to-transparent"
+                    />
+
+                    <div className="relative z-10 flex flex-wrap items-center justify-between gap-5">
+                        <div className="max-w-xl space-y-2.5">
+                            <span className="inline-flex items-center gap-1.5 rounded-full bg-white/15 px-3 py-1 text-xs font-semibold text-amber-200 ring-1 ring-white/20 backdrop-blur-xs">
                                 <Layers size={13} />
-                                Bản đồ GIS chuyên biệt toàn màn hình
+                                Nền tảng Bản đồ số GIS
                             </span>
-                            <h2 className="text-xl font-bold tracking-tight text-white sm:text-2xl">
-                                Xem Bản đồ Đối tượng cần hỗ trợ &amp; Tổng hợp địa bàn TP. Cần Thơ
+                            <h2 className="text-xl font-extrabold tracking-tight text-white sm:text-2xl">
+                                Bản đồ số An sinh TP. Cần Thơ
                             </h2>
-                            <p className="text-sm leading-6 text-slate-100/90">
-                                Bật/tắt độc lập từng lớp đối tượng (<strong>Cầu: {layerCounts.bridges}</strong>, <strong>Nhà ở: {layerCounts.houses}</strong>{layerCounts.others > 0 ? `, khác: ${layerCounts.others}` : ""}), xem ảnh hiện trạng thực tế, lọc theo chương trình/xã phường và tra cứu số liệu toàn thành phố trên không gian bản đồ rộng rãi.
+                            <p className="!m-0 text-sm text-teal-50/90">
+                                Trực quan hóa điểm cần hỗ trợ &amp; dữ liệu toàn thành phố theo địa bàn.
                             </p>
+                            <div className="flex flex-wrap items-center gap-2 pt-0.5 text-xs font-semibold">
+                                <span className="inline-flex items-center gap-1.5 rounded-full bg-white/12 px-2.5 py-1 text-sky-100 ring-1 ring-white/15">
+                                    <span className="h-2 w-2 rounded-full bg-sky-300" />
+                                    Cầu: {layerCounts.bridges}
+                                </span>
+                                <span className="inline-flex items-center gap-1.5 rounded-full bg-white/12 px-2.5 py-1 text-amber-100 ring-1 ring-white/15">
+                                    <span className="h-2 w-2 rounded-full bg-amber-300" />
+                                    Nhà ở: {layerCounts.houses}
+                                </span>
+                                {layerCounts.others > 0 ? (
+                                    <span className="inline-flex items-center gap-1.5 rounded-full bg-white/12 px-2.5 py-1 text-teal-100 ring-1 ring-white/15">
+                                        <span className="h-2 w-2 rounded-full bg-teal-300" />
+                                        Khác: {layerCounts.others}
+                                    </span>
+                                ) : null}
+                                <span className="inline-flex items-center gap-1.5 rounded-full bg-white/12 px-2.5 py-1 text-teal-50 ring-1 ring-white/15">
+                                    103 xã, phường
+                                </span>
+                            </div>
                         </div>
+
                         <Link
                             href={`${basePath}/ban-do`}
-                            className="inline-flex items-center gap-2 rounded-xl !bg-white px-5 py-3 text-sm font-bold !text-[#0c3547] shadow-lg transition hover:!bg-amber-50"
+                            className="inline-flex items-center gap-2.5 rounded-xl !bg-white px-5 py-3 text-sm font-extrabold !text-[#0c3547] shadow-xl shadow-slate-950/25 ring-2 ring-white/30 transition hover:-translate-y-0.5 hover:!bg-amber-50"
                         >
-                            <MapPinned size={17} className="text-[#b91c1c]" />
-                            <span>Mở trang Bản đồ số</span>
+                            <MapPinned size={18} className="text-[#c81e1e]" />
+                            <span>Mở Bản đồ số</span>
                             <ArrowRight size={16} />
                         </Link>
                     </div>
