@@ -25,7 +25,7 @@ export default function PublicTargetDetailModal({
     const [activePhotoIndex, setActivePhotoIndex] = useState(0);
     const [lightboxOpen, setLightboxOpen] = useState(false);
 
-    const gallery = useMemo(() => {
+    const realPhotos = useMemo(() => {
         if (!target) return [];
         const urls: string[] = [];
         for (const photo of target.photos ?? []) {
@@ -34,31 +34,30 @@ export default function PublicTargetDetailModal({
         if (target.imageUrl && !urls.includes(target.imageUrl)) {
             urls.push(target.imageUrl);
         }
-        if (urls.length === 0) {
-            urls.push(resolveTargetCoverImage(target));
-        }
         return urls;
     }, [target]);
 
+    const hasRealPhotos = realPhotos.length > 0;
+
     useEffect(() => {
-        if (!lightboxOpen) return;
+        if (!lightboxOpen || !hasRealPhotos) return;
         const onKeyDown = (event: KeyboardEvent) => {
             if (event.key === "Escape") {
                 setLightboxOpen(false);
-            } else if (event.key === "ArrowLeft" && gallery.length > 1) {
-                setActivePhotoIndex((prev) => (prev - 1 + gallery.length) % gallery.length);
-            } else if (event.key === "ArrowRight" && gallery.length > 1) {
-                setActivePhotoIndex((prev) => (prev + 1) % gallery.length);
+            } else if (event.key === "ArrowLeft" && realPhotos.length > 1) {
+                setActivePhotoIndex((prev) => (prev - 1 + realPhotos.length) % realPhotos.length);
+            } else if (event.key === "ArrowRight" && realPhotos.length > 1) {
+                setActivePhotoIndex((prev) => (prev + 1) % realPhotos.length);
             }
         };
         window.addEventListener("keydown", onKeyDown);
         return () => window.removeEventListener("keydown", onKeyDown);
-    }, [gallery.length, lightboxOpen]);
+    }, [hasRealPhotos, lightboxOpen, realPhotos.length]);
 
     if (!target) return null;
 
-    const safeIndex = activePhotoIndex < gallery.length ? activePhotoIndex : 0;
-    const currentPhoto = gallery[safeIndex] ?? resolveTargetCoverImage(target);
+    const safeIndex = activePhotoIndex < realPhotos.length ? activePhotoIndex : 0;
+    const currentPhoto = realPhotos[safeIndex] ?? resolveTargetCoverImage(target);
     const basePath = `/an-sinh/${encodeURIComponent(slug)}`;
     const isCommunityRequest = target.sourceKind === "REQUEST";
     const isSupportedRequest = isCommunityRequest && target.requestStatus === "SUPPORTED";
@@ -166,28 +165,39 @@ export default function PublicTargetDetailModal({
                 <div className="space-y-2.5">
                     {currentPhoto ? (
                         <div className="space-y-1.5">
-                            <button
-                                type="button"
-                                title="Bấm để phóng to hình ảnh"
-                                onClick={() => setLightboxOpen(true)}
-                                className="group relative block h-40 w-full overflow-hidden rounded-xl border border-slate-200 bg-slate-100"
-                            >
-                                {/* eslint-disable-next-line @next/next/no-img-element */}
-                                <img
-                                    src={currentPhoto}
-                                    alt={target.name}
-                                    className="h-full w-full object-cover transition duration-200 group-hover:scale-[1.03]"
-                                />
-                                <span className="absolute inset-0 flex items-center justify-center bg-black/0 transition group-hover:bg-black/25">
-                                    <ZoomIn size={18} className="text-white opacity-0 drop-shadow transition group-hover:opacity-100" />
-                                </span>
-                                <span className="absolute bottom-1.5 right-1.5 rounded bg-black/65 px-1.5 py-0.5 text-[10px] font-semibold text-white">
-                                    {gallery.length > 1 ? `${safeIndex + 1}/${gallery.length} · Phóng to` : "Phóng to"}
-                                </span>
-                            </button>
-                            {gallery.length > 1 ? (
+                            {hasRealPhotos ? (
+                                <button
+                                    type="button"
+                                    title="Bấm để phóng to hình ảnh"
+                                    onClick={() => setLightboxOpen(true)}
+                                    className="group relative block h-40 w-full overflow-hidden rounded-xl border border-slate-200 bg-slate-100"
+                                >
+                                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                                    <img
+                                        src={currentPhoto}
+                                        alt={target.name}
+                                        className="h-full w-full object-cover transition duration-200 group-hover:scale-[1.03]"
+                                    />
+                                    <span className="absolute inset-0 flex items-center justify-center bg-black/0 transition group-hover:bg-black/25">
+                                        <ZoomIn size={18} className="text-white opacity-0 drop-shadow transition group-hover:opacity-100" />
+                                    </span>
+                                    <span className="absolute bottom-1.5 right-1.5 rounded bg-black/65 px-1.5 py-0.5 text-[10px] font-semibold text-white">
+                                        {realPhotos.length > 1 ? `${safeIndex + 1}/${realPhotos.length} · Phóng to` : "Phóng to"}
+                                    </span>
+                                </button>
+                            ) : (
+                                <div className="h-40 w-full overflow-hidden rounded-xl border border-slate-200 bg-slate-100">
+                                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                                    <img
+                                        src={currentPhoto}
+                                        alt={target.name}
+                                        className="h-full w-full object-cover"
+                                    />
+                                </div>
+                            )}
+                            {realPhotos.length > 1 ? (
                                 <div className="flex gap-1.5 overflow-x-auto pb-0.5">
-                                    {gallery.map((url, index) => (
+                                    {realPhotos.map((url, index) => (
                                         <button
                                             key={`${url}-${index}`}
                                             type="button"
@@ -309,7 +319,7 @@ export default function PublicTargetDetailModal({
                 </div>
             </Modal>
 
-            {lightboxOpen ? (
+            {lightboxOpen && hasRealPhotos ? (
                 <div
                     role="dialog"
                     aria-modal="true"
@@ -339,12 +349,12 @@ export default function PublicTargetDetailModal({
                                 alt={target.name}
                                 className="max-h-[78vh] max-w-[90vw] rounded-2xl bg-slate-900 object-contain shadow-2xl"
                             />
-                            {gallery.length > 1 ? (
+                            {realPhotos.length > 1 ? (
                                 <>
                                     <button
                                         type="button"
                                         aria-label="Ảnh trước"
-                                        onClick={() => setActivePhotoIndex((prev) => (prev - 1 + gallery.length) % gallery.length)}
+                                        onClick={() => setActivePhotoIndex((prev) => (prev - 1 + realPhotos.length) % realPhotos.length)}
                                         className="absolute left-3 rounded-full bg-black/60 p-2.5 text-white hover:bg-black/80"
                                     >
                                         <ChevronLeft size={20} />
@@ -352,7 +362,7 @@ export default function PublicTargetDetailModal({
                                     <button
                                         type="button"
                                         aria-label="Ảnh sau"
-                                        onClick={() => setActivePhotoIndex((prev) => (prev + 1) % gallery.length)}
+                                        onClick={() => setActivePhotoIndex((prev) => (prev + 1) % realPhotos.length)}
                                         className="absolute right-3 rounded-full bg-black/60 p-2.5 text-white hover:bg-black/80"
                                     >
                                         <ChevronRight size={20} />
@@ -360,9 +370,9 @@ export default function PublicTargetDetailModal({
                                 </>
                             ) : null}
                         </div>
-                        {gallery.length > 1 ? (
+                        {realPhotos.length > 1 ? (
                             <span className="rounded-full bg-white/15 px-3 py-1 text-xs font-semibold text-white">
-                                Ảnh {safeIndex + 1} / {gallery.length}
+                                Ảnh {safeIndex + 1} / {realPhotos.length}
                             </span>
                         ) : null}
                     </div>

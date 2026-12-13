@@ -289,7 +289,7 @@ function TargetPopupBody({
     onSelectTarget?: (target: SocialAssistanceProgramTarget) => void;
     onOpenLightbox: (urls: string[], title: string, startIndex: number) => void;
 }) {
-    const gallery = useMemo(() => {
+    const realPhotos = useMemo(() => {
         const urls: string[] = [];
         for (const p of target.photos ?? []) {
             if (p.previewUrl) urls.push(p.previewUrl);
@@ -297,13 +297,11 @@ function TargetPopupBody({
         if (target.imageUrl && !urls.includes(target.imageUrl)) {
             urls.push(target.imageUrl);
         }
-        if (urls.length === 0) {
-            urls.push(resolveTargetCoverImage(target));
-        }
         return urls;
     }, [target]);
 
-    const thumbUrl = gallery[0] ?? resolveTargetCoverImage(target);
+    const hasRealPhotos = realPhotos.length > 0;
+    const thumbUrl = realPhotos[0] ?? resolveTargetCoverImage(target);
     const isCommunityRequest = target.sourceKind === "REQUEST";
     const isSupportedRequest = isCommunityRequest && target.requestStatus === "SUPPORTED";
     const statusLabel = isCommunityRequest
@@ -337,32 +335,45 @@ function TargetPopupBody({
             className="space-y-2.5 text-slate-800"
             style={{ fontFamily: "var(--font-plus-jakarta), sans-serif", width: 344 }}
         >
-            {/* Compact Top Row: Clickable Thumbnail on Left + Identity on Right (Zero Scroll!) */}
+            {/* Compact Top Row: Thumbnail on Left + Identity on Right (Zero Scroll!) */}
             <div className="flex items-start gap-3">
-                <button
-                    type="button"
-                    title="Bấm để phóng to hình ảnh"
-                    onClick={(e) => {
-                        e.stopPropagation();
-                        onOpenLightbox(gallery, target.name, 0);
-                    }}
-                    className="group relative h-[78px] w-[92px] shrink-0 overflow-hidden rounded-lg border border-slate-200 bg-slate-100"
-                >
-                    {/* eslint-disable-next-line @next/next/no-img-element */}
-                    <img
-                        src={thumbUrl}
-                        alt={target.name}
-                        width={92}
-                        height={78}
-                        className="h-full w-full object-cover transition duration-200 group-hover:scale-105"
-                    />
-                    <span className="absolute inset-0 flex items-center justify-center bg-black/0 transition group-hover:bg-black/30">
-                        <ZoomIn size={16} className="text-white opacity-0 drop-shadow transition group-hover:opacity-100" />
-                    </span>
-                    <span className="absolute bottom-1 right-1 rounded bg-black/65 px-1.5 py-0.5 text-[10px] font-semibold text-white">
-                        {gallery.length > 1 ? `1/${gallery.length}` : "Phóng to"}
-                    </span>
-                </button>
+                {hasRealPhotos ? (
+                    <button
+                        type="button"
+                        title="Bấm để phóng to hình ảnh"
+                        onClick={(e) => {
+                            e.stopPropagation();
+                            onOpenLightbox(realPhotos, target.name, 0);
+                        }}
+                        className="group relative h-[78px] w-[92px] shrink-0 overflow-hidden rounded-lg border border-slate-200 bg-slate-100"
+                    >
+                        {/* eslint-disable-next-line @next/next/no-img-element */}
+                        <img
+                            src={thumbUrl}
+                            alt={target.name}
+                            width={92}
+                            height={78}
+                            className="h-full w-full object-cover transition duration-200 group-hover:scale-105"
+                        />
+                        <span className="absolute inset-0 flex items-center justify-center bg-black/0 transition group-hover:bg-black/30">
+                            <ZoomIn size={16} className="text-white opacity-0 drop-shadow transition group-hover:opacity-100" />
+                        </span>
+                        <span className="absolute bottom-1 right-1 rounded bg-black/65 px-1.5 py-0.5 text-[10px] font-semibold text-white">
+                            {realPhotos.length > 1 ? `1/${realPhotos.length}` : "Phóng to"}
+                        </span>
+                    </button>
+                ) : (
+                    <div className="h-[78px] w-[92px] shrink-0 overflow-hidden rounded-lg border border-slate-200 bg-slate-100">
+                        {/* eslint-disable-next-line @next/next/no-img-element */}
+                        <img
+                            src={thumbUrl}
+                            alt={target.name}
+                            width={92}
+                            height={78}
+                            className="h-full w-full object-cover"
+                        />
+                    </div>
+                )}
 
                 <div className="min-w-0 flex-1 space-y-1">
                     <div className="flex flex-wrap items-center gap-1">
