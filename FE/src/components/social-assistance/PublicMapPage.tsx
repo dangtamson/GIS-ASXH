@@ -6,6 +6,7 @@ import { endpoints } from "@/lib/endpoints";
 import { publicApiGet } from "@/lib/public-api";
 import {
     DEFAULT_TARGET_TYPE_PRESETS,
+    resolveTargetCoverImage,
     TARGET_STATUS_COLORS,
     TARGET_STATUS_LABELS
 } from "@/lib/social-assistance-target-import";
@@ -20,7 +21,6 @@ import { Alert, Button, Empty, Input, Modal, Segmented, Select, Spin, Table, Tag
 import type { FeatureCollection, Geometry } from "geojson";
 import {
     Banknote,
-    ImageIcon,
     Info,
     MapPin,
     MapPinned,
@@ -404,18 +404,12 @@ export default function PublicMapPage({ slug }: { slug: string }) {
                                                             }`}
                                                         >
                                                             <div className="flex items-start gap-3">
-                                                                {target.coverImageUrl ? (
-                                                                    // eslint-disable-next-line @next/next/no-img-element
-                                                                    <img
-                                                                        src={target.coverImageUrl}
-                                                                        alt={target.name}
-                                                                        className="h-16 w-20 shrink-0 rounded-lg border border-slate-200 object-cover"
-                                                                    />
-                                                                ) : (
-                                                                    <span className="grid h-16 w-20 shrink-0 place-items-center rounded-lg border border-dashed border-slate-200 bg-slate-50 text-slate-400">
-                                                                        <ImageIcon size={18} />
-                                                                    </span>
-                                                                )}
+                                                                {/* eslint-disable-next-line @next/next/no-img-element */}
+                                                                <img
+                                                                    src={resolveTargetCoverImage(target)}
+                                                                    alt={target.name}
+                                                                    className="h-16 w-20 shrink-0 rounded-lg border border-slate-200 object-cover"
+                                                                />
                                                                 <div className="min-w-0 flex-1">
                                                                     <div className="flex flex-wrap gap-1">
                                                                         <Tag color="cyan" className="!m-0 text-[11px]">{target.targetType}</Tag>

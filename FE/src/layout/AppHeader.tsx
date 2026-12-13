@@ -103,7 +103,7 @@ const AppHeader: React.FC = () => {
               width={32}
               height={32}
               className="h-8 w-8 shrink-0"
-              src="/images/logo/mttq-cantho-emblem.svg"
+              src="/images/logo/mttq-logo.png"
               alt="Ủy ban MTTQ Việt Nam TP. Cần Thơ"
               priority
             />
@@ -137,7 +137,7 @@ const AppHeader: React.FC = () => {
               width={32}
               height={32}
               className="h-8 w-8 shrink-0 rounded-full ring-1 ring-amber-300/60"
-              src="/images/logo/mttq-cantho-emblem.svg"
+              src="/images/logo/mttq-logo.png"
               alt="Ủy ban MTTQ Việt Nam TP. Cần Thơ"
               priority
             />

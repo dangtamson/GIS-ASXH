@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 360" role="img" aria-label="Minh họa Điểm trường và Giáo dục">
+  <defs>
+    <linearGradient id="sky-s" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#ede9fe"/>
+      <stop offset="60%" stop-color="#e0f2fe"/>
+      <stop offset="100%" stop-color="#f0fdfa"/>
+    </linearGradient>
+  </defs>
+  <rect width="640" height="360" fill="url(#sky-s)"/>
+  <path d="M0 268 Q320 250 640 268 L640 360 L0 360 Z" fill="#0f766e" opacity="0.88"/>
+  <!-- School main building -->
+  <rect x="148" y="156" width="344" height="122" rx="8" fill="#ffffff" stroke="#cbd5e1" stroke-width="2"/>
+  <polygon points="134,158 320,90 506,158" fill="#dc2626"/>
+  <rect x="278" y="210" width="84" height="68" rx="4" fill="#0f5c6e"/>
+  <rect x="176" y="188" width="42" height="38" rx="4" fill="#bae6fd" stroke="#0284c7" stroke-width="2.5"/>
+  <rect x="228" y="188" width="36" height="38" rx="4" fill="#bae6fd" stroke="#0284c7" stroke-width="2.5"/>
+  <rect x="376" y="188" width="36" height="38" rx="4" fill="#bae6fd" stroke="#0284c7" stroke-width="2.5"/>
+  <rect x="422" y="188" width="42" height="38" rx="4" fill="#bae6fd" stroke="#0284c7" stroke-width="2.5"/>
+  <!-- Flagpole -->
+  <line x1="320" y1="54" x2="320" y2="96" stroke="#64748b" stroke-width="3"/>
+  <rect x="320" y="56" width="34" height="22" rx="2" fill="#dc2626"/>
+  <polygon points="337,61 339,66 344,66 340,69 341,74 337,71 333,74 334,69 330,66 335,66" fill="#facc15"/>
+  <!-- Book badge -->
+  <circle cx="320" cy="140" r="18" fill="#fef3c7" stroke="#f59e0b" stroke-width="2"/>
+  <path d="M311 135 Q316 133 320 136 Q324 133 329 135 L329 146 Q324 144 320 147 Q316 144 311 146 Z" fill="#0f5c6e"/>
+</svg>

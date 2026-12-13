@@ -183,11 +183,12 @@ export default function SignInForm() {
           <div className="flex items-center gap-3 px-1">
             <span className="grid h-12 w-12 shrink-0 place-items-center rounded-full bg-red-50 p-0.5 shadow-sm ring-1 ring-amber-300/80">
               <Image
-                src="/images/logo/mttq-cantho-emblem.svg"
+                src="/images/logo/mttq-logo.png"
                 alt="Biểu tượng Ủy ban MTTQ Việt Nam TP. Cần Thơ"
                 width={44}
                 height={44}
-                className="h-11 w-11"
+                unoptimized
+                className="h-11 w-11 object-contain"
                 priority
               />
             </span>

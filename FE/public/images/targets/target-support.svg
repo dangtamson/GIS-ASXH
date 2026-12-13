@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 360" role="img" aria-label="Minh họa Đối tượng cần hỗ trợ an sinh xã hội TP. Cần Thơ">
+  <defs>
+    <linearGradient id="bg-sup" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#0c3547"/>
+      <stop offset="55%" stop-color="#0f5c6e"/>
+      <stop offset="100%" stop-color="#0f766e"/>
+    </linearGradient>
+    <linearGradient id="gold-sup" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#fef08a"/>
+      <stop offset="100%" stop-color="#f59e0b"/>
+    </linearGradient>
+  </defs>
+  <rect width="640" height="360" fill="url(#bg-sup)"/>
+  <!-- Soft decorative Mekong waves -->
+  <path d="M0 278 Q160 248 320 276 Q480 304 640 268 L640 360 L0 360 Z" fill="#ffffff" opacity="0.1"/>
+  <path d="M0 306 Q180 282 360 308 Q500 328 640 298 L640 360 L0 360 Z" fill="#ffffff" opacity="0.14"/>
+  <!-- Center emblem halo -->
+  <circle cx="320" cy="168" r="92" fill="#ffffff" opacity="0.1"/>
+  <circle cx="320" cy="168" r="68" fill="#ffffff" opacity="0.16"/>
+  <!-- Warm community heart held by hands -->
+  <path d="M320 202 C320 202 272 172 272 142 C272 125 285 114 299 114 C309 114 316 120 320 128 C324 120 331 114 341 114 C355 114 368 125 368 142 C368 172 320 202 320 202 Z" fill="#ef4444" stroke="#fef08a" stroke-width="3.5"/>
+  <!-- Gold star inside heart -->
+  <polygon points="320,132 324.5,145.5 339,145.8 327.3,154.3 331.6,168 320,159.7 308.4,168 312.7,154.3 301,145.8 315.5,145.5" fill="url(#gold-sup)"/>
+  <!-- Supporting hands arc -->
+  <path d="M236 206 C256 226 286 236 320 236 C354 236 384 226 404 206" fill="none" stroke="#fde68a" stroke-width="7" stroke-linecap="round"/>
+  <path d="M254 224 C274 240 296 248 320 248 C344 248 366 240 386 224" fill="none" stroke="#99f6e4" stroke-width="4" stroke-linecap="round" opacity="0.85"/>
+</svg>

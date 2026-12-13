@@ -1,6 +1,6 @@
 "use client";
 
-import { TARGET_STATUS_COLORS, TARGET_STATUS_LABELS } from "@/lib/social-assistance-target-import";
+import { resolveTargetCoverImage, TARGET_STATUS_COLORS, TARGET_STATUS_LABELS } from "@/lib/social-assistance-target-import";
 import type { SocialAssistanceProgramTarget } from "@/types/social-assistance";
 import { Button, Modal, Progress, Tag } from "antd";
 import { HandHeart, MapPin, Navigation } from "lucide-react";
@@ -38,7 +38,7 @@ export default function PublicTargetDetailModal({
 
     if (!target) return null;
 
-    const currentPhoto = gallery[activePhotoIndex] ?? gallery[0] ?? null;
+    const currentPhoto = gallery[activePhotoIndex] ?? gallery[0] ?? resolveTargetCoverImage(target);
     const basePath = `/an-sinh/${encodeURIComponent(slug)}`;
     const hasCoords = typeof target.latitude === "number" && typeof target.longitude === "number";
     const mapsUrl = hasCoords

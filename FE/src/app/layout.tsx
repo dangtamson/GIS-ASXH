@@ -33,8 +33,8 @@ export const metadata: Metadata = {
   description: 'Hệ thống Bản đồ An sinh Xã hội số — Ủy ban Mặt trận Tổ quốc Việt Nam Thành phố Cần Thơ',
   manifest: "/manifest.webmanifest",
   icons: {
-    icon: [{ url: "/images/logo/mttq-cantho-emblem.svg", type: "image/svg+xml" }],
-    shortcut: ["/images/logo/mttq-cantho-emblem.svg"],
+    icon: [{ url: "/images/logo/mttq-logo.png", type: "image/png" }],
+    shortcut: ["/images/logo/mttq-logo.png"],
   },
 }
 

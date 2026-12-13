@@ -4,6 +4,7 @@ import canThoBoundaryGeoJson from "@/components/poverty/command-dashboard/data/c
 import { endpoints } from "@/lib/endpoints";
 import { publicApiGet } from "@/lib/public-api";
 import {
+    resolveTargetCoverImage,
     TARGET_STATUS_COLORS,
     TARGET_STATUS_LABELS
 } from "@/lib/social-assistance-target-import";
@@ -29,7 +30,6 @@ import {
     FileText,
     HandCoins,
     HandHeart,
-    ImageIcon,
     MapPin,
     UsersRound
 } from "lucide-react";
@@ -260,18 +260,12 @@ export default function PublicProgramDetailPage({
                                                                                 : "border-slate-200"
                                                                         }`}
                                                                     >
-                                                                        {target.coverImageUrl ? (
-                                                                            // eslint-disable-next-line @next/next/no-img-element
-                                                                            <img
-                                                                                src={target.coverImageUrl}
-                                                                                alt={target.name}
-                                                                                className="h-36 w-full object-cover"
-                                                                            />
-                                                                        ) : (
-                                                                            <div className="grid h-36 place-items-center bg-slate-100 text-slate-400">
-                                                                                <ImageIcon size={24} />
-                                                                            </div>
-                                                                        )}
+                                                                        {/* eslint-disable-next-line @next/next/no-img-element */}
+                                                                        <img
+                                                                            src={resolveTargetCoverImage(target)}
+                                                                            alt={target.name}
+                                                                            className="h-36 w-full object-cover"
+                                                                        />
                                                                         <div className="flex flex-1 flex-col p-3.5">
                                                                             <div className="flex flex-wrap gap-1">
                                                                                 <Tag color="cyan" className="!m-0 text-[11px]">{target.targetType}</Tag>

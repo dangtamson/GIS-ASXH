@@ -5,6 +5,7 @@ import { publicApiGet } from "@/lib/public-api";
 import { getSocialAssistanceCategoryLabel } from "@/lib/social-assistance-utils";
 import {
     normalizeVietnameseLookupKey,
+    resolveTargetCoverImage,
     TARGET_STATUS_COLORS,
     TARGET_STATUS_LABELS
 } from "@/lib/social-assistance-target-import";
@@ -25,7 +26,6 @@ import {
     FolderHeart,
     HandHeart,
     HeartHandshake,
-    ImageIcon,
     Landmark,
     Layers,
     MapPin,
@@ -142,11 +142,11 @@ export default function PublicPortalHomePage({ slug }: { slug: string }) {
                                 <div className="inline-flex items-center gap-2.5 rounded-full bg-[#081f2e]/55 py-1.5 pl-1.5 pr-4 text-xs font-semibold tracking-wide text-amber-100 ring-1 ring-amber-300/45 backdrop-blur-md">
                                     {/* eslint-disable-next-line @next/next/no-img-element */}
                                     <img
-                                        src="/images/logo/mttq-cantho-emblem.svg"
+                                        src="/images/logo/mttq-logo.png"
                                         alt="Ủy ban MTTQ Việt Nam TP. Cần Thơ"
                                         width={28}
                                         height={28}
-                                        className="h-7 w-7 rounded-full"
+                                        className="h-7 w-7 rounded-full object-contain"
                                     />
                                     <span>ỦY BAN MẶT TRẬN TỔ QUỐC VIỆT NAM TP. CẦN THƠ</span>
                                 </div>
@@ -465,18 +465,12 @@ export default function PublicPortalHomePage({ slug }: { slug: string }) {
                                             onClick={() => setDetailTarget(target)}
                                             className="group flex cursor-pointer flex-col overflow-hidden rounded-2xl border border-slate-200/85 bg-white shadow-xs transition hover:-translate-y-0.5 hover:border-teal-200 hover:shadow-md"
                                         >
-                                            {target.coverImageUrl ? (
-                                                // eslint-disable-next-line @next/next/no-img-element
-                                                <img
-                                                    src={target.coverImageUrl}
-                                                    alt={target.name}
-                                                    className="h-40 w-full object-cover"
-                                                />
-                                            ) : (
-                                                <div className="grid h-40 place-items-center bg-slate-100 text-slate-400">
-                                                    <ImageIcon size={28} />
-                                                </div>
-                                            )}
+                                            {/* eslint-disable-next-line @next/next/no-img-element */}
+                                            <img
+                                                src={resolveTargetCoverImage(target)}
+                                                alt={target.name}
+                                                className="h-40 w-full object-cover"
+                                            />
                                             <div className="flex flex-1 flex-col p-4">
                                                 <div className="flex flex-wrap gap-1.5">
                                                     <Tag color="cyan" className="!m-0 text-[11px]">{target.targetType}</Tag>

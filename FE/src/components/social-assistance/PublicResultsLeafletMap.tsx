@@ -5,7 +5,7 @@ import { GeoJSON, MapContainer, Marker, Popup, TileLayer, ZoomControl, useMap } 
 import type { FeatureCollection, Geometry } from "geojson";
 import { getPublicSocialAssistanceMapMeasureValue } from "@/lib/social-assistance-utils";
 import type { SocialAssistanceMapMeasure } from "@/lib/social-assistance-utils";
-import { normalizeVietnameseLookupKey, TARGET_STATUS_LABELS } from "@/lib/social-assistance-target-import";
+import { normalizeVietnameseLookupKey, resolveTargetCoverImage, TARGET_STATUS_LABELS } from "@/lib/social-assistance-target-import";
 import { useEffect, useMemo, useRef, useState } from "react";
 import type {
     SocialAssistanceProgramTarget,
@@ -421,16 +421,14 @@ export default function PublicResultsLeafletMap({
                         >
                             <Popup maxWidth={310} minWidth={250}>
                                 <div className="space-y-2.5 text-slate-800" style={{ fontFamily: "var(--font-plus-jakarta), sans-serif" }}>
-                                    {target.coverImageUrl ? (
-                                        <div className="overflow-hidden rounded-lg border border-slate-200 bg-slate-100">
-                                            {/* eslint-disable-next-line @next/next/no-img-element */}
-                                            <img
-                                                src={target.coverImageUrl}
-                                                alt={target.name}
-                                                className="h-32 w-full object-cover"
-                                            />
-                                        </div>
-                                    ) : null}
+                                    <div className="overflow-hidden rounded-lg border border-slate-200 bg-slate-100">
+                                        {/* eslint-disable-next-line @next/next/no-img-element */}
+                                        <img
+                                            src={resolveTargetCoverImage(target)}
+                                            alt={target.name}
+                                            className="h-32 w-full object-cover"
+                                        />
+                                    </div>
                                     <div className="flex flex-wrap items-center gap-1.5">
                                         <span className="rounded-full bg-teal-50 px-2 py-0.5 text-[11px] font-semibold text-[#0f5c6e] ring-1 ring-teal-200/80">
                                             {target.targetType}

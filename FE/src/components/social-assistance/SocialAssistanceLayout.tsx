@@ -143,11 +143,12 @@ export function PublicAssistanceLayout({
                             <Link href={basePath} className="group flex min-w-0 items-center gap-3 !text-slate-900">
                                 <span className="relative grid h-11 w-11 shrink-0 place-items-center rounded-full bg-amber-50/70 p-0.5 shadow-xs ring-1 ring-amber-300/80 transition-transform duration-200 group-hover:scale-[1.04]">
                                     <Image
-                                        src="/images/logo/mttq-cantho-emblem.svg"
+                                        src="/images/logo/mttq-logo.png"
                                         alt="Biểu tượng Ủy ban MTTQ Việt Nam TP. Cần Thơ"
                                         width={40}
                                         height={40}
-                                        className="h-10 w-10"
+                                        unoptimized
+                                        className="h-10 w-10 object-contain"
                                         priority
                                     />
                                 </span>

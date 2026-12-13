@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 360" role="img" aria-label="Minh họa Y tế và Chăm sóc sức khỏe cộng đồng">
+  <defs>
+    <linearGradient id="bg-m" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#f0fdfa"/>
+      <stop offset="50%" stop-color="#e0f2fe"/>
+      <stop offset="100%" stop-color="#ffe4e6"/>
+    </linearGradient>
+  </defs>
+  <rect width="640" height="360" fill="url(#bg-m)"/>
+  <circle cx="320" cy="180" r="118" fill="#ffffff" opacity="0.82"/>
+  <circle cx="320" cy="180" r="88" fill="#fff1f2" stroke="#fecdd3" stroke-width="3"/>
+  <!-- Medical cross & heart -->
+  <rect x="302" y="128" width="36" height="104" rx="10" fill="#e11d48"/>
+  <rect x="268" y="162" width="104" height="36" rx="10" fill="#e11d48"/>
+  <circle cx="320" cy="180" r="14" fill="#ffffff"/>
+  <path d="M320 186 C320 186 312 181 312 176.5 C312 174 314 172.5 316.2 172.5 C317.8 172.5 319.2 173.5 320 175 C320.8 173.5 322.2 172.5 323.8 172.5 C326 172.5 328 174 328 176.5 C328 181 320 186 320 186 Z" fill="#e11d48"/>
+</svg>

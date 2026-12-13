@@ -78,11 +78,12 @@ export default function AuthLayout({
               <div className="flex items-center justify-between gap-3">
                 <div className="inline-flex items-center gap-2.5 rounded-full bg-white/12 py-1.5 pl-1.5 pr-4 text-xs font-semibold text-amber-100 ring-1 ring-amber-300/35 backdrop-blur-md">
                   <Image
-                    src="/images/logo/mttq-cantho-emblem.svg"
+                    src="/images/logo/mttq-logo.png"
                     alt="Ủy ban MTTQ Việt Nam TP. Cần Thơ"
                     width={28}
                     height={28}
-                    className="h-7 w-7 rounded-full"
+                    unoptimized
+                    className="h-7 w-7 rounded-full object-contain"
                   />
                   <span>Ủy ban MTTQ Việt Nam TP. Cần Thơ</span>
                 </div>

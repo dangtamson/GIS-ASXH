@@ -7,7 +7,7 @@ export default function DynamicFavicon() {
     const favicon = useSystemConfigStore(s => s.config?.general?.favicon)
 
     useEffect(() => {
-        const href = favicon ? `${favicon}?v=${Date.now()}` : "/images/logo/mttq-cantho-emblem.svg"
+        const href = favicon ? `${favicon}?v=${Date.now()}` : "/images/logo/mttq-logo.png"
 
         // ❗ XÓA TOÀN BỘ favicon do Next inject
         const links = document.querySelectorAll("link[rel*='icon']")

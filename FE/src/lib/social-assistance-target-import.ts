@@ -324,3 +324,26 @@ export const TARGET_STATUS_COLORS: Record<SocialAssistanceTargetStatus, string> 
     IN_PROGRESS: "blue",
     COMPLETED: "green"
 };
+
+export const getDefaultTargetCoverImage = (targetType?: string | null): string => {
+    const normalized = normalizeHeader(targetType ?? "");
+    if (normalized.includes("cau") || normalized.includes("bridge")) {
+        return "/images/targets/target-bridge.svg";
+    }
+    if (normalized.includes("nha") || normalized.includes("house") || normalized.includes("housing")) {
+        return "/images/targets/target-house.svg";
+    }
+    if (normalized.includes("truong") || normalized.includes("hoc") || normalized.includes("giao duc")) {
+        return "/images/targets/target-school.svg";
+    }
+    if (normalized.includes("y te") || normalized.includes("suc khoe") || normalized.includes("benh")) {
+        return "/images/targets/target-health.svg";
+    }
+    return "/images/targets/target-support.svg";
+};
+
+export const resolveTargetCoverImage = (target: {
+    coverImageUrl?: string | null;
+    imageUrl?: string | null;
+    targetType?: string | null;
+}): string => target.coverImageUrl || target.imageUrl || getDefaultTargetCoverImage(target.targetType);
