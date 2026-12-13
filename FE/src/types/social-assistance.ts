@@ -235,6 +235,17 @@ export type PublicDistributionOrder = Omit<DistributionOrderCreateInput, "progra
 
 export type SocialAssistanceProgramStatus = "DRAFT" | "PUBLISHED" | "CLOSED";
 
+export type PublicConfirmedPledge = {
+    id: string;
+    donorType: "INDIVIDUAL" | "ORGANIZATION";
+    donorName: string;
+    pledgeType: SocialAssistancePledgeType;
+    amount: number | null;
+    itemDescription: string | null;
+    status: SocialAssistancePledgeStatus;
+    receivedAt: string | null;
+};
+
 export type SocialAssistanceProgram = {
     id: string;
     title: string;
@@ -244,6 +255,13 @@ export type SocialAssistanceProgram = {
     startDate: string;
     endDate: string;
     status: SocialAssistanceProgramStatus;
+    targetCount?: number;
+    targetEstimatedBudget?: number;
+    targetRaisedAmount?: number;
+    confirmedPledgeCount?: number;
+    confirmedPledgeAmount?: number;
+    totalRaisedAmount?: number;
+    confirmedPledges?: PublicConfirmedPledge[];
 };
 
 export type SocialAssistanceProgramDocument = {

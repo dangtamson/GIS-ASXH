@@ -1,6 +1,11 @@
-import { and, asc, desc, eq, isNull } from "drizzle-orm";
+import { and, asc, desc, eq, inArray, isNull } from "drizzle-orm";
 import { db } from "@/services/db/drizzle.ts";
-import { files, socialAssistancePrograms } from "@/schema.ts";
+import {
+    files,
+    socialAssistancePledges,
+    socialAssistancePrograms,
+    socialAssistanceProgramTargets
+} from "@/schema.ts";
 import { getPublicPortalBySlug } from "./requests.repository.ts";
 import type {
     SocialAssistanceProgramCreateInput,
@@ -46,11 +51,16 @@ export const updateSocialAssistanceProgram = async (
     return updated ?? null;
 };
 
+const toSafeMoney = (value: unknown): number => {
+    const num = Number(value);
+    return Number.isFinite(num) && num > 0 ? num : 0;
+};
+
 export const listPublicSocialAssistancePrograms = async (slug: string) => {
     const portal = await getPublicPortalBySlug(slug, "programsEnabled");
     if (!portal) return null;
 
-    return db
+    const programs = await db
         .select({
             id: socialAssistancePrograms.id,
             title: socialAssistancePrograms.title,
@@ -64,6 +74,109 @@ export const listPublicSocialAssistancePrograms = async (slug: string) => {
         .from(socialAssistancePrograms)
         .where(and(eq(socialAssistancePrograms.workspaceId, portal.workspaceId), eq(socialAssistancePrograms.status, "PUBLISHED")))
         .orderBy(asc(socialAssistancePrograms.startDate));
+
+    if (programs.length === 0) return [];
+
+    const programIds = programs.map((p) => p.id);
+
+    const [targetRows, pledgeRows] = await Promise.all([
+        db
+            .select({
+                programId: socialAssistanceProgramTargets.programId,
+                estimatedBudget: socialAssistanceProgramTargets.estimatedBudget,
+                raisedAmount: socialAssistanceProgramTargets.raisedAmount
+            })
+            .from(socialAssistanceProgramTargets)
+            .where(
+                and(
+                    eq(socialAssistanceProgramTargets.workspaceId, portal.workspaceId),
+                    inArray(socialAssistanceProgramTargets.programId, programIds)
+                )
+            ),
+        db
+            .select({
+                id: socialAssistancePledges.id,
+                programId: socialAssistancePledges.programId,
+                donorType: socialAssistancePledges.donorType,
+                donorName: socialAssistancePledges.donorName,
+                pledgeType: socialAssistancePledges.pledgeType,
+                pledgedAmount: socialAssistancePledges.pledgedAmount,
+                receivedAmount: socialAssistancePledges.receivedAmount,
+                itemDescription: socialAssistancePledges.itemDescription,
+                receivedDescription: socialAssistancePledges.receivedDescription,
+                status: socialAssistancePledges.status,
+                reviewedAt: socialAssistancePledges.reviewedAt,
+                createdAt: socialAssistancePledges.createdAt
+            })
+            .from(socialAssistancePledges)
+            .where(
+                and(
+                    eq(socialAssistancePledges.workspaceId, portal.workspaceId),
+                    inArray(socialAssistancePledges.programId, programIds),
+                    inArray(socialAssistancePledges.status, ["RECEIVED", "RECONCILED"])
+                )
+            )
+            .orderBy(desc(socialAssistancePledges.reviewedAt), desc(socialAssistancePledges.createdAt))
+    ]);
+
+    const targetsByProgram = new Map<string, { count: number; estimatedBudget: number; raisedAmount: number }>();
+    for (const row of targetRows) {
+        const current = targetsByProgram.get(row.programId) ?? { count: 0, estimatedBudget: 0, raisedAmount: 0 };
+        current.count += 1;
+        current.estimatedBudget += toSafeMoney(row.estimatedBudget);
+        current.raisedAmount += toSafeMoney(row.raisedAmount);
+        targetsByProgram.set(row.programId, current);
+    }
+
+    const pledgesByProgram = new Map<
+        string,
+        {
+            count: number;
+            amount: number;
+            items: Array<{
+                id: string;
+                donorType: string;
+                donorName: string;
+                pledgeType: string;
+                amount: number | null;
+                itemDescription: string | null;
+                status: string;
+                receivedAt: Date | null;
+            }>;
+        }
+    >();
+    for (const row of pledgeRows) {
+        const current = pledgesByProgram.get(row.programId) ?? { count: 0, amount: 0, items: [] };
+        const cashAmount = row.pledgeType === "CASH" ? toSafeMoney(row.receivedAmount ?? row.pledgedAmount) : null;
+        current.count += 1;
+        if (cashAmount !== null) current.amount += cashAmount;
+        current.items.push({
+            id: row.id,
+            donorType: row.donorType,
+            donorName: row.donorName,
+            pledgeType: row.pledgeType,
+            amount: cashAmount,
+            itemDescription: row.pledgeType === "IN_KIND" ? (row.receivedDescription || row.itemDescription || null) : null,
+            status: row.status,
+            receivedAt: row.reviewedAt ?? row.createdAt ?? null
+        });
+        pledgesByProgram.set(row.programId, current);
+    }
+
+    return programs.map((program) => {
+        const targetAgg = targetsByProgram.get(program.id) ?? { count: 0, estimatedBudget: 0, raisedAmount: 0 };
+        const pledgeAgg = pledgesByProgram.get(program.id) ?? { count: 0, amount: 0, items: [] };
+        return {
+            ...program,
+            targetCount: targetAgg.count,
+            targetEstimatedBudget: targetAgg.estimatedBudget,
+            targetRaisedAmount: targetAgg.raisedAmount,
+            confirmedPledgeCount: pledgeAgg.count,
+            confirmedPledgeAmount: pledgeAgg.amount,
+            totalRaisedAmount: targetAgg.raisedAmount + pledgeAgg.amount,
+            confirmedPledges: pledgeAgg.items
+        };
+    });
 };
 
 export const SOCIAL_ASSISTANCE_PROGRAM_FILE_ENTITY_TYPE = "social_assistance_program";

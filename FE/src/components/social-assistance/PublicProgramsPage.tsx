@@ -3,14 +3,10 @@
 import canThoBoundaryGeoJson from "@/components/poverty/command-dashboard/data/cantho.json";
 import { endpoints } from "@/lib/endpoints";
 import { publicApiGet } from "@/lib/public-api";
-import {
-    getPublicSocialAssistanceProgramSummary,
-    getSocialAssistanceCategoryLabel
-} from "@/lib/social-assistance-utils";
+import { getSocialAssistanceCategoryLabel } from "@/lib/social-assistance-utils";
 import type {
     SocialAssistanceProgram,
-    SocialAssistanceProgramTarget,
-    SocialAssistancePublicMapItem
+    SocialAssistanceProgramTarget
 } from "@/types/social-assistance";
 import { Alert, Button, Empty, Input, Segmented, Select, Spin, Tag } from "antd";
 import type { FeatureCollection, Geometry } from "geojson";
@@ -26,7 +22,7 @@ import {
     MapPinned,
     RotateCcw,
     Search,
-    UsersRound
+    Target
 } from "lucide-react";
 import Link from "next/link";
 import type { ReactNode } from "react";
@@ -35,7 +31,6 @@ import { PublicAssistanceLayout } from "./SocialAssistanceLayout";
 
 type Props = { slug: string };
 type ProgramResponse = { items: SocialAssistanceProgram[] };
-type MapResponse = { items: SocialAssistancePublicMapItem[] };
 type BoundaryProperties = { adcode?: number; name?: string; parent?: { adcode?: number } };
 const WARD_BOUNDARIES = canThoBoundaryGeoJson as FeatureCollection<Geometry, BoundaryProperties>;
 const WARD_NAMES = new Map(
@@ -49,7 +44,6 @@ export default function PublicProgramsPage({ slug }: Props) {
     const [programs, setPrograms] = useState<SocialAssistanceProgram[]>([]);
     const [targets, setTargets] = useState<SocialAssistanceProgramTarget[]>([]);
     const [targetTypes, setTargetTypes] = useState<string[]>([]);
-    const [mapItems, setMapItems] = useState<SocialAssistancePublicMapItem[]>([]);
     const [loadedSlug, setLoadedSlug] = useState<string | null>(null);
     const [programLoadError, setProgramLoadError] = useState<string | null>(null);
 
@@ -66,11 +60,10 @@ export default function PublicProgramsPage({ slug }: Props) {
         let active = true;
         void Promise.allSettled([
             publicApiGet<ProgramResponse>(endpoints.socialAssistance.publicPrograms(slug)),
-            publicApiGet<MapResponse>(endpoints.socialAssistance.publicMap(slug)),
             publicApiGet<{ items: SocialAssistanceProgramTarget[]; targetTypes?: string[] }>(
                 endpoints.socialAssistance.publicTargets(slug)
             )
-        ]).then(([programResult, mapResult, targetsResult]) => {
+        ]).then(([programResult, targetsResult]) => {
             if (!active) return;
             if (programResult.status === "fulfilled") {
                 setPrograms(programResult.value.items ?? []);
@@ -80,7 +73,6 @@ export default function PublicProgramsPage({ slug }: Props) {
                     programResult.reason instanceof Error ? programResult.reason.message : "Không thể tải chương trình."
                 );
             }
-            if (mapResult.status === "fulfilled") setMapItems(mapResult.value.items ?? []);
             if (targetsResult.status === "fulfilled") {
                 setTargets(targetsResult.value.items ?? []);
                 setTargetTypes(targetsResult.value.targetTypes ?? []);
@@ -101,12 +93,11 @@ export default function PublicProgramsPage({ slug }: Props) {
 
     const wardOptions = useMemo(() => {
         const codes = new Set<string>();
-        for (const item of mapItems) if (item.wardCode) codes.add(item.wardCode);
         for (const target of targets) if (target.wardCode) codes.add(target.wardCode);
         return [...codes]
             .map((code) => ({ value: code, label: WARD_NAMES.get(code) || `Xã/phường ${code}` }))
             .sort((a, b) => a.label.localeCompare(b.label, "vi"));
-    }, [mapItems, targets]);
+    }, [targets]);
 
     const visiblePrograms = useMemo(() => {
         const keyword = search.trim().toLocaleLowerCase("vi");
@@ -116,10 +107,8 @@ export default function PublicProgramsPage({ slug }: Props) {
             if (selectedTargetType && !programTargets.some((t) => t.targetType === selectedTargetType)) {
                 return false;
             }
-            if (selectedWard) {
-                const matchesWardMap = mapItems.some((m) => m.programId === program.id && m.wardCode === selectedWard);
-                const matchesWardTarget = programTargets.some((t) => t.wardCode === selectedWard);
-                if (!matchesWardMap && !matchesWardTarget) return false;
+            if (selectedWard && !programTargets.some((t) => t.wardCode === selectedWard)) {
+                return false;
             }
             if (!keyword) return true;
             const targetText = programTargets.map((t) => `${t.name} ${t.targetType} ${t.address ?? ""}`).join(" ");
@@ -127,27 +116,41 @@ export default function PublicProgramsPage({ slug }: Props) {
                 .toLocaleLowerCase("vi")
                 .includes(keyword);
         });
-    }, [categoryFilter, mapItems, programs, search, selectedTargetType, selectedWard, targets]);
+    }, [categoryFilter, programs, search, selectedTargetType, selectedWard, targets]);
 
     const visibleProgramIds = useMemo(
         () => new Set(visiblePrograms.map((p) => p.id)),
         [visiblePrograms]
     );
 
-    const visibleMapItems = useMemo(
-        () => mapItems.filter((item) => visibleProgramIds.has(item.programId)),
-        [mapItems, visibleProgramIds]
-    );
-
-    const overview = useMemo(
-        () => getPublicSocialAssistanceProgramSummary(visiblePrograms, visibleMapItems),
-        [visibleMapItems, visiblePrograms]
-    );
-
-    const visibleTargetsCount = useMemo(
-        () => targets.filter((t) => visibleProgramIds.has(t.programId)).length,
+    const visibleTargets = useMemo(
+        () => targets.filter((t) => visibleProgramIds.has(t.programId)),
         [targets, visibleProgramIds]
     );
+
+    const liveFundraising = useMemo(() => {
+        let totalEstimatedBudget = 0;
+        let totalRaisedAmount = 0;
+        let confirmedPledgeCount = 0;
+        for (const program of visiblePrograms) {
+            const pTargets = visibleTargets.filter((t) => t.programId === program.id);
+            const targetBudget = program.targetEstimatedBudget
+                ?? pTargets.reduce((sum, t) => sum + (t.estimatedBudget ?? 0), 0);
+            const targetRaised = program.targetRaisedAmount
+                ?? pTargets.reduce((sum, t) => sum + (t.raisedAmount ?? 0), 0);
+            const pledgeAmount = program.confirmedPledgeAmount ?? 0;
+            totalEstimatedBudget += targetBudget;
+            totalRaisedAmount += program.totalRaisedAmount ?? (targetRaised + pledgeAmount);
+            confirmedPledgeCount += program.confirmedPledgeCount ?? 0;
+        }
+        return {
+            programCount: visiblePrograms.length,
+            targetCount: visibleTargets.length,
+            totalEstimatedBudget,
+            totalRaisedAmount,
+            confirmedPledgeCount
+        };
+    }, [visiblePrograms, visibleTargets]);
 
     return (
         <PublicAssistanceLayout
@@ -192,7 +195,7 @@ export default function PublicProgramsPage({ slug }: Props) {
                         icon={<FolderHeart size={18} />}
                         iconTone="bg-teal-50 text-[#0f5c6e] ring-teal-100"
                         label="Chương trình đang vận động"
-                        value={overview.programCount.toLocaleString("vi-VN")}
+                        value={liveFundraising.programCount.toLocaleString("vi-VN")}
                         detail="Đang tiếp nhận ủng hộ"
                         tone="text-[#0f5c6e]"
                     />
@@ -200,24 +203,28 @@ export default function PublicProgramsPage({ slug }: Props) {
                         icon={<MapPin size={18} />}
                         iconTone="bg-rose-50 text-[#b91c1c] ring-rose-100"
                         label="Đối tượng cần hỗ trợ"
-                        value={visibleTargetsCount.toLocaleString("vi-VN")}
+                        value={liveFundraising.targetCount.toLocaleString("vi-VN")}
                         detail="Công trình, hộ dân cần trợ giúp"
                         tone="text-[#b91c1c]"
                     />
                     <ProgramMetric
-                        icon={<UsersRound size={18} />}
+                        icon={<Target size={18} />}
                         iconTone="bg-amber-50 text-amber-700 ring-amber-100"
-                        label="Lượt nhận hỗ trợ"
-                        value={overview.supportInstances.toLocaleString("vi-VN")}
-                        detail="Tổng hợp theo chương trình"
+                        label="Tổng nhu cầu kinh phí"
+                        value={formatCurrency(liveFundraising.totalEstimatedBudget)}
+                        detail="Tổng hợp từ các đối tượng kêu gọi"
                         tone="text-slate-900"
                     />
                     <ProgramMetric
                         icon={<Banknote size={18} />}
                         iconTone="bg-emerald-50 text-emerald-700 ring-emerald-100"
-                        label="Tiền mặt đã trao"
-                        value={formatCurrency(overview.deliveredCashAmount)}
-                        detail="Theo kết quả công khai"
+                        label="Kinh phí đã vận động"
+                        value={formatCurrency(liveFundraising.totalRaisedAmount)}
+                        detail={
+                            liveFundraising.confirmedPledgeCount > 0
+                                ? `Gồm ${liveFundraising.confirmedPledgeCount} lượt ủng hộ đã tiếp nhận`
+                                : "Từ đối tượng & ủng hộ đã tiếp nhận"
+                        }
                         tone="text-emerald-700"
                     />
                 </section>
@@ -358,7 +365,42 @@ export default function PublicProgramsPage({ slug }: Props) {
                                                 {program.publicDescription}
                                             </p>
 
-                                            <div className="mt-4 rounded-xl bg-slate-50 p-3 text-xs leading-5 ring-1 ring-slate-200/60">
+                                            {(program.targetEstimatedBudget ?? 0) > 0 || (program.totalRaisedAmount ?? 0) > 0 ? (
+                                                <div className="mt-3 rounded-xl border border-teal-100 bg-teal-50/40 px-3 py-2 text-xs">
+                                                    <div className="flex items-center justify-between gap-2">
+                                                        <span className="text-slate-600">
+                                                            Đã vận động:{" "}
+                                                            <strong className="text-[#0f766e]">
+                                                                {formatCurrency(program.totalRaisedAmount ?? 0)}
+                                                            </strong>
+                                                        </span>
+                                                        {(program.targetEstimatedBudget ?? 0) > 0 ? (
+                                                            <span className="text-slate-500">
+                                                                Mục tiêu: <strong className="text-slate-800">{formatCurrency(program.targetEstimatedBudget ?? 0)}</strong>
+                                                            </span>
+                                                        ) : null}
+                                                    </div>
+                                                    {(program.targetEstimatedBudget ?? 0) > 0 ? (
+                                                        <div className="mt-1.5 h-1.5 w-full overflow-hidden rounded-full bg-teal-100">
+                                                            <div
+                                                                className="h-full rounded-full bg-[#0f766e]"
+                                                                style={{
+                                                                    width: `${Math.min(
+                                                                        100,
+                                                                        Math.round(
+                                                                            ((program.totalRaisedAmount ?? 0) /
+                                                                                (program.targetEstimatedBudget ?? 1)) *
+                                                                                100
+                                                                        )
+                                                                    )}%`
+                                                                }}
+                                                            />
+                                                        </div>
+                                                    ) : null}
+                                                </div>
+                                            ) : null}
+
+                                            <div className="mt-3 rounded-xl bg-slate-50 p-3 text-xs leading-5 ring-1 ring-slate-200/60">
                                                 <span className="font-semibold text-slate-700">Đối tượng thụ hưởng: </span>
                                                 <span className="text-slate-600">{program.eligibilitySummary}</span>
                                             </div>

@@ -8,29 +8,29 @@ import {
     TARGET_STATUS_COLORS,
     TARGET_STATUS_LABELS
 } from "@/lib/social-assistance-target-import";
-import {
-    getPublicSocialAssistanceProgramSummary,
-    getSocialAssistanceCategoryLabel
-} from "@/lib/social-assistance-utils";
+import { getSocialAssistanceCategoryLabel } from "@/lib/social-assistance-utils";
 import type {
+    PublicConfirmedPledge,
     PublicMaskedBeneficiary,
     SocialAssistanceProgram,
     SocialAssistanceProgramDocument,
     SocialAssistanceProgramTarget,
     SocialAssistancePublicMapItem
 } from "@/types/social-assistance";
-import { Alert, Breadcrumb, Button, Empty, Result, Spin, Table, Tabs, Tag } from "antd";
+import { Alert, Breadcrumb, Button, Empty, Progress, Result, Spin, Table, Tabs, Tag } from "antd";
 import type { FeatureCollection, Geometry } from "geojson";
 import dayjs from "dayjs";
 import {
     ArrowLeft,
     Banknote,
+    Building2,
     Calendar,
     Download,
     FileText,
-    HandCoins,
     HandHeart,
     MapPin,
+    Target,
+    User,
     UsersRound
 } from "lucide-react";
 import dynamic from "next/dynamic";
@@ -112,15 +112,28 @@ export default function PublicProgramDetailPage({
         }
     };
 
-    const summary = useMemo(
-        () => getPublicSocialAssistanceProgramSummary(program ? [program] : [], mapItems),
-        [mapItems, program]
+    const totalEstimatedBudget = useMemo(
+        () =>
+            program?.targetEstimatedBudget ??
+            targets.reduce((sum, item) => sum + (item.estimatedBudget ?? 0), 0),
+        [program?.targetEstimatedBudget, targets]
     );
 
-    const totalEstimatedBudget = useMemo(
-        () => targets.reduce((sum, item) => sum + (item.estimatedBudget ?? 0), 0),
-        [targets]
+    const confirmedPledges: PublicConfirmedPledge[] = useMemo(
+        () => program?.confirmedPledges ?? [],
+        [program?.confirmedPledges]
     );
+
+    const totalRaisedAmount = useMemo(() => {
+        if (typeof program?.totalRaisedAmount === "number") return program.totalRaisedAmount;
+        const targetRaised = targets.reduce((sum, item) => sum + (item.raisedAmount ?? 0), 0);
+        return targetRaised + (program?.confirmedPledgeAmount ?? 0);
+    }, [program?.confirmedPledgeAmount, program?.totalRaisedAmount, targets]);
+
+    const fundraisingPercent =
+        totalEstimatedBudget > 0
+            ? Math.min(100, Math.round((totalRaisedAmount / totalEstimatedBudget) * 100))
+            : null;
 
     return (
         <PublicAssistanceLayout
@@ -207,18 +220,22 @@ export default function PublicProgramDetailPage({
                                             <p className="mt-1 text-lg font-extrabold text-[#0f5c6e]">{targets.length} điểm / đối tượng</p>
                                         </div>
                                         <div className="rounded-xl border border-slate-200/80 bg-slate-50/70 p-3.5">
-                                            <span className="text-xs text-slate-500">Tổng kinh phí dự kiến</span>
+                                            <span className="text-xs text-slate-500">Tổng nhu cầu kinh phí</span>
                                             <p className="mt-1 text-lg font-extrabold text-[#b91c1c]">
                                                 {totalEstimatedBudget > 0 ? `${totalEstimatedBudget.toLocaleString("vi-VN")} đ` : "Theo thực tế"}
                                             </p>
                                         </div>
                                         <div className="rounded-xl border border-slate-200/80 bg-slate-50/70 p-3.5">
-                                            <span className="text-xs text-slate-500">Văn bản chính thức</span>
-                                            <p className="mt-1 text-lg font-extrabold text-slate-900">{documents.length} tệp đính kèm</p>
+                                            <span className="text-xs text-slate-500">Kinh phí đã vận động / tiếp nhận</span>
+                                            <p className="mt-1 text-lg font-extrabold text-teal-700">
+                                                {totalRaisedAmount.toLocaleString("vi-VN")} đ
+                                            </p>
                                         </div>
                                         <div className="rounded-xl border border-slate-200/80 bg-slate-50/70 p-3.5">
-                                            <span className="text-xs text-slate-500">Lượt hỗ trợ đã ghi nhận</span>
-                                            <p className="mt-1 text-lg font-extrabold text-teal-700">{summary.supportInstances.toLocaleString("vi-VN")} lượt</p>
+                                            <span className="text-xs text-slate-500">Lượt ủng hộ đã tiếp nhận</span>
+                                            <p className="mt-1 text-lg font-extrabold text-slate-900">
+                                                {confirmedPledges.length.toLocaleString("vi-VN")} đơn vị / cá nhân
+                                            </p>
                                         </div>
                                     </div>
                                 </div>
@@ -370,29 +387,131 @@ export default function PublicProgramDetailPage({
                                         },
                                         {
                                             key: "results",
-                                            label: "Kết quả công khai",
+                                            label: `Tiến độ vận động & Công khai ủng hộ (${confirmedPledges.length})`,
                                             children: (
-                                                <div className="grid grid-cols-1 gap-4 py-3 sm:grid-cols-3">
-                                                    <div className="rounded-xl border border-slate-200 bg-slate-50/70 p-4">
-                                                        <div className="flex items-center justify-between text-xs font-semibold text-slate-500">
-                                                            <span>Lượt nhận hỗ trợ</span>
-                                                            <UsersRound size={16} className="text-[#0f5c6e]" />
+                                                <div className="space-y-5 py-3">
+                                                    <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
+                                                        <div className="rounded-xl border border-slate-200 bg-slate-50/70 p-4">
+                                                            <div className="flex items-center justify-between text-xs font-semibold text-slate-500">
+                                                                <span>Tổng nhu cầu kinh phí</span>
+                                                                <Target size={16} className="text-[#b91c1c]" />
+                                                            </div>
+                                                            <p className="mt-2 text-2xl font-bold text-[#b91c1c]">
+                                                                {totalEstimatedBudget > 0
+                                                                    ? `${totalEstimatedBudget.toLocaleString("vi-VN")} đ`
+                                                                    : "Theo thực tế"}
+                                                            </p>
                                                         </div>
-                                                        <p className="mt-2 text-2xl font-bold text-[#0f5c6e]">{summary.supportInstances.toLocaleString("vi-VN")}</p>
+                                                        <div className="rounded-xl border border-slate-200 bg-slate-50/70 p-4">
+                                                            <div className="flex items-center justify-between text-xs font-semibold text-slate-500">
+                                                                <span>Đã vận động &amp; tiếp nhận</span>
+                                                                <Banknote size={16} className="text-teal-700" />
+                                                            </div>
+                                                            <p className="mt-2 text-2xl font-bold text-teal-700">
+                                                                {totalRaisedAmount.toLocaleString("vi-VN")} đ
+                                                            </p>
+                                                            {fundraisingPercent !== null ? (
+                                                                <Progress
+                                                                    percent={fundraisingPercent}
+                                                                    strokeColor="#0f766e"
+                                                                    size="small"
+                                                                    className="!mb-0 !mt-1.5"
+                                                                />
+                                                            ) : null}
+                                                        </div>
+                                                        <div className="rounded-xl border border-slate-200 bg-slate-50/70 p-4">
+                                                            <div className="flex items-center justify-between text-xs font-semibold text-slate-500">
+                                                                <span>Đơn vị / Cá nhân đã ủng hộ</span>
+                                                                <UsersRound size={16} className="text-[#0f5c6e]" />
+                                                            </div>
+                                                            <p className="mt-2 text-2xl font-bold text-[#0f5c6e]">
+                                                                {confirmedPledges.length.toLocaleString("vi-VN")} lượt
+                                                            </p>
+                                                        </div>
                                                     </div>
-                                                    <div className="rounded-xl border border-slate-200 bg-slate-50/70 p-4">
-                                                        <div className="flex items-center justify-between text-xs font-semibold text-slate-500">
-                                                            <span>Tiền mặt đã trao</span>
-                                                            <Banknote size={16} className="text-teal-700" />
+
+                                                    <div className="space-y-2.5">
+                                                        <div>
+                                                            <h3 className="text-sm font-bold text-slate-900">
+                                                                Danh sách công khai tổ chức, cá nhân đã tiếp nhận ủng hộ
+                                                            </h3>
+                                                            <p className="text-xs text-slate-500">
+                                                                Chỉ công khai các khoản ủng hộ đã được Ủy ban MTTQ Việt Nam TP. Cần Thơ xác nhận tiếp nhận / đối soát (đã ẩn SĐT, email, địa chỉ cá nhân).
+                                                            </p>
                                                         </div>
-                                                        <p className="mt-2 text-2xl font-bold text-teal-700">{summary.deliveredCashAmount.toLocaleString("vi-VN")} đ</p>
-                                                    </div>
-                                                    <div className="rounded-xl border border-slate-200 bg-slate-50/70 p-4">
-                                                        <div className="flex items-center justify-between text-xs font-semibold text-slate-500">
-                                                            <span>Lượt trao hiện vật</span>
-                                                            <HandCoins size={16} className="text-amber-700" />
-                                                        </div>
-                                                        <p className="mt-2 text-2xl font-bold text-amber-700">{summary.deliveredItemCount.toLocaleString("vi-VN")}</p>
+                                                        <Table
+                                                            rowKey="id"
+                                                            size="small"
+                                                            dataSource={confirmedPledges}
+                                                            pagination={{ pageSize: 10, hideOnSinglePage: true }}
+                                                            locale={{
+                                                                emptyText: (
+                                                                    <Empty description="Chưa có lượt ủng hộ nào được xác nhận tiếp nhận cho chương trình này" />
+                                                                )
+                                                            }}
+                                                            columns={[
+                                                                { title: "STT", width: 60, align: "center", render: (_v, _r, idx) => idx + 1 },
+                                                                {
+                                                                    title: "Nhà tài trợ / Đơn vị ủng hộ",
+                                                                    dataIndex: "donorName",
+                                                                    key: "donorName",
+                                                                    render: (name: string, row: PublicConfirmedPledge) => (
+                                                                        <div className="flex items-center gap-2">
+                                                                            <span className="font-semibold text-slate-900">{name}</span>
+                                                                            <Tag
+                                                                                color={row.donorType === "ORGANIZATION" ? "geekblue" : "purple"}
+                                                                                className="!m-0 inline-flex items-center gap-1 !text-[11px]"
+                                                                            >
+                                                                                {row.donorType === "ORGANIZATION" ? <Building2 size={11} /> : <User size={11} />}
+                                                                                <span>{row.donorType === "ORGANIZATION" ? "Tổ chức" : "Cá nhân"}</span>
+                                                                            </Tag>
+                                                                        </div>
+                                                                    )
+                                                                },
+                                                                {
+                                                                    title: "Hình thức",
+                                                                    dataIndex: "pledgeType",
+                                                                    key: "pledgeType",
+                                                                    width: 120,
+                                                                    render: (type: string) => (
+                                                                        <Tag color={type === "CASH" ? "green" : "gold"}>
+                                                                            {type === "CASH" ? "Tiền mặt" : "Hiện vật"}
+                                                                        </Tag>
+                                                                    )
+                                                                },
+                                                                {
+                                                                    title: "Số tiền / Hiện vật tiếp nhận",
+                                                                    key: "value",
+                                                                    render: (_v, row: PublicConfirmedPledge) =>
+                                                                        row.pledgeType === "CASH" && row.amount != null ? (
+                                                                            <span className="font-mono font-bold text-emerald-700">
+                                                                                {row.amount.toLocaleString("vi-VN")} đ
+                                                                            </span>
+                                                                        ) : (
+                                                                            <span className="text-slate-700">{row.itemDescription || "—"}</span>
+                                                                        )
+                                                                },
+                                                                {
+                                                                    title: "Ngày tiếp nhận",
+                                                                    dataIndex: "receivedAt",
+                                                                    key: "receivedAt",
+                                                                    width: 140,
+                                                                    render: (value: string | null) =>
+                                                                        value ? dayjs(value).format("DD/MM/YYYY") : "—"
+                                                                },
+                                                                {
+                                                                    title: "Trạng thái",
+                                                                    dataIndex: "status",
+                                                                    key: "status",
+                                                                    width: 130,
+                                                                    render: (status: string) => (
+                                                                        <Tag color={status === "RECONCILED" ? "cyan" : "green"}>
+                                                                            {status === "RECONCILED" ? "Đã đối soát" : "Đã tiếp nhận"}
+                                                                        </Tag>
+                                                                    )
+                                                                }
+                                                            ]}
+                                                        />
                                                     </div>
                                                 </div>
                                             )
