@@ -23,6 +23,13 @@ export type PublicLocationOption = {
     fullName?: string | null;
 };
 
+export type RequestEvidencePhotoUpload = {
+    fileName: string;
+    fileContentBase64: string;
+    mimeType?: string;
+    fileSize?: number;
+};
+
 export type PublicSocialAssistanceRequestInput = {
     contactName: string;
     phone: string;
@@ -34,6 +41,7 @@ export type PublicSocialAssistanceRequestInput = {
     areaId?: string;
     latitude?: number;
     longitude?: number;
+    evidencePhotos?: RequestEvidencePhotoUpload[];
     consent: true;
     source: Exclude<SocialAssistanceRequestSource, "STAFF">;
 };
@@ -64,6 +72,7 @@ export type SocialAssistanceRequest = {
     supportDetails?: string | null;
     supportAmount?: number | null;
     supportedAt?: string | null;
+    evidencePhotos?: SocialAssistanceTargetPhoto[];
     createdAt: string | null;
 };
 
@@ -316,6 +325,7 @@ export type SocialAssistanceProgramTarget = {
     updatedAt: string | null;
     photos: SocialAssistanceTargetPhoto[];
     sourceKind?: "TARGET" | "REQUEST";
+    requestId?: string | null;
     requestStatus?: string | null;
     supportDetails?: string | null;
     supportedAt?: string | null;
@@ -358,8 +368,13 @@ export type SocialAssistancePledgeStatus = "PENDING_REVIEW" | "REVIEWED" | "RECE
 
 export type SocialAssistancePledge = {
     id: string;
-    programId: string;
-    programTitle?: string;
+    programId: string | null;
+    programTitle?: string | null;
+    requestId?: string | null;
+    requestReceiptCode?: string | null;
+    requestContactName?: string | null;
+    requestNeedCategory?: string | null;
+    requestWardName?: string | null;
     donorType: "INDIVIDUAL" | "ORGANIZATION";
     donorName: string;
     donorAddress?: string | null;

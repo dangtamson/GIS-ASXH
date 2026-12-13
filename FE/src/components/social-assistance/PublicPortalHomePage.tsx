@@ -583,40 +583,67 @@ export default function PublicPortalHomePage({ slug }: { slug: string }) {
                                     </Link>
                                 </div>
                                 <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-                                    {targets.slice(0, 4).map((target) => (
-                                        <article
-                                            key={target.id}
-                                            onClick={() => setDetailTarget(target)}
-                                            className="group flex cursor-pointer flex-col overflow-hidden rounded-2xl border border-slate-200/85 bg-white shadow-xs transition hover:-translate-y-0.5 hover:border-teal-200 hover:shadow-md"
-                                        >
-                                            {/* eslint-disable-next-line @next/next/no-img-element */}
-                                            <img
-                                                src={resolveTargetCoverImage(target)}
-                                                alt={target.name}
-                                                className="h-40 w-full object-cover"
-                                            />
-                                            <div className="flex flex-1 flex-col p-4">
-                                                <div className="flex flex-wrap gap-1.5">
-                                                    <Tag color="cyan" className="!m-0 text-[11px]">{target.targetType}</Tag>
-                                                    <Tag color={TARGET_STATUS_COLORS[target.status]} className="!m-0 text-[11px]">
-                                                        {TARGET_STATUS_LABELS[target.status]}
-                                                    </Tag>
+                                    {targets.slice(0, 4).map((target) => {
+                                        const isRequest = target.sourceKind === "REQUEST";
+                                        const isVerifiedRequest = isRequest && target.requestStatus === "VERIFIED";
+                                        const isSupportedRequest = isRequest && target.requestStatus === "SUPPORTED";
+                                        const rawReqId = target.requestId || (target.id.startsWith("req:") ? target.id.slice(4) : target.id);
+                                        const statusText = isRequest
+                                            ? (isSupportedRequest ? "Đã hỗ trợ" : isVerifiedRequest ? "Đã xác minh" : "Đang xác minh")
+                                            : TARGET_STATUS_LABELS[target.status];
+                                        const locationLine =
+                                            target.address && target.wardName && target.address.includes(target.wardName)
+                                                ? target.address
+                                                : [target.wardName, target.address].filter(Boolean).join(" · ") || "TP. Cần Thơ";
+
+                                        return (
+                                            <article
+                                                key={target.id}
+                                                onClick={() => setDetailTarget(target)}
+                                                className="group flex cursor-pointer flex-col overflow-hidden rounded-2xl border border-slate-200/85 bg-white shadow-xs transition hover:-translate-y-0.5 hover:border-teal-200 hover:shadow-md"
+                                            >
+                                                {/* eslint-disable-next-line @next/next/no-img-element */}
+                                                <img
+                                                    src={resolveTargetCoverImage(target)}
+                                                    alt={target.name}
+                                                    className="h-40 w-full object-cover"
+                                                />
+                                                <div className="flex flex-1 flex-col p-4">
+                                                    <div className="flex flex-wrap gap-1.5">
+                                                        <Tag color="cyan" className="!m-0 text-[11px]">{target.targetType}</Tag>
+                                                        <Tag color={TARGET_STATUS_COLORS[target.status]} className="!m-0 text-[11px]">
+                                                            {statusText}
+                                                        </Tag>
+                                                    </div>
+                                                    <h3 className="mt-2 line-clamp-2 text-sm font-bold text-slate-900 group-hover:text-[#0f5c6e]">
+                                                        {target.name}
+                                                    </h3>
+                                                    <p className="mt-1 line-clamp-1 text-xs text-slate-500">
+                                                        <MapPin size={11} className="mr-1 inline text-red-600" />
+                                                        {locationLine}
+                                                    </p>
+                                                    <div className="mt-auto flex items-center justify-between gap-2 pt-3">
+                                                        {isVerifiedRequest ? (
+                                                            <Link
+                                                                href={`${basePath}/ung-ho?requestId=${encodeURIComponent(rawReqId)}`}
+                                                                onClick={(e) => e.stopPropagation()}
+                                                                className="inline-flex w-full items-center justify-center gap-1.5 rounded-lg !bg-[#c81e1e] px-3 py-1.5 text-xs font-bold !text-white transition hover:!bg-[#a61818]"
+                                                            >
+                                                                <HandHeart size={13} />
+                                                                <span>Chung tay hỗ trợ</span>
+                                                            </Link>
+                                                        ) : (
+                                                            <span className="text-xs font-bold text-[#b91c1c]">
+                                                                {target.estimatedBudget
+                                                                    ? `${target.estimatedBudget.toLocaleString("vi-VN")} đ`
+                                                                    : target.quantityLabel || "Xem chi tiết →"}
+                                                            </span>
+                                                        )}
+                                                    </div>
                                                 </div>
-                                                <h3 className="mt-2 line-clamp-2 text-sm font-bold text-slate-900 group-hover:text-[#0f5c6e]">
-                                                    {target.name}
-                                                </h3>
-                                                <p className="mt-1 line-clamp-1 text-xs text-slate-500">
-                                                    <MapPin size={11} className="mr-1 inline text-red-600" />
-                                                    {[target.wardName, target.address].filter(Boolean).join(" · ") || "TP. Cần Thơ"}
-                                                </p>
-                                                <div className="mt-auto pt-3 text-xs font-bold text-[#b91c1c]">
-                                                    {target.estimatedBudget
-                                                        ? `${target.estimatedBudget.toLocaleString("vi-VN")} đ`
-                                                        : target.quantityLabel || "Xem chi tiết →"}
-                                                </div>
-                                            </div>
-                                        </article>
-                                    ))}
+                                            </article>
+                                        );
+                                    })}
                                 </div>
                             </section>
                         ) : null}

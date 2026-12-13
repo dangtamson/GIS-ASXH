@@ -33,6 +33,15 @@ const optionalCoordinate = (minimum: number, maximum: number) =>
         z.coerce.number().min(minimum).max(maximum).optional()
     );
 
+export const requestEvidencePhotoSchema = z.object({
+    fileName: z.string().trim().min(1).max(255),
+    fileContentBase64: z.string().min(1),
+    mimeType: z.string().trim().max(150).optional(),
+    fileSize: z.number().int().nonnegative().max(5 * 1024 * 1024).optional()
+});
+
+export type RequestEvidencePhotoInput = z.infer<typeof requestEvidencePhotoSchema>;
+
 export const publicSocialAssistanceRequestSchema = z
     .object({
         contactName: z.string().trim().min(1).max(255),
@@ -50,6 +59,7 @@ export const publicSocialAssistanceRequestSchema = z
         areaId: z.uuid().optional(),
         latitude: optionalCoordinate(-90, 90),
         longitude: optionalCoordinate(-180, 180),
+        evidencePhotos: z.array(requestEvidencePhotoSchema).max(3).optional(),
         consent: z.literal(true),
         source: z.enum(PUBLIC_SOCIAL_ASSISTANCE_SOURCES)
     })

@@ -304,8 +304,11 @@ function TargetPopupBody({
     const thumbUrl = realPhotos[0] ?? resolveTargetCoverImage(target);
     const isCommunityRequest = target.sourceKind === "REQUEST";
     const isSupportedRequest = isCommunityRequest && target.requestStatus === "SUPPORTED";
+    const isVerifiedRequest = isCommunityRequest && target.requestStatus === "VERIFIED";
+    const isVerifyingRequest = isCommunityRequest && !isSupportedRequest && !isVerifiedRequest;
+    const rawRequestId = target.requestId || (target.id.startsWith("req:") ? target.id.slice(4) : target.id);
     const statusLabel = isCommunityRequest
-        ? (isSupportedRequest ? "Đã hỗ trợ" : "Đang xác minh")
+        ? (isSupportedRequest ? "Đã hỗ trợ" : isVerifiedRequest ? "Đã xác minh" : "Đang xác minh")
         : (TARGET_STATUS_LABELS[target.status] ?? "Đang kêu gọi");
     const budgetText = formatBudget(target.estimatedBudget);
     const budgetPercent =
@@ -322,9 +325,11 @@ function TargetPopupBody({
         )}&travelmode=driving`
         : null;
     const pledgeUrl = publicSlug
-        ? target.programId
-            ? `/an-sinh/${encodeURIComponent(publicSlug)}/ung-ho?programId=${encodeURIComponent(target.programId)}`
-            : `/an-sinh/${encodeURIComponent(publicSlug)}/ung-ho`
+        ? isVerifiedRequest
+            ? `/an-sinh/${encodeURIComponent(publicSlug)}/ung-ho?requestId=${encodeURIComponent(rawRequestId)}`
+            : target.programId
+                ? `/an-sinh/${encodeURIComponent(publicSlug)}/ung-ho?programId=${encodeURIComponent(target.programId)}`
+                : null
         : null;
     const programDetailUrl = publicSlug && target.programId
         ? `/an-sinh/${encodeURIComponent(publicSlug)}/chuong-trinh/${encodeURIComponent(target.programId)}`
@@ -483,6 +488,10 @@ function TargetPopupBody({
                 {isSupportedRequest ? (
                     <span className="inline-flex items-center gap-1 rounded-lg bg-emerald-50 px-2.5 py-1 text-xs font-bold text-emerald-700">
                         Đã hoàn thành hỗ trợ
+                    </span>
+                ) : isVerifyingRequest ? (
+                    <span className="inline-flex items-center gap-1 rounded-lg bg-sky-50 px-2.5 py-1 text-xs font-semibold text-sky-700">
+                        Đang xác minh thực tế
                     </span>
                 ) : pledgeUrl ? (
                     <a

@@ -9,10 +9,22 @@ import {
 } from "@/lib/social-assistance-utils";
 import { endpoints } from "@/lib/endpoints";
 import { publicApiGet, publicApiPost } from "@/lib/public-api";
-import type { PublicLocationOption, PublicSocialAssistanceRequestInput, SocialAssistanceNeedCategory, SocialAssistanceRequestSource } from "@/types/social-assistance";
-import { Alert, App, Button, Checkbox, Form, Input, Result, Select, Steps, Typography } from "antd";
-import { ArrowLeft, ArrowRight, MapPin, Send, ShieldCheck } from "lucide-react";
+import type {
+    PublicLocationOption,
+    PublicSocialAssistanceRequestInput,
+    RequestEvidencePhotoUpload,
+    SocialAssistanceNeedCategory,
+    SocialAssistanceRequestSource
+} from "@/types/social-assistance";
+import { Alert, App, Button, Checkbox, Form, Input, Result, Select, Steps, Typography, Upload } from "antd";
+import type { RcFile } from "antd/es/upload";
+import { ArrowLeft, ArrowRight, ImagePlus, MapPin, Send, ShieldCheck, X } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
+
+type LocalEvidencePhoto = RequestEvidencePhotoUpload & { id: string; previewUrl: string };
+const MAX_EVIDENCE_PHOTOS = 3;
+const MAX_EVIDENCE_SIZE = 3 * 1024 * 1024;
+const ALLOWED_IMAGE_TYPES = new Set(["image/jpeg", "image/png", "image/webp"]);
 
 const NEED_OPTIONS: Array<{ value: SocialAssistanceNeedCategory; label: string }> = [
     { value: "FOOD", label: "Lương thực, thực phẩm" },
@@ -40,6 +52,7 @@ export default function PublicRequestForm({ slug, source }: Props) {
     const [loadingProvinces, setLoadingProvinces] = useState(true);
     const [loadingWards, setLoadingWards] = useState(false);
     const [submitting, setSubmitting] = useState(false);
+    const [evidencePhotos, setEvidencePhotos] = useState<LocalEvidencePhoto[]>([]);
     const [receiptCode, setReceiptCode] = useState<string | null>(null);
     const [error, setError] = useState<string | null>(null);
     const idempotencyKey = useRef(createSocialAssistanceIdempotencyKey());
@@ -100,18 +113,71 @@ export default function PublicRequestForm({ slug, source }: Props) {
         }
     };
 
+    const handleAddEvidencePhoto = (file: RcFile) => {
+        if (evidencePhotos.length >= MAX_EVIDENCE_PHOTOS) {
+            message.warning(`Chỉ được đính kèm tối đa ${MAX_EVIDENCE_PHOTOS} hình ảnh minh chứng.`);
+            return Upload.LIST_IGNORE;
+        }
+        if (!ALLOWED_IMAGE_TYPES.has(file.type)) {
+            message.error("Vui lòng chọn hình ảnh định dạng JPG, PNG hoặc WebP.");
+            return Upload.LIST_IGNORE;
+        }
+        if (file.size > MAX_EVIDENCE_SIZE) {
+            message.error("Mỗi hình ảnh minh chứng không vượt quá 3MB.");
+            return Upload.LIST_IGNORE;
+        }
+        const reader = new FileReader();
+        reader.onload = () => {
+            const dataUrl = typeof reader.result === "string" ? reader.result : "";
+            const base64 = dataUrl.includes(",") ? dataUrl.split(",")[1] || "" : dataUrl;
+            if (!base64) return;
+            setEvidencePhotos((prev) => {
+                if (prev.length >= MAX_EVIDENCE_PHOTOS) return prev;
+                return [
+                    ...prev,
+                    {
+                        id: `${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
+                        fileName: file.name,
+                        fileContentBase64: base64,
+                        mimeType: file.type || "image/jpeg",
+                        fileSize: file.size,
+                        previewUrl: dataUrl
+                    }
+                ];
+            });
+        };
+        reader.readAsDataURL(file);
+        return false;
+    };
+
     const submitRequest = async () => {
         try {
             await form.validateFields(["provinceCode", "wardCode", "address"]);
             const values = form.getFieldsValue(true);
             setSubmitting(true);
             setError(null);
+            const payload = buildPublicSocialAssistanceRequestPayload(
+                {
+                    ...values,
+                    evidencePhotos:
+                        evidencePhotos.length > 0
+                            ? evidencePhotos.map(({ fileName, fileContentBase64, mimeType, fileSize }) => ({
+                                fileName,
+                                fileContentBase64,
+                                mimeType,
+                                fileSize
+                            }))
+                            : undefined
+                },
+                source
+            );
             const response = await publicApiPost<{ receiptCode: string }>(
                 endpoints.socialAssistance.publicRequest(slug),
-                buildPublicSocialAssistanceRequestPayload(values, source),
+                payload,
                 { "Idempotency-Key": idempotencyKey.current }
             );
             setReceiptCode(response.receiptCode);
+            setEvidencePhotos([]);
             form.resetFields();
             form.setFieldValue("provinceCode", DEFAULT_CANTHO_PROVINCE_CODE);
             failedSubmission.current = false;
@@ -188,6 +254,59 @@ export default function PublicRequestForm({ slug, source }: Props) {
                                     <Form.Item className="md:col-span-2" label="Mô tả hoàn cảnh và nhu cầu" name="needDescription" rules={[{ required: true, whitespace: true, message: "Vui lòng mô tả nhu cầu." }]}>
                                         <Input.TextArea autoSize={{ minRows: 3, maxRows: 7 }} maxLength={4000} showCount placeholder="Mô tả cụ thể hoàn cảnh gia đình và nội dung cần hỗ trợ..." />
                                     </Form.Item>
+
+                                    {/* Optional Evidence Photos (max 3 images) */}
+                                    <div className="mb-5 md:col-span-2 rounded-xl border border-slate-200/80 bg-slate-50/70 p-4">
+                                        <div className="flex flex-wrap items-center justify-between gap-2">
+                                            <div>
+                                                <p className="!m-0 text-sm font-semibold text-slate-800">
+                                                    Hình ảnh minh chứng đính kèm{" "}
+                                                    <span className="font-normal text-slate-500">(không bắt buộc · tối đa {MAX_EVIDENCE_PHOTOS} hình)</span>
+                                                </p>
+                                                <p className="!m-0 text-xs text-slate-500">
+                                                    Ảnh hiện trạng nhà ở, hoàn cảnh khó khăn hoặc giấy xác nhận (JPG, PNG, WebP · tối đa 3MB/ảnh)
+                                                </p>
+                                            </div>
+                                            {evidencePhotos.length < MAX_EVIDENCE_PHOTOS ? (
+                                                <Upload
+                                                    accept="image/jpeg,image/png,image/webp"
+                                                    showUploadList={false}
+                                                    multiple
+                                                    beforeUpload={handleAddEvidencePhoto}
+                                                >
+                                                    <Button icon={<ImagePlus size={15} />}>
+                                                        Chọn hình ({evidencePhotos.length}/{MAX_EVIDENCE_PHOTOS})
+                                                    </Button>
+                                                </Upload>
+                                            ) : null}
+                                        </div>
+
+                                        {evidencePhotos.length > 0 ? (
+                                            <div className="mt-3 grid grid-cols-3 gap-2.5 sm:max-w-md">
+                                                {evidencePhotos.map((photo) => (
+                                                    <div key={photo.id} className="group relative overflow-hidden rounded-lg border border-slate-200 bg-white">
+                                                        {/* eslint-disable-next-line @next/next/no-img-element */}
+                                                        <img
+                                                            src={photo.previewUrl}
+                                                            alt={photo.fileName}
+                                                            className="h-24 w-full object-cover"
+                                                        />
+                                                        <button
+                                                            type="button"
+                                                            aria-label="Xóa ảnh"
+                                                            onClick={() =>
+                                                                setEvidencePhotos((prev) => prev.filter((item) => item.id !== photo.id))
+                                                            }
+                                                            className="absolute right-1 top-1 rounded-full bg-black/65 p-1 text-white transition hover:bg-red-600"
+                                                        >
+                                                            <X size={12} />
+                                                        </button>
+                                                    </div>
+                                                ))}
+                                            </div>
+                                        ) : null}
+                                    </div>
+
                                     <div className="md:col-span-2 rounded-xl border border-slate-200/80 bg-slate-50/80 px-4 pt-3.5 pb-1">
                                         <Form.Item className="!mb-2" name="consent" valuePropName="checked" rules={[{
                                             validator: (_, value) => value ? Promise.resolve() : Promise.reject(new Error("Bạn cần đồng ý để gửi thông tin."))

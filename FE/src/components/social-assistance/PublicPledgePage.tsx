@@ -6,18 +6,20 @@ import { createSocialAssistanceIdempotencyKey } from "@/lib/social-assistance-ut
 import type {
     PublicPortalOverviewResponse,
     SocialAssistancePledgeType,
-    SocialAssistanceProgram
+    SocialAssistanceProgram,
+    SocialAssistanceProgramTarget
 } from "@/types/social-assistance";
-import { Alert, Button, Checkbox, Form, Input, InputNumber, Result, Select, Spin, Typography } from "antd";
-import { ArrowLeft, HandHeart, Send } from "lucide-react";
+import { Alert, Button, Checkbox, Form, Input, InputNumber, Radio, Result, Select, Spin, Tag, Typography } from "antd";
+import { ArrowLeft, HandHeart, MapPin, Send } from "lucide-react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import PoorFundTransferCard from "./PoorFundTransferCard";
 import { PublicAssistanceLayout } from "./SocialAssistanceLayout";
 
 type FormValues = {
-    programId: string;
+    programId?: string;
+    requestId?: string;
     donorType: "INDIVIDUAL" | "ORGANIZATION";
     donorName: string;
     donorAddress?: string;
@@ -33,9 +35,13 @@ export default function PublicPledgePage({ slug }: { slug: string }) {
     const [form] = Form.useForm<FormValues>();
     const searchParams = useSearchParams();
     const initialProgramId = searchParams.get("programId") || undefined;
+    const initialRequestId = searchParams.get("requestId") || undefined;
     const pledgeType = Form.useWatch("pledgeType", form);
+    const selectedRequestId = Form.useWatch("requestId", form);
 
+    const [targetMode, setTargetMode] = useState<"program" | "request">(initialRequestId ? "request" : "program");
     const [programs, setPrograms] = useState<SocialAssistanceProgram[]>([]);
+    const [verifiedRequests, setVerifiedRequests] = useState<SocialAssistanceProgramTarget[]>([]);
     const [overview, setOverview] = useState<PublicPortalOverviewResponse | null>(null);
     const [loadedSlug, setLoadedSlug] = useState<string | null>(null);
     const [submitting, setSubmitting] = useState(false);
@@ -52,8 +58,9 @@ export default function PublicPledgePage({ slug }: { slug: string }) {
         let active = true;
         void Promise.allSettled([
             publicApiGet<{ items: SocialAssistanceProgram[] }>(endpoints.socialAssistance.publicPrograms(slug)),
+            publicApiGet<{ items: SocialAssistanceProgramTarget[] }>(endpoints.socialAssistance.publicTargets(slug)),
             publicApiGet<PublicPortalOverviewResponse>(endpoints.socialAssistance.publicOverview(slug))
-        ]).then(([programsRes, overviewRes]) => {
+        ]).then(([programsRes, targetsRes, overviewRes]) => {
             if (!active) return;
             if (programsRes.status === "fulfilled") {
                 const list = programsRes.value.items ?? [];
@@ -62,13 +69,36 @@ export default function PublicPledgePage({ slug }: { slug: string }) {
                     form.setFieldValue("programId", initialProgramId);
                 }
             }
+            if (targetsRes.status === "fulfilled") {
+                const reqList = (targetsRes.value.items ?? []).filter(
+                    (item) => item.sourceKind === "REQUEST" && item.requestStatus === "VERIFIED"
+                );
+                setVerifiedRequests(reqList);
+                if (initialRequestId) {
+                    const matched = reqList.find(
+                        (item) => item.requestId === initialRequestId || item.id === `req:${initialRequestId}`
+                    );
+                    if (matched) {
+                        setTargetMode("request");
+                        form.setFieldValue("requestId", matched.requestId || initialRequestId);
+                    }
+                }
+            }
             if (overviewRes.status === "fulfilled") {
                 setOverview(overviewRes.value);
             }
             setLoadedSlug(slug);
         });
         return () => { active = false; };
-    }, [form, initialProgramId, slug]);
+    }, [form, initialProgramId, initialRequestId, slug]);
+
+    const selectedVerifiedRequest = useMemo(
+        () =>
+            verifiedRequests.find(
+                (item) => (item.requestId || item.id.replace(/^req:/, "")) === selectedRequestId
+            ) ?? null,
+        [selectedRequestId, verifiedRequests]
+    );
 
     const handleValuesChange = () => {
         setPledgeError(null);
@@ -83,9 +113,14 @@ export default function PublicPledgePage({ slug }: { slug: string }) {
             const values = await form.validateFields();
             setSubmitting(true);
             setPledgeError(null);
+            const payload = {
+                ...values,
+                programId: targetMode === "program" ? values.programId : undefined,
+                requestId: targetMode === "request" ? values.requestId : undefined
+            };
             const response = await publicApiPost<{ pledgeId: string }>(
                 endpoints.socialAssistance.publicPledge(slug),
-                values,
+                payload,
                 { "Idempotency-Key": idempotencyKey.current }
             );
             setPledgeReference(response.pledgeId);
@@ -172,25 +207,86 @@ export default function PublicPledgePage({ slug }: { slug: string }) {
                                 initialValues={{
                                     donorType: "ORGANIZATION",
                                     pledgeType: "CASH",
-                                    programId: initialProgramId
+                                    programId: initialProgramId,
+                                    requestId: initialRequestId
                                 }}
                                 onValuesChange={handleValuesChange}
                             >
-                                <Form.Item
-                                    label="Chọn chương trình vận động muốn ủng hộ"
-                                    name="programId"
-                                    rules={[{ required: true, message: "Vui lòng chọn chương trình vận động" }]}
-                                >
-                                    <Select
-                                        showSearch
-                                        optionFilterProp="label"
-                                        placeholder="Chọn chương trình đang vận động..."
-                                        options={programs.map((program) => ({
-                                            value: program.id,
-                                            label: program.title
-                                        }))}
+                                <div className="mb-4">
+                                    <p className="!mb-2 text-sm font-medium text-slate-800">Mục tiêu ủng hộ</p>
+                                    <Radio.Group
+                                        value={targetMode}
+                                        onChange={(e) => {
+                                            const next = e.target.value as "program" | "request";
+                                            setTargetMode(next);
+                                            setPledgeError(null);
+                                        }}
+                                        optionType="button"
+                                        buttonStyle="solid"
+                                        options={[
+                                            { label: `Theo Chương trình vận động (${programs.length})`, value: "program" },
+                                            { label: `Trực tiếp Trường hợp đã xác minh (${verifiedRequests.length})`, value: "request" }
+                                        ]}
                                     />
-                                </Form.Item>
+                                </div>
+
+                                {targetMode === "program" ? (
+                                    <Form.Item
+                                        label="Chọn chương trình vận động muốn ủng hộ"
+                                        name="programId"
+                                        rules={[{ required: true, message: "Vui lòng chọn chương trình vận động" }]}
+                                    >
+                                        <Select
+                                            showSearch
+                                            optionFilterProp="label"
+                                            placeholder="Chọn chương trình đang vận động..."
+                                            options={programs.map((program) => ({
+                                                value: program.id,
+                                                label: program.title
+                                            }))}
+                                        />
+                                    </Form.Item>
+                                ) : (
+                                    <div className="space-y-3">
+                                        <Form.Item
+                                            label="Chọn trường hợp yêu cầu hỗ trợ đã xác minh"
+                                            name="requestId"
+                                            rules={[{ required: true, message: "Vui lòng chọn trường hợp đã xác minh" }]}
+                                            className="!mb-2"
+                                        >
+                                            <Select
+                                                showSearch
+                                                optionFilterProp="label"
+                                                placeholder="Chọn trường hợp đã xác minh cần chung tay hỗ trợ..."
+                                                options={verifiedRequests.map((item) => {
+                                                    const id = item.requestId || item.id.replace(/^req:/, "");
+                                                    return {
+                                                        value: id,
+                                                        label: `${item.name}${item.wardName ? ` (${item.wardName})` : ""}`
+                                                    };
+                                                })}
+                                            />
+                                        </Form.Item>
+
+                                        {selectedVerifiedRequest ? (
+                                            <div className="mb-4 rounded-xl border border-rose-200/80 bg-rose-50/40 p-3.5 text-xs">
+                                                <div className="flex flex-wrap items-center gap-1.5">
+                                                    <Tag color="volcano" className="!m-0">Đã xác minh</Tag>
+                                                    <span className="font-bold text-slate-900">{selectedVerifiedRequest.name}</span>
+                                                </div>
+                                                <p className="!mb-0 !mt-1.5 flex items-center gap-1 text-slate-600">
+                                                    <MapPin size={12} className="text-red-600" />
+                                                    <span>{selectedVerifiedRequest.address || selectedVerifiedRequest.wardName || "TP. Cần Thơ"}</span>
+                                                </p>
+                                                {selectedVerifiedRequest.description ? (
+                                                    <p className="!mb-0 !mt-1.5 line-clamp-3 leading-5 text-slate-700">
+                                                        {selectedVerifiedRequest.description}
+                                                    </p>
+                                                ) : null}
+                                            </div>
+                                        ) : null}
+                                    </div>
+                                )}
 
                                 <div className="grid gap-4 sm:grid-cols-2">
                                     <Form.Item
@@ -309,7 +405,7 @@ export default function PublicPledgePage({ slug }: { slug: string }) {
                                     size="large"
                                     icon={<Send size={16} />}
                                     loading={submitting}
-                                    disabled={programs.length === 0}
+                                    disabled={targetMode === "program" ? programs.length === 0 : verifiedRequests.length === 0}
                                     onClick={() => void submitPledge()}
                                     className="!h-11 !px-6"
                                 >

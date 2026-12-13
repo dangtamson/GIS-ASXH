@@ -6,6 +6,7 @@ const {
     attachWardNamesToRequests,
     getSocialAssistanceRequestById,
     findPotentialDuplicateRequests,
+    listRequestEvidencePhotosMap,
     listSocialAssistanceRequests,
     resolveWardNameMap,
     updateSocialAssistanceRequestStatus
@@ -14,6 +15,7 @@ const {
     attachWardNamesToRequests: vi.fn((items: unknown[]) => items),
     getSocialAssistanceRequestById: vi.fn(),
     findPotentialDuplicateRequests: vi.fn(),
+    listRequestEvidencePhotosMap: vi.fn().mockResolvedValue(new Map()),
     listSocialAssistanceRequests: vi.fn(),
     resolveWardNameMap: vi.fn().mockResolvedValue(new Map()),
     updateSocialAssistanceRequestStatus: vi.fn()
@@ -26,6 +28,7 @@ vi.mock("./requests.repository.ts", () => ({
     attachWardNamesToRequests,
     getSocialAssistanceRequestById,
     findPotentialDuplicateRequests,
+    listRequestEvidencePhotosMap,
     listSocialAssistanceRequests,
     resolveWardNameMap,
     updateSocialAssistanceRequestStatus

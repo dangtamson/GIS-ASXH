@@ -120,6 +120,7 @@ export default function RequestQueuePage() {
     const [statusNote, setStatusNote] = useState("");
     const [supportDetails, setSupportDetails] = useState("");
     const [supportAmount, setSupportAmount] = useState<number | null>(null);
+    const [previewPhotoUrl, setPreviewPhotoUrl] = useState<string | null>(null);
     const [error, setError] = useState<string | null>(null);
 
     const loadRequests = useCallback(async (nextPage: number, nextStatusFilter: SocialAssistanceRequestStatus | "") => {
@@ -170,7 +171,13 @@ export default function RequestQueuePage() {
             const item = result.item;
             setSelected(item);
             setPotentialDuplicates(result.potentialDuplicates ?? []);
-            setNextStatus(item.status === "SUPPORTED" ? "SUPPORTED" : item.status === "REJECTED" ? "IN_REVIEW" : "IN_REVIEW");
+            setNextStatus(
+                item.status === "SUPPORTED"
+                    ? "SUPPORTED"
+                    : item.status === "VERIFIED"
+                        ? "VERIFIED"
+                        : "IN_REVIEW"
+            );
             setStatusNote(item.internalReason ?? "");
             setSupportDetails(item.supportDetails ?? "");
             setSupportAmount(item.supportAmount ?? null);
@@ -239,14 +246,19 @@ export default function RequestQueuePage() {
                     supportAmount: targetStatus === "SUPPORTED" ? (supportAmount ?? null) : undefined
                 }
             );
-            setSelected(result.item);
+            setSelected((prev) => ({
+                ...result.item,
+                evidencePhotos: result.item.evidencePhotos ?? prev?.evidencePhotos
+            }));
             setNextStatus(result.item.status);
             message.success(
                 targetStatus === "SUPPORTED"
-                    ? "Đã cập nhật trạng thái Đã hỗ trợ và công khai tiến độ lên bản đồ."
-                    : targetStatus === "IN_REVIEW"
-                        ? "Đã chuyển sang Đang xác minh và hiển thị lên Bản đồ số công khai."
-                        : "Đã cập nhật trạng thái yêu cầu."
+                    ? "Đã cập nhật trạng thái Đã hỗ trợ và công khai kết quả lên bản đồ."
+                    : targetStatus === "VERIFIED"
+                        ? "Đã xác minh hồ sơ — nút Chung tay hỗ trợ đã được mở trên Bản đồ số & Trang chủ."
+                        : targetStatus === "IN_REVIEW"
+                            ? "Đã chuyển sang Đang xác minh và hiển thị lên Bản đồ số công khai."
+                            : "Đã cập nhật trạng thái yêu cầu."
             );
             await loadRequests(page, statusFilter);
         } catch (saveError) {
@@ -474,7 +486,11 @@ export default function RequestQueuePage() {
                                     loading={savingStatus}
                                     onClick={() => void submitStatusUpdate(nextStatus)}
                                 >
-                                    {nextStatus === "SUPPORTED" ? "Lưu & Xác nhận Đã hỗ trợ" : "Lưu & Chuyển Đang xác minh"}
+                                    {nextStatus === "SUPPORTED"
+                                        ? "Lưu & Xác nhận Đã hỗ trợ"
+                                        : nextStatus === "VERIFIED"
+                                            ? "Lưu & Đánh dấu Đã xác minh"
+                                            : "Lưu & Chuyển Đang xác minh"}
                                 </Button>
                             </div>
                         </div>
@@ -523,13 +539,42 @@ export default function RequestQueuePage() {
                             </div>
                         </div>
 
-                        {/* Need Description */}
-                        <div className="rounded-xl border border-slate-200 bg-white p-4">
-                            <div className="mb-1.5 flex items-center gap-2">
-                                <span className="text-xs font-bold uppercase tracking-wide text-slate-500">Nhu cầu cần hỗ trợ</span>
-                                <Tag color="blue" className="!m-0">{getSocialAssistanceCategoryLabel(selected.needCategory)}</Tag>
+                        {/* Need Description & Evidence Photos */}
+                        <div className="space-y-3 rounded-xl border border-slate-200 bg-white p-4">
+                            <div>
+                                <div className="mb-1.5 flex items-center gap-2">
+                                    <span className="text-xs font-bold uppercase tracking-wide text-slate-500">Nhu cầu cần hỗ trợ</span>
+                                    <Tag color="blue" className="!m-0">{getSocialAssistanceCategoryLabel(selected.needCategory)}</Tag>
+                                </div>
+                                <p className="!m-0 whitespace-pre-wrap text-sm leading-6 text-slate-700">{selected.needDescription}</p>
                             </div>
-                            <p className="!m-0 whitespace-pre-wrap text-sm leading-6 text-slate-700">{selected.needDescription}</p>
+
+                            {selected.evidencePhotos && selected.evidencePhotos.length > 0 ? (
+                                <div className="border-t border-slate-100 pt-3">
+                                    <p className="!mb-2 text-xs font-bold uppercase tracking-wide text-slate-500">
+                                        Hình ảnh minh chứng đính kèm ({selected.evidencePhotos.length})
+                                    </p>
+                                    <div className="grid grid-cols-3 gap-2">
+                                        {selected.evidencePhotos.map((photo) =>
+                                            photo.previewUrl ? (
+                                                <button
+                                                    key={photo.uuid}
+                                                    type="button"
+                                                    onClick={() => setPreviewPhotoUrl(photo.previewUrl ?? null)}
+                                                    className="overflow-hidden rounded-lg border border-slate-200 bg-slate-50 transition hover:border-[#0f5c6e]"
+                                                >
+                                                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                                                    <img
+                                                        src={photo.previewUrl}
+                                                        alt={photo.fileName}
+                                                        className="h-24 w-full object-cover"
+                                                    />
+                                                </button>
+                                            ) : null
+                                        )}
+                                    </div>
+                                </div>
+                            ) : null}
                         </div>
 
                         {potentialDuplicates.length > 0 ? (
@@ -564,13 +609,16 @@ export default function RequestQueuePage() {
                                     buttonStyle="solid"
                                     options={[
                                         { label: "Đang xác minh", value: "IN_REVIEW" },
+                                        { label: "Đã xác minh", value: "VERIFIED" },
                                         { label: "Đã hỗ trợ", value: "SUPPORTED" }
                                     ]}
                                 />
                                 <p className="!mb-0 !mt-1.5 text-xs text-slate-500">
                                     {nextStatus === "SUPPORTED"
-                                        ? "Hồ sơ sẽ hiển thị trạng thái Đã hỗ trợ kèm nội dung hỗ trợ (ẩn SĐT & số nhà) trên Bản đồ số công khai."
-                                        : "Từ trạng thái Đang xác minh, điểm nhu cầu (ẩn danh) sẽ tự động hiển thị trên Bản đồ số công khai để kết nối nguồn lực."}
+                                        ? "Hiển thị trạng thái Đã hỗ trợ kèm chi tiết nội dung đã hỗ trợ (ẩn SĐT & số nhà) trên Bản đồ số công khai."
+                                        : nextStatus === "VERIFIED"
+                                            ? "Xác nhận đúng hoàn cảnh cần trợ giúp — tự động bật nút Chung tay hỗ trợ trên Bản đồ số & Trang chủ để nhà hảo tâm đăng ký ủng hộ trực tiếp trường hợp này."
+                                            : "Hiển thị điểm nhu cầu (ẩn danh) ở trạng thái Đang xác minh trên Bản đồ số, chưa mở nút Chung tay hỗ trợ."}
                                 </p>
                             </div>
 
@@ -673,6 +721,32 @@ export default function RequestQueuePage() {
                     </Form.Item>
                 </Form>
             </Modal>
+
+            {previewPhotoUrl ? (
+                <div
+                    role="dialog"
+                    aria-modal="true"
+                    onClick={() => setPreviewPhotoUrl(null)}
+                    className="fixed inset-0 z-[1300] flex items-center justify-center bg-black/80 p-4"
+                >
+                    <div onClick={(e) => e.stopPropagation()} className="relative max-w-4xl">
+                        <button
+                            type="button"
+                            aria-label="Đóng ảnh"
+                            onClick={() => setPreviewPhotoUrl(null)}
+                            className="absolute -top-10 right-0 rounded-full bg-white/20 p-2 text-white hover:bg-white/30"
+                        >
+                            <X size={18} />
+                        </button>
+                        {/* eslint-disable-next-line @next/next/no-img-element */}
+                        <img
+                            src={previewPhotoUrl}
+                            alt="Hình ảnh minh chứng"
+                            className="max-h-[82vh] max-w-[90vw] rounded-2xl object-contain shadow-2xl"
+                        />
+                    </div>
+                </div>
+            ) : null}
         </SocialAssistancePage>
     );
 }

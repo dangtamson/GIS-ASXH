@@ -2,6 +2,7 @@
 
 import { api } from "@/lib/api";
 import { endpoints } from "@/lib/endpoints";
+import { getSocialAssistanceCategoryLabel } from "@/lib/social-assistance-utils";
 import { SocialAssistancePage, SocialAssistanceToolbar } from "./SocialAssistanceLayout";
 import type { SocialAssistancePledge, SocialAssistancePledgeStatus } from "@/types/social-assistance";
 import { Alert, App, Button, Drawer, Empty, Input, InputNumber, Select, Spin, Table, Tag, Typography } from "antd";
@@ -51,7 +52,7 @@ export default function PledgeReviewPage() {
     const [search, setSearch] = useState("");
 
     const visibleItems = items.filter((item) =>
-        `${item.donorName} ${item.donorAddress ?? ""} ${item.programTitle ?? ""} ${item.contactPhone} ${item.itemDescription ?? ""}`
+        `${item.donorName} ${item.donorAddress ?? ""} ${item.programTitle ?? ""} ${item.requestContactName ?? ""} ${item.requestReceiptCode ?? ""} ${item.contactPhone} ${item.itemDescription ?? ""}`
             .toLocaleLowerCase("vi")
             .includes(search.trim().toLocaleLowerCase("vi"))
     );
@@ -97,7 +98,11 @@ export default function PledgeReviewPage() {
             );
             setSelected((prev) => ({
                 ...response.item,
-                programTitle: response.item.programTitle ?? prev?.programTitle
+                programTitle: response.item.programTitle ?? prev?.programTitle,
+                requestReceiptCode: response.item.requestReceiptCode ?? prev?.requestReceiptCode,
+                requestContactName: response.item.requestContactName ?? prev?.requestContactName,
+                requestNeedCategory: response.item.requestNeedCategory ?? prev?.requestNeedCategory,
+                requestWardName: response.item.requestWardName ?? prev?.requestWardName
             }));
             message.success("Đã cập nhật đăng ký ủng hộ.");
             await loadPledges(statusFilter);
@@ -137,12 +142,23 @@ export default function PledgeReviewPage() {
             width: 130
         },
         {
-            title: "Chương trình vận động / Hình thức",
+            title: "Chương trình / Trường hợp ủng hộ",
             key: "content",
             width: 280,
             render: (_, row) => (
                 <div>
-                    <div className="font-semibold text-[#0f5c6e]">{row.programTitle || "Chưa gắn chương trình"}</div>
+                    {row.requestId ? (
+                        <div className="space-y-0.5">
+                            <Tag color="volcano" className="!m-0 !text-[11px]">Trường hợp đã xác minh</Tag>
+                            <div className="font-semibold text-[#b91c1c]">
+                                {row.requestContactName
+                                    ? `${row.requestContactName}${row.requestWardName ? ` · ${row.requestWardName}` : ""}`
+                                    : (row.requestReceiptCode || "Yêu cầu hỗ trợ")}
+                            </div>
+                        </div>
+                    ) : (
+                        <div className="font-semibold text-[#0f5c6e]">{row.programTitle || "Chưa gắn chương trình"}</div>
+                    )}
                     <div className="mt-0.5 line-clamp-2 text-xs text-slate-500">
                         {row.pledgeType === "CASH"
                             ? "Ủng hộ tiền mặt / chuyển khoản"
@@ -245,11 +261,24 @@ export default function PledgeReviewPage() {
                                 <div className="min-w-0 flex-1">
                                     <span className="inline-flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wide text-[#0f5c6e]">
                                         <FolderHeart size={13} />
-                                        Chương trình vận động
+                                        {selected.requestId ? "Trường hợp yêu cầu hỗ trợ đã xác minh" : "Chương trình vận động"}
                                     </span>
-                                    <p className="!mb-0 !mt-1 text-sm font-bold leading-snug text-slate-900">
-                                        {selected.programTitle || "Chương trình An sinh xã hội"}
-                                    </p>
+                                    {selected.requestId ? (
+                                        <div className="mt-1 space-y-0.5">
+                                            <p className="!m-0 text-sm font-bold leading-snug text-[#b91c1c]">
+                                                {selected.requestContactName || "Hồ sơ yêu cầu hỗ trợ"}
+                                                {selected.requestWardName ? ` · ${selected.requestWardName}` : ""}
+                                            </p>
+                                            <p className="!m-0 text-xs text-slate-500">
+                                                {selected.requestNeedCategory ? getSocialAssistanceCategoryLabel(selected.requestNeedCategory) : ""}
+                                                {selected.requestReceiptCode ? ` · Mã ${selected.requestReceiptCode}` : ""}
+                                            </p>
+                                        </div>
+                                    ) : (
+                                        <p className="!mb-0 !mt-1 text-sm font-bold leading-snug text-slate-900">
+                                            {selected.programTitle || "Chương trình An sinh xã hội"}
+                                        </p>
+                                    )}
                                 </div>
                                 <Tag color={selected.donorType === "ORGANIZATION" ? "geekblue" : "purple"} className="!m-0 inline-flex items-center gap-1">
                                     {selected.donorType === "ORGANIZATION" ? <Building2 size={12} /> : <User size={12} />}

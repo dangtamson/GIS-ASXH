@@ -19,6 +19,7 @@ import {
     attachWardNamesToRequests,
     findPotentialDuplicateRequests,
     getSocialAssistanceRequestById,
+    listRequestEvidencePhotosMap,
     listSocialAssistanceRequests,
     resolveWardNameMap,
     updateSocialAssistanceRequestStatus
@@ -93,6 +94,14 @@ export const getSocialAssistanceRequestAdmin = asyncHandler(async (req: Request,
         )[0] ?? item
         : item;
 
+    const evidencePhotosMap = typeof listRequestEvidencePhotosMap === "function"
+        ? await listRequestEvidencePhotosMap([item.id])
+        : new Map();
+    const itemWithPhotos = {
+        ...enrichedItem,
+        evidencePhotos: evidencePhotosMap.get(item.id) ?? []
+    };
+
     const potentialDuplicates = await findPotentialDuplicateRequests(req.workspaceId, {
         requestId: item.id,
         phone: item.phone,
@@ -101,7 +110,7 @@ export const getSocialAssistanceRequestAdmin = asyncHandler(async (req: Request,
     });
     const response = apiResponse.success(
         HttpStatusCode.OK,
-        { item: enrichedItem, potentialDuplicates },
+        { item: itemWithPhotos, potentialDuplicates },
         "Social assistance request retrieved"
     );
     res.status(response.code).send(response);

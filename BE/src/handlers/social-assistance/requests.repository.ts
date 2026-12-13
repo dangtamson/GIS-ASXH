@@ -1,7 +1,9 @@
 import { createHash, randomUUID } from "node:crypto";
-import { and, asc, desc, eq, inArray, ne, or, sql, type SQL } from "drizzle-orm";
+import { and, asc, desc, eq, inArray, isNull, ne, or, sql, type SQL } from "drizzle-orm";
 import { isLocationWithinScope, type PovertyAccessScope } from "@/handlers/admin/resources/poverty/poverty.scope.ts";
+import { uploadFilesForEntity } from "@/handlers/admin/resources/shared/fileAttachments.ts";
 import {
+    files,
     notifications,
     organizations,
     provinces,
@@ -13,12 +15,82 @@ import {
     workspaces
 } from "@/schema.ts";
 import { db } from "@/services/db/drizzle.ts";
+import { getSupabaseAdmin } from "@/services/supabase.ts";
 import { buildSocialAssistancePortalAliases } from "./portal.alias.ts";
 import type {
+    RequestEvidencePhotoInput,
     SocialAssistanceRequestStatus,
     SocialAssistanceSource
 } from "./requests.schemas.ts";
 import type { SocialAssistanceRequestAssignInput } from "./review.schemas.ts";
+
+export const SOCIAL_ASSISTANCE_REQUEST_EVIDENCE_ENTITY_TYPE = "social_assistance_request_evidence";
+const REQUEST_EVIDENCE_BUCKETS = ["social_assistance_program_target", "public-assets", "documents", "files"] as const;
+
+export type RequestEvidencePhotoRecord = {
+    uuid: string;
+    fileName: string;
+    fileSize: number | null;
+    mimeType: string | null;
+    previewUrl: string | null;
+    createdAt: Date | null;
+};
+
+const signEvidenceUrl = async (filePath: string): Promise<string | null> => {
+    const [bucket, ...rest] = filePath.split("/");
+    const storagePath = rest.join("/");
+    if (!bucket || !storagePath) return null;
+    try {
+        const supabaseAdmin = getSupabaseAdmin();
+        const { data, error } = await supabaseAdmin.storage.from(bucket).createSignedUrl(storagePath, 3600);
+        if (error || !data?.signedUrl) return null;
+        return data.signedUrl;
+    } catch {
+        return null;
+    }
+};
+
+export const listRequestEvidencePhotosMap = async (
+    requestIds: string[]
+): Promise<Map<string, RequestEvidencePhotoRecord[]>> => {
+    const map = new Map<string, RequestEvidencePhotoRecord[]>();
+    if (requestIds.length === 0) return map;
+    try {
+        const rows = await db
+            .select()
+            .from(files)
+            .where(
+                and(
+                    eq(files.entityType, SOCIAL_ASSISTANCE_REQUEST_EVIDENCE_ENTITY_TYPE),
+                    inArray(files.entityId, requestIds),
+                    isNull(files.deletedAt)
+                )
+            )
+            .orderBy(asc(files.createdAt));
+
+        const signed = await Promise.all(
+            rows.map(async (file) => ({
+                entityId: file.entityId,
+                record: {
+                    uuid: file.uuid,
+                    fileName: file.fileName,
+                    fileSize: file.fileSize ?? null,
+                    mimeType: file.mimeType ?? null,
+                    previewUrl: await signEvidenceUrl(file.filePath),
+                    createdAt: file.createdAt ?? null
+                }
+            }))
+        );
+        for (const item of signed) {
+            const list = map.get(item.entityId) ?? [];
+            list.push(item.record);
+            map.set(item.entityId, list);
+        }
+    } catch {
+        // Ignore storage lookup errors so request viewing still succeeds
+    }
+    return map;
+};
 
 export type PublicPortalFeature = "intakeEnabled" | "programsEnabled" | "resultsEnabled" | "allocationsEnabled";
 
@@ -33,6 +105,7 @@ export type PublicRequestInput = {
     areaId?: string;
     latitude?: number;
     longitude?: number;
+    evidencePhotos?: RequestEvidencePhotoInput[];
     source: Exclude<SocialAssistanceSource, "STAFF">;
 };
 
@@ -162,9 +235,29 @@ export const createPublicRequest = async (
         .onConflictDoNothing({
             target: [socialAssistanceRequests.portalId, socialAssistanceRequests.idempotencyKeyHash]
         })
-        .returning({ receiptCode: socialAssistanceRequests.receiptCode });
+        .returning({ id: socialAssistanceRequests.id, receiptCode: socialAssistanceRequests.receiptCode });
 
-    if (created) return { receiptCode: created.receiptCode };
+    if (created) {
+        const photos = (input.evidencePhotos ?? []).slice(0, 3);
+        if (photos.length > 0) {
+            for (const bucket of REQUEST_EVIDENCE_BUCKETS) {
+                try {
+                    await uploadFilesForEntity({
+                        attachments: photos.map((photo) => ({
+                            ...photo,
+                            storageBucket: bucket
+                        })),
+                        entityId: created.id,
+                        entityType: SOCIAL_ASSISTANCE_REQUEST_EVIDENCE_ENTITY_TYPE
+                    });
+                    break;
+                } catch {
+                    // Try next storage bucket
+                }
+            }
+        }
+        return { receiptCode: created.receiptCode };
+    }
 
     const concurrentReceipt = await findRequestReceipt(portal.id, idempotencyKeyHash);
     if (concurrentReceipt) return { receiptCode: concurrentReceipt };

@@ -409,7 +409,11 @@ export default function PublicMapPage({ slug }: { slug: string }) {
                                                                         <Tag color="cyan" className="!m-0 text-[11px]">{target.targetType}</Tag>
                                                                         <Tag color={TARGET_STATUS_COLORS[target.status]} className="!m-0 text-[11px]">
                                                                             {target.sourceKind === "REQUEST"
-                                                                                ? (target.requestStatus === "SUPPORTED" ? "Đã hỗ trợ" : "Đang xác minh")
+                                                                                ? (target.requestStatus === "SUPPORTED"
+                                                                                    ? "Đã hỗ trợ"
+                                                                                    : target.requestStatus === "VERIFIED"
+                                                                                        ? "Đã xác minh"
+                                                                                        : "Đang xác minh")
                                                                                 : TARGET_STATUS_LABELS[target.status]}
                                                                         </Tag>
                                                                     </div>

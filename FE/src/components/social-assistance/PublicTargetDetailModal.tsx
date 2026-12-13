@@ -61,8 +61,11 @@ export default function PublicTargetDetailModal({
     const basePath = `/an-sinh/${encodeURIComponent(slug)}`;
     const isCommunityRequest = target.sourceKind === "REQUEST";
     const isSupportedRequest = isCommunityRequest && target.requestStatus === "SUPPORTED";
+    const isVerifiedRequest = isCommunityRequest && target.requestStatus === "VERIFIED";
+    const isVerifyingRequest = isCommunityRequest && !isSupportedRequest && !isVerifiedRequest;
+    const rawRequestId = target.requestId || (target.id.startsWith("req:") ? target.id.slice(4) : target.id);
     const statusLabel = isCommunityRequest
-        ? (isSupportedRequest ? "Đã hỗ trợ" : "Đang xác minh")
+        ? (isSupportedRequest ? "Đã hỗ trợ" : isVerifiedRequest ? "Đã xác minh" : "Đang xác minh")
         : TARGET_STATUS_LABELS[target.status];
     const hasCoords = typeof target.latitude === "number" && typeof target.longitude === "number";
     const canLocateOnMap = hasCoords || Boolean(target.wardCode);
@@ -132,7 +135,16 @@ export default function PublicTargetDetailModal({
                         </div>
                         <div className="flex flex-wrap gap-1.5">
                             <Button size="small" onClick={handleClose}>Đóng</Button>
-                            {isSupportedRequest ? null : onSupportProgram && target.programId ? (
+                            {isSupportedRequest || isVerifyingRequest ? null : isVerifiedRequest ? (
+                                <Link
+                                    href={`${basePath}/ung-ho?requestId=${encodeURIComponent(rawRequestId)}`}
+                                    onClick={handleClose}
+                                >
+                                    <Button size="small" type="primary" icon={<HandHeart size={13} />}>
+                                        Chung tay hỗ trợ
+                                    </Button>
+                                </Link>
+                            ) : onSupportProgram && target.programId ? (
                                 <Button
                                     size="small"
                                     type="primary"
@@ -154,7 +166,7 @@ export default function PublicTargetDetailModal({
                                     onClick={handleClose}
                                 >
                                     <Button size="small" type="primary" icon={<HandHeart size={13} />}>
-                                        {isCommunityRequest ? "Chung tay hỗ trợ" : "Đăng ký ủng hộ"}
+                                        Đăng ký ủng hộ
                                     </Button>
                                 </Link>
                             )}

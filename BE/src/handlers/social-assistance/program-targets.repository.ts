@@ -8,7 +8,7 @@ import {
     socialAssistanceRequests,
     wards
 } from "@/schema.ts";
-import { getPublicPortalBySlug } from "./requests.repository.ts";
+import { getPublicPortalBySlug, listRequestEvidencePhotosMap } from "./requests.repository.ts";
 import {
     DEFAULT_SOCIAL_ASSISTANCE_TARGET_TYPES,
     SOCIAL_ASSISTANCE_TARGET_FILE_ENTITY_TYPE,
@@ -54,6 +54,7 @@ export type ProgramTargetRecord = {
     updatedAt: Date | null;
     photos: ProgramTargetPhoto[];
     sourceKind?: "TARGET" | "REQUEST";
+    requestId?: string | null;
     requestStatus?: string | null;
     supportDetails?: string | null;
     supportedAt?: Date | null;
@@ -472,12 +473,15 @@ const listPublicVisibleRequestTargets = async (
     if (requestRows.length === 0) return [];
 
     const wardCodes = [...new Set(requestRows.map((r) => r.wardCode).filter(Boolean))];
-    const wardRows = wardCodes.length > 0
-        ? await db
-            .select({ code: wards.code, name: wards.name, fullName: wards.fullName })
-            .from(wards)
-            .where(inArray(wards.code, wardCodes))
-        : [];
+    const [wardRows, evidenceMap] = await Promise.all([
+        wardCodes.length > 0
+            ? db
+                .select({ code: wards.code, name: wards.name, fullName: wards.fullName })
+                .from(wards)
+                .where(inArray(wards.code, wardCodes))
+            : Promise.resolve([]),
+        listRequestEvidencePhotosMap(requestRows.map((r) => r.id))
+    ]);
     const wardMap = new Map(wardRows.map((w) => [w.code, w.fullName || w.name]));
 
     const keyword = query.search?.trim().toLocaleLowerCase("vi") || "";
@@ -486,21 +490,34 @@ const listPublicVisibleRequestTargets = async (
         .map((row): ProgramTargetRecord => {
             const categoryLabel = REQUEST_CATEGORY_LABELS_VI[row.needCategory] ?? "Hỗ trợ khó khăn";
             const wardName = wardMap.get(row.wardCode) ?? null;
-            const mappedStatus = row.status === "SUPPORTED" ? "COMPLETED" : "IN_PROGRESS";
+            const mappedStatus =
+                row.status === "SUPPORTED"
+                    ? "COMPLETED"
+                    : row.status === "VERIFIED"
+                        ? "NEEDING_SUPPORT"
+                        : "IN_PROGRESS";
+            const statusText =
+                row.status === "SUPPORTED"
+                    ? "Đã hỗ trợ"
+                    : row.status === "VERIFIED"
+                        ? "Đã xác minh · Cần chung tay"
+                        : "Đang xác minh";
             const supportAmt = row.supportAmount != null && Number(row.supportAmount) > 0 ? Number(row.supportAmount) : 0;
             const customFields: Record<string, string> = {
                 "Lĩnh vực": categoryLabel,
-                "Tình trạng": row.status === "SUPPORTED" ? "Đã hỗ trợ" : "Đang xác minh"
+                "Tình trạng": statusText
             };
             if (row.status === "SUPPORTED" && row.supportDetails) {
                 customFields["Đã hỗ trợ"] = row.supportDetails;
             }
+            const photos = evidenceMap.get(row.id) ?? [];
+            const coverImageUrl = photos.find((p) => p.previewUrl)?.previewUrl ?? null;
 
             return {
                 id: `req:${row.id}`,
                 workspaceId: row.workspaceId,
                 programId: "",
-                programTitle: row.status === "SUPPORTED" ? "Yêu cầu cộng đồng · Đã hỗ trợ" : "Yêu cầu cộng đồng · Đang xác minh",
+                programTitle: `Yêu cầu cộng đồng · ${statusText}`,
                 programCategory: row.needCategory,
                 programStatus: "PUBLISHED",
                 name: `Yêu cầu hỗ trợ · ${categoryLabel}`,
@@ -513,17 +530,23 @@ const listPublicVisibleRequestTargets = async (
                 longitude: typeof row.longitude === "number" && Number.isFinite(row.longitude) ? row.longitude : null,
                 estimatedBudget: null,
                 raisedAmount: supportAmt,
-                quantityLabel: row.status === "SUPPORTED" ? "Đã hoàn thành hỗ trợ" : "Đang khảo sát, xác minh",
+                quantityLabel:
+                    row.status === "SUPPORTED"
+                        ? "Đã hoàn thành hỗ trợ"
+                        : row.status === "VERIFIED"
+                            ? "Đã xác minh · Mời chung tay hỗ trợ"
+                            : "Đang khảo sát, xác minh",
                 description: row.needDescription,
                 imageUrl: null,
-                coverImageUrl: null,
+                coverImageUrl,
                 customFields,
                 status: mappedStatus,
                 sortOrder: 9999,
                 createdAt: row.createdAt,
                 updatedAt: row.updatedAt,
-                photos: [],
+                photos,
                 sourceKind: "REQUEST",
+                requestId: row.id,
                 requestStatus: row.status,
                 supportDetails: row.supportDetails ?? null,
                 supportedAt: row.supportedAt ?? null

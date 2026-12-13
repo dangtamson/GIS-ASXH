@@ -543,9 +543,8 @@ export const socialAssistancePledges = applicationSchema.table(
     portalId: uuid("portal_id")
       .notNull()
       .references(() => socialAssistancePublicPortals.id, { onDelete: "restrict" }),
-    programId: uuid("program_id")
-      .notNull()
-      .references(() => socialAssistancePrograms.id, { onDelete: "restrict" }),
+    programId: uuid("program_id").references(() => socialAssistancePrograms.id, { onDelete: "restrict" }),
+    requestId: uuid("request_id").references(() => socialAssistanceRequests.id, { onDelete: "restrict" }),
     idempotencyKeyHash: varchar("idempotency_key_hash", { length: 64 }).notNull(),
     donorType: varchar("donor_type", { length: 32 }).notNull(),
     donorName: varchar("donor_name", { length: 255 }).notNull(),

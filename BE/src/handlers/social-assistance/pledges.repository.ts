@@ -1,7 +1,7 @@
 import { createHash } from "node:crypto";
 import { and, desc, eq } from "drizzle-orm";
 import { db } from "@/services/db/drizzle.ts";
-import { socialAssistancePledges, socialAssistancePrograms } from "@/schema.ts";
+import { socialAssistancePledges, socialAssistancePrograms, socialAssistanceRequests, wards } from "@/schema.ts";
 import { getPublicPortalBySlug } from "./requests.repository.ts";
 import {
     canTransitionSocialAssistancePledge,
@@ -20,18 +20,41 @@ export const createPublicSocialAssistancePledge = async (
     const portal = await getPublicPortalBySlug(slug, "programsEnabled");
     if (!portal) return null;
 
-    const [program] = await db
-        .select({ id: socialAssistancePrograms.id, status: socialAssistancePrograms.status })
-        .from(socialAssistancePrograms)
-        .where(
-            and(
-                eq(socialAssistancePrograms.id, input.programId),
-                eq(socialAssistancePrograms.workspaceId, portal.workspaceId),
-                eq(socialAssistancePrograms.status, "PUBLISHED")
+    let resolvedProgramId: string | null = null;
+    if (input.programId) {
+        const [program] = await db
+            .select({ id: socialAssistancePrograms.id, status: socialAssistancePrograms.status })
+            .from(socialAssistancePrograms)
+            .where(
+                and(
+                    eq(socialAssistancePrograms.id, input.programId),
+                    eq(socialAssistancePrograms.workspaceId, portal.workspaceId),
+                    eq(socialAssistancePrograms.status, "PUBLISHED")
+                )
             )
-        )
-        .limit(1);
-    if (!program || program.status !== "PUBLISHED") return null;
+            .limit(1);
+        if (!program || program.status !== "PUBLISHED") return null;
+        resolvedProgramId = program.id;
+    }
+
+    let resolvedRequestId: string | null = null;
+    if (input.requestId) {
+        const [reqRow] = await db
+            .select({ id: socialAssistanceRequests.id, status: socialAssistanceRequests.status })
+            .from(socialAssistanceRequests)
+            .where(
+                and(
+                    eq(socialAssistanceRequests.id, input.requestId),
+                    eq(socialAssistanceRequests.workspaceId, portal.workspaceId),
+                    eq(socialAssistanceRequests.status, "VERIFIED")
+                )
+            )
+            .limit(1);
+        if (!reqRow) return null;
+        resolvedRequestId = reqRow.id;
+    }
+
+    if (!resolvedProgramId && !resolvedRequestId) return null;
 
     const idempotencyKeyHash = createHash("sha256").update(idempotencyKey).digest("hex");
     const [existing] = await db
@@ -51,7 +74,8 @@ export const createPublicSocialAssistancePledge = async (
         .values({
             workspaceId: portal.workspaceId,
             portalId: portal.id,
-            programId: program.id,
+            programId: resolvedProgramId,
+            requestId: resolvedRequestId,
             idempotencyKeyHash,
             donorType: input.donorType,
             donorName: input.donorName,
@@ -88,12 +112,25 @@ export const listSocialAssistancePledges = async (workspaceId: string, status?: 
     const rows = await db
         .select({
             pledge: socialAssistancePledges,
-            programTitle: socialAssistancePrograms.title
+            programTitle: socialAssistancePrograms.title,
+            requestReceiptCode: socialAssistanceRequests.receiptCode,
+            requestContactName: socialAssistanceRequests.contactName,
+            requestNeedCategory: socialAssistanceRequests.needCategory,
+            requestWardCode: socialAssistanceRequests.wardCode,
+            requestWardName: wards.fullName
         })
         .from(socialAssistancePledges)
         .leftJoin(
             socialAssistancePrograms,
             eq(socialAssistancePledges.programId, socialAssistancePrograms.id)
+        )
+        .leftJoin(
+            socialAssistanceRequests,
+            eq(socialAssistancePledges.requestId, socialAssistanceRequests.id)
+        )
+        .leftJoin(
+            wards,
+            eq(socialAssistanceRequests.wardCode, wards.code)
         )
         .where(
             status
@@ -104,7 +141,11 @@ export const listSocialAssistancePledges = async (workspaceId: string, status?: 
 
     return rows.map((row) => ({
         ...row.pledge,
-        programTitle: row.programTitle ?? null
+        programTitle: row.programTitle ?? null,
+        requestReceiptCode: row.requestReceiptCode ?? null,
+        requestContactName: row.requestContactName ?? null,
+        requestNeedCategory: row.requestNeedCategory ?? null,
+        requestWardName: row.requestWardName ?? null
     }));
 };
 
@@ -138,14 +179,34 @@ export const updateSocialAssistancePledgeReconciliation = async (
         .returning();
     if (!updated) return null;
 
-    const [program] = await db
-        .select({ title: socialAssistancePrograms.title })
-        .from(socialAssistancePrograms)
-        .where(eq(socialAssistancePrograms.id, updated.programId))
-        .limit(1);
+    const [program] = updated.programId
+        ? await db
+            .select({ title: socialAssistancePrograms.title })
+            .from(socialAssistancePrograms)
+            .where(eq(socialAssistancePrograms.id, updated.programId))
+            .limit(1)
+        : [undefined];
+
+    const [reqInfo] = updated.requestId
+        ? await db
+            .select({
+                receiptCode: socialAssistanceRequests.receiptCode,
+                contactName: socialAssistanceRequests.contactName,
+                needCategory: socialAssistanceRequests.needCategory,
+                wardName: wards.fullName
+            })
+            .from(socialAssistanceRequests)
+            .leftJoin(wards, eq(socialAssistanceRequests.wardCode, wards.code))
+            .where(eq(socialAssistanceRequests.id, updated.requestId))
+            .limit(1)
+        : [undefined];
 
     return {
         ...updated,
-        programTitle: program?.title ?? null
+        programTitle: program?.title ?? null,
+        requestReceiptCode: reqInfo?.receiptCode ?? null,
+        requestContactName: reqInfo?.contactName ?? null,
+        requestNeedCategory: reqInfo?.needCategory ?? null,
+        requestWardName: reqInfo?.wardName ?? null
     };
 };

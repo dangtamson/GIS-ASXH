@@ -14,7 +14,8 @@ export const socialAssistancePledgeIdParamSchema = z.object({
 
 export const publicSocialAssistancePledgeSchema = z
     .object({
-        programId: z.uuid(),
+        programId: z.uuid().optional(),
+        requestId: z.uuid().optional(),
         donorType: z.enum(SOCIAL_ASSISTANCE_DONOR_TYPES),
         donorName: z.string().trim().min(1).max(255),
         donorAddress: z.string().trim().max(500).optional(),
@@ -26,6 +27,10 @@ export const publicSocialAssistancePledgeSchema = z
         consent: z.literal(true)
     })
     .strict()
+    .refine((value) => Boolean(value.programId || value.requestId), {
+        message: "Vui lòng chọn chương trình vận động hoặc trường hợp hỗ trợ đã xác minh",
+        path: ["programId"]
+    })
     .refine(
         (value) => value.pledgeType === "CASH"
             ? typeof value.pledgedAmount === "number"
