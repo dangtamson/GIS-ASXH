@@ -1,12 +1,27 @@
 "use client";
 
-import { App, Breadcrumb, ConfigProvider } from "antd";
+import { App, Breadcrumb, ConfigProvider, Drawer } from "antd";
 import viVN from "antd/locale/vi_VN";
-import { ArrowLeft, LogIn, ShieldCheck, SlidersHorizontal, Sparkles, type LucideIcon } from "lucide-react";
+import {
+    ArrowLeft,
+    FileText,
+    FolderHeart,
+    HandHeart,
+    HeartHandshake,
+    Home,
+    LogIn,
+    MapPinned,
+    Menu,
+    ShieldCheck,
+    SlidersHorizontal,
+    Sparkles,
+    X,
+    type LucideIcon
+} from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import type { ReactNode } from "react";
+import { useState, type ReactNode } from "react";
 
 export function SocialAssistancePage({ title, icon: Icon, actions, children }: {
     title: string;
@@ -88,13 +103,17 @@ export function PublicAssistanceLayout({
     children: ReactNode;
 }) {
     const pathname = usePathname();
+    const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
     const basePath = `/an-sinh/${encodeURIComponent(slug)}`;
-    const links = [
-        { href: basePath, label: "Trang chủ" },
-        { href: `${basePath}/ban-do`, label: "Bản đồ số" },
-        { href: `${basePath}/chuong-trinh`, label: "Chương trình vận động" },
-        { href: `${basePath}/phan-bo`, label: "Công văn hỗ trợ" }
+    const links: Array<{ href: string; label: string; icon: LucideIcon }> = [
+        { href: basePath, label: "Trang chủ", icon: Home },
+        { href: `${basePath}/ban-do`, label: "Bản đồ số", icon: MapPinned },
+        { href: `${basePath}/chuong-trinh`, label: "Chương trình vận động", icon: FolderHeart },
+        { href: `${basePath}/phan-bo`, label: "Công văn hỗ trợ", icon: FileText }
     ];
+
+    const isRouteActive = (href: string) =>
+        href === basePath ? pathname === basePath : pathname === href || pathname.startsWith(`${href}/`);
     return (
         <ConfigProvider locale={viVN} theme={{
             token: {
@@ -139,40 +158,40 @@ export function PublicAssistanceLayout({
                     <header className="sticky top-0 z-40 border-b border-slate-200/80 bg-white/95 shadow-xs shadow-slate-200/40 backdrop-blur-xl">
                         {/* Refined Cần Thơ Mekong-Teal & MTTQ Crimson-Gold accent line */}
                         <div className="h-1 w-full bg-gradient-to-r from-[#b91c1c] via-[#d97706] to-[#0f766e]" aria-hidden="true" />
-                        <div className="mx-auto flex max-w-[1600px] flex-wrap items-center justify-between gap-x-5 gap-y-3 px-4 py-3 sm:px-6 lg:px-8">
-                            <Link href={basePath} className="group flex min-w-0 items-center gap-3 !text-slate-900">
-                                <span className="relative grid h-11 w-11 shrink-0 place-items-center rounded-full bg-amber-50/70 p-0.5 shadow-xs ring-1 ring-amber-300/80 transition-transform duration-200 group-hover:scale-[1.04]">
+                        <div className="mx-auto flex max-w-[1600px] flex-nowrap items-center justify-between gap-2 px-3 py-2 sm:gap-4 sm:px-6 sm:py-2.5 lg:px-8 lg:py-3">
+                            <Link href={basePath} className="group flex min-w-0 flex-1 items-center gap-2.5 !text-slate-900 sm:gap-3 lg:flex-initial">
+                                <span className="relative grid h-9 w-9 shrink-0 place-items-center rounded-full bg-amber-50/70 p-0.5 shadow-xs ring-1 ring-amber-300/80 transition-transform duration-200 group-hover:scale-[1.04] sm:h-10 sm:w-10 lg:h-11 lg:w-11">
                                     <Image
                                         src="/images/logo/mttq-logo.png"
                                         alt="Biểu tượng Ủy ban MTTQ Việt Nam TP. Cần Thơ"
                                         width={40}
                                         height={40}
                                         unoptimized
-                                        className="h-10 w-10 object-contain"
+                                        className="h-8 w-8 object-contain sm:h-9 sm:w-9 lg:h-10 lg:w-10"
                                         priority
                                     />
                                 </span>
                                 <span className="min-w-0">
-                                    <strong className="block text-sm font-bold uppercase tracking-tight text-[#0c3547] sm:text-base">
+                                    <strong className="block truncate text-[13px] font-bold uppercase leading-tight tracking-tight text-[#0c3547] sm:text-sm lg:text-base">
                                         Bản đồ An sinh Xã hội số
                                     </strong>
-                                    <span className="block text-xs font-semibold text-[#b91c1c]">
-                                        Ủy ban Mặt trận Tổ quốc Việt Nam TP. Cần Thơ
+                                    <span className="block truncate text-[11px] font-semibold leading-tight text-[#b91c1c] sm:text-xs">
+                                        <span className="sm:hidden">Ủy ban MTTQ TP. Cần Thơ</span>
+                                        <span className="hidden sm:inline">Ủy ban Mặt trận Tổ quốc Việt Nam TP. Cần Thơ</span>
                                     </span>
                                 </span>
                             </Link>
 
-                            <nav aria-label="Điều hướng an sinh" className="grid w-full grid-cols-2 gap-1 rounded-xl bg-slate-100/90 p-1 sm:flex sm:w-auto sm:flex-wrap sm:items-center">
+                            {/* Desktop Navigation */}
+                            <nav aria-label="Điều hướng an sinh" className="hidden shrink-0 items-center gap-1 rounded-xl bg-slate-100/90 p-1 lg:flex">
                                 {links.map(({ href, label }) => {
-                                    const isActive = href === basePath
-                                        ? pathname === basePath
-                                        : pathname === href || pathname.startsWith(`${href}/`);
+                                    const isActive = isRouteActive(href);
                                     return (
                                         <Link
                                             key={href}
                                             href={href}
                                             aria-current={isActive ? "page" : undefined}
-                                            className={`inline-flex min-h-9 items-center justify-center rounded-lg px-2.5 py-1.5 text-center text-xs font-semibold transition-all duration-150 sm:px-4 sm:text-sm ${
+                                            className={`inline-flex min-h-9 items-center justify-center whitespace-nowrap rounded-lg px-3.5 py-1.5 text-center text-sm font-semibold transition-all duration-150 xl:px-4 ${
                                                 isActive
                                                     ? "!bg-white !text-[#0f5c6e] shadow-xs ring-1 ring-slate-200/80"
                                                     : "!text-slate-600 hover:!bg-white/75 hover:!text-[#0f5c6e]"
@@ -184,21 +203,131 @@ export function PublicAssistanceLayout({
                                 })}
                             </nav>
 
-                            <div className="flex items-center justify-end">
+                            {/* Desktop Login Button */}
+                            <div className="hidden shrink-0 items-center justify-end lg:flex">
                                 <Link
                                     href="/signin"
-                                    className="inline-flex min-h-10 items-center justify-center gap-2 rounded-xl !bg-gradient-to-r !from-[#0c3547] !to-[#0f6b75] px-4 text-center text-xs font-semibold !text-white shadow-sm shadow-slate-900/15 transition-all duration-150 hover:!from-[#092735] hover:!to-[#0c565e] hover:shadow-md sm:px-5 sm:text-sm"
+                                    className="inline-flex min-h-10 items-center justify-center gap-2 whitespace-nowrap rounded-xl !bg-gradient-to-r !from-[#0c3547] !to-[#0f6b75] px-4 text-center text-sm font-semibold !text-white shadow-sm shadow-slate-900/15 transition-all duration-150 hover:!from-[#092735] hover:!to-[#0c565e] hover:shadow-md xl:px-5"
                                 >
                                     <LogIn size={15} />
                                     <span>Đăng nhập</span>
                                 </Link>
                             </div>
+
+                            {/* Mobile / Tablet Compact Menu Button */}
+                            <div className="flex shrink-0 items-center gap-1.5 lg:hidden">
+                                <button
+                                    type="button"
+                                    aria-label={mobileMenuOpen ? "Đóng menu điều hướng" : "Mở menu điều hướng"}
+                                    aria-expanded={mobileMenuOpen}
+                                    onClick={() => setMobileMenuOpen((prev) => !prev)}
+                                    className="inline-flex h-9 w-9 items-center justify-center rounded-xl border border-slate-200 bg-slate-50 text-slate-700 transition-colors hover:border-teal-300 hover:bg-teal-50 hover:text-[#0f5c6e]"
+                                >
+                                    {mobileMenuOpen ? <X size={19} /> : <Menu size={19} />}
+                                </button>
+                            </div>
                         </div>
                     </header>
 
-                    <main className="mx-auto w-full min-w-0 max-w-[1600px] flex-1 px-4 py-6 sm:px-6 lg:px-8 lg:py-8">
+                    {/* Mobile / Tablet Slide-out Navigation Drawer */}
+                    <Drawer
+                        open={mobileMenuOpen}
+                        onClose={() => setMobileMenuOpen(false)}
+                        placement="right"
+                        width={300}
+                        zIndex={1200}
+                        title={
+                            <div className="flex items-center gap-2.5 pr-2">
+                                <Image
+                                    src="/images/logo/mttq-logo.png"
+                                    alt="Ủy ban MTTQ Việt Nam TP. Cần Thơ"
+                                    width={30}
+                                    height={30}
+                                    unoptimized
+                                    className="h-7 w-7 shrink-0 object-contain"
+                                />
+                                <div className="min-w-0">
+                                    <p className="!m-0 truncate text-xs font-bold uppercase text-[#0c3547]">
+                                        Bản đồ An sinh số
+                                    </p>
+                                    <p className="!m-0 truncate text-[11px] font-semibold text-[#b91c1c]">
+                                        MTTQ TP. Cần Thơ
+                                    </p>
+                                </div>
+                            </div>
+                        }
+                        styles={{
+                            body: { padding: "14px 16px" },
+                            header: { padding: "12px 16px" }
+                        }}
+                        footer={
+                            <Link
+                                href="/signin"
+                                onClick={() => setMobileMenuOpen(false)}
+                                className="inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-xl !bg-gradient-to-r !from-[#0c3547] !to-[#0f6b75] px-4 text-sm font-semibold !text-white shadow-xs transition hover:!from-[#092735] hover:!to-[#0c565e]"
+                            >
+                                <LogIn size={16} />
+                                <span>Đăng nhập cán bộ</span>
+                            </Link>
+                        }
+                    >
+                        <div className="space-y-5">
+                            <div>
+                                <p className="!mb-2 px-1 text-[11px] font-bold uppercase tracking-wider text-slate-400">
+                                    Điều hướng cổng thông tin
+                                </p>
+                                <nav aria-label="Điều hướng di động" className="space-y-1">
+                                    {links.map(({ href, label, icon: NavIcon }) => {
+                                        const isActive = isRouteActive(href);
+                                        return (
+                                            <Link
+                                                key={href}
+                                                href={href}
+                                                aria-current={isActive ? "page" : undefined}
+                                                onClick={() => setMobileMenuOpen(false)}
+                                                className={`flex min-h-11 items-center gap-3 rounded-xl px-3.5 py-2.5 text-sm font-semibold transition-colors ${
+                                                    isActive
+                                                        ? "!bg-teal-50 !text-[#0f5c6e] ring-1 ring-teal-200/80"
+                                                        : "!text-slate-700 hover:!bg-slate-100 hover:!text-[#0f5c6e]"
+                                                }`}
+                                            >
+                                                <NavIcon size={17} className={isActive ? "text-[#0f766e]" : "text-slate-400"} />
+                                                <span>{label}</span>
+                                            </Link>
+                                        );
+                                    })}
+                                </nav>
+                            </div>
+
+                            <div className="border-t border-slate-100 pt-4">
+                                <p className="!mb-2 px-1 text-[11px] font-bold uppercase tracking-wider text-slate-400">
+                                    Kết nối nhanh
+                                </p>
+                                <div className="space-y-2">
+                                    <Link
+                                        href={`${basePath}/dang-ky?source=WEBSITE`}
+                                        onClick={() => setMobileMenuOpen(false)}
+                                        className="flex min-h-11 items-center gap-3 rounded-xl border border-rose-200/90 !bg-rose-50/70 px-3.5 py-2.5 text-sm font-semibold !text-[#b91c1c] transition hover:!bg-rose-50"
+                                    >
+                                        <HeartHandshake size={17} className="shrink-0" />
+                                        <span>Đề nghị hỗ trợ khó khăn</span>
+                                    </Link>
+                                    <Link
+                                        href={`${basePath}/ung-ho`}
+                                        onClick={() => setMobileMenuOpen(false)}
+                                        className="flex min-h-11 items-center gap-3 rounded-xl border border-teal-200/90 !bg-teal-50/70 px-3.5 py-2.5 text-sm font-semibold !text-[#0f5c6e] transition hover:!bg-teal-50"
+                                    >
+                                        <HandHeart size={17} className="shrink-0" />
+                                        <span>Đăng ký ủng hộ trực tuyến</span>
+                                    </Link>
+                                </div>
+                            </div>
+                        </div>
+                    </Drawer>
+
+                    <main className="mx-auto w-full min-w-0 max-w-[1600px] flex-1 px-3 py-4 sm:px-6 sm:py-6 lg:px-8 lg:py-8">
                         {!hidePageHeader ? (
-                            <div className="mb-6 flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-slate-200/80 bg-white/95 px-5 py-4 shadow-xs backdrop-blur-sm sm:px-6">
+                            <div className="mb-4 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-slate-200/80 bg-white/95 px-4 py-3 shadow-xs backdrop-blur-sm sm:mb-6 sm:rounded-2xl sm:px-6 sm:py-4">
                                 <div className="min-w-0 space-y-1">
                                     {badge ? (
                                         <span className="inline-flex items-center gap-1.5 rounded-full bg-teal-50 px-2.5 py-0.5 text-[11px] font-semibold uppercase tracking-wide text-[#0f5c6e] ring-1 ring-teal-100">
@@ -206,8 +335,8 @@ export function PublicAssistanceLayout({
                                             {badge}
                                         </span>
                                     ) : null}
-                                    <div className="flex min-w-0 items-center gap-2.5">
-                                        <h1 className="min-w-0 text-xl font-bold tracking-tight text-slate-900 sm:text-2xl">{title}</h1>
+                                    <div className="flex min-w-0 items-center gap-2">
+                                        <h1 className="min-w-0 text-lg font-bold tracking-tight text-slate-900 sm:text-2xl">{title}</h1>
                                         {pathname === basePath ? (
                                             <span className="inline-flex items-center gap-1 rounded-full bg-teal-50 px-2.5 py-0.5 text-xs font-semibold text-teal-800 ring-1 ring-teal-200/80">
                                                 <ShieldCheck size={14} aria-label="Dữ liệu tổng hợp công khai" />
@@ -215,14 +344,14 @@ export function PublicAssistanceLayout({
                                             </span>
                                         ) : null}
                                     </div>
-                                    {subtitle ? <p className="text-sm text-slate-500">{subtitle}</p> : null}
+                                    {subtitle ? <p className="text-xs text-slate-500 sm:text-sm">{subtitle}</p> : null}
                                 </div>
                                 {pathname !== basePath ? (
                                     <Link
                                         href={basePath}
-                                        className="inline-flex min-h-10 items-center gap-2 rounded-xl border border-slate-200 !bg-slate-50 px-3.5 text-sm font-semibold !text-slate-700 transition-colors hover:border-teal-200 hover:!bg-teal-50 hover:!text-[#0f5c6e]"
+                                        className="inline-flex min-h-9 items-center gap-1.5 rounded-xl border border-slate-200 !bg-slate-50 px-3 text-xs font-semibold !text-slate-700 transition-colors hover:border-teal-200 hover:!bg-teal-50 hover:!text-[#0f5c6e] sm:min-h-10 sm:gap-2 sm:px-3.5 sm:text-sm"
                                     >
-                                        <ArrowLeft size={16} />
+                                        <ArrowLeft size={15} />
                                         <span>Về trang chủ</span>
                                     </Link>
                                 ) : null}
