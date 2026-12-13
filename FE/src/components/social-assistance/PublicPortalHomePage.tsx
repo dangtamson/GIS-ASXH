@@ -55,10 +55,10 @@ const HERO_BANNER_SLIDES = [
         objectPosition: "object-[58%_54%]"
     },
     {
-        src: "/images/cantho/cantho-banner-3.jpg",
-        alt: "Cầu đi bộ Ninh Kiều và đường chân trời TP. Cần Thơ bên Sông Hậu",
-        caption: "Cầu đi bộ Ninh Kiều · Đô thị bên Sông Hậu",
-        objectPosition: "object-[62%_56%]"
+        src: "/images/cantho/cantho-banner-3.jpg?v=2",
+        alt: "Cầu đi bộ Bến Ninh Kiều và Cầu Cần Thơ lung linh bên Sông Hậu",
+        caption: "Cầu đi bộ Bến Ninh Kiều · Cầu Cần Thơ · Sông Hậu",
+        objectPosition: "object-[58%_38%]"
     }
 ] as const;
 
