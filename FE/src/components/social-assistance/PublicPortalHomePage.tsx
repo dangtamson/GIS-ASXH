@@ -226,32 +226,32 @@ export default function PublicPortalHomePage({ slug }: { slug: string }) {
             <div className="space-y-7">
                 {loadError ? <Alert type="warning" showIcon message={loadError} className="!rounded-xl" /> : null}
 
-                {/* Can Tho City Hero Banner (Panoramic: Cau Can Tho, Song Hau & Ben Ninh Kieu) */}
+                {/* Can Tho City Hero Banner (Harmonious Mekong-Teal Scrim + Golden-Hour Cau Can Tho) */}
                 <section aria-label="Banner Thành phố Cần Thơ" className="relative">
-                    <div className="relative min-h-[340px] overflow-hidden rounded-3xl bg-[#7f1d1d] text-white shadow-xl shadow-red-950/15 sm:min-h-[400px] lg:min-h-[450px]">
+                    <div className="relative min-h-[360px] overflow-hidden rounded-3xl bg-[#0c2d3e] text-white shadow-xl shadow-slate-900/12 sm:min-h-[410px] lg:min-h-[455px]">
                         {/* eslint-disable-next-line @next/next/no-img-element */}
                         <img
                             src="/images/cantho/cantho-banner.jpg"
                             alt="Thành phố Cần Thơ - Cầu Cần Thơ, Sông Hậu và Bến Ninh Kiều"
-                            className="absolute inset-0 h-full w-full object-cover object-[60%_50%]"
+                            className="absolute inset-0 h-full w-full object-cover object-[62%_48%]"
                         />
-                        {/* Directional left scrim only — keeps Cầu Cần Thơ, Sông Hậu & Bến Ninh Kiều bright and clear on the right */}
+                        {/* Deep Mekong slate-teal scrim blends seamlessly with Sông Hậu water while keeping Cầu Cần Thơ & Bến Ninh Kiều vivid */}
                         <div
                             className="pointer-events-none absolute inset-0"
                             style={{
                                 background:
-                                    "linear-gradient(95deg, rgba(102, 16, 26, 0.86) 0%, rgba(127, 29, 29, 0.58) 36%, rgba(15, 76, 92, 0.14) 64%, rgba(0, 0, 0, 0.02) 100%)"
+                                    "linear-gradient(96deg, rgba(10, 35, 52, 0.88) 0%, rgba(13, 49, 68, 0.68) 38%, rgba(16, 68, 84, 0.22) 64%, rgba(16, 68, 84, 0.02) 100%)"
                             }}
                             aria-hidden="true"
                         />
                         <div
-                            className="pointer-events-none absolute inset-x-0 bottom-0 h-28 bg-gradient-to-t from-black/45 via-black/15 to-transparent"
+                            className="pointer-events-none absolute inset-x-0 bottom-0 h-28 bg-gradient-to-t from-[#081f2e]/55 via-[#081f2e]/15 to-transparent"
                             aria-hidden="true"
                         />
 
-                        <div className="relative z-10 flex min-h-[340px] flex-col justify-between p-6 pb-16 sm:min-h-[400px] sm:p-8 sm:pb-20 lg:min-h-[450px] lg:p-10 lg:pb-20">
+                        <div className="relative z-10 flex min-h-[360px] flex-col justify-between p-6 pb-16 sm:min-h-[410px] sm:p-9 sm:pb-20 lg:min-h-[455px] lg:p-11 lg:pb-22">
                             <div className="max-w-xl space-y-4">
-                                <div className="inline-flex items-center gap-2.5 rounded-full bg-black/30 py-1.5 pl-1.5 pr-4 text-xs font-semibold tracking-wide text-amber-100 ring-1 ring-amber-300/60 backdrop-blur-md">
+                                <div className="inline-flex items-center gap-2.5 rounded-full bg-[#081f2e]/55 py-1.5 pl-1.5 pr-4 text-xs font-semibold tracking-wide text-amber-100 ring-1 ring-amber-300/45 backdrop-blur-md">
                                     {/* eslint-disable-next-line @next/next/no-img-element */}
                                     <img
                                         src="/images/logo/mttq-cantho-emblem.svg"
@@ -262,33 +262,34 @@ export default function PublicPortalHomePage({ slug }: { slug: string }) {
                                     />
                                     <span>ỦY BAN MẶT TRẬN TỔ QUỐC VIỆT NAM TP. CẦN THƠ</span>
                                 </div>
-                                <h1 className="text-2xl font-extrabold tracking-tight text-white drop-shadow-md sm:text-3xl lg:text-4xl">
-                                    Bản đồ An sinh Xã hội số Thành phố Cần Thơ
+                                <h1 className="text-2xl font-extrabold leading-tight tracking-tight text-white drop-shadow-sm sm:text-3xl lg:text-[2.35rem]">
+                                    <span className="block">Bản đồ An sinh Xã hội số</span>
+                                    <span className="mt-1 block text-amber-200">Thành phố Cần Thơ</span>
                                 </h1>
-                                <p className="text-sm leading-6 text-white/95 drop-shadow-xs sm:text-base">
-                                    Công khai nhu cầu hỗ trợ hộ nghèo, cận nghèo, hộ khó khăn yếu thế và các chương trình vận động an sinh xã hội — kết nối trực tiếp người dân, doanh nghiệp và nhà hảo tâm trên địa bàn TP. Cần Thơ.
+                                <p className="max-w-lg text-sm leading-6 text-slate-100/95 sm:text-[15px]">
+                                    Công khai nhu cầu hỗ trợ hộ nghèo, cận nghèo, hộ khó khăn yếu thế và các chương trình vận động an sinh xã hội — kết nối trực tiếp người dân, doanh nghiệp và nhà hảo tâm.
                                 </p>
                             </div>
 
                             <div className="mt-6 flex flex-wrap items-center justify-between gap-3">
-                                <div className="flex flex-wrap gap-2.5">
+                                <div className="flex flex-wrap items-center gap-3">
                                     <Link
                                         href={`${basePath}/chuong-trinh`}
-                                        className="inline-flex items-center gap-2 rounded-xl !bg-[#b91c1c] px-4 py-2.5 text-sm font-bold !text-white shadow-md shadow-red-950/30 ring-1 ring-amber-300/40 transition hover:!bg-[#991b1b]"
+                                        className="inline-flex items-center gap-2 rounded-xl !bg-[#c81e1e] px-5 py-2.5 text-sm font-bold !text-white shadow-lg shadow-black/25 ring-1 ring-amber-300/45 transition hover:!bg-[#a61818]"
                                     >
                                         <HandHeart size={16} />
                                         <span>Xem chương trình vận động</span>
                                     </Link>
                                     <Link
                                         href={`${basePath}/phan-bo`}
-                                        className="inline-flex items-center gap-2 rounded-xl bg-white/90 px-4 py-2.5 text-sm font-bold !text-slate-900 shadow-md backdrop-blur-md transition hover:bg-white"
+                                        className="inline-flex items-center gap-2 rounded-xl !bg-white/95 px-5 py-2.5 text-sm font-bold !text-[#0c3547] shadow-lg shadow-black/20 ring-1 ring-white/80 transition hover:!bg-white hover:!text-[#0f766e]"
                                     >
                                         <FileText size={16} className="text-[#0f766e]" />
                                         <span>Tra cứu công văn hỗ trợ</span>
                                     </Link>
                                 </div>
 
-                                <span className="inline-flex items-center gap-1.5 rounded-full bg-black/40 px-3.5 py-1.5 text-xs font-medium text-amber-100 ring-1 ring-white/25 backdrop-blur-md">
+                                <span className="inline-flex items-center gap-1.5 rounded-full bg-[#081f2e]/55 px-3.5 py-1.5 text-xs font-medium text-amber-50/95 ring-1 ring-white/20 backdrop-blur-md">
                                     <MapPinned size={13} className="text-amber-300" />
                                     <span>TP. Cần Thơ · Cầu Cần Thơ · Bến Ninh Kiều · Sông Hậu</span>
                                 </span>
@@ -296,35 +297,35 @@ export default function PublicPortalHomePage({ slug }: { slug: string }) {
                         </div>
                     </div>
 
-                    {/* Floating KPI Strip below the panoramic photo so Cầu Cần Thơ & Bến Ninh Kiều stay 100% unobstructed */}
+                    {/* Harmonious Elevated KPI Strip */}
                     <div
                         aria-label="Tổng quan nhanh"
-                        className="relative z-20 mx-3 -mt-10 grid grid-cols-2 gap-3 sm:mx-6 lg:grid-cols-4"
+                        className="relative z-20 mx-3 -mt-10 grid grid-cols-2 gap-3.5 sm:mx-6 lg:grid-cols-4"
                     >
                         <HeroKpiCard
                             icon={<UsersRound size={18} />}
-                            accentClass="border-t-[#b91c1c] text-[#b91c1c] bg-red-50"
+                            iconTone="bg-rose-50 text-[#b91c1c] ring-1 ring-rose-100"
                             label="Hộ nghèo"
                             value={(overview?.totals.poor ?? 0).toLocaleString("vi-VN")}
                             detailHref="#ban-do-an-sinh"
                         />
                         <HeroKpiCard
                             icon={<UsersRound size={18} />}
-                            accentClass="border-t-amber-500 text-amber-700 bg-amber-50"
+                            iconTone="bg-amber-50 text-amber-700 ring-1 ring-amber-100"
                             label="Cận nghèo & yếu thế"
                             value={((overview?.totals.nearPoor ?? 0) + (overview?.totals.vulnerable ?? 0)).toLocaleString("vi-VN")}
                             detailHref="#ban-do-an-sinh"
                         />
                         <HeroKpiCard
                             icon={<CheckCircle2 size={18} />}
-                            accentClass="border-t-[#0f766e] text-[#0f766e] bg-teal-50"
+                            iconTone="bg-teal-50 text-[#0f766e] ring-1 ring-teal-100"
                             label="Số hộ đã được hỗ trợ"
                             value={(overview?.totals.supportedCount ?? 0).toLocaleString("vi-VN")}
                             detailHref="#ban-do-an-sinh"
                         />
                         <HeroKpiCard
                             icon={<FolderHeart size={18} />}
-                            accentClass="border-t-rose-600 text-rose-700 bg-rose-50"
+                            iconTone="bg-sky-50 text-[#0369a1] ring-1 ring-sky-100"
                             label="Chương trình đang vận động"
                             value={(overview?.totals.activeProgramsCount ?? programs.length).toLocaleString("vi-VN")}
                             detailHref={`${basePath}/chuong-trinh`}
@@ -332,8 +333,8 @@ export default function PublicPortalHomePage({ slug }: { slug: string }) {
                     </div>
                 </section>
 
-                {/* 2-Way Support Action Banner with 3 Primary Buttons */}
-                <section aria-label="Kết nối hỗ trợ hai chiều" className="rounded-2xl border border-amber-200/80 bg-white p-5 shadow-sm">
+                {/* 2-Way Support Action Banner with 3 Harmonious Action Cards */}
+                <section aria-label="Kết nối hỗ trợ hai chiều" className="rounded-2xl border border-slate-200/80 bg-white p-5 shadow-xs">
                     <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
                         <div>
                             <h2 className="text-base font-bold text-slate-900">Kết nối nguồn lực an sinh hai chiều</h2>
@@ -345,15 +346,15 @@ export default function PublicPortalHomePage({ slug }: { slug: string }) {
                     <div className="grid gap-3 md:grid-cols-3">
                         <Link
                             href={`${basePath}/dang-ky?source=WEBSITE`}
-                            className="group flex items-center justify-between gap-3 rounded-xl border border-red-200 bg-red-50/75 px-4 py-3.5 transition hover:border-red-300 hover:bg-red-50"
+                            className="group flex items-center justify-between gap-3 rounded-xl border border-rose-200/80 bg-rose-50/50 px-4 py-3.5 transition hover:border-rose-300 hover:bg-rose-50"
                         >
                             <div className="flex min-w-0 items-center gap-3">
                                 <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-[#b91c1c] text-white shadow-xs">
                                     <HeartHandshake size={20} />
                                 </span>
                                 <div className="min-w-0">
-                                    <strong className="block text-sm font-bold text-red-950">Đề nghị hỗ trợ khó khăn</strong>
-                                    <span className="block text-xs text-red-900/75">Gửi yêu cầu khảo sát, trợ giúp khẩn cấp</span>
+                                    <strong className="block text-sm font-bold text-slate-900">Đề nghị hỗ trợ khó khăn</strong>
+                                    <span className="block text-xs text-slate-600">Gửi yêu cầu khảo sát, trợ giúp khẩn cấp</span>
                                 </div>
                             </div>
                             <ArrowRight size={16} className="shrink-0 text-[#b91c1c] transition group-hover:translate-x-0.5" />
@@ -361,32 +362,32 @@ export default function PublicPortalHomePage({ slug }: { slug: string }) {
 
                         <Link
                             href={`${basePath}/chuong-trinh#pledge`}
-                            className="group flex items-center justify-between gap-3 rounded-xl border border-amber-200 bg-amber-50/75 px-4 py-3.5 transition hover:border-amber-300 hover:bg-amber-50"
+                            className="group flex items-center justify-between gap-3 rounded-xl border border-sky-200/80 bg-sky-50/50 px-4 py-3.5 transition hover:border-sky-300 hover:bg-sky-50"
                         >
                             <div className="flex min-w-0 items-center gap-3">
-                                <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-amber-600 text-white shadow-xs">
+                                <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-[#0e5a74] text-white shadow-xs">
                                     <HandHeart size={20} />
                                 </span>
                                 <div className="min-w-0">
-                                    <strong className="block text-sm font-bold text-amber-950">Đăng ký ủng hộ chương trình</strong>
-                                    <span className="block text-xs text-amber-900/80">Đồng hành trực tiếp theo nhu cầu vận động</span>
+                                    <strong className="block text-sm font-bold text-slate-900">Đăng ký ủng hộ chương trình</strong>
+                                    <span className="block text-xs text-slate-600">Đồng hành trực tiếp theo nhu cầu vận động</span>
                                 </div>
                             </div>
-                            <ArrowRight size={16} className="shrink-0 text-amber-700 transition group-hover:translate-x-0.5" />
+                            <ArrowRight size={16} className="shrink-0 text-[#0e5a74] transition group-hover:translate-x-0.5" />
                         </Link>
 
                         <button
                             type="button"
                             onClick={() => setFundModalOpen(true)}
-                            className="group flex items-center justify-between gap-3 rounded-xl border border-teal-200 bg-teal-50/75 px-4 py-3.5 text-left transition hover:border-teal-300 hover:bg-teal-50"
+                            className="group flex items-center justify-between gap-3 rounded-xl border border-teal-200/80 bg-teal-50/50 px-4 py-3.5 text-left transition hover:border-teal-300 hover:bg-teal-50"
                         >
                             <div className="flex min-w-0 items-center gap-3">
                                 <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-[#0f766e] text-white shadow-xs">
                                     <Landmark size={20} />
                                 </span>
                                 <div className="min-w-0">
-                                    <strong className="block text-sm font-bold text-teal-950">Ủng hộ Quỹ &ldquo;Vì người nghèo&rdquo;</strong>
-                                    <span className="block text-xs text-teal-900/80">Xem số tài khoản &amp; mã QR chính thức</span>
+                                    <strong className="block text-sm font-bold text-slate-900">Ủng hộ Quỹ &ldquo;Vì người nghèo&rdquo;</strong>
+                                    <span className="block text-xs text-slate-600">Xem số tài khoản &amp; mã QR chính thức</span>
                                 </div>
                             </div>
                             <ArrowRight size={16} className="shrink-0 text-[#0f766e] transition group-hover:translate-x-0.5" />
@@ -405,7 +406,7 @@ export default function PublicPortalHomePage({ slug }: { slug: string }) {
                         </div>
                         <Link
                             href={`${basePath}/chuong-trinh`}
-                            className="inline-flex items-center gap-1.5 rounded-xl bg-red-50 px-3.5 py-2 text-sm font-semibold !text-[#b91c1c] ring-1 ring-red-200/70 hover:bg-red-100"
+                            className="inline-flex items-center gap-1.5 rounded-xl bg-teal-50 px-3.5 py-2 text-sm font-semibold !text-[#0f5c6e] ring-1 ring-teal-200/70 hover:bg-teal-100"
                         >
                             <span>Xem tất cả ({programs.length})</span>
                             <ArrowRight size={15} />
@@ -416,12 +417,12 @@ export default function PublicPortalHomePage({ slug }: { slug: string }) {
                             {programs.slice(0, 6).map((program) => (
                                 <article
                                     key={program.id}
-                                    className="group flex flex-col overflow-hidden rounded-2xl border border-stone-200/90 bg-white shadow-xs transition hover:-translate-y-0.5 hover:border-red-200 hover:shadow-md"
+                                    className="group flex flex-col overflow-hidden rounded-2xl border border-slate-200/85 bg-white shadow-xs transition hover:-translate-y-0.5 hover:border-teal-200 hover:shadow-md"
                                 >
-                                    <div className="h-1.5 w-full bg-gradient-to-r from-[#b91c1c] via-[#d97706] to-[#0f766e]" aria-hidden="true" />
+                                    <div className="h-1 w-full bg-gradient-to-r from-[#0c3547] via-[#0f766e] to-[#d97706]" aria-hidden="true" />
                                     <div className="flex flex-1 flex-col p-5">
                                         <div className="flex flex-wrap items-center justify-between gap-2">
-                                            <Tag color="volcano" className="!m-0 !rounded-full !font-semibold">
+                                            <Tag color="cyan" className="!m-0 !rounded-full !font-semibold">
                                                 {getSocialAssistanceCategoryLabel(program.category)}
                                             </Tag>
                                             <span className="inline-flex items-center gap-1 text-xs font-medium text-slate-500">
@@ -429,19 +430,19 @@ export default function PublicPortalHomePage({ slug }: { slug: string }) {
                                                 {dayjs(program.startDate).format("DD/MM/YYYY")} – {dayjs(program.endDate).format("DD/MM/YYYY")}
                                             </span>
                                         </div>
-                                        <h3 className="mt-3 line-clamp-2 text-base font-bold text-slate-900 group-hover:text-[#b91c1c]">
+                                        <h3 className="mt-3 line-clamp-2 text-base font-bold text-slate-900 group-hover:text-[#0f5c6e]">
                                             {program.title}
                                         </h3>
                                         <p className="mt-2 line-clamp-3 flex-1 text-sm leading-6 text-slate-600">
                                             {program.publicDescription}
                                         </p>
-                                        <div className="mt-4 flex items-center justify-between gap-2 border-t border-stone-100 pt-3.5">
-                                            <Link href={`${basePath}/chuong-trinh`} className="text-sm font-semibold !text-[#b91c1c] hover:underline">
+                                        <div className="mt-4 flex items-center justify-between gap-2 border-t border-slate-100 pt-3.5">
+                                            <Link href={`${basePath}/chuong-trinh`} className="text-sm font-semibold !text-[#0f5c6e] hover:underline">
                                                 Xem chi tiết &amp; văn bản
                                             </Link>
                                             <Link
                                                 href={`${basePath}/chuong-trinh#pledge`}
-                                                className="inline-flex items-center gap-1 rounded-lg bg-teal-50 px-3 py-1.5 text-xs font-bold !text-[#0f766e] ring-1 ring-teal-200/80 hover:bg-teal-100"
+                                                className="inline-flex items-center gap-1 rounded-lg bg-rose-50 px-3 py-1.5 text-xs font-bold !text-[#b91c1c] ring-1 ring-rose-200/80 hover:bg-rose-100"
                                             >
                                                 <HandHeart size={14} />
                                                 <span>Ủng hộ ngay</span>
@@ -583,9 +584,9 @@ export default function PublicPortalHomePage({ slug }: { slug: string }) {
 
                 {/* 2D Leaflet Map + Right Ward Summary Panel */}
                 <section id="ban-do-an-sinh" aria-label="Bản đồ an sinh 2D" className="min-w-0 overflow-hidden rounded-2xl border border-stone-200/90 bg-white shadow-sm">
-                    <div className="flex flex-wrap items-center justify-between gap-3 border-b border-stone-200/80 bg-stone-50/70 px-5 py-4">
+                    <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-200/80 bg-slate-50/70 px-5 py-4">
                         <div className="flex min-w-0 items-center gap-3">
-                            <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-red-50 text-[#b91c1c] ring-1 ring-red-100">
+                            <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-teal-50 text-[#0f5c6e] ring-1 ring-teal-100">
                                 <MapPinned size={19} />
                             </span>
                             <div className="min-w-0">
@@ -596,7 +597,7 @@ export default function PublicPortalHomePage({ slug }: { slug: string }) {
                             </div>
                         </div>
                         <Link
-                            className="inline-flex min-h-9 items-center gap-1.5 rounded-xl !bg-red-50 px-3.5 text-sm font-semibold !text-[#b91c1c] ring-1 ring-red-100 hover:!bg-red-100"
+                            className="inline-flex min-h-9 items-center gap-1.5 rounded-xl !bg-teal-50 px-3.5 text-sm font-semibold !text-[#0f5c6e] ring-1 ring-teal-100 hover:!bg-teal-100"
                             href={`${basePath}/ban-do`}
                         >
                             <span>Mở toàn màn hình</span>
@@ -840,28 +841,27 @@ export default function PublicPortalHomePage({ slug }: { slug: string }) {
 
 function HeroKpiCard({
     icon,
-    accentClass,
+    iconTone,
     label,
     value,
     detailHref
 }: {
     icon: React.ReactNode;
-    accentClass: string;
+    iconTone: string;
     label: string;
     value: string;
     detailHref: string;
 }) {
-    const [borderTone, ...iconTones] = accentClass.split(" ");
     return (
-        <div className={`flex flex-col justify-between rounded-2xl border border-stone-200/90 border-t-4 ${borderTone} bg-white/95 p-4 shadow-md shadow-stone-900/5 backdrop-blur-md transition hover:-translate-y-0.5 hover:shadow-lg`}>
+        <div className="flex flex-col justify-between rounded-2xl border border-slate-200/85 bg-white/95 p-4 shadow-md shadow-slate-900/5 backdrop-blur-md transition hover:-translate-y-0.5 hover:border-teal-200 hover:shadow-lg">
             <div className="flex items-center justify-between gap-2">
                 <span className="text-xs font-semibold text-slate-600">{label}</span>
-                <span className={`grid h-8 w-8 shrink-0 place-items-center rounded-lg ${iconTones.join(" ")}`}>{icon}</span>
+                <span className={`grid h-8 w-8 shrink-0 place-items-center rounded-xl ${iconTone}`}>{icon}</span>
             </div>
-            <p className="mt-2 text-2xl font-extrabold tabular-nums text-slate-900 sm:text-3xl">{value}</p>
+            <p className="mt-2.5 text-2xl font-extrabold tabular-nums text-slate-900 sm:text-3xl">{value}</p>
             <Link
                 href={detailHref}
-                className="mt-2 inline-flex items-center gap-1 text-xs font-semibold !text-[#b91c1c] hover:underline"
+                className="mt-2 inline-flex items-center gap-1 text-xs font-semibold !text-[#0f5c6e] hover:!text-[#0f766e] hover:underline"
             >
                 <span>Xem chi tiết</span>
                 <ArrowRight size={12} />

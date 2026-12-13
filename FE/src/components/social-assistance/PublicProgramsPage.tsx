@@ -217,17 +217,17 @@ export default function PublicProgramsPage({ slug }: Props) {
             subtitle="Các chương trình vận động đang công khai — xem chi tiết văn bản, kết quả hỗ trợ và đăng ký ủng hộ trực tuyến."
         >
             <div className="space-y-6 lg:space-y-7">
-                <section className="flex flex-wrap items-center justify-between gap-4 rounded-2xl bg-gradient-to-r from-[#7f1d1d] via-[#b91c1c] to-[#0f766e] p-5 text-white shadow-md shadow-red-950/10 sm:px-6">
+                <section className="flex flex-wrap items-center justify-between gap-4 rounded-2xl bg-gradient-to-r from-[#0c3547] via-[#0f5c6e] to-[#0f766e] p-5 text-white shadow-md shadow-slate-900/10 sm:px-6">
                     <div className="space-y-1">
                         <p className="text-xs font-semibold uppercase tracking-wider text-amber-200">Chung tay vì cộng đồng TP. Cần Thơ</p>
                         <h2 className="text-lg font-bold text-white sm:text-xl">Danh sách chương trình vận động đang triển khai</h2>
-                        <p className="text-sm text-amber-50/90">Chọn chương trình phù hợp để xem văn bản chính thức, kết quả phân bổ hoặc đăng ký ủng hộ trực tuyến.</p>
+                        <p className="text-sm text-slate-100/90">Chọn chương trình phù hợp để xem văn bản chính thức, kết quả phân bổ hoặc đăng ký ủng hộ trực tuyến.</p>
                     </div>
                     <Button
                         size="large"
                         href="#pledge"
                         icon={<HandCoins size={16} />}
-                        className="!border-0 !bg-white !font-bold !text-[#991b1b] hover:!bg-amber-50 !shadow-md !shadow-red-950/20"
+                        className="!border-0 !bg-white !font-bold !text-[#0c3547] hover:!bg-teal-50 !shadow-md !shadow-slate-950/20"
                     >
                         Đăng ký ủng hộ ngay
                     </Button>
@@ -270,8 +270,8 @@ export default function PublicProgramsPage({ slug }: Props) {
                                     {visiblePrograms.map((program) => {
                                         const wardCount = new Set(mapItems.filter((item) => item.programId === program.id).map((item) => item.wardCode)).size;
                                         return (
-                                            <article key={program.id} className="group flex min-w-0 flex-col overflow-hidden rounded-2xl border border-stone-200/90 bg-white shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:border-red-200 hover:shadow-md">
-                                                <div className="h-1.5 w-full bg-gradient-to-r from-[#b91c1c] via-[#d97706] to-[#0f766e]" aria-hidden="true" />
+                                            <article key={program.id} className="group flex min-w-0 flex-col overflow-hidden rounded-2xl border border-slate-200/85 bg-white shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:border-teal-200 hover:shadow-md">
+                                                <div className="h-1 w-full bg-gradient-to-r from-[#0c3547] via-[#0f766e] to-[#d97706]" aria-hidden="true" />
                                                 <div className="flex flex-1 flex-col p-5">
                                                     <div className="flex flex-wrap items-center justify-between gap-2">
                                                         <Tag className="!m-0 !rounded-full !border-0 !bg-emerald-50 !px-3 !py-0.5 !font-semibold !text-emerald-700" color="green">{getSocialAssistanceCategoryLabel(program.category)}</Tag>
