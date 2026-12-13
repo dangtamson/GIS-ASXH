@@ -29,6 +29,7 @@ import {
     RotateCcw
 } from "lucide-react";
 import dynamic from "next/dynamic";
+import { useSearchParams } from "next/navigation";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { PublicAssistanceLayout } from "./SocialAssistanceLayout";
 
@@ -50,6 +51,9 @@ const CANTHO_WARDS = FULL_CANTHO_BOUNDARIES.features
     .sort((a, b) => a.name.localeCompare(b.name, "vi"));
 
 export default function PublicMapPage({ slug }: { slug: string }) {
+    const searchParams = useSearchParams();
+    const initialTargetId = searchParams.get("targetId") || null;
+
     const [programs, setPrograms] = useState<SocialAssistanceProgram[]>([]);
     const [targets, setTargets] = useState<SocialAssistanceProgramTarget[]>([]);
     const [targetTypes, setTargetTypes] = useState<string[]>([]);
@@ -69,7 +73,7 @@ export default function PublicMapPage({ slug }: { slug: string }) {
 
     const [sideTab, setSideTab] = useState<"targets" | "ward">("targets");
     const [panelOpen, setPanelOpen] = useState(true);
-    const [focusedTargetId, setFocusedTargetId] = useState<string | null>(null);
+    const [focusedTargetId, setFocusedTargetId] = useState<string | null>(initialTargetId);
     const [wardDetailModalOpen, setWardDetailModalOpen] = useState(false);
     const hasHydratedOverviewRef = useRef(false);
 

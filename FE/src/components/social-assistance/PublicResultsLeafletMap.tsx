@@ -12,7 +12,7 @@ import type {
     SocialAssistancePublicMapItem,
     SocialAssistanceTargetStatus
 } from "@/types/social-assistance";
-import { ChevronLeft, ChevronRight, HandHeart, Layers, Maximize2, Navigation } from "lucide-react";
+import { ChevronLeft, ChevronRight, HandHeart, Layers, Maximize2, Navigation, X, ZoomIn } from "lucide-react";
 
 const GOOGLE_SUBDOMAINS = ["mt0", "mt1", "mt2", "mt3"];
 const BASE_LAYERS = {
@@ -148,11 +148,13 @@ function FitMapContent({
     data,
     targets,
     highlightedWardCode,
+    hasFocusedTarget,
     fitTrigger
 }: {
     data: FeatureCollection<Geometry, WardProperties>;
     targets: SocialAssistanceProgramTarget[];
     highlightedWardCode?: string | null;
+    hasFocusedTarget?: boolean;
     fitTrigger: number;
 }) {
     const map = useMap();
@@ -169,6 +171,10 @@ function FitMapContent({
                     return;
                 }
             }
+        }
+
+        if (hasFocusedTarget && fitTrigger === 0) {
+            return;
         }
 
         if (highlightedWardCode) {
@@ -189,7 +195,7 @@ function FitMapContent({
         if (bounds.isValid()) {
             map.fitBounds(bounds, { padding: [24, 24], maxZoom: 11, animate: false });
         }
-    }, [data, fitTrigger, highlightedWardCode, map, targets]);
+    }, [data, fitTrigger, hasFocusedTarget, highlightedWardCode, map, targets]);
 
     return null;
 }
@@ -230,16 +236,34 @@ function FocusTargetController({
         if (!focusedTargetId) return;
         const target = targets.find((t) => t.id === focusedTargetId);
         if (!target || typeof target.latitude !== "number" || typeof target.longitude !== "number") return;
+        const targetLatLng = L.latLng(target.latitude, target.longitude);
         const targetZoom = Math.max(map.getZoom(), 15);
-        const marker = markerRefs.current[focusedTargetId];
-        const openAfterMove = () => {
+        let opened = false;
+        const openPopupSafely = () => {
+            if (opened) return;
+            const marker = markerRefs.current[focusedTargetId];
             if (marker) {
+                opened = true;
                 marker.openPopup();
             }
         };
+
+        const alreadyAtTarget =
+            map.getCenter().distanceTo(targetLatLng) < 15 && map.getZoom() >= targetZoom;
+        if (alreadyAtTarget) {
+            const immediateTimer = window.setTimeout(openPopupSafely, 60);
+            return () => window.clearTimeout(immediateTimer);
+        }
+
+        const fallbackTimer = window.setTimeout(openPopupSafely, 700);
+        const openAfterMove = () => {
+            window.clearTimeout(fallbackTimer);
+            window.requestAnimationFrame(openPopupSafely);
+        };
         map.once("moveend", openAfterMove);
-        map.flyTo([target.latitude, target.longitude], targetZoom, { duration: 0.55 });
+        map.flyTo(targetLatLng, targetZoom, { duration: 0.55 });
         return () => {
+            window.clearTimeout(fallbackTimer);
             map.off("moveend", openAfterMove);
         };
     }, [focusedTargetId, map, markerRefs, targets]);
@@ -253,14 +277,15 @@ function TargetPopupBody({
     target,
     publicSlug,
     selectActionLabel,
-    onSelectTarget
+    onSelectTarget,
+    onOpenLightbox
 }: {
     target: SocialAssistanceProgramTarget;
     publicSlug?: string;
     selectActionLabel?: string;
     onSelectTarget?: (target: SocialAssistanceProgramTarget) => void;
+    onOpenLightbox: (urls: string[], title: string, startIndex: number) => void;
 }) {
-    const [photoIndex, setPhotoIndex] = useState(0);
     const gallery = useMemo(() => {
         const urls: string[] = [];
         for (const p of target.photos ?? []) {
@@ -275,7 +300,7 @@ function TargetPopupBody({
         return urls;
     }, [target]);
 
-    const currentPhoto = gallery[photoIndex % gallery.length] ?? resolveTargetCoverImage(target);
+    const thumbUrl = gallery[0] ?? resolveTargetCoverImage(target);
     const statusLabel = TARGET_STATUS_LABELS[target.status] ?? "Đang kêu gọi";
     const budgetText = formatBudget(target.estimatedBudget);
     const budgetPercent =
@@ -295,137 +320,125 @@ function TargetPopupBody({
 
     return (
         <div
-            className="space-y-2 text-slate-800"
-            style={{ fontFamily: "var(--font-plus-jakarta), sans-serif", width: 290 }}
+            className="space-y-2.5 text-slate-800"
+            style={{ fontFamily: "var(--font-plus-jakarta), sans-serif", width: 344 }}
         >
-            <div className="relative overflow-hidden rounded-lg border border-slate-200 bg-slate-100" style={{ height: 124 }}>
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img
-                    src={currentPhoto}
-                    alt={target.name}
-                    width={290}
-                    height={124}
-                    className="h-full w-full object-cover"
-                />
-                {gallery.length > 1 ? (
-                    <>
-                        <button
-                            type="button"
-                            aria-label="Ảnh trước"
-                            onClick={(e) => {
-                                e.stopPropagation();
-                                setPhotoIndex((prev) => (prev - 1 + gallery.length) % gallery.length);
-                            }}
-                            className="absolute left-1.5 top-1/2 -translate-y-1/2 rounded-full bg-black/55 p-1 text-white hover:bg-black/75"
-                        >
-                            <ChevronLeft size={14} />
-                        </button>
-                        <button
-                            type="button"
-                            aria-label="Ảnh sau"
-                            onClick={(e) => {
-                                e.stopPropagation();
-                                setPhotoIndex((prev) => (prev + 1) % gallery.length);
-                            }}
-                            className="absolute right-1.5 top-1/2 -translate-y-1/2 rounded-full bg-black/55 p-1 text-white hover:bg-black/75"
-                        >
-                            <ChevronRight size={14} />
-                        </button>
-                        <span className="absolute bottom-1.5 right-1.5 rounded-full bg-black/60 px-2 py-0.5 text-[10px] font-semibold text-white">
-                            {(photoIndex % gallery.length) + 1}/{gallery.length}
+            {/* Compact Top Row: Clickable Thumbnail on Left + Identity on Right (Zero Scroll!) */}
+            <div className="flex items-start gap-3">
+                <button
+                    type="button"
+                    title="Bấm để phóng to hình ảnh"
+                    onClick={(e) => {
+                        e.stopPropagation();
+                        onOpenLightbox(gallery, target.name, 0);
+                    }}
+                    className="group relative h-[78px] w-[92px] shrink-0 overflow-hidden rounded-lg border border-slate-200 bg-slate-100"
+                >
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img
+                        src={thumbUrl}
+                        alt={target.name}
+                        width={92}
+                        height={78}
+                        className="h-full w-full object-cover transition duration-200 group-hover:scale-105"
+                    />
+                    <span className="absolute inset-0 flex items-center justify-center bg-black/0 transition group-hover:bg-black/30">
+                        <ZoomIn size={16} className="text-white opacity-0 drop-shadow transition group-hover:opacity-100" />
+                    </span>
+                    <span className="absolute bottom-1 right-1 rounded bg-black/65 px-1.5 py-0.5 text-[10px] font-semibold text-white">
+                        {gallery.length > 1 ? `1/${gallery.length}` : "Phóng to"}
+                    </span>
+                </button>
+
+                <div className="min-w-0 flex-1 space-y-1">
+                    <div className="flex flex-wrap items-center gap-1">
+                        <span className="rounded-full bg-teal-50 px-2 py-0.5 text-[10px] font-semibold text-[#0f5c6e] ring-1 ring-teal-200/80">
+                            {target.targetType}
                         </span>
-                    </>
-                ) : null}
-            </div>
-
-            <div className="max-h-[215px] space-y-2 overflow-y-auto pr-0.5">
-                <div className="flex flex-wrap items-center gap-1.5">
-                    <span className="rounded-full bg-teal-50 px-2 py-0.5 text-[11px] font-semibold text-[#0f5c6e] ring-1 ring-teal-200/80">
-                        {target.targetType}
-                    </span>
-                    <span
-                        className={`rounded-full px-2 py-0.5 text-[11px] font-semibold ${
-                            target.status === "COMPLETED"
-                                ? "bg-emerald-50 text-emerald-700"
-                                : target.status === "IN_PROGRESS"
-                                    ? "bg-sky-50 text-sky-700"
-                                    : "bg-red-50 text-red-700"
-                        }`}
-                    >
-                        {statusLabel}
-                    </span>
-                </div>
-
-                <div>
-                    <p className="!m-0 text-sm font-bold leading-snug text-slate-900">{target.name}</p>
+                        <span
+                            className={`rounded-full px-2 py-0.5 text-[10px] font-semibold ${
+                                target.status === "COMPLETED"
+                                    ? "bg-emerald-50 text-emerald-700"
+                                    : target.status === "IN_PROGRESS"
+                                        ? "bg-sky-50 text-sky-700"
+                                        : "bg-red-50 text-red-700"
+                            }`}
+                        >
+                            {statusLabel}
+                        </span>
+                    </div>
+                    <p className="!m-0 line-clamp-2 text-[13px] font-bold leading-snug text-slate-900">
+                        {target.name}
+                    </p>
                     {target.programTitle ? (
                         programDetailUrl ? (
                             <a
                                 href={programDetailUrl}
-                                className="mt-0.5 block text-xs font-medium text-[#0f5c6e] hover:underline"
+                                className="block truncate text-[11px] font-medium text-[#0f5c6e] hover:underline"
                             >
-                                Chương trình: {target.programTitle}
+                                {target.programTitle}
                             </a>
                         ) : (
-                            <p className="!mb-0 !mt-0.5 text-xs font-medium text-[#0f5c6e]">
-                                Chương trình: {target.programTitle}
+                            <p className="!m-0 truncate text-[11px] font-medium text-[#0f5c6e]">
+                                {target.programTitle}
                             </p>
                         )
                     ) : null}
                 </div>
+            </div>
 
-                {(target.address || target.wardName) ? (
-                    <p className="!m-0 text-xs text-slate-600">
-                        {[target.address, target.wardName].filter(Boolean).join(", ")}
-                    </p>
-                ) : null}
+            {(target.address || target.wardName) ? (
+                <p className="!m-0 text-xs leading-snug text-slate-600">
+                    <strong className="text-slate-700">Địa điểm:</strong>{" "}
+                    {[target.address, target.wardName].filter(Boolean).join(", ")}
+                </p>
+            ) : null}
 
-                {(target.quantityLabel || budgetText) ? (
-                    <div className="space-y-1.5 rounded-lg bg-slate-50 px-2.5 py-2 text-xs">
+            {(target.quantityLabel || budgetText) ? (
+                <div className="space-y-1.5 rounded-lg bg-slate-50 px-2.5 py-2 text-xs">
+                    <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1">
                         {target.quantityLabel ? (
-                            <div><strong>Quy mô:</strong> {target.quantityLabel}</div>
+                            <span><strong>Quy mô:</strong> {target.quantityLabel}</span>
                         ) : null}
                         {budgetText ? (
-                            <div>
-                                <div className="flex items-center justify-between gap-2">
-                                    <span>Kinh phí dự kiến:</span>
-                                    <strong className="text-[#b91c1c]">{budgetText}</strong>
-                                </div>
-                                {budgetPercent !== null ? (
-                                    <div className="mt-1">
-                                        <div className="flex items-center justify-between text-[11px] text-slate-500">
-                                            <span>Đã vận động: {target.raisedAmount.toLocaleString("vi-VN")} đ</span>
-                                            <strong className="text-[#0f766e]">{budgetPercent}%</strong>
-                                        </div>
-                                        <div className="mt-1 h-1.5 w-full overflow-hidden rounded-full bg-slate-200">
-                                            <div
-                                                className="h-full rounded-full bg-[#0f766e]"
-                                                style={{ width: `${budgetPercent}%` }}
-                                            />
-                                        </div>
-                                    </div>
-                                ) : null}
-                            </div>
+                            <span>
+                                <strong>Kinh phí:</strong>{" "}
+                                <span className="font-bold text-[#b91c1c]">{budgetText}</span>
+                            </span>
                         ) : null}
                     </div>
-                ) : null}
+                    {budgetPercent !== null ? (
+                        <div>
+                            <div className="flex items-center justify-between text-[11px] text-slate-500">
+                                <span>Đã vận động: {target.raisedAmount.toLocaleString("vi-VN")} đ</span>
+                                <strong className="text-[#0f766e]">{budgetPercent}%</strong>
+                            </div>
+                            <div className="mt-1 h-1.5 w-full overflow-hidden rounded-full bg-slate-200">
+                                <div
+                                    className="h-full rounded-full bg-[#0f766e]"
+                                    style={{ width: `${budgetPercent}%` }}
+                                />
+                            </div>
+                        </div>
+                    ) : null}
+                </div>
+            ) : null}
 
-                {target.description ? (
-                    <p className="!m-0 whitespace-pre-wrap text-xs leading-5 text-slate-600">
-                        {target.description}
-                    </p>
-                ) : null}
+            {target.description ? (
+                <p className="!m-0 line-clamp-3 text-xs leading-relaxed text-slate-600">
+                    {target.description}
+                </p>
+            ) : null}
 
-                {customEntries.length > 0 ? (
-                    <div className="flex flex-wrap gap-1 text-[11px]">
-                        {customEntries.map(([key, val]) => (
-                            <span key={key} className="rounded bg-slate-100 px-1.5 py-0.5 text-slate-700">
-                                {key}: <strong>{val}</strong>
-                            </span>
-                        ))}
-                    </div>
-                ) : null}
-            </div>
+            {customEntries.length > 0 ? (
+                <div className="flex flex-wrap gap-1 text-[11px]">
+                    {customEntries.map(([key, val]) => (
+                        <span key={key} className="rounded bg-slate-100 px-1.5 py-0.5 text-slate-700">
+                            {key}: <strong>{val}</strong>
+                        </span>
+                    ))}
+                </div>
+            ) : null}
 
             <div className="flex items-center justify-between gap-2 border-t border-slate-100 pt-2">
                 {pledgeUrl ? (
@@ -482,7 +495,27 @@ export default function PublicResultsLeafletMap({
     const [controlsOpen, setControlsOpen] = useState(defaultLayerPanelOpen);
     const [fitTrigger, setFitTrigger] = useState(0);
     const [hiddenLayerKeys, setHiddenLayerKeys] = useState<Record<string, boolean>>({});
+    const [lightbox, setLightbox] = useState<{ urls: string[]; title: string; index: number } | null>(null);
     const markerRefs = useRef<Record<string, L.Marker | null>>({});
+
+    useEffect(() => {
+        if (!lightbox) return;
+        const handleKeyDown = (event: KeyboardEvent) => {
+            if (event.key === "Escape") {
+                setLightbox(null);
+            } else if (event.key === "ArrowLeft" && lightbox.urls.length > 1) {
+                setLightbox((prev) =>
+                    prev ? { ...prev, index: (prev.index - 1 + prev.urls.length) % prev.urls.length } : null
+                );
+            } else if (event.key === "ArrowRight" && lightbox.urls.length > 1) {
+                setLightbox((prev) =>
+                    prev ? { ...prev, index: (prev.index + 1) % prev.urls.length } : null
+                );
+            }
+        };
+        window.addEventListener("keydown", handleKeyDown);
+        return () => window.removeEventListener("keydown", handleKeyDown);
+    }, [lightbox]);
 
     const geoTargets = useMemo(
         () =>
@@ -579,6 +612,9 @@ export default function PublicResultsLeafletMap({
                     data={features}
                     targets={visibleGeoTargets}
                     highlightedWardCode={highlightedWardCode}
+                    hasFocusedTarget={Boolean(
+                        focusedTargetId && (targets.length === 0 || visibleGeoTargets.some((t) => t.id === focusedTargetId))
+                    )}
                     fitTrigger={fitTrigger}
                 />
                 <FocusTargetController
@@ -660,8 +696,8 @@ export default function PublicResultsLeafletMap({
                             }}
                         >
                             <Popup
-                                maxWidth={320}
-                                minWidth={290}
+                                maxWidth={380}
+                                minWidth={344}
                                 autoPan
                                 keepInView
                                 autoPanPaddingTopLeft={[20, 72]}
@@ -672,6 +708,7 @@ export default function PublicResultsLeafletMap({
                                     publicSlug={publicSlug}
                                     selectActionLabel={selectActionLabel}
                                     onSelectTarget={onSelectTarget}
+                                    onOpenLightbox={(urls, title, index) => setLightbox({ urls, title, index })}
                                 />
                             </Popup>
                         </Marker>
@@ -825,6 +862,79 @@ export default function PublicResultsLeafletMap({
                         <span className="h-2.5 w-2.5 rounded-full bg-[#10b981]" />
                         Đã hoàn thành
                     </span>
+                </div>
+            ) : null}
+
+            {/* Full-Size Image Lightbox when clicking thumbnail inside map popup */}
+            {lightbox ? (
+                <div
+                    role="dialog"
+                    aria-modal="true"
+                    aria-label={lightbox.title}
+                    onClick={() => setLightbox(null)}
+                    className="fixed inset-0 z-[1200] flex items-center justify-center bg-black/80 p-4 backdrop-blur-xs"
+                >
+                    <div
+                        onClick={(e) => e.stopPropagation()}
+                        className="relative flex max-h-[90vh] max-w-4xl flex-col items-center gap-3"
+                    >
+                        <div className="flex w-full items-center justify-between gap-4 text-white">
+                            <span className="truncate text-sm font-semibold">{lightbox.title}</span>
+                            <button
+                                type="button"
+                                aria-label="Đóng xem ảnh"
+                                onClick={() => setLightbox(null)}
+                                className="rounded-full bg-white/15 p-2 text-white hover:bg-white/25"
+                            >
+                                <X size={18} />
+                            </button>
+                        </div>
+
+                        <div className="relative flex items-center justify-center">
+                            {/* eslint-disable-next-line @next/next/no-img-element */}
+                            <img
+                                src={lightbox.urls[lightbox.index]}
+                                alt={lightbox.title}
+                                className="max-h-[78vh] max-w-[90vw] rounded-2xl bg-slate-900 object-contain shadow-2xl"
+                            />
+                            {lightbox.urls.length > 1 ? (
+                                <>
+                                    <button
+                                        type="button"
+                                        aria-label="Ảnh trước"
+                                        onClick={() =>
+                                            setLightbox((prev) =>
+                                                prev
+                                                    ? { ...prev, index: (prev.index - 1 + prev.urls.length) % prev.urls.length }
+                                                    : null
+                                            )
+                                        }
+                                        className="absolute left-3 rounded-full bg-black/60 p-2.5 text-white hover:bg-black/80"
+                                    >
+                                        <ChevronLeft size={20} />
+                                    </button>
+                                    <button
+                                        type="button"
+                                        aria-label="Ảnh sau"
+                                        onClick={() =>
+                                            setLightbox((prev) =>
+                                                prev ? { ...prev, index: (prev.index + 1) % prev.urls.length } : null
+                                            )
+                                        }
+                                        className="absolute right-3 rounded-full bg-black/60 p-2.5 text-white hover:bg-black/80"
+                                    >
+                                        <ChevronRight size={20} />
+                                    </button>
+                                </>
+                            ) : null}
+                        </div>
+
+                        {lightbox.urls.length > 1 ? (
+                            <span className="rounded-full bg-white/15 px-3 py-1 text-xs font-semibold text-white">
+                                Ảnh {lightbox.index + 1} / {lightbox.urls.length}
+                            </span>
+                        ) : null}
+                    </div>
                 </div>
             ) : null}
         </div>

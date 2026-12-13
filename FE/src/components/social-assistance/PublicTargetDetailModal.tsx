@@ -3,7 +3,7 @@
 import { resolveTargetCoverImage, TARGET_STATUS_COLORS, TARGET_STATUS_LABELS } from "@/lib/social-assistance-target-import";
 import type { SocialAssistanceProgramTarget } from "@/types/social-assistance";
 import { Button, Modal, Progress, Tag } from "antd";
-import { HandHeart, MapPin, Navigation } from "lucide-react";
+import { HandHeart, MapPin, MapPinned, Navigation } from "lucide-react";
 import Link from "next/link";
 import { useMemo, useState } from "react";
 
@@ -75,7 +75,14 @@ export default function PublicTargetDetailModal({
             width={680}
             footer={
                 <div className="flex flex-wrap items-center justify-between gap-2">
-                    <div>
+                    <div className="flex flex-wrap gap-2">
+                        {hasCoords ? (
+                            <Link href={`${basePath}/ban-do?targetId=${encodeURIComponent(target.id)}`} onClick={onClose}>
+                                <Button icon={<MapPinned size={15} />}>
+                                    Xem trên bản đồ
+                                </Button>
+                            </Link>
+                        ) : null}
                         {mapsUrl ? (
                             <Button
                                 icon={<Navigation size={15} />}
@@ -83,7 +90,7 @@ export default function PublicTargetDetailModal({
                                 target="_blank"
                                 rel="noopener noreferrer"
                             >
-                                Chỉ đường Google Maps
+                                Chỉ đường
                             </Button>
                         ) : null}
                     </div>
