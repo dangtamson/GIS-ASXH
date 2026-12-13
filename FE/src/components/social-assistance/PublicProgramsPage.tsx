@@ -136,11 +136,9 @@ export default function PublicProgramsPage({ slug }: Props) {
             const pTargets = visibleTargets.filter((t) => t.programId === program.id);
             const targetBudget = program.targetEstimatedBudget
                 ?? pTargets.reduce((sum, t) => sum + (t.estimatedBudget ?? 0), 0);
-            const targetRaised = program.targetRaisedAmount
-                ?? pTargets.reduce((sum, t) => sum + (t.raisedAmount ?? 0), 0);
             const pledgeAmount = program.confirmedPledgeAmount ?? 0;
             totalEstimatedBudget += targetBudget;
-            totalRaisedAmount += program.totalRaisedAmount ?? (targetRaised + pledgeAmount);
+            totalRaisedAmount += pledgeAmount;
             confirmedPledgeCount += program.confirmedPledgeCount ?? 0;
         }
         return {
@@ -365,38 +363,33 @@ export default function PublicProgramsPage({ slug }: Props) {
                                                 {program.publicDescription}
                                             </p>
 
-                                            {(program.targetEstimatedBudget ?? 0) > 0 || (program.totalRaisedAmount ?? 0) > 0 ? (
+                                            {(program.targetEstimatedBudget ?? 0) > 0 || (program.confirmedPledgeAmount ?? 0) > 0 ? (
                                                 <div className="mt-3 rounded-xl border border-teal-100 bg-teal-50/40 px-3 py-2 text-xs">
                                                     <div className="flex items-center justify-between gap-2">
                                                         <span className="text-slate-600">
-                                                            Đã vận động:{" "}
+                                                            Đã tiếp nhận:{" "}
                                                             <strong className="text-[#0f766e]">
-                                                                {formatCurrency(program.totalRaisedAmount ?? 0)}
+                                                                {formatCurrency(program.confirmedPledgeAmount ?? 0)}
                                                             </strong>
                                                         </span>
                                                         {(program.targetEstimatedBudget ?? 0) > 0 ? (
                                                             <span className="text-slate-500">
-                                                                Mục tiêu: <strong className="text-slate-800">{formatCurrency(program.targetEstimatedBudget ?? 0)}</strong>
+                                                                Dự kiến: <strong className="text-slate-800">{formatCurrency(program.targetEstimatedBudget ?? 0)}</strong>
                                                             </span>
                                                         ) : null}
                                                     </div>
-                                                    {(program.targetEstimatedBudget ?? 0) > 0 ? (
-                                                        <div className="mt-1.5 h-1.5 w-full overflow-hidden rounded-full bg-teal-100">
-                                                            <div
-                                                                className="h-full rounded-full bg-[#0f766e]"
-                                                                style={{
-                                                                    width: `${Math.min(
-                                                                        100,
-                                                                        Math.round(
-                                                                            ((program.totalRaisedAmount ?? 0) /
-                                                                                (program.targetEstimatedBudget ?? 1)) *
-                                                                                100
-                                                                        )
-                                                                    )}%`
-                                                                }}
-                                                            />
-                                                        </div>
-                                                    ) : null}
+                                                    {(program.targetEstimatedBudget ?? 0) > 0 ? (() => {
+                                                        const pct = Math.round(((program.confirmedPledgeAmount ?? 0) / (program.targetEstimatedBudget ?? 1)) * 100);
+                                                        const fillClass = pct >= 100 ? "bg-emerald-500" : pct >= 60 ? "bg-[#0f766e]" : pct >= 25 ? "bg-amber-500" : pct > 0 ? "bg-orange-500" : "bg-slate-300";
+                                                        return (
+                                                            <div className="mt-1.5 h-1.5 w-full overflow-hidden rounded-full bg-slate-200/80">
+                                                                <div
+                                                                    className={`h-full rounded-full transition-all ${fillClass}`}
+                                                                    style={{ width: `${Math.min(100, Math.max(0, pct))}%` }}
+                                                                />
+                                                            </div>
+                                                        );
+                                                    })() : null}
                                                 </div>
                                             ) : null}
 

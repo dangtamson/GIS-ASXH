@@ -311,10 +311,6 @@ function TargetPopupBody({
         ? (isSupportedRequest ? "Đã hỗ trợ" : isVerifiedRequest ? "Đã xác minh" : "Đang xác minh")
         : (TARGET_STATUS_LABELS[target.status] ?? "Đang kêu gọi");
     const budgetText = formatBudget(target.estimatedBudget);
-    const budgetPercent =
-        target.estimatedBudget && target.estimatedBudget > 0
-            ? Math.min(100, Math.round((target.raisedAmount / target.estimatedBudget) * 100))
-            : null;
     const customEntries = Object.entries(target.customFields ?? {}).filter(
         ([key]) => !(isCommunityRequest && (key === "Đã hỗ trợ" || key === "Tình trạng"))
     );
@@ -425,32 +421,18 @@ function TargetPopupBody({
             ) : null}
 
             {(target.quantityLabel || budgetText) ? (
-                <div className="space-y-1.5 rounded-lg bg-slate-50 px-2.5 py-2 text-xs">
+                <div className="rounded-lg bg-slate-50 px-2.5 py-2 text-xs">
                     <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1">
                         {target.quantityLabel ? (
                             <span><strong>Quy mô:</strong> {target.quantityLabel}</span>
                         ) : null}
                         {budgetText ? (
                             <span>
-                                <strong>Kinh phí:</strong>{" "}
+                                <strong>Kinh phí dự kiến:</strong>{" "}
                                 <span className="font-bold text-[#b91c1c]">{budgetText}</span>
                             </span>
                         ) : null}
                     </div>
-                    {budgetPercent !== null ? (
-                        <div>
-                            <div className="flex items-center justify-between text-[11px] text-slate-500">
-                                <span>Đã vận động: {target.raisedAmount.toLocaleString("vi-VN")} đ</span>
-                                <strong className="text-[#0f766e]">{budgetPercent}%</strong>
-                            </div>
-                            <div className="mt-1 h-1.5 w-full overflow-hidden rounded-full bg-slate-200">
-                                <div
-                                    className="h-full rounded-full bg-[#0f766e]"
-                                    style={{ width: `${budgetPercent}%` }}
-                                />
-                            </div>
-                        </div>
-                    ) : null}
                 </div>
             ) : null}
 

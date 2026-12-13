@@ -91,7 +91,6 @@ type TargetFormValues = {
     longitude?: number | null;
     quantityLabel?: string;
     estimatedBudget?: number | null;
-    raisedAmount?: number | null;
     status: SocialAssistanceTargetStatus;
     description?: string;
     imageUrl?: string;
@@ -175,7 +174,6 @@ export default function ProgramTargetManagerDrawer({
             longitude: target.longitude ?? null,
             quantityLabel: target.quantityLabel ?? "",
             estimatedBudget: target.estimatedBudget ?? null,
-            raisedAmount: target.raisedAmount ?? 0,
             status: target.status,
             description: target.description ?? "",
             imageUrl: target.imageUrl ?? "",
@@ -198,7 +196,6 @@ export default function ProgramTargetManagerDrawer({
         form.setFieldsValue({
             targetType: targets[0]?.targetType || targetTypes[0] || "Cầu dân sinh",
             status: "NEEDING_SUPPORT",
-            raisedAmount: 0,
             customFieldRows: []
         });
         setEditorOpen(true);
@@ -240,7 +237,6 @@ export default function ProgramTargetManagerDrawer({
                 longitude: typeof values.longitude === "number" ? values.longitude : null,
                 quantityLabel: values.quantityLabel?.trim() || null,
                 estimatedBudget: typeof values.estimatedBudget === "number" ? values.estimatedBudget : null,
-                raisedAmount: typeof values.raisedAmount === "number" ? values.raisedAmount : 0,
                 status: values.status,
                 description: values.description?.trim() || null,
                 imageUrl: values.imageUrl?.trim() || null,
@@ -606,32 +602,18 @@ export default function ProgramTargetManagerDrawer({
                         <Input maxLength={150} placeholder="VD: Dài 24m × Rộng 3,2m hoặc Nhà cấp 4 diện tích 48m²" />
                     </Form.Item>
 
-                    <div className="grid gap-3 sm:grid-cols-2">
-                        <Form.Item label="Kinh phí dự kiến (VNĐ)" name="estimatedBudget">
-                            <InputNumber<number>
-                                className="!w-full"
-                                style={{ width: "100%" }}
-                                min={0}
-                                step={1000000}
-                                formatter={(value) => (value == null ? "" : `${value}`.replace(/\B(?=(\d{3})+(?!\d))/g, ","))}
-                                parser={(value) => Number((value ?? "").replace(/[^\d]/g, "")) || 0}
-                                addonAfter="đ"
-                                placeholder="VD: 350,000,000"
-                            />
-                        </Form.Item>
-                        <Form.Item label="Đã vận động (VNĐ)" name="raisedAmount">
-                            <InputNumber<number>
-                                className="!w-full"
-                                style={{ width: "100%" }}
-                                min={0}
-                                step={1000000}
-                                formatter={(value) => (value == null ? "" : `${value}`.replace(/\B(?=(\d{3})+(?!\d))/g, ","))}
-                                parser={(value) => Number((value ?? "").replace(/[^\d]/g, "")) || 0}
-                                addonAfter="đ"
-                                placeholder="0"
-                            />
-                        </Form.Item>
-                    </div>
+                    <Form.Item label="Kinh phí dự kiến (VNĐ)" name="estimatedBudget">
+                        <InputNumber<number>
+                            className="!w-full font-mono"
+                            style={{ width: "100%" }}
+                            min={0}
+                            step={1000000}
+                            formatter={(value) => (value == null ? "" : `${value}`.replace(/\B(?=(\d{3})+(?!\d))/g, ","))}
+                            parser={(value) => Number((value ?? "").replace(/[^\d]/g, "")) || 0}
+                            suffix="đ"
+                            placeholder="VD: 350,000,000"
+                        />
+                    </Form.Item>
 
                     <Form.Item label="Mô tả hiện trạng & nhu cầu hỗ trợ" name="description">
                         <Input.TextArea

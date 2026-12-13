@@ -187,6 +187,36 @@ export default function ProgramManagementPage() {
         return counts;
     }, [allTargets]);
 
+    const targetBudgetByProgram = useMemo(() => {
+        const budgets = new Map<string, number>();
+        for (const t of allTargets) {
+            const amount = Number(t.estimatedBudget ?? 0);
+            if (Number.isFinite(amount) && amount > 0) {
+                budgets.set(t.programId, (budgets.get(t.programId) ?? 0) + amount);
+            }
+        }
+        return budgets;
+    }, [allTargets]);
+
+    const getProgressStatus = (received: number, budget: number) => {
+        if (budget <= 0) return null;
+        const percent = Math.round((received / budget) * 100);
+        const barWidth = Math.min(100, Math.max(0, percent));
+        if (percent >= 100) {
+            return { percent, barWidth, barClass: "bg-emerald-500", textClass: "text-emerald-700", label: "Đạt mục tiêu" };
+        }
+        if (percent >= 60) {
+            return { percent, barWidth, barClass: "bg-[#0f766e]", textClass: "text-[#0f766e]", label: "Đang tiến triển" };
+        }
+        if (percent >= 25) {
+            return { percent, barWidth, barClass: "bg-amber-500", textClass: "text-amber-700", label: "Đang vận động" };
+        }
+        if (percent > 0) {
+            return { percent, barWidth, barClass: "bg-orange-500", textClass: "text-orange-700", label: "Mới khởi động" };
+        }
+        return { percent: 0, barWidth: 0, barClass: "bg-slate-300", textClass: "text-slate-500", label: "Chưa có nguồn" };
+    };
+
     const dynamicTargetTypeOptions = useMemo(() => {
         const types = [...new Set(allTargets.map((t) => t.targetType).filter(Boolean))].sort((a, b) =>
             a.localeCompare(b, "vi")
@@ -391,6 +421,8 @@ export default function ProgramManagementPage() {
                         item.id === response.item.id
                             ? {
                                 ...response.item,
+                                targetCount: response.item.targetCount ?? item.targetCount,
+                                targetEstimatedBudget: response.item.targetEstimatedBudget ?? item.targetEstimatedBudget,
                                 linkedPledges: response.item.linkedPledges ?? item.linkedPledges,
                                 confirmedPledgeCount: response.item.confirmedPledgeCount ?? item.confirmedPledgeCount,
                                 confirmedPledgeAmount: response.item.confirmedPledgeAmount ?? item.confirmedPledgeAmount
@@ -446,6 +478,8 @@ export default function ProgramManagementPage() {
                     item.id === response.item.id
                         ? {
                             ...response.item,
+                            targetCount: response.item.targetCount ?? item.targetCount,
+                            targetEstimatedBudget: response.item.targetEstimatedBudget ?? item.targetEstimatedBudget,
                             linkedPledges: response.item.linkedPledges ?? item.linkedPledges,
                             confirmedPledgeCount: response.item.confirmedPledgeCount ?? item.confirmedPledgeCount,
                             confirmedPledgeAmount: response.item.confirmedPledgeAmount ?? item.confirmedPledgeAmount
@@ -507,7 +541,7 @@ export default function ProgramManagementPage() {
             title: "Chương trình vận động",
             dataIndex: "title",
             key: "title",
-            width: "34%",
+            width: "26%",
             render: (value: string, row) => (
                 <div className="min-w-0 space-y-1">
                     <div className="font-semibold text-slate-900">{value}</div>
@@ -527,11 +561,11 @@ export default function ProgramManagementPage() {
             )
         },
         {
-            title: "Đối tượng hỗ trợ",
+            title: "Đối tượng",
             key: "targets",
-            width: "16%",
+            width: "13%",
             render: (_, row) => {
-                const count = targetCountByProgram.get(row.id) ?? 0;
+                const count = targetCountByProgram.get(row.id) ?? row.targetCount ?? 0;
                 return (
                     <Button
                         size="small"
@@ -548,23 +582,76 @@ export default function ProgramManagementPage() {
             }
         },
         {
-            title: "Ủng hộ đã tiếp nhận",
+            title: "Kinh phí dự kiến",
+            key: "estimatedBudget",
+            width: "15%",
+            render: (_, row) => {
+                const count = targetCountByProgram.get(row.id) ?? row.targetCount ?? 0;
+                const budget = targetBudgetByProgram.get(row.id) ?? row.targetEstimatedBudget ?? 0;
+                if (budget <= 0) {
+                    return <span className="text-xs text-slate-400">Chưa có dự toán</span>;
+                }
+                return (
+                    <div className="min-w-0">
+                        <div className="text-sm font-bold tabular-nums text-slate-900">
+                            {budget.toLocaleString("vi-VN")} đ
+                        </div>
+                        {count > 0 ? (
+                            <div className="mt-0.5 text-[11px] text-slate-500">
+                                Tổng {count} đối tượng
+                            </div>
+                        ) : null}
+                    </div>
+                );
+            }
+        },
+        {
+            title: "Ủng hộ đã tiếp nhận & Tiến độ",
             key: "linkedPledges",
-            width: "22%",
-            render: (_, row) => (
-                <LinkedReceivedPledgesSummaryCell
-                    pledges={row.linkedPledges}
-                    totalCount={row.confirmedPledgeCount}
-                    totalCashAmount={row.confirmedPledgeAmount}
-                    onOpen={() => setPledgeModalProgram(row)}
-                />
-            )
+            width: "23%",
+            render: (_, row) => {
+                const budget = targetBudgetByProgram.get(row.id) ?? row.targetEstimatedBudget ?? 0;
+                const received = row.confirmedPledgeAmount ?? 0;
+                const progress = getProgressStatus(received, budget);
+                return (
+                    <div className="min-w-0 space-y-2">
+                        <LinkedReceivedPledgesSummaryCell
+                            pledges={row.linkedPledges}
+                            totalCount={row.confirmedPledgeCount}
+                            totalCashAmount={row.confirmedPledgeAmount}
+                            onOpen={() => setPledgeModalProgram(row)}
+                        />
+                        {progress ? (
+                            <Tooltip
+                                title={`Đã tiếp nhận ${received.toLocaleString("vi-VN")} đ / Kinh phí dự kiến ${budget.toLocaleString("vi-VN")} đ (${progress.percent}%)`}
+                            >
+                                <div className="space-y-1">
+                                    <div className="flex items-center justify-between gap-2 text-[11px]">
+                                        <span className={`font-semibold ${progress.textClass}`}>
+                                            {progress.label}
+                                        </span>
+                                        <span className={`font-bold tabular-nums ${progress.textClass}`}>
+                                            {progress.percent}%
+                                        </span>
+                                    </div>
+                                    <div className="h-2 w-full overflow-hidden rounded-full bg-slate-200/90">
+                                        <div
+                                            className={`h-full rounded-full transition-all duration-300 ${progress.barClass}`}
+                                            style={{ width: `${progress.barWidth}%` }}
+                                        />
+                                    </div>
+                                </div>
+                            </Tooltip>
+                        ) : null}
+                    </div>
+                );
+            }
         },
         {
             title: "Trạng thái",
             dataIndex: "status",
             key: "status",
-            width: "15%",
+            width: "11%",
             render: (status: SocialAssistanceProgramStatus) => (
                 <Tag color={STATUS_COLORS[status]} className="!m-0">
                     {STATUS_LABELS[status]}
@@ -574,7 +661,7 @@ export default function ProgramManagementPage() {
         {
             title: "Thao tác",
             key: "actions",
-            width: "13%",
+            width: "12%",
             align: "right",
             render: (_, row) => (
                 <Space size={6} wrap={false}>
@@ -676,7 +763,7 @@ export default function ProgramManagementPage() {
                         size="middle"
                         tableLayout="fixed"
                         pagination={{ pageSize: 20, hideOnSinglePage: true }}
-                        scroll={{ x: 960 }}
+                        scroll={{ x: 1040 }}
                         locale={{ emptyText: "Chưa có chương trình vận động nào" }}
                     />
                 </section>

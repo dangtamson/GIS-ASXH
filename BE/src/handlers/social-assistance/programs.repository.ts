@@ -38,32 +38,54 @@ export const listSocialAssistancePrograms = async (workspaceId: string, status?:
     if (programs.length === 0) return [];
 
     const programIds = programs.map((p) => p.id);
-    const pledgeRows = await db
-        .select({
-            id: socialAssistancePledges.id,
-            programId: socialAssistancePledges.programId,
-            donorType: socialAssistancePledges.donorType,
-            donorName: socialAssistancePledges.donorName,
-            contactPhone: socialAssistancePledges.contactPhone,
-            pledgeType: socialAssistancePledges.pledgeType,
-            pledgedAmount: socialAssistancePledges.pledgedAmount,
-            receivedAmount: socialAssistancePledges.receivedAmount,
-            itemDescription: socialAssistancePledges.itemDescription,
-            receivedDescription: socialAssistancePledges.receivedDescription,
-            donorNote: socialAssistancePledges.donorNote,
-            status: socialAssistancePledges.status,
-            reviewedAt: socialAssistancePledges.reviewedAt,
-            createdAt: socialAssistancePledges.createdAt
-        })
-        .from(socialAssistancePledges)
-        .where(
-            and(
-                eq(socialAssistancePledges.workspaceId, workspaceId),
-                inArray(socialAssistancePledges.programId, programIds),
-                inArray(socialAssistancePledges.status, ["RECEIVED", "RECONCILED"])
+    const [targetRows, pledgeRows] = await Promise.all([
+        db
+            .select({
+                programId: socialAssistanceProgramTargets.programId,
+                estimatedBudget: socialAssistanceProgramTargets.estimatedBudget
+            })
+            .from(socialAssistanceProgramTargets)
+            .where(
+                and(
+                    eq(socialAssistanceProgramTargets.workspaceId, workspaceId),
+                    inArray(socialAssistanceProgramTargets.programId, programIds)
+                )
+            ),
+        db
+            .select({
+                id: socialAssistancePledges.id,
+                programId: socialAssistancePledges.programId,
+                donorType: socialAssistancePledges.donorType,
+                donorName: socialAssistancePledges.donorName,
+                contactPhone: socialAssistancePledges.contactPhone,
+                pledgeType: socialAssistancePledges.pledgeType,
+                pledgedAmount: socialAssistancePledges.pledgedAmount,
+                receivedAmount: socialAssistancePledges.receivedAmount,
+                itemDescription: socialAssistancePledges.itemDescription,
+                receivedDescription: socialAssistancePledges.receivedDescription,
+                donorNote: socialAssistancePledges.donorNote,
+                status: socialAssistancePledges.status,
+                reviewedAt: socialAssistancePledges.reviewedAt,
+                createdAt: socialAssistancePledges.createdAt
+            })
+            .from(socialAssistancePledges)
+            .where(
+                and(
+                    eq(socialAssistancePledges.workspaceId, workspaceId),
+                    inArray(socialAssistancePledges.programId, programIds),
+                    inArray(socialAssistancePledges.status, ["RECEIVED", "RECONCILED"])
+                )
             )
-        )
-        .orderBy(desc(socialAssistancePledges.reviewedAt), desc(socialAssistancePledges.createdAt));
+            .orderBy(desc(socialAssistancePledges.reviewedAt), desc(socialAssistancePledges.createdAt))
+    ]);
+
+    const targetsByProgram = new Map<string, { count: number; estimatedBudget: number }>();
+    for (const row of targetRows) {
+        const current = targetsByProgram.get(row.programId) ?? { count: 0, estimatedBudget: 0 };
+        current.count += 1;
+        current.estimatedBudget += toSafeMoney(row.estimatedBudget);
+        targetsByProgram.set(row.programId, current);
+    }
 
     const pledgesByProgram = new Map<
         string,
@@ -99,12 +121,16 @@ export const listSocialAssistancePrograms = async (workspaceId: string, status?:
     }
 
     return programs.map((program) => {
+        const targetAgg = targetsByProgram.get(program.id) ?? { count: 0, estimatedBudget: 0 };
         const linkedPledges = pledgesByProgram.get(program.id) ?? [];
         const confirmedPledgeAmount = linkedPledges.reduce((sum, item) => sum + (item.amount ?? 0), 0);
         return {
             ...program,
+            targetCount: targetAgg.count,
+            targetEstimatedBudget: targetAgg.estimatedBudget,
             confirmedPledgeCount: linkedPledges.length,
             confirmedPledgeAmount,
+            totalRaisedAmount: confirmedPledgeAmount,
             linkedPledges
         };
     });
@@ -156,8 +182,7 @@ export const listPublicSocialAssistancePrograms = async (slug: string) => {
         db
             .select({
                 programId: socialAssistanceProgramTargets.programId,
-                estimatedBudget: socialAssistanceProgramTargets.estimatedBudget,
-                raisedAmount: socialAssistanceProgramTargets.raisedAmount
+                estimatedBudget: socialAssistanceProgramTargets.estimatedBudget
             })
             .from(socialAssistanceProgramTargets)
             .where(
@@ -192,12 +217,11 @@ export const listPublicSocialAssistancePrograms = async (slug: string) => {
             .orderBy(desc(socialAssistancePledges.reviewedAt), desc(socialAssistancePledges.createdAt))
     ]);
 
-    const targetsByProgram = new Map<string, { count: number; estimatedBudget: number; raisedAmount: number }>();
+    const targetsByProgram = new Map<string, { count: number; estimatedBudget: number }>();
     for (const row of targetRows) {
-        const current = targetsByProgram.get(row.programId) ?? { count: 0, estimatedBudget: 0, raisedAmount: 0 };
+        const current = targetsByProgram.get(row.programId) ?? { count: 0, estimatedBudget: 0 };
         current.count += 1;
         current.estimatedBudget += toSafeMoney(row.estimatedBudget);
-        current.raisedAmount += toSafeMoney(row.raisedAmount);
         targetsByProgram.set(row.programId, current);
     }
 
@@ -238,16 +262,16 @@ export const listPublicSocialAssistancePrograms = async (slug: string) => {
     }
 
     return programs.map((program) => {
-        const targetAgg = targetsByProgram.get(program.id) ?? { count: 0, estimatedBudget: 0, raisedAmount: 0 };
+        const targetAgg = targetsByProgram.get(program.id) ?? { count: 0, estimatedBudget: 0 };
         const pledgeAgg = pledgesByProgram.get(program.id) ?? { count: 0, amount: 0, items: [] };
         return {
             ...program,
             targetCount: targetAgg.count,
             targetEstimatedBudget: targetAgg.estimatedBudget,
-            targetRaisedAmount: targetAgg.raisedAmount,
+            targetRaisedAmount: 0,
             confirmedPledgeCount: pledgeAgg.count,
             confirmedPledgeAmount: pledgeAgg.amount,
-            totalRaisedAmount: targetAgg.raisedAmount + pledgeAgg.amount,
+            totalRaisedAmount: pledgeAgg.amount,
             confirmedPledges: pledgeAgg.items
         };
     });

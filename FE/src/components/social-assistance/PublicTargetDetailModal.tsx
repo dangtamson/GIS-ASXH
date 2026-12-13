@@ -2,7 +2,7 @@
 
 import { resolveTargetCoverImage, TARGET_STATUS_COLORS, TARGET_STATUS_LABELS } from "@/lib/social-assistance-target-import";
 import type { SocialAssistanceProgramTarget } from "@/types/social-assistance";
-import { Button, Modal, Progress, Tag } from "antd";
+import { Button, Modal, Tag } from "antd";
 import { ChevronLeft, ChevronRight, HandHeart, MapPin, MapPinned, Navigation, X, ZoomIn } from "lucide-react";
 import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
@@ -74,11 +74,6 @@ export default function PublicTargetDetailModal({
             `${target.latitude},${target.longitude}`
         )}&travelmode=driving`
         : null;
-
-    const budgetPercent =
-        target.estimatedBudget && target.estimatedBudget > 0
-            ? Math.min(100, Math.round((target.raisedAmount / target.estimatedBudget) * 100))
-            : null;
 
     const customEntries = Object.entries(target.customFields ?? {});
 
@@ -262,29 +257,13 @@ export default function PublicTargetDetailModal({
                     </div>
 
                     {target.estimatedBudget != null && target.estimatedBudget > 0 ? (
-                        <div className="rounded-xl border border-teal-100 bg-teal-50/40 px-3 py-2">
-                            <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
-                                <span className="text-slate-600">
-                                    Kinh phí dự kiến:{" "}
-                                    <strong className="text-[#b91c1c]">
-                                        {target.estimatedBudget.toLocaleString("vi-VN")} đ
-                                    </strong>
-                                </span>
-                                <span className="text-slate-600">
-                                    Đã vận động:{" "}
-                                    <strong className="text-[#0f766e]">
-                                        {target.raisedAmount.toLocaleString("vi-VN")} đ
-                                    </strong>
-                                </span>
-                            </div>
-                            {budgetPercent !== null ? (
-                                <Progress
-                                    percent={budgetPercent}
-                                    strokeColor="#0f766e"
-                                    className="!mb-0 !mt-1"
-                                    size="small"
-                                />
-                            ) : null}
+                        <div className="rounded-xl border border-teal-100 bg-teal-50/40 px-3 py-2 text-xs">
+                            <span className="text-slate-600">
+                                Kinh phí dự kiến:{" "}
+                                <strong className="text-[#b91c1c]">
+                                    {target.estimatedBudget.toLocaleString("vi-VN")} đ
+                                </strong>
+                            </span>
                         </div>
                     ) : null}
 

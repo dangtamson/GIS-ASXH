@@ -124,11 +124,10 @@ export default function PublicProgramDetailPage({
         [program?.confirmedPledges]
     );
 
-    const totalRaisedAmount = useMemo(() => {
-        if (typeof program?.totalRaisedAmount === "number") return program.totalRaisedAmount;
-        const targetRaised = targets.reduce((sum, item) => sum + (item.raisedAmount ?? 0), 0);
-        return targetRaised + (program?.confirmedPledgeAmount ?? 0);
-    }, [program?.confirmedPledgeAmount, program?.totalRaisedAmount, targets]);
+    const totalRaisedAmount = useMemo(
+        () => program?.confirmedPledgeAmount ?? 0,
+        [program?.confirmedPledgeAmount]
+    );
 
     const fundraisingPercent =
         totalEstimatedBudget > 0
@@ -404,7 +403,7 @@ export default function PublicProgramDetailPage({
                                                         </div>
                                                         <div className="rounded-xl border border-slate-200 bg-slate-50/70 p-4">
                                                             <div className="flex items-center justify-between text-xs font-semibold text-slate-500">
-                                                                <span>Đã vận động &amp; tiếp nhận</span>
+                                                                <span>Ủng hộ đã tiếp nhận</span>
                                                                 <Banknote size={16} className="text-teal-700" />
                                                             </div>
                                                             <p className="mt-2 text-2xl font-bold text-teal-700">
@@ -413,7 +412,17 @@ export default function PublicProgramDetailPage({
                                                             {fundraisingPercent !== null ? (
                                                                 <Progress
                                                                     percent={fundraisingPercent}
-                                                                    strokeColor="#0f766e"
+                                                                    strokeColor={
+                                                                        fundraisingPercent >= 100
+                                                                            ? "#10b981"
+                                                                            : fundraisingPercent >= 60
+                                                                                ? "#0f766e"
+                                                                                : fundraisingPercent >= 25
+                                                                                    ? "#f59e0b"
+                                                                                    : fundraisingPercent > 0
+                                                                                        ? "#f97316"
+                                                                                        : "#cbd5e1"
+                                                                    }
                                                                     size="small"
                                                                     className="!mb-0 !mt-1.5"
                                                                 />

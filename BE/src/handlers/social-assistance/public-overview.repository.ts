@@ -192,8 +192,7 @@ export const getPublicPortalOverview = async (
         activeProgramIds.length > 0
             ? db
                   .select({
-                      status: socialAssistanceProgramTargets.status,
-                      raisedAmount: socialAssistanceProgramTargets.raisedAmount
+                      status: socialAssistanceProgramTargets.status
                   })
                   .from(socialAssistanceProgramTargets)
                   .where(
@@ -227,12 +226,9 @@ export const getPublicPortalOverview = async (
             )
     ]);
 
-    let targetRaisedTotal = 0;
     let completedProgramTargetsCount = 0;
     for (const target of activeTargetRows) {
         if (target.status === "COMPLETED") completedProgramTargetsCount += 1;
-        const raised = Number(target.raisedAmount ?? 0);
-        if (Number.isFinite(raised) && raised > 0) targetRaisedTotal += raised;
     }
 
     let requestsInReviewCount = 0;
@@ -263,7 +259,7 @@ export const getPublicPortalOverview = async (
         requestsSupportedCount,
         confirmedPledgeCount: confirmedPledgeRows.length,
         confirmedPledgeCashAmount,
-        totalRaisedAmount: targetRaisedTotal + confirmedPledgeCashAmount
+        totalRaisedAmount: confirmedPledgeCashAmount
     };
 
     const householdConditions: SQL[] = [eq(poorHouseholds.provinceCode, "92")];
