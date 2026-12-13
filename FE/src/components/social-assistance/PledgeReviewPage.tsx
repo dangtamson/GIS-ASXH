@@ -185,7 +185,7 @@ export default function PledgeReviewPage() {
                     <Table rowKey="id" columns={columns} dataSource={visibleItems} pagination={{ pageSize: 25, hideOnSinglePage: true }} scroll={{ x: 1120 }} locale={{ emptyText: <Empty description="Không có đăng ký ủng hộ phù hợp" /> }} />
                 </Spin>
             </section>
-            <Drawer title={selected?.donorName ?? "Chi tiết đăng ký ủng hộ"} open={Boolean(selected)} onClose={() => setSelected(null)} width="min(560px, calc(100vw - 24px))">
+            <Drawer title={selected?.donorName ?? "Chi tiết đăng ký ủng hộ"} open={Boolean(selected)} onClose={() => setSelected(null)} zIndex={1050} width="min(560px, calc(100vw - 24px))">
                 {selected ? (
                     <div className="space-y-4">
                         <div className="flex flex-wrap items-center justify-between gap-2">

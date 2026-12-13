@@ -748,6 +748,7 @@ export default function ProgramManagementPage() {
                 title="Cấu hình cổng thông tin công khai"
                 open={portalDrawerOpen}
                 onClose={() => setPortalDrawerOpen(false)}
+                zIndex={1050}
                 width="min(520px, calc(100vw - 24px))"
             >
                 <Spin spinning={portalLoading}>

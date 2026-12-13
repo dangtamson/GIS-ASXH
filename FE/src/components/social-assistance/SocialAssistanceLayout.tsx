@@ -15,7 +15,7 @@ export function SocialAssistancePage({ title, icon: Icon, actions, children }: {
     children: ReactNode;
 }) {
     return (
-        <ConfigProvider locale={viVN} theme={{ components: { Form: { itemMarginBottom: 20 } } }}>
+        <ConfigProvider locale={viVN} theme={{ token: { zIndexPopupBase: 1050 }, components: { Form: { itemMarginBottom: 20 } } }}>
             <div className="min-w-0 space-y-5 [&_.ant-table-cell]:break-words [&_.ant-table-thead>tr>th]:!bg-gray-50">
                 <header className="space-y-4 border-b border-gray-200 pb-5">
                     <Breadcrumb items={[{ title: <Link href="/">Trang chủ</Link> }, { title: "An sinh xã hội" }, { title }]} />

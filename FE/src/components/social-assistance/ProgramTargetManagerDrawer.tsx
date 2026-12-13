@@ -447,6 +447,7 @@ export default function ProgramTargetManagerDrawer({
                 }
                 open={open}
                 onClose={onClose}
+                zIndex={1050}
                 width="min(980px, calc(100vw - 24px))"
                 extra={
                     <Space wrap>
@@ -498,6 +499,7 @@ export default function ProgramTargetManagerDrawer({
                 onCancel={() => setEditorOpen(false)}
                 onOk={() => void saveTarget()}
                 confirmLoading={saving}
+                zIndex={1060}
                 width={820}
                 okText={editingTarget ? "Lưu thay đổi" : "Thêm đối tượng"}
                 cancelText="Hủy"
@@ -697,6 +699,7 @@ export default function ProgramTargetManagerDrawer({
                 okButtonProps={{ disabled: importPreview.length === 0 }}
                 okText={`Nhập ${importPreview.length} đối tượng`}
                 cancelText="Đóng"
+                zIndex={1060}
                 width={860}
                 destroyOnHidden
             >

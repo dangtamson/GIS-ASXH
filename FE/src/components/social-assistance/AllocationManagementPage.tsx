@@ -545,6 +545,7 @@ export default function AllocationManagementPage() {
                 title={viewing ? `Công văn số ${viewing.documentNumber}` : "Chi tiết công văn"}
                 open={Boolean(viewing)}
                 onClose={() => setViewing(null)}
+                zIndex={1050}
                 width="min(600px, calc(100vw - 24px))"
                 extra={viewing ? (
                     <Button icon={<Pencil size={14} />} onClick={() => { const current = viewing; setViewing(null); openEdit(current); }}>

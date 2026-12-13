@@ -355,6 +355,7 @@ export default function RequestQueuePage() {
                 title={selected?.receiptCode ?? "Chi tiết hồ sơ"}
                 open={Boolean(selected) || detailLoading}
                 onClose={() => setSelected(null)}
+                zIndex={1050}
                 width="min(640px, calc(100vw - 24px))"
                 loading={detailLoading}
                 extra={selected ? (
