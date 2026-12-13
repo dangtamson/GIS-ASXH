@@ -50,6 +50,7 @@ import {
     FolderHeart,
     Globe,
     ImageIcon,
+    Landmark,
     MapPin,
     MapPinned,
     Pencil,
@@ -108,8 +109,28 @@ type ProgramFormValues = Omit<SocialAssistanceProgram, "id" | "startDate" | "end
     publishNow?: boolean;
 };
 
+type PoorFundFormValues = {
+    accountName: string;
+    bankName: string;
+    accountNumber: string;
+    transferNote: string;
+    qrImageUrl: string;
+};
+
+type SystemConfigPayload = {
+    item?: {
+        general?: Record<string, unknown>;
+        sso?: Record<string, unknown>;
+        email?: Record<string, unknown>;
+        smartReader?: Record<string, unknown>;
+        openaiConfig?: Record<string, unknown>;
+    };
+};
+
 export default function ProgramManagementPage() {
     const [form] = Form.useForm<ProgramFormValues>();
+    const [fundForm] = Form.useForm<PoorFundFormValues>();
+    const watchedQrUrl = Form.useWatch("qrImageUrl", fundForm);
     const { message } = App.useApp();
 
     const [activeTab, setActiveTab] = useState<"programs" | "map">("programs");
@@ -138,11 +159,13 @@ export default function ProgramManagementPage() {
     const [mapSearch, setMapSearch] = useState("");
     const [focusedTargetId, setFocusedTargetId] = useState<string | null>(null);
 
-    // Public portal settings drawer
+    // Public portal & Poor Fund settings drawer
     const [portalDrawerOpen, setPortalDrawerOpen] = useState(false);
     const [portal, setPortal] = useState<SocialAssistancePublicPortal | null>(null);
     const [portalLoading, setPortalLoading] = useState(false);
     const [portalSaving, setPortalSaving] = useState(false);
+    const [systemConfigSnapshot, setSystemConfigSnapshot] = useState<NonNullable<SystemConfigPayload["item"]> | null>(null);
+    const [fundSaving, setFundSaving] = useState(false);
 
     const visibleItems = items.filter((item) => (!statusFilter || item.status === statusFilter)
         && `${item.title} ${getSocialAssistanceCategoryLabel(item.category)}`.toLocaleLowerCase("vi").includes(search.trim().toLocaleLowerCase("vi")));
@@ -196,14 +219,60 @@ export default function ProgramManagementPage() {
     const loadPortal = useCallback(async () => {
         setPortalLoading(true);
         try {
-            const response = await api.get<PortalResponse>(endpoints.socialAssistance.publicPortal);
-            setPortal(response.portal);
-        } catch {
-            setPortal(null);
+            const [portalRes, sysRes] = await Promise.allSettled([
+                api.get<PortalResponse>(endpoints.socialAssistance.publicPortal),
+                api.get<SystemConfigPayload>(endpoints.admin.systemConfig)
+            ]);
+            setPortal(portalRes.status === "fulfilled" ? portalRes.value.portal : null);
+            if (sysRes.status === "fulfilled" && sysRes.value?.item) {
+                const item = sysRes.value.item;
+                setSystemConfigSnapshot(item);
+                const general = (item.general ?? {}) as Record<string, unknown>;
+                const poorFund = (general.poorFundAccount ?? {}) as Record<string, unknown>;
+                fundForm.setFieldsValue({
+                    accountName: String(poorFund.accountName ?? ""),
+                    bankName: String(poorFund.bankName ?? ""),
+                    accountNumber: String(poorFund.accountNumber ?? ""),
+                    transferNote: String(poorFund.transferNote ?? ""),
+                    qrImageUrl: String(poorFund.qrImageUrl ?? "")
+                });
+            }
         } finally {
             setPortalLoading(false);
         }
-    }, []);
+    }, [fundForm]);
+
+    const savePoorFundConfig = async () => {
+        try {
+            const values = await fundForm.validateFields();
+            setFundSaving(true);
+            const currentItem = systemConfigSnapshot ?? {};
+            const currentGeneral = (currentItem.general ?? {}) as Record<string, unknown>;
+            await api.put(endpoints.admin.systemConfig, {
+                general: {
+                    ...currentGeneral,
+                    poorFundAccount: {
+                        accountName: values.accountName?.trim() ?? "",
+                        bankName: values.bankName?.trim() ?? "",
+                        accountNumber: values.accountNumber?.trim() ?? "",
+                        transferNote: values.transferNote?.trim() ?? "",
+                        qrImageUrl: values.qrImageUrl?.trim() ?? ""
+                    }
+                },
+                sso: currentItem.sso,
+                email: currentItem.email,
+                smartReader: currentItem.smartReader,
+                openaiConfig: currentItem.openaiConfig
+            });
+            message.success('Đã lưu thông tin Quỹ "Vì người nghèo".');
+            await loadPortal();
+        } catch (err) {
+            if (err instanceof Error && "errorFields" in err) return;
+            message.error(err instanceof Error ? err.message : 'Không thể lưu thông tin Quỹ "Vì người nghèo".');
+        } finally {
+            setFundSaving(false);
+        }
+    };
 
     const loadProgramDocs = useCallback(async (programId: string) => {
         setLoadingDocs(true);
@@ -458,7 +527,7 @@ export default function ProgramManagementPage() {
                 <Space wrap>
                     {portalPath ? (
                         <Button icon={<Globe size={15} />} onClick={() => setPortalDrawerOpen(true)}>
-                            Cổng công khai
+                            Cổng công khai &amp; Quỹ
                         </Button>
                     ) : null}
                     <Button type="primary" icon={<Plus size={16} />} onClick={openCreate}>
@@ -578,6 +647,7 @@ export default function ProgramManagementPage() {
                                 targets={filteredMapTargets}
                                 focusedTargetId={focusedTargetId}
                                 highlightedWardCode={mapWardFilter ?? null}
+                                onFocusTarget={(target) => setFocusedTargetId(target.id)}
                                 onSelectTarget={openTargetEditorFromMap}
                                 onSelectWard={(code) => setMapWardFilter((prev) => (prev === code ? undefined : code))}
                                 heightClassName="h-[580px]"
@@ -745,88 +815,151 @@ export default function ProgramManagementPage() {
             </Modal>
 
             <Drawer
-                title="Cấu hình cổng thông tin công khai"
+                title='Cấu hình Cổng công khai & Quỹ "Vì người nghèo"'
                 open={portalDrawerOpen}
                 onClose={() => setPortalDrawerOpen(false)}
                 zIndex={1050}
-                width="min(520px, calc(100vw - 24px))"
+                width="min(560px, calc(100vw - 24px))"
             >
                 <Spin spinning={portalLoading}>
-                    {portal ? (
-                        <div className="space-y-5">
-                            <div className="rounded-xl border border-red-100 bg-red-50/50 p-4">
-                                <p className="text-xs font-semibold uppercase tracking-wide text-red-700">
-                                    Đường dẫn trang chủ công khai
-                                </p>
-                                <Typography.Paragraph className="!mb-3 !mt-1 break-all font-mono text-xs text-slate-800">
-                                    {publicPortalFullUrl}
-                                </Typography.Paragraph>
-                                <Space wrap>
-                                    <Button icon={<Copy size={14} />} onClick={() => void copyPublicUrl()}>
-                                        Sao chép đường dẫn
-                                    </Button>
-                                    <Button
-                                        type="primary"
-                                        icon={<ExternalLink size={14} />}
-                                        href={portalPath}
-                                        target="_blank"
-                                        rel="noopener noreferrer"
-                                    >
-                                        Mở cổng công khai
-                                    </Button>
-                                </Space>
-                            </div>
+                    <Tabs
+                        items={[
+                            {
+                                key: "portal",
+                                label: (
+                                    <span className="inline-flex items-center gap-1.5">
+                                        <Globe size={14} />
+                                        Cổng công khai
+                                    </span>
+                                ),
+                                children: portal ? (
+                                    <div className="space-y-5 pt-1">
+                                        <div className="rounded-xl border border-red-100 bg-red-50/50 p-4">
+                                            <p className="text-xs font-semibold uppercase tracking-wide text-red-700">
+                                                Đường dẫn trang chủ công khai
+                                            </p>
+                                            <Typography.Paragraph className="!mb-3 !mt-1 break-all font-mono text-xs text-slate-800">
+                                                {publicPortalFullUrl}
+                                            </Typography.Paragraph>
+                                            <Space wrap>
+                                                <Button icon={<Copy size={14} />} onClick={() => void copyPublicUrl()}>
+                                                    Sao chép đường dẫn
+                                                </Button>
+                                                <Button
+                                                    type="primary"
+                                                    icon={<ExternalLink size={14} />}
+                                                    href={portalPath}
+                                                    target="_blank"
+                                                    rel="noopener noreferrer"
+                                                >
+                                                    Mở cổng công khai
+                                                </Button>
+                                            </Space>
+                                        </div>
 
-                            <div className="divide-y divide-slate-200 rounded-xl border border-slate-200 bg-white">
-                                <div className="flex items-center justify-between gap-4 p-4">
-                                    <div>
-                                        <p className="text-sm font-semibold text-slate-900">Công khai chương trình vận động &amp; ủng hộ</p>
-                                        <p className="text-xs text-slate-500">Hiển thị các chương trình đang vận động, đối tượng hỗ trợ và biểu mẫu đăng ký ủng hộ.</p>
+                                        <div className="divide-y divide-slate-200 rounded-xl border border-slate-200 bg-white">
+                                            <div className="flex items-center justify-between gap-4 p-4">
+                                                <div>
+                                                    <p className="text-sm font-semibold text-slate-900">Công khai chương trình vận động &amp; ủng hộ</p>
+                                                    <p className="text-xs text-slate-500">Hiển thị các chương trình đang vận động, đối tượng hỗ trợ và trang đăng ký ủng hộ.</p>
+                                                </div>
+                                                <Switch
+                                                    checked={portal.programsEnabled}
+                                                    loading={portalSaving}
+                                                    onChange={(checked) => void updatePortalFlag("programsEnabled", checked)}
+                                                />
+                                            </div>
+                                            <div className="flex items-center justify-between gap-4 p-4">
+                                                <div>
+                                                    <p className="text-sm font-semibold text-slate-900">Tiếp nhận yêu cầu hỗ trợ trực tuyến</p>
+                                                    <p className="text-xs text-slate-500">Cho phép người dân gửi đề nghị hỗ trợ khó khăn trực tiếp trên cổng.</p>
+                                                </div>
+                                                <Switch
+                                                    checked={portal.intakeEnabled}
+                                                    loading={portalSaving}
+                                                    onChange={(checked) => void updatePortalFlag("intakeEnabled", checked)}
+                                                />
+                                            </div>
+                                            <div className="flex items-center justify-between gap-4 p-4">
+                                                <div>
+                                                    <p className="text-sm font-semibold text-slate-900">Công khai công văn hỗ trợ</p>
+                                                    <p className="text-xs text-slate-500">Hiển thị danh sách công văn và tệp đính kèm trên cổng thông tin.</p>
+                                                </div>
+                                                <Switch
+                                                    checked={portal.allocationsEnabled}
+                                                    loading={portalSaving}
+                                                    onChange={(checked) => void updatePortalFlag("allocationsEnabled", checked)}
+                                                />
+                                            </div>
+                                            <div className="flex items-center justify-between gap-4 p-4">
+                                                <div>
+                                                    <p className="text-sm font-semibold text-slate-900">Công khai bản đồ &amp; thống kê hỗ trợ</p>
+                                                    <p className="text-xs text-slate-500">Hiển thị bản đồ 2D, các điểm đối tượng cần hỗ trợ và số liệu theo xã/phường.</p>
+                                                </div>
+                                                <Switch
+                                                    checked={portal.resultsEnabled}
+                                                    loading={portalSaving}
+                                                    onChange={(checked) => void updatePortalFlag("resultsEnabled", checked)}
+                                                />
+                                            </div>
+                                        </div>
                                     </div>
-                                    <Switch
-                                        checked={portal.programsEnabled}
-                                        loading={portalSaving}
-                                        onChange={(checked) => void updatePortalFlag("programsEnabled", checked)}
-                                    />
-                                </div>
-                                <div className="flex items-center justify-between gap-4 p-4">
-                                    <div>
-                                        <p className="text-sm font-semibold text-slate-900">Tiếp nhận yêu cầu hỗ trợ trực tuyến</p>
-                                        <p className="text-xs text-slate-500">Cho phép người dân gửi đề nghị hỗ trợ khó khăn trực tiếp trên cổng.</p>
+                                ) : (
+                                    <Alert type="warning" showIcon message="Không tải được cấu hình cổng công khai." />
+                                )
+                            },
+                            {
+                                key: "poor-fund",
+                                label: (
+                                    <span className="inline-flex items-center gap-1.5">
+                                        <Landmark size={14} />
+                                        Quỹ &ldquo;Vì người nghèo&rdquo;
+                                    </span>
+                                ),
+                                children: (
+                                    <div className="space-y-4 pt-1">
+                                        <Alert
+                                            type="info"
+                                            showIcon
+                                            message='Thông tin hiển thị công khai tại nút Ủng hộ Quỹ "Vì người nghèo" và trang Đăng ký ủng hộ.'
+                                            description="Đồng bộ trực tiếp với mục Hệ thống → Thông tin hệ thống."
+                                        />
+                                        <Form form={fundForm} layout="vertical">
+                                            <Form.Item label="Tên đơn vị thụ hưởng" name="accountName">
+                                                <Input placeholder='VD: Ban Vận động Quỹ "Vì người nghèo" TP. Cần Thơ' />
+                                            </Form.Item>
+                                            <Form.Item label="Ngân hàng / Kho bạc" name="bankName">
+                                                <Input placeholder="VD: Ngân hàng TMCP Ngoại thương Việt Nam (Vietcombank) - CN Cần Thơ" />
+                                            </Form.Item>
+                                            <Form.Item label="Số tài khoản" name="accountNumber">
+                                                <Input placeholder="VD: 0111000123456" />
+                                            </Form.Item>
+                                            <Form.Item label="Nội dung chuyển khoản gợi ý" name="transferNote">
+                                                <Input placeholder="VD: Ung ho Quy Vi nguoi ngheo TP Can Tho" />
+                                            </Form.Item>
+                                            <Form.Item label="Đường dẫn ảnh mã QR (tùy chọn)" name="qrImageUrl">
+                                                <Input placeholder="https://... (hỗ trợ link ảnh QR VietQR hoặc ảnh tải lên)" />
+                                            </Form.Item>
+                                            {watchedQrUrl ? (
+                                                <div className="mb-4 flex flex-col items-center rounded-xl border border-slate-200 bg-slate-50 p-3">
+                                                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                                                    <img
+                                                        src={watchedQrUrl}
+                                                        alt="Xem trước mã QR"
+                                                        className="max-h-44 w-auto rounded-lg object-contain"
+                                                    />
+                                                    <span className="mt-1.5 text-xs text-slate-500">Xem trước mã QR</span>
+                                                </div>
+                                            ) : null}
+                                            <Button type="primary" block loading={fundSaving} onClick={() => void savePoorFundConfig()}>
+                                                Lưu thông tin Quỹ &ldquo;Vì người nghèo&rdquo;
+                                            </Button>
+                                        </Form>
                                     </div>
-                                    <Switch
-                                        checked={portal.intakeEnabled}
-                                        loading={portalSaving}
-                                        onChange={(checked) => void updatePortalFlag("intakeEnabled", checked)}
-                                    />
-                                </div>
-                                <div className="flex items-center justify-between gap-4 p-4">
-                                    <div>
-                                        <p className="text-sm font-semibold text-slate-900">Công khai công văn hỗ trợ</p>
-                                        <p className="text-xs text-slate-500">Hiển thị danh sách công văn và tệp đính kèm trên cổng thông tin.</p>
-                                    </div>
-                                    <Switch
-                                        checked={portal.allocationsEnabled}
-                                        loading={portalSaving}
-                                        onChange={(checked) => void updatePortalFlag("allocationsEnabled", checked)}
-                                    />
-                                </div>
-                                <div className="flex items-center justify-between gap-4 p-4">
-                                    <div>
-                                        <p className="text-sm font-semibold text-slate-900">Công khai bản đồ &amp; thống kê hỗ trợ</p>
-                                        <p className="text-xs text-slate-500">Hiển thị bản đồ 2D, các điểm đối tượng cần hỗ trợ và số liệu theo xã/phường.</p>
-                                    </div>
-                                    <Switch
-                                        checked={portal.resultsEnabled}
-                                        loading={portalSaving}
-                                        onChange={(checked) => void updatePortalFlag("resultsEnabled", checked)}
-                                    />
-                                </div>
-                            </div>
-                        </div>
-                    ) : (
-                        <Alert type="warning" showIcon message="Không tải được cấu hình cổng công khai." />
-                    )}
+                                )
+                            }
+                        ]}
+                    />
                 </Spin>
             </Drawer>
         </SocialAssistancePage>

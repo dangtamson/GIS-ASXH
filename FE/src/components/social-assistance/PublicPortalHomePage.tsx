@@ -249,7 +249,7 @@ export default function PublicPortalHomePage({ slug }: { slug: string }) {
                         </Link>
 
                         <Link
-                            href={`${basePath}/chuong-trinh#pledge`}
+                            href={`${basePath}/ung-ho`}
                             className="group flex items-center justify-between gap-3 rounded-xl border border-sky-200/80 bg-sky-50/50 px-4 py-3.5 transition hover:border-sky-300 hover:bg-sky-50"
                         >
                             <div className="flex min-w-0 items-center gap-3">
@@ -366,11 +366,11 @@ export default function PublicPortalHomePage({ slug }: { slug: string }) {
                                                         {program.publicDescription}
                                                     </p>
                                                     <div className="mt-4 flex items-center justify-between gap-2 border-t border-slate-100 pt-3.5">
-                                                        <Link href={`${basePath}/chuong-trinh`} className="text-sm font-semibold !text-[#0f5c6e] hover:underline">
+                                                        <Link href={`${basePath}/chuong-trinh/${encodeURIComponent(program.id)}`} className="text-sm font-semibold !text-[#0f5c6e] hover:underline">
                                                             Xem chi tiết &amp; văn bản
                                                         </Link>
                                                         <Link
-                                                            href={`${basePath}/chuong-trinh#pledge`}
+                                                            href={`${basePath}/ung-ho?programId=${encodeURIComponent(program.id)}`}
                                                             className="inline-flex items-center gap-1 rounded-lg bg-rose-50 px-3 py-1.5 text-xs font-bold !text-[#b91c1c] ring-1 ring-rose-200/80 hover:bg-rose-100"
                                                         >
                                                             <HandHeart size={14} />
@@ -533,7 +533,7 @@ export default function PublicPortalHomePage({ slug }: { slug: string }) {
                 footer={
                     <div className="flex flex-wrap justify-end gap-2">
                         <Button onClick={() => setFundModalOpen(false)}>Đóng</Button>
-                        <Link href={`${basePath}/chuong-trinh#pledge`}>
+                        <Link href={`${basePath}/ung-ho`}>
                             <Button type="primary" icon={<HandHeart size={15} />}>
                                 Đăng ký thông tin ủng hộ
                             </Button>

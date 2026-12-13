@@ -101,7 +101,7 @@ export default function PublicTargetDetailModal({
                                 Đăng ký ủng hộ
                             </Button>
                         ) : (
-                            <Link href={`${basePath}/chuong-trinh#pledge`}>
+                            <Link href={`${basePath}/ung-ho?programId=${encodeURIComponent(target.programId)}`}>
                                 <Button type="primary" icon={<HandHeart size={15} />}>
                                     Đăng ký ủng hộ
                                 </Button>

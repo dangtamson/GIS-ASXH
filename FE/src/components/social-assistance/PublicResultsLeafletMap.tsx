@@ -30,6 +30,7 @@ type Props = {
     targets?: SocialAssistanceProgramTarget[];
     focusedTargetId?: string | null;
     highlightedWardCode?: string | null;
+    onFocusTarget?: (target: SocialAssistanceProgramTarget) => void;
     onSelectTarget?: (target: SocialAssistanceProgramTarget) => void;
     onSelectWard?: (wardCode: string) => void;
     measure?: SocialAssistanceMapMeasure;
@@ -223,6 +224,7 @@ export default function PublicResultsLeafletMap({
     targets = [],
     focusedTargetId = null,
     highlightedWardCode = null,
+    onFocusTarget,
     onSelectTarget,
     onSelectWard,
     measure = "recipients",
@@ -413,7 +415,7 @@ export default function PublicResultsLeafletMap({
                             }}
                             eventHandlers={{
                                 click: () => {
-                                    if (onSelectTarget) onSelectTarget(target);
+                                    onFocusTarget?.(target);
                                 }
                             }}
                         >

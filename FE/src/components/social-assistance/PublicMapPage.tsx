@@ -26,8 +26,7 @@ import {
     MapPinned,
     PanelRightClose,
     PanelRightOpen,
-    RotateCcw,
-    Search
+    RotateCcw
 } from "lucide-react";
 import dynamic from "next/dynamic";
 import { useCallback, useEffect, useMemo, useState } from "react";
@@ -225,81 +224,95 @@ export default function PublicMapPage({ slug }: { slug: string }) {
             <div className="min-w-0 space-y-4">
                 {error ? <Alert type="error" showIcon message={error} className="!rounded-xl" /> : null}
 
-                {/* Compact Full-Width Filter Bar */}
+                {/* Structured 2-Tier Map Search & Filter Bar */}
                 <section
                     aria-label="Bộ lọc bản đồ số TP. Cần Thơ"
-                    className="rounded-2xl border border-slate-200/85 bg-white p-3.5 shadow-xs sm:p-4"
+                    className="rounded-2xl border border-slate-200/85 bg-white p-4 shadow-xs"
                 >
-                    <div className="flex flex-wrap items-center gap-2.5">
-                        <Input
-                            aria-label="Tìm kiếm đối tượng, công trình hoặc hộ dân"
-                            allowClear
-                            className="!w-full sm:!w-64 lg:!w-72"
-                            prefix={<Search size={15} className="text-slate-400" />}
-                            placeholder="Tìm tên cầu, nhà ở, hộ dân, địa chỉ..."
-                            value={searchInput}
-                            onChange={(e) => setSearchInput(e.target.value)}
-                            onPressEnter={() => setSubmittedSearch(searchInput.trim())}
-                        />
-                        <Select
-                            aria-label="Chương trình vận động"
-                            allowClear
-                            showSearch
-                            optionFilterProp="label"
-                            className="!w-full sm:!w-52"
-                            placeholder="Chương trình vận động"
-                            value={programId}
-                            options={programs.map((p) => ({ value: p.id, label: p.title }))}
-                            onChange={setProgramId}
-                        />
-                        <Select
-                            aria-label="Loại đối tượng"
-                            allowClear
-                            showSearch
-                            optionFilterProp="label"
-                            className="!w-full sm:!w-44"
-                            placeholder="Loại đối tượng"
-                            value={targetType}
-                            options={allTargetTypeOptions}
-                            onChange={setTargetType}
-                        />
-                        <Select
-                            aria-label="Trạng thái"
-                            allowClear
-                            className="!w-full sm:!w-40"
-                            placeholder="Trạng thái"
-                            value={statusFilter}
-                            options={[
-                                { value: "NEEDING_SUPPORT", label: "Đang kêu gọi" },
-                                { value: "IN_PROGRESS", label: "Đang triển khai" },
-                                { value: "COMPLETED", label: "Đã hoàn thành" }
-                            ]}
-                            onChange={setStatusFilter}
-                        />
-                        <Select
-                            aria-label="Xã / Phường"
-                            allowClear
-                            showSearch
-                            optionFilterProp="label"
-                            className="!w-full sm:!w-48"
-                            placeholder="Toàn TP. Cần Thơ"
-                            value={wardCode}
-                            options={CANTHO_WARDS.map((w) => ({ value: w.code, label: w.name }))}
-                            onChange={setWardCode}
-                        />
-                        <Select
-                            aria-label="Năm"
-                            allowClear
-                            className="!w-full sm:!w-32"
-                            placeholder="Tất cả năm"
-                            value={selectedYear}
-                            options={(overview?.availableYears ?? []).map((year) => ({ value: year, label: `Năm ${year}` }))}
-                            onChange={setSelectedYear}
-                        />
-                        <div className="flex items-center gap-2 lg:ml-auto">
-                            <Button type="primary" icon={<Search size={15} />} onClick={() => setSubmittedSearch(searchInput.trim())}>
-                                Tìm
-                            </Button>
+                    <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2 lg:grid-cols-12">
+                        <div className="sm:col-span-2 lg:col-span-4">
+                            <Input.Search
+                                aria-label="Tìm kiếm đối tượng, công trình hoặc hộ dân"
+                                allowClear
+                                enterButton="Tìm"
+                                placeholder="Tìm tên cầu, nhà ở, hộ dân, địa chỉ..."
+                                value={searchInput}
+                                onChange={(e) => setSearchInput(e.target.value)}
+                                onSearch={(val) => setSubmittedSearch(val.trim())}
+                            />
+                        </div>
+                        <div className="lg:col-span-3">
+                            <Select
+                                aria-label="Chương trình vận động"
+                                allowClear
+                                showSearch
+                                optionFilterProp="label"
+                                className="w-full"
+                                placeholder="Tất cả chương trình vận động"
+                                value={programId}
+                                options={programs.map((p) => ({ value: p.id, label: p.title }))}
+                                onChange={setProgramId}
+                            />
+                        </div>
+                        <div className="lg:col-span-2">
+                            <Select
+                                aria-label="Loại đối tượng"
+                                allowClear
+                                showSearch
+                                optionFilterProp="label"
+                                className="w-full"
+                                placeholder="Loại đối tượng"
+                                value={targetType}
+                                options={allTargetTypeOptions}
+                                onChange={setTargetType}
+                            />
+                        </div>
+                        <div className="lg:col-span-3">
+                            <Select
+                                aria-label="Xã / Phường"
+                                allowClear
+                                showSearch
+                                optionFilterProp="label"
+                                className="w-full"
+                                placeholder="Toàn TP. Cần Thơ (chọn xã/phường)"
+                                value={wardCode}
+                                options={CANTHO_WARDS.map((w) => ({ value: w.code, label: w.name }))}
+                                onChange={setWardCode}
+                            />
+                        </div>
+                    </div>
+
+                    <div className="mt-3 flex flex-wrap items-center justify-between gap-2.5 border-t border-slate-100 pt-3">
+                        <div className="flex flex-wrap items-center gap-2">
+                            <Select
+                                aria-label="Trạng thái"
+                                allowClear
+                                size="middle"
+                                className="!w-40"
+                                placeholder="Mọi trạng thái"
+                                value={statusFilter}
+                                options={[
+                                    { value: "NEEDING_SUPPORT", label: "Đang kêu gọi" },
+                                    { value: "IN_PROGRESS", label: "Đang triển khai" },
+                                    { value: "COMPLETED", label: "Đã hoàn thành" }
+                                ]}
+                                onChange={setStatusFilter}
+                            />
+                            <Select
+                                aria-label="Năm"
+                                allowClear
+                                size="middle"
+                                className="!w-32"
+                                placeholder="Mọi năm"
+                                value={selectedYear}
+                                options={(overview?.availableYears ?? []).map((year) => ({ value: year, label: `Năm ${year}` }))}
+                                onChange={setSelectedYear}
+                            />
+                            <span className="hidden rounded-full bg-teal-50 px-3 py-1 text-xs font-semibold text-[#0f5c6e] ring-1 ring-teal-100 sm:inline-flex">
+                                {filteredTargets.length} đối tượng trên bản đồ
+                            </span>
+                        </div>
+                        <div className="flex items-center gap-2">
                             <Button icon={<RotateCcw size={15} />} onClick={handleReset}>
                                 Đặt lại
                             </Button>
@@ -308,7 +321,7 @@ export default function PublicMapPage({ slug }: { slug: string }) {
                                 onClick={() => setPanelOpen((prev) => !prev)}
                                 title={panelOpen ? "Thu gọn bảng bên để xem bản đồ rộng hơn" : "Mở bảng danh sách & tổng hợp địa bàn"}
                             >
-                                <span className="hidden xl:inline">{panelOpen ? "Rộng bản đồ" : "Hiện bảng"}</span>
+                                {panelOpen ? "Mở rộng bản đồ" : "Hiện danh sách"}
                             </Button>
                         </div>
                     </div>
@@ -351,16 +364,14 @@ export default function PublicMapPage({ slug }: { slug: string }) {
                                     targets={filteredTargets}
                                     focusedTargetId={focusedTargetId}
                                     highlightedWardCode={wardCode ?? null}
-                                    onSelectTarget={(target) => {
-                                        setFocusedTargetId(target.id);
-                                        setDetailTarget(target);
-                                    }}
+                                    onFocusTarget={(target) => setFocusedTargetId(target.id)}
+                                    onSelectTarget={(target) => setDetailTarget(target)}
                                     onSelectWard={(clickedCode) => {
                                         setWardCode((prev) => (prev === clickedCode ? undefined : clickedCode));
                                         setSideTab("ward");
                                         setPanelOpen(true);
                                     }}
-                                    heightClassName="h-[calc(100vh-235px)] min-h-[580px]"
+                                    heightClassName="h-[calc(100vh-250px)] min-h-[580px]"
                                 />
                             </div>
 
