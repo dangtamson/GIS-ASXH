@@ -49,10 +49,10 @@ const HERO_BANNER_SLIDES = [
         objectPosition: "object-[62%_48%]"
     },
     {
-        src: "/images/cantho/cantho-banner-2.jpg",
-        alt: "Chợ nổi Cái Răng TP. Cần Thơ lúc bình minh",
-        caption: "Chợ nổi Cái Răng · Bình minh sông nước Tây Đô",
-        objectPosition: "object-[58%_54%]"
+        src: "/images/cantho/cantho-banner-2.jpg?v=2",
+        alt: "Cầu Trần Hoàng Na bắc qua Sông Cần Thơ",
+        caption: "Cầu Trần Hoàng Na · Sông Cần Thơ",
+        objectPosition: "object-[50%_55%]"
     },
     {
         src: "/images/cantho/cantho-banner-3.jpg?v=2",
