@@ -212,32 +212,32 @@ export default function PublicProgramsPage({ slug }: Props) {
     return (
         <PublicAssistanceLayout
             slug={slug}
-            title="Chương trình an sinh xã hội"
-            badge="An sinh cộng đồng · GIS"
-            subtitle="Chương trình đang công khai, kết quả hỗ trợ đã được duyệt và đăng ký cam kết ủng hộ trực tuyến."
+            title="Chương trình vận động an sinh xã hội"
+            badge="Ủy ban MTTQ Việt Nam TP. Cần Thơ"
+            subtitle="Các chương trình vận động đang công khai — xem chi tiết văn bản, kết quả hỗ trợ và đăng ký ủng hộ trực tuyến."
         >
             <div className="space-y-6 lg:space-y-7">
-                <section className="flex flex-wrap items-center justify-between gap-4 rounded-2xl bg-gradient-to-r from-[#081c4c] via-[#113a8c] to-[#0b6673] p-5 text-white shadow-md shadow-blue-950/10 sm:px-6">
+                <section className="flex flex-wrap items-center justify-between gap-4 rounded-2xl bg-gradient-to-r from-[#7f1d1d] via-[#b91c1c] to-[#0f766e] p-5 text-white shadow-md shadow-red-950/10 sm:px-6">
                     <div className="space-y-1">
-                        <p className="text-xs font-semibold uppercase tracking-wider text-sky-200">Chung tay vì cộng đồng</p>
-                        <h2 className="text-lg font-bold text-white sm:text-xl">Danh sách chương trình an sinh xã hội</h2>
-                        <p className="text-sm text-sky-100/90">Chọn chương trình phù hợp để xem kết quả phân bổ hoặc đăng ký cam kết đồng hành.</p>
+                        <p className="text-xs font-semibold uppercase tracking-wider text-amber-200">Chung tay vì cộng đồng TP. Cần Thơ</p>
+                        <h2 className="text-lg font-bold text-white sm:text-xl">Danh sách chương trình vận động đang triển khai</h2>
+                        <p className="text-sm text-amber-50/90">Chọn chương trình phù hợp để xem văn bản chính thức, kết quả phân bổ hoặc đăng ký ủng hộ trực tuyến.</p>
                     </div>
                     <Button
                         size="large"
                         href="#pledge"
                         icon={<HandCoins size={16} />}
-                        className="!border-0 !bg-white !font-bold !text-[#0b2f7a] hover:!bg-blue-50 !shadow-md !shadow-blue-950/20"
+                        className="!border-0 !bg-white !font-bold !text-[#991b1b] hover:!bg-amber-50 !shadow-md !shadow-red-950/20"
                     >
-                        Ủng hộ chương trình
+                        Đăng ký ủng hộ ngay
                     </Button>
                 </section>
 
                 <section aria-label="Tổng quan chương trình" className="grid grid-cols-2 gap-3.5 lg:grid-cols-4">
-                    <ProgramMetric icon={<FolderHeart size={18} />} iconTone="bg-blue-50 text-[#11409a] ring-blue-100" label="Chương trình đang triển khai" value={overview.programCount.toLocaleString("vi-VN")} detail="Đang tiếp nhận ủng hộ" tone="text-[#11409a]" />
-                    <ProgramMetric icon={<UsersRound size={18} />} iconTone="bg-slate-100 text-slate-700 ring-slate-200" label="Lượt nhận hỗ trợ" value={overview.supportInstances.toLocaleString("vi-VN")} detail="Tổng hợp theo chương trình" tone="text-slate-900" />
-                    <ProgramMetric icon={<Banknote size={18} />} iconTone="bg-teal-50 text-teal-700 ring-teal-100" label="Tiền mặt đã trao" value={formatCurrency(overview.deliveredCashAmount)} detail="Theo kết quả đã duyệt" tone="text-teal-700" />
-                    <ProgramMetric icon={<MapPin size={18} />} iconTone="bg-sky-50 text-sky-700 ring-sky-100" label="Địa bàn có kết quả" value={overview.geographyCount.toLocaleString("vi-VN")} detail="Xã/phường có dữ liệu công khai" tone="text-sky-700" />
+                    <ProgramMetric icon={<FolderHeart size={18} />} iconTone="bg-red-50 text-[#b91c1c] ring-red-100" label="Chương trình đang vận động" value={overview.programCount.toLocaleString("vi-VN")} detail="Đang tiếp nhận ủng hộ" tone="text-[#b91c1c]" />
+                    <ProgramMetric icon={<UsersRound size={18} />} iconTone="bg-amber-50 text-amber-700 ring-amber-100" label="Lượt nhận hỗ trợ" value={overview.supportInstances.toLocaleString("vi-VN")} detail="Tổng hợp theo chương trình" tone="text-slate-900" />
+                    <ProgramMetric icon={<Banknote size={18} />} iconTone="bg-teal-50 text-teal-700 ring-teal-100" label="Tiền mặt đã trao" value={formatCurrency(overview.deliveredCashAmount)} detail="Theo kết quả công khai" tone="text-teal-700" />
+                    <ProgramMetric icon={<MapPin size={18} />} iconTone="bg-stone-100 text-slate-700 ring-stone-200" label="Địa bàn có kết quả" value={overview.geographyCount.toLocaleString("vi-VN")} detail="Xã/phường có dữ liệu công khai" tone="text-slate-800" />
                 </section>
 
                 <section aria-label="Lọc chương trình" className="rounded-2xl border border-slate-200/80 bg-white p-4 shadow-sm shadow-slate-200/50 sm:p-5">
@@ -270,8 +270,8 @@ export default function PublicProgramsPage({ slug }: Props) {
                                     {visiblePrograms.map((program) => {
                                         const wardCount = new Set(mapItems.filter((item) => item.programId === program.id).map((item) => item.wardCode)).size;
                                         return (
-                                            <article key={program.id} className="group flex min-w-0 flex-col overflow-hidden rounded-2xl border border-slate-200/80 bg-white shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:border-blue-200 hover:shadow-md">
-                                                <div className="h-1.5 w-full bg-gradient-to-r from-[#11409a] via-sky-500 to-emerald-500" aria-hidden="true" />
+                                            <article key={program.id} className="group flex min-w-0 flex-col overflow-hidden rounded-2xl border border-stone-200/90 bg-white shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:border-red-200 hover:shadow-md">
+                                                <div className="h-1.5 w-full bg-gradient-to-r from-[#b91c1c] via-[#d97706] to-[#0f766e]" aria-hidden="true" />
                                                 <div className="flex flex-1 flex-col p-5">
                                                     <div className="flex flex-wrap items-center justify-between gap-2">
                                                         <Tag className="!m-0 !rounded-full !border-0 !bg-emerald-50 !px-3 !py-0.5 !font-semibold !text-emerald-700" color="green">{getSocialAssistanceCategoryLabel(program.category)}</Tag>

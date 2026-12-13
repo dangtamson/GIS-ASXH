@@ -98,23 +98,16 @@ const AppHeader: React.FC = () => {
             {/* Cross Icon */}
           </button>
 
-          <Link href="/" className="flex items-center lg:hidden">
+          <Link href="/" className="flex items-center gap-2 lg:hidden">
             <Image
-              width={112}
-              height={24}
-              className="h-6 w-auto dark:hidden"
-              src="/images/logo/logo.svg"
-              alt="Logo"
+              width={32}
+              height={32}
+              className="h-8 w-8 shrink-0"
+              src="/images/logo/mttq-cantho-emblem.svg"
+              alt="Ủy ban MTTQ Việt Nam TP. Cần Thơ"
               priority
             />
-            <Image
-              width={112}
-              height={24}
-              className="hidden h-6 w-auto dark:block"
-              src="/images/logo/logo-dark.svg"
-              alt="Logo"
-              priority
-            />
+            <span className="truncate text-sm font-semibold text-white">MTTQ TP. Cần Thơ</span>
           </Link>
 
           <button
@@ -139,8 +132,18 @@ const AppHeader: React.FC = () => {
             </svg>
           </button>
 
-          <div className="hidden lg:block">
-            <h1 className="font-semibold text-sm sm:text-lg truncate">{config?.general.systemName}</h1>
+          <div className="hidden items-center gap-2.5 lg:flex">
+            <Image
+              width={32}
+              height={32}
+              className="h-8 w-8 shrink-0 rounded-full ring-1 ring-amber-300/60"
+              src="/images/logo/mttq-cantho-emblem.svg"
+              alt="Ủy ban MTTQ Việt Nam TP. Cần Thơ"
+              priority
+            />
+            <h1 className="font-semibold text-sm sm:text-base truncate">
+              {config?.general.systemName || "Bản đồ An sinh Xã hội số — Ủy ban MTTQ Việt Nam TP. Cần Thơ"}
+            </h1>
           </div>
         </div>
         <div

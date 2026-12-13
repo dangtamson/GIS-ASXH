@@ -15,7 +15,7 @@ import type {
 import { Alert, Button, Drawer, Empty, Form, Input, Modal, Radio, Select, Space, Spin, Table, Tag, Tooltip, Typography, message } from "antd";
 import type { TableColumnsType } from "antd";
 import dayjs from "dayjs";
-import { Check, ChevronLeft, ChevronRight, Eye, Inbox, RotateCw, Send, Settings2, X } from "lucide-react";
+import { Check, ChevronLeft, ChevronRight, Eye, Inbox, RotateCw, Send, X } from "lucide-react";
 import { useCallback, useEffect, useState } from "react";
 
 const STATUS_OPTIONS: Array<{ value: SocialAssistanceRequestStatus | ""; label: string }> = [
@@ -180,15 +180,21 @@ export default function RequestQueuePage() {
 
         setSavingStatus(true);
         try {
+            if (selected.status === "RECEIVED" && (status === "VERIFIED" || status === "REJECTED")) {
+                await api.patch<{ item: SocialAssistanceRequest }>(
+                    endpoints.socialAssistance.requestStatus(selected.id),
+                    { status: "IN_REVIEW" }
+                );
+            }
             const result = await api.patch<{ item: SocialAssistanceRequest }>(
                 endpoints.socialAssistance.requestStatus(selected.id),
                 { status, internalReason: statusNote.trim() || undefined }
             );
             setSelected({ ...selected, ...result.item });
-            message.success("Đã cập nhật trạng thái hồ sơ.");
+            message.success("Đã cập nhật trạng thái yêu cầu.");
             await loadRequests(page, statusFilter);
         } catch (saveError) {
-            message.error(saveError instanceof Error ? saveError.message : "Không thể cập nhật hồ sơ.");
+            message.error(saveError instanceof Error ? saveError.message : "Không thể cập nhật yêu cầu.");
         } finally {
             setSavingStatus(false);
         }
@@ -302,15 +308,10 @@ export default function RequestQueuePage() {
     ];
 
     return (
-        <SocialAssistancePage title="Tiếp nhận yêu cầu hỗ trợ" icon={Inbox} actions={
-            <Space wrap>
-                <Button href="/an-sinh/cong-khai" icon={<Settings2 size={15} />}>
-                    Cổng công khai
-                </Button>
-                <Button icon={<RotateCw size={15} />} onClick={() => void loadRequests(page, statusFilter)} loading={loading}>
-                    Làm mới
-                </Button>
-            </Space>
+        <SocialAssistancePage title="Yêu cầu hỗ trợ" icon={Inbox} actions={
+            <Button icon={<RotateCw size={15} />} onClick={() => void loadRequests(page, statusFilter)} loading={loading}>
+                Làm mới
+            </Button>
         }>
 
             {error ? <Alert type="error" showIcon message={error} /> : null}
@@ -435,17 +436,25 @@ export default function RequestQueuePage() {
                                 />
                                 <Space wrap>
                                     {selected.status === "RECEIVED" ? (
-                                        <Button loading={savingStatus} onClick={() => void changeStatus("IN_REVIEW")}>
-                                            Bắt đầu rà soát
-                                        </Button>
+                                        <>
+                                            <Button type="primary" icon={<Check size={15} />} loading={savingStatus} onClick={() => void changeStatus("VERIFIED")}>
+                                                Xác nhận hỗ trợ
+                                            </Button>
+                                            <Button loading={savingStatus} onClick={() => void changeStatus("IN_REVIEW")}>
+                                                Đang rà soát
+                                            </Button>
+                                            <Button danger icon={<X size={15} />} loading={savingStatus} onClick={() => void changeStatus("REJECTED")}>
+                                                Từ chối
+                                            </Button>
+                                        </>
                                     ) : null}
                                     {selected.status === "IN_REVIEW" ? (
                                         <>
+                                            <Button type="primary" icon={<Check size={15} />} loading={savingStatus} onClick={() => void changeStatus("VERIFIED")}>
+                                                Xác nhận hỗ trợ
+                                            </Button>
                                             <Button loading={savingStatus} onClick={() => void changeStatus("NEEDS_INFORMATION")}>
                                                 Yêu cầu bổ sung
-                                            </Button>
-                                            <Button type="primary" icon={<Check size={15} />} loading={savingStatus} onClick={() => void changeStatus("VERIFIED")}>
-                                                Xác minh
                                             </Button>
                                             <Button danger icon={<X size={15} />} loading={savingStatus} onClick={() => void changeStatus("REJECTED")}>
                                                 Từ chối

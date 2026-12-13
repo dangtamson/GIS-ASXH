@@ -109,6 +109,8 @@ export const API_ROUTES = {
   socialAssistanceAllocations: "/social-assistance/allocations",
   socialAssistanceAllocationById: "/social-assistance/allocations/:id",
   socialAssistanceAllocationStatus: "/social-assistance/allocations/:id/status",
+  socialAssistanceDispatches: "/social-assistance/dispatches",
+  socialAssistanceDispatchById: "/social-assistance/dispatches/:id",
   socialAssistanceDistributionBatches: "/social-assistance/distribution-batches",
   socialAssistanceDistributionBatchById: "/social-assistance/distribution-batches/:id",
   socialAssistanceDistributionBatchPublish: "/social-assistance/distribution-batches/:id/publish",
@@ -134,6 +136,8 @@ export const API_ROUTES = {
   publicSocialAssistanceProgramDocumentDownload: "/public/social-assistance/:slug/programs/:id/documents/:fileId/download",
   publicSocialAssistanceProgramBeneficiaries: "/public/social-assistance/:slug/programs/:id/beneficiaries",
   publicSocialAssistanceAllocations: "/public/social-assistance/:slug/allocations",
+  publicSocialAssistanceDispatches: "/public/social-assistance/:slug/dispatches",
+  publicSocialAssistanceDispatchFileDownload: "/public/social-assistance/:slug/dispatches/:id/files/:fileId/download",
   publicSocialAssistanceDistributionOrders: "/public/social-assistance/:slug/distribution-orders",
   publicSocialAssistancePledges: "/public/social-assistance/:slug/pledges",
   publicSocialAssistanceProvinces: "/public/social-assistance/:slug/locations/provinces",
@@ -1051,6 +1055,24 @@ permissions.set(API_ROUTES.socialAssistanceAllocationStatus, {
   workspaceScoped: true
 });
 
+permissions.set(API_ROUTES.socialAssistanceDispatches, {
+  permissions: {
+    GET: PERMISSION_CODES.SocialAssistanceAllocationView,
+    POST: PERMISSION_CODES.SocialAssistanceAllocationManage
+  },
+  authenticated: true,
+  workspaceScoped: true
+});
+
+permissions.set(API_ROUTES.socialAssistanceDispatchById, {
+  permissions: {
+    PATCH: PERMISSION_CODES.SocialAssistanceAllocationManage,
+    DELETE: PERMISSION_CODES.SocialAssistanceAllocationManage
+  },
+  authenticated: true,
+  workspaceScoped: true
+});
+
 permissions.set(API_ROUTES.socialAssistanceDistributionBatches, {
   permissions: {
     GET: PERMISSION_CODES.SocialAssistanceDistributionBatchView,
@@ -1149,6 +1171,16 @@ permissions.set(API_ROUTES.socialAssistancePublicationApprove, {
 });
 
 permissions.set(API_ROUTES.publicSocialAssistanceMap, {
+  permissions: {},
+  authenticated: false
+});
+
+permissions.set(API_ROUTES.publicSocialAssistanceDispatches, {
+  permissions: {},
+  authenticated: false
+});
+
+permissions.set(API_ROUTES.publicSocialAssistanceDispatchFileDownload, {
   permissions: {},
   authenticated: false
 });

@@ -50,7 +50,7 @@ export const socialAssistancePledgeReconciliationSchema = z
 export type SocialAssistancePledgeReconciliationInput = z.infer<typeof socialAssistancePledgeReconciliationSchema>;
 
 const PLEDGE_STATUS_TRANSITIONS: Record<string, readonly string[]> = {
-    PENDING_REVIEW: ["REVIEWED", "REJECTED"],
+    PENDING_REVIEW: ["REVIEWED", "RECEIVED", "REJECTED"],
     REVIEWED: ["RECEIVED", "REJECTED"],
     RECEIVED: ["RECONCILED"],
     RECONCILED: [],

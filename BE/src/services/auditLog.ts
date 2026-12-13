@@ -218,6 +218,9 @@ export const AUDIT_ACTIONS = {
   SOCIAL_ASSISTANCE_DISTRIBUTION_ORDER_PUBLISHED: "social_assistance_distribution_order_published",
   SOCIAL_ASSISTANCE_DISTRIBUTION_ORDER_CLOSED: "social_assistance_distribution_order_closed",
   SOCIAL_ASSISTANCE_DISTRIBUTION_BENEFICIARY_CREATED: "social_assistance_distribution_beneficiary_created",
+  SOCIAL_ASSISTANCE_DISPATCH_CREATED: "social_assistance_dispatch_created",
+  SOCIAL_ASSISTANCE_DISPATCH_UPDATED: "social_assistance_dispatch_updated",
+  SOCIAL_ASSISTANCE_DISPATCH_DELETED: "social_assistance_dispatch_deleted",
   SOCIAL_ASSISTANCE_PORTAL_UPDATED: "social_assistance_portal_updated"
 } as const;
 
@@ -267,6 +270,7 @@ export const ENTITY_TYPES = {
   SOCIAL_ASSISTANCE_DISTRIBUTION_BATCH: "social_assistance_distribution_batch",
   SOCIAL_ASSISTANCE_DISTRIBUTION_ORDER: "social_assistance_distribution_order",
   SOCIAL_ASSISTANCE_DISTRIBUTION_BENEFICIARY: "social_assistance_distribution_beneficiary",
+  SOCIAL_ASSISTANCE_DISPATCH: "social_assistance_dispatch",
   SOCIAL_ASSISTANCE_PORTAL: "social_assistance_portal"
 } as const;
 

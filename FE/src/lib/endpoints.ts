@@ -108,6 +108,24 @@ export const endpoints = {
         pledgeReconcile: (id: string) => `/social-assistance/pledges/${encodeURIComponent(id)}/reconcile`,
         allocations: "/social-assistance/allocations",
         allocationStatus: (id: string) => `/social-assistance/allocations/${encodeURIComponent(id)}/status`,
+        dispatches: (filters?: { status?: string; programId?: string; search?: string }) => {
+            const query = new URLSearchParams();
+            if (filters?.status) query.set("status", filters.status);
+            if (filters?.programId) query.set("programId", filters.programId);
+            if (filters?.search) query.set("search", filters.search);
+            const suffix = query.toString();
+            return `/social-assistance/dispatches${suffix ? `?${suffix}` : ""}`;
+        },
+        dispatch: (id: string) => `/social-assistance/dispatches/${encodeURIComponent(id)}`,
+        publicDispatches: (slug: string, filters?: { programId?: string; search?: string }) => {
+            const query = new URLSearchParams();
+            if (filters?.programId) query.set("programId", filters.programId);
+            if (filters?.search) query.set("search", filters.search);
+            const suffix = query.toString();
+            return `/public/social-assistance/${encodeURIComponent(slug)}/dispatches${suffix ? `?${suffix}` : ""}`;
+        },
+        publicDispatchFileDownload: (slug: string, dispatchId: string, fileId: string) =>
+            `/public/social-assistance/${encodeURIComponent(slug)}/dispatches/${encodeURIComponent(dispatchId)}/files/${encodeURIComponent(fileId)}/download`,
         distributionBatches: (filters?: { status?: string; programId?: string; documentNumber?: string }) => {
             const query = new URLSearchParams();
             if (filters?.status) query.set("status", filters.status);

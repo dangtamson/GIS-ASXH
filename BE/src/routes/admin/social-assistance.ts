@@ -11,6 +11,12 @@ import {
     updateSocialAssistancePledgeAdmin
 } from "@/handlers/social-assistance/pledgeReconciliation.handlers.ts";
 import {
+    createSocialAssistanceDispatchAdmin,
+    deleteSocialAssistanceDispatchAdmin,
+    listSocialAssistanceDispatchesAdmin,
+    updateSocialAssistanceDispatchAdmin
+} from "@/handlers/social-assistance/dispatches.handlers.ts";
+import {
     createSocialAssistanceAllocationAdmin,
     listSocialAssistanceAllocationsAdmin,
     updateSocialAssistanceAllocationAdmin
@@ -65,6 +71,10 @@ export const registerSocialAssistanceAdminRoutes = (
     app.get(API_ROUTES.socialAssistanceAllocations, ...guards, listSocialAssistanceAllocationsAdmin);
     app.post(API_ROUTES.socialAssistanceAllocations, ...guards, createSocialAssistanceAllocationAdmin);
     app.patch(API_ROUTES.socialAssistanceAllocationStatus, ...guards, updateSocialAssistanceAllocationAdmin);
+    app.get(API_ROUTES.socialAssistanceDispatches, ...guards, listSocialAssistanceDispatchesAdmin);
+    app.post(API_ROUTES.socialAssistanceDispatches, ...guards, createSocialAssistanceDispatchAdmin);
+    app.patch(API_ROUTES.socialAssistanceDispatchById, ...guards, updateSocialAssistanceDispatchAdmin);
+    app.delete(API_ROUTES.socialAssistanceDispatchById, ...guards, deleteSocialAssistanceDispatchAdmin);
     app.get(API_ROUTES.socialAssistanceDistributionBatches, ...guards, listDistributionBatchesAdmin);
     app.post(API_ROUTES.socialAssistanceDistributionBatches, ...guards, createDistributionBatchAdmin);
     app.get(API_ROUTES.socialAssistanceDistributionBatchById, ...guards, getDistributionBatchAdmin);

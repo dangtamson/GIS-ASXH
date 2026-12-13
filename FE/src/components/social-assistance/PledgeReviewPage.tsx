@@ -11,10 +11,10 @@ import { useCallback, useEffect, useState } from "react";
 
 const STATUS_OPTIONS: Array<{ value: SocialAssistancePledgeStatus | ""; label: string }> = [
     { value: "", label: "Tất cả trạng thái" },
-    { value: "PENDING_REVIEW", label: "Chờ rà soát" },
-    { value: "REVIEWED", label: "Đã xác nhận đăng ký" },
-    { value: "RECEIVED", label: "Đã nhận" },
-    { value: "RECONCILED", label: "Đã đối soát" },
+    { value: "PENDING_REVIEW", label: "Chờ xác nhận" },
+    { value: "REVIEWED", label: "Đã liên hệ" },
+    { value: "RECEIVED", label: "Đã tiếp nhận" },
+    { value: "RECONCILED", label: "Đã hoàn tất" },
     { value: "REJECTED", label: "Từ chối" }
 ];
 
@@ -26,10 +26,10 @@ const STATUS_COLORS: Record<SocialAssistancePledgeStatus, string> = {
     REJECTED: "red"
 };
 const STATUS_LABELS: Record<SocialAssistancePledgeStatus, string> = {
-    PENDING_REVIEW: "Chờ rà soát",
-    REVIEWED: "Đã xác nhận đăng ký",
-    RECEIVED: "Đã nhận",
-    RECONCILED: "Đã đối soát",
+    PENDING_REVIEW: "Chờ xác nhận",
+    REVIEWED: "Đã liên hệ",
+    RECEIVED: "Đã tiếp nhận",
+    RECONCILED: "Đã hoàn tất",
     REJECTED: "Từ chối"
 };
 const formatCurrency = (amount: number | null) => amount == null ? "—" : `${amount.toLocaleString("vi-VN")} đ`;
@@ -75,8 +75,8 @@ export default function PledgeReviewPage() {
 
     const openPledge = (pledge: SocialAssistancePledge) => {
         setSelected(pledge);
-        setReceivedAmount(pledge.receivedAmount);
-        setReceivedDescription(pledge.receivedDescription ?? "");
+        setReceivedAmount(pledge.receivedAmount ?? pledge.pledgedAmount ?? null);
+        setReceivedDescription(pledge.receivedDescription ?? pledge.itemDescription ?? "");
         setInternalNote(pledge.internalNote ?? "");
     };
 
@@ -198,24 +198,36 @@ export default function PledgeReviewPage() {
                             <div className="sm:col-span-2"><dt className="text-xs text-slate-500">Địa chỉ</dt><dd className="mt-1">{selected.donorAddress || "—"}</dd></div>
                             <div className="sm:col-span-2"><dt className="text-xs text-slate-500">Nội dung đăng ký hỗ trợ</dt><dd className="mt-1 font-medium">{selected.pledgeType === "CASH" ? formatCurrency(selected.pledgedAmount) : selected.itemDescription}</dd></div>
                         </dl>
-                        {selected.status === "REVIEWED" && selected.pledgeType === "CASH" ? (
+                        {(selected.status === "PENDING_REVIEW" || selected.status === "REVIEWED") && selected.pledgeType === "CASH" ? (
                             <Input type="number" min={1} value={receivedAmount ?? undefined} onChange={(event) => setReceivedAmount(event.target.value ? Number(event.target.value) : null)} addonAfter="đ" placeholder="Số tiền thực nhận" />
                         ) : null}
-                        {selected.status === "REVIEWED" && selected.pledgeType === "IN_KIND" ? (
+                        {(selected.status === "PENDING_REVIEW" || selected.status === "REVIEWED") && selected.pledgeType === "IN_KIND" ? (
                             <Input.TextArea value={receivedDescription} onChange={(event) => setReceivedDescription(event.target.value)} placeholder="Hiện vật thực nhận" autoSize={{ minRows: 2, maxRows: 4 }} />
                         ) : null}
                         {selected.status !== "RECONCILED" && selected.status !== "REJECTED" ? (
-                            <Input.TextArea value={internalNote} onChange={(event) => setInternalNote(event.target.value)} placeholder="Ghi chú đối soát nội bộ" autoSize={{ minRows: 2, maxRows: 4 }} />
+                            <Input.TextArea value={internalNote} onChange={(event) => setInternalNote(event.target.value)} placeholder="Ghi chú nội bộ (không bắt buộc)" autoSize={{ minRows: 2, maxRows: 4 }} />
                         ) : null}
                         <Space wrap>
-                            {selected.status === "PENDING_REVIEW" ? (
+                            {selected.status === "PENDING_REVIEW" || selected.status === "REVIEWED" ? (
                                 <>
-                                    <Button type="primary" loading={saving} onClick={() => void updateStatus("REVIEWED")}>Xác nhận đăng ký</Button>
-                                    <Button danger loading={saving} onClick={() => void updateStatus("REJECTED")}>Từ chối</Button>
+                                    <Button type="primary" icon={<Check size={15} />} loading={saving} onClick={() => void updateStatus("RECEIVED")}>
+                                        Xác nhận đã tiếp nhận
+                                    </Button>
+                                    {selected.status === "PENDING_REVIEW" ? (
+                                        <Button loading={saving} onClick={() => void updateStatus("REVIEWED")}>
+                                            Đánh dấu đã liên hệ
+                                        </Button>
+                                    ) : null}
+                                    <Button danger loading={saving} onClick={() => void updateStatus("REJECTED")}>
+                                        Từ chối
+                                    </Button>
                                 </>
                             ) : null}
-                            {selected.status === "REVIEWED" ? <Button type="primary" loading={saving} onClick={() => void updateStatus("RECEIVED")}>Xác nhận đã nhận</Button> : null}
-                            {selected.status === "RECEIVED" ? <Button type="primary" icon={<Check size={15} />} loading={saving} onClick={() => void updateStatus("RECONCILED")}>Đối soát xong</Button> : null}
+                            {selected.status === "RECEIVED" ? (
+                                <Button type="primary" icon={<Check size={15} />} loading={saving} onClick={() => void updateStatus("RECONCILED")}>
+                                    Hoàn tất đối soát
+                                </Button>
+                            ) : null}
                         </Space>
                     </div>
                 ) : null}

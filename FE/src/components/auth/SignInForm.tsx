@@ -9,7 +9,8 @@ import { hydrateSessionFromProfile, resolveOrganizationIdFromAuthPayload, resolv
 import type { Account } from "@/lib/auth";
 import { endpoints } from "@/lib/endpoints";
 import { EyeCloseIcon, EyeIcon } from "@/icons";
-import { ArrowRight, HandHeart, Lock, ShieldCheck, User } from "lucide-react";
+import { ArrowRight, Lock, ShieldCheck, User } from "lucide-react";
+import Image from "next/image";
 import { useRouter, useSearchParams } from "next/navigation";
 import React, { FormEvent, useEffect, useState } from "react";
 
@@ -180,24 +181,31 @@ export default function SignInForm() {
       <div className="relative flex w-full flex-1 items-center justify-center px-5 py-8 sm:px-8 sm:py-10 lg:px-10 xl:px-14">
         <div className="w-full max-w-[460px] space-y-5">
           <div className="flex items-center gap-3 px-1">
-            <span className="grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-gradient-to-br from-[#0b2f7a] via-[#1346a8] to-[#0e7490] text-white shadow-md shadow-blue-900/20">
-              <HandHeart size={22} />
+            <span className="grid h-12 w-12 shrink-0 place-items-center rounded-full bg-red-50 p-0.5 shadow-sm ring-1 ring-amber-300/80">
+              <Image
+                src="/images/logo/mttq-cantho-emblem.svg"
+                alt="Biểu tượng Ủy ban MTTQ Việt Nam TP. Cần Thơ"
+                width={44}
+                height={44}
+                className="h-11 w-11"
+                priority
+              />
             </span>
             <div className="min-w-0">
-              <p className="text-sm font-bold uppercase tracking-tight text-slate-900 sm:text-base dark:text-white">
-                An sinh cộng đồng
+              <p className="text-sm font-bold uppercase tracking-tight text-[#991b1b] sm:text-base dark:text-white">
+                Bản đồ An sinh Xã hội số
               </p>
-              <p className="text-xs font-medium text-slate-500 dark:text-slate-400">
-                Mặt trận Tổ quốc Việt Nam
+              <p className="text-xs font-semibold text-teal-800 dark:text-teal-300">
+                Ủy ban MTTQ Việt Nam TP. Cần Thơ
               </p>
             </div>
           </div>
 
           <div
-            className="relative w-full overflow-hidden rounded-3xl border border-slate-200/80 bg-white/95 shadow-xl shadow-blue-950/8 backdrop-blur-xl dark:border-slate-800 dark:bg-slate-900/90"
+            className="relative w-full overflow-hidden rounded-3xl border border-amber-200/70 bg-white/95 shadow-xl shadow-red-950/8 backdrop-blur-xl dark:border-slate-800 dark:bg-slate-900/90"
             style={{ animation: "authCardLiftIn 420ms ease-out" }}
           >
-            <div className="h-1.5 w-full bg-gradient-to-r from-[#0b2f7a] via-[#0284c7] to-[#059669]" aria-hidden="true" />
+            <div className="h-1.5 w-full bg-gradient-to-r from-[#991b1b] via-[#d97706] to-[#0f766e]" aria-hidden="true" />
 
             <div className="p-6 sm:p-8">
               <div className="mb-6 space-y-2 sm:mb-7">
@@ -295,7 +303,7 @@ export default function SignInForm() {
 
                   <div className="pt-1">
                     <Button
-                      className="h-12 w-full !rounded-xl bg-gradient-to-r from-[#0b2f7a] via-[#11409a] to-[#0e7490] text-sm font-semibold text-white shadow-lg shadow-blue-900/20 transition-all hover:from-[#08245e] hover:via-[#0d3480] hover:to-[#0b5e75] hover:shadow-blue-900/30"
+                      className="h-12 w-full !rounded-xl bg-gradient-to-r from-[#991b1b] via-[#b91c1c] to-[#0f766e] text-sm font-semibold text-white shadow-lg shadow-red-900/20 transition-all hover:from-[#7f1d1d] hover:via-[#991b1b] hover:to-[#0d5c56] hover:shadow-red-900/30"
                       size="sm"
                       disabled={loading}
                     >
@@ -325,7 +333,7 @@ export default function SignInForm() {
           </div>
 
           <p className="text-center text-xs text-slate-500 dark:text-slate-400">
-            Hệ thống An sinh cộng đồng · Bảo mật thông tin &amp; điều phối minh bạch
+            Ủy ban Mặt trận Tổ quốc Việt Nam TP. Cần Thơ · Bản đồ An sinh Xã hội số
           </p>
         </div>
       </div>

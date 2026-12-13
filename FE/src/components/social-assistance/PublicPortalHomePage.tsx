@@ -7,26 +7,33 @@ import { getSocialAssistanceCategoryLabel } from "@/lib/social-assistance-utils"
 import { povertyTypeColor, povertyTypeLabel } from "@/components/poverty/poverty-utils";
 import type {
     PublicPortalOverviewResponse,
+    SocialAssistanceDispatch,
     SocialAssistanceProgram,
     SocialAssistancePublicMapItem
 } from "@/types/social-assistance";
 import { Alert, Button, Empty, Input, Modal, Select, Spin, Table, Tag, Typography } from "antd";
 import type { FeatureCollection, Geometry } from "geojson";
+import dayjs from "dayjs";
 import {
     ArrowRight,
     Banknote,
+    Calendar,
     CheckCircle2,
+    Download,
+    FileText,
     FolderHeart,
     HandHeart,
     HeartHandshake,
     Info,
     Landmark,
     MapPinned,
+    Paperclip,
     RotateCcw,
     Search,
     UsersRound
 } from "lucide-react";
 import dynamic from "next/dynamic";
+import Image from "next/image";
 import Link from "next/link";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { PublicAssistanceLayout, PublicAssistanceToolbar } from "./SocialAssistanceLayout";
@@ -41,11 +48,13 @@ const WARD_NAMES = new Map(
 
 export default function PublicPortalHomePage({ slug }: { slug: string }) {
     const [programs, setPrograms] = useState<SocialAssistanceProgram[]>([]);
+    const [dispatches, setDispatches] = useState<SocialAssistanceDispatch[]>([]);
     const [mapItems, setMapItems] = useState<SocialAssistancePublicMapItem[]>([]);
     const [overview, setOverview] = useState<PublicPortalOverviewResponse | null>(null);
     const [loading, setLoading] = useState(true);
     const [overviewLoading, setOverviewLoading] = useState(false);
     const [loadError, setLoadError] = useState<string | null>(null);
+    const [openingFileId, setOpeningFileId] = useState<string | null>(null);
 
     const [selectedYear, setSelectedYear] = useState<number>();
     const [programId, setProgramId] = useState<string>();
@@ -62,14 +71,16 @@ export default function PublicPortalHomePage({ slug }: { slug: string }) {
         setLoading(true);
         setLoadError(null);
         try {
-            const [programsRes, mapRes, overviewRes] = await Promise.allSettled([
+            const [programsRes, mapRes, overviewRes, dispatchesRes] = await Promise.allSettled([
                 publicApiGet<ListResponse<SocialAssistanceProgram>>(endpoints.socialAssistance.publicPrograms(slug)),
                 publicApiGet<ListResponse<SocialAssistancePublicMapItem>>(endpoints.socialAssistance.publicMap(slug)),
-                publicApiGet<PublicPortalOverviewResponse>(endpoints.socialAssistance.publicOverview(slug))
+                publicApiGet<PublicPortalOverviewResponse>(endpoints.socialAssistance.publicOverview(slug)),
+                publicApiGet<ListResponse<SocialAssistanceDispatch>>(endpoints.socialAssistance.publicDispatches(slug))
             ]);
             if (programsRes.status === "fulfilled") setPrograms(programsRes.value.items ?? []);
             if (mapRes.status === "fulfilled") setMapItems(mapRes.value.items ?? []);
             if (overviewRes.status === "fulfilled") setOverview(overviewRes.value);
+            if (dispatchesRes.status === "fulfilled") setDispatches(dispatchesRes.value.items ?? []);
             if (programsRes.status === "rejected" && mapRes.status === "rejected" && overviewRes.status === "rejected") {
                 setLoadError("Cổng thông tin hiện chưa mở hoặc không kết nối được. Vui lòng thử lại sau.");
             }
@@ -107,6 +118,22 @@ export default function PublicPortalHomePage({ slug }: { slug: string }) {
         }
     }, [loadFilteredOverview, loading]);
 
+    const openDispatchFile = async (dispatchId: string, fileId: string) => {
+        setOpeningFileId(fileId);
+        try {
+            const response = await publicApiGet<{ downloadUrl?: string }>(
+                endpoints.socialAssistance.publicDispatchFileDownload(slug, dispatchId, fileId)
+            );
+            if (response.downloadUrl) {
+                window.open(response.downloadUrl, "_blank", "noopener,noreferrer");
+            }
+        } catch {
+            // ignore silently
+        } finally {
+            setOpeningFileId(null);
+        }
+    };
+
     const visibleMapItems = useMemo(() => {
         const filtered = mapItems.filter((item) =>
             (!programId || item.programId === programId)
@@ -114,7 +141,6 @@ export default function PublicPortalHomePage({ slug }: { slug: string }) {
         );
         if (filtered.length > 0) return filtered;
 
-        // Synthesize choropleth intensities from real wardSummaries when public results batches are empty
         return (overview?.wardSummaries ?? [])
             .filter((ward) => !selectedWard || ward.wardCode === selectedWard)
             .map((ward) => ({
@@ -197,20 +223,49 @@ export default function PublicPortalHomePage({ slug }: { slug: string }) {
     };
 
     return (
-        <PublicAssistanceLayout slug={slug} title="Bản đồ an sinh xã hội số" hidePageHeader>
-            <div className="space-y-6">
+        <PublicAssistanceLayout slug={slug} title="Bản đồ An sinh Xã hội số TP. Cần Thơ" hidePageHeader>
+            <div className="space-y-7">
                 {loadError ? <Alert type="warning" showIcon message={loadError} className="!rounded-xl" /> : null}
 
-                {/* Hero KPI Overview */}
-                <section className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-[#081c4c] via-[#113a8c] to-[#0b6673] p-6 text-white shadow-xl shadow-blue-950/15 sm:p-8">
-                    <div className="relative z-10 space-y-6">
-                        <div className="max-w-3xl space-y-2">
-                            <h1 className="text-2xl font-bold tracking-tight text-white sm:text-3xl lg:text-4xl">
-                                Bản đồ an sinh xã hội số
-                            </h1>
-                            <p className="text-sm leading-6 text-sky-100/90 sm:text-base">
-                                Nền tảng số kết nối nhu cầu hộ nghèo, cận nghèo, hộ khó khăn yếu thế với các chương trình an sinh xã hội đang triển khai tại Thành phố Cần Thơ.
-                            </p>
+                {/* Can Tho City Hero Banner with MTTQ Emblem & Live KPIs */}
+                <section className="relative overflow-hidden rounded-3xl bg-[#580c16] text-white shadow-xl shadow-red-950/15">
+                    <Image
+                        src="/images/cantho/cantho-banner.jpg"
+                        alt="Thành phố Cần Thơ - Cầu Cần Thơ, Sông Hậu và Bến Ninh Kiều"
+                        fill
+                        priority
+                        sizes="(max-width: 1600px) 100vw, 1600px"
+                        className="object-cover object-center"
+                    />
+                    <div
+                        className="pointer-events-none absolute inset-0 bg-gradient-to-r from-[#580c16]/92 via-[#7f1d1d]/76 to-[#0f4c5c]/52"
+                        aria-hidden="true"
+                    />
+                    <div
+                        className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#3b0712]/80 via-transparent to-black/15"
+                        aria-hidden="true"
+                    />
+
+                    <div className="relative z-10 space-y-6 p-6 sm:p-8 lg:p-10">
+                        <div className="flex flex-wrap items-start justify-between gap-4">
+                            <div className="max-w-3xl space-y-3.5">
+                                <div className="inline-flex items-center gap-2.5 rounded-full bg-white/15 py-1.5 pl-1.5 pr-4 text-xs font-semibold tracking-wide text-amber-100 ring-1 ring-amber-300/45 backdrop-blur-md">
+                                    <Image
+                                        src="/images/logo/mttq-cantho-emblem.svg"
+                                        alt="Ủy ban MTTQ Việt Nam TP. Cần Thơ"
+                                        width={28}
+                                        height={28}
+                                        className="h-7 w-7 rounded-full"
+                                    />
+                                    <span>ỦY BAN MẶT TRẬN TỔ QUỐC VIỆT NAM THÀNH PHỐ CẦN THƠ</span>
+                                </div>
+                                <h1 className="text-2xl font-extrabold tracking-tight text-white drop-shadow-xs sm:text-3xl lg:text-4xl">
+                                    Bản đồ An sinh Xã hội số Thành phố Cần Thơ
+                                </h1>
+                                <p className="text-sm leading-6 text-amber-50/95 sm:text-base">
+                                    Công khai nhu cầu hỗ trợ hộ nghèo, cận nghèo, hộ khó khăn yếu thế và các chương trình vận động an sinh xã hội — kết nối trực tiếp người dân, doanh nghiệp và nhà hảo tâm trên địa bàn TP. Cần Thơ.
+                                </p>
+                            </div>
                         </div>
 
                         <div aria-label="Tổng quan nhanh" className="grid grid-cols-2 gap-3 lg:grid-cols-4">
@@ -228,13 +283,13 @@ export default function PublicPortalHomePage({ slug }: { slug: string }) {
                             />
                             <HeroKpiCard
                                 icon={<CheckCircle2 size={18} />}
-                                label="Số hộ được hỗ trợ"
+                                label="Số hộ đã được hỗ trợ"
                                 value={(overview?.totals.supportedCount ?? 0).toLocaleString("vi-VN")}
-                                detailHref={`${basePath}/ban-do`}
+                                detailHref="#ban-do-an-sinh"
                             />
                             <HeroKpiCard
                                 icon={<FolderHeart size={18} />}
-                                label="Chương trình đang triển khai"
+                                label="Chương trình đang vận động"
                                 value={(overview?.totals.activeProgramsCount ?? programs.length).toLocaleString("vi-VN")}
                                 detailHref={`${basePath}/chuong-trinh`}
                             />
@@ -243,71 +298,205 @@ export default function PublicPortalHomePage({ slug }: { slug: string }) {
                 </section>
 
                 {/* 2-Way Support Action Banner with 3 Primary Buttons */}
-                <section aria-label="Kết nối hỗ trợ hai chiều" className="rounded-2xl border border-blue-100 bg-white p-5 shadow-sm">
+                <section aria-label="Kết nối hỗ trợ hai chiều" className="rounded-2xl border border-amber-200/80 bg-white p-5 shadow-sm">
                     <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
                         <div>
                             <h2 className="text-base font-bold text-slate-900">Kết nối nguồn lực an sinh hai chiều</h2>
                             <p className="text-xs text-slate-500">
-                                Người dân gửi đề nghị hỗ trợ hoặc doanh nghiệp, mạnh thường quân đăng ký đồng hành cùng Quỹ &ldquo;Vì người nghèo&rdquo;.
+                                Người dân gửi đề nghị hỗ trợ hoặc doanh nghiệp, nhà hảo tâm đăng ký đồng hành cùng Ủy ban MTTQ Việt Nam TP. Cần Thơ.
                             </p>
                         </div>
                     </div>
                     <div className="grid gap-3 md:grid-cols-3">
                         <Link
                             href={`${basePath}/dang-ky?source=WEBSITE`}
-                            className="group flex items-center justify-between gap-3 rounded-xl border border-rose-200 bg-rose-50/75 px-4 py-3.5 transition hover:border-rose-300 hover:bg-rose-50"
+                            className="group flex items-center justify-between gap-3 rounded-xl border border-red-200 bg-red-50/75 px-4 py-3.5 transition hover:border-red-300 hover:bg-red-50"
                         >
                             <div className="flex min-w-0 items-center gap-3">
-                                <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-rose-600 text-white">
+                                <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-[#b91c1c] text-white shadow-xs">
                                     <HeartHandshake size={20} />
                                 </span>
                                 <div className="min-w-0">
-                                    <strong className="block text-sm font-bold text-rose-950">Đề nghị hỗ trợ khó khăn</strong>
-                                    <span className="block text-xs text-rose-800/80">Gửi yêu cầu khảo sát, trợ giúp khẩn cấp</span>
+                                    <strong className="block text-sm font-bold text-red-950">Đề nghị hỗ trợ khó khăn</strong>
+                                    <span className="block text-xs text-red-900/75">Gửi yêu cầu khảo sát, trợ giúp khẩn cấp</span>
                                 </div>
                             </div>
-                            <ArrowRight size={16} className="shrink-0 text-rose-600 transition group-hover:translate-x-0.5" />
+                            <ArrowRight size={16} className="shrink-0 text-[#b91c1c] transition group-hover:translate-x-0.5" />
                         </Link>
 
                         <Link
                             href={`${basePath}/chuong-trinh#pledge`}
-                            className="group flex items-center justify-between gap-3 rounded-xl border border-blue-200 bg-blue-50/75 px-4 py-3.5 transition hover:border-blue-300 hover:bg-blue-50"
+                            className="group flex items-center justify-between gap-3 rounded-xl border border-amber-200 bg-amber-50/75 px-4 py-3.5 transition hover:border-amber-300 hover:bg-amber-50"
                         >
                             <div className="flex min-w-0 items-center gap-3">
-                                <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-[#11409a] text-white">
+                                <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-amber-600 text-white shadow-xs">
                                     <HandHeart size={20} />
                                 </span>
                                 <div className="min-w-0">
-                                    <strong className="block text-sm font-bold text-blue-950">Đăng ký ủng hộ Chương trình ASXH</strong>
-                                    <span className="block text-xs text-blue-800/80">Đồng hành trực tiếp theo từng chương trình</span>
+                                    <strong className="block text-sm font-bold text-amber-950">Đăng ký ủng hộ chương trình</strong>
+                                    <span className="block text-xs text-amber-900/80">Đồng hành trực tiếp theo nhu cầu vận động</span>
                                 </div>
                             </div>
-                            <ArrowRight size={16} className="shrink-0 text-[#11409a] transition group-hover:translate-x-0.5" />
+                            <ArrowRight size={16} className="shrink-0 text-amber-700 transition group-hover:translate-x-0.5" />
                         </Link>
 
                         <button
                             type="button"
                             onClick={() => setFundModalOpen(true)}
-                            className="group flex items-center justify-between gap-3 rounded-xl border border-emerald-200 bg-emerald-50/75 px-4 py-3.5 text-left transition hover:border-emerald-300 hover:bg-emerald-50"
+                            className="group flex items-center justify-between gap-3 rounded-xl border border-teal-200 bg-teal-50/75 px-4 py-3.5 text-left transition hover:border-teal-300 hover:bg-teal-50"
                         >
                             <div className="flex min-w-0 items-center gap-3">
-                                <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-emerald-600 text-white">
+                                <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-[#0f766e] text-white shadow-xs">
                                     <Landmark size={20} />
                                 </span>
                                 <div className="min-w-0">
-                                    <strong className="block text-sm font-bold text-emerald-950">Ủng hộ quỹ &ldquo;Vì người nghèo&rdquo;</strong>
-                                    <span className="block text-xs text-emerald-800/80">Xem số tài khoản &amp; mã QR chính thức</span>
+                                    <strong className="block text-sm font-bold text-teal-950">Ủng hộ Quỹ &ldquo;Vì người nghèo&rdquo;</strong>
+                                    <span className="block text-xs text-teal-900/80">Xem số tài khoản &amp; mã QR chính thức</span>
                                 </div>
                             </div>
-                            <ArrowRight size={16} className="shrink-0 text-emerald-600 transition group-hover:translate-x-0.5" />
+                            <ArrowRight size={16} className="shrink-0 text-[#0f766e] transition group-hover:translate-x-0.5" />
                         </button>
                     </div>
                 </section>
 
+                {/* Chương trình vận động đang triển khai (Front-and-center for citizens & businesses) */}
+                <section aria-label="Chương trình vận động đang triển khai" className="space-y-4">
+                    <div className="flex flex-wrap items-center justify-between gap-3">
+                        <div>
+                            <h2 className="text-lg font-bold text-slate-900 sm:text-xl">Chương trình vận động đang triển khai</h2>
+                            <p className="text-sm text-slate-500">
+                                Các nhu cầu hỗ trợ và chương trình vận động công khai — người dân, doanh nghiệp có thể xem chi tiết và đăng ký ủng hộ ngay.
+                            </p>
+                        </div>
+                        <Link
+                            href={`${basePath}/chuong-trinh`}
+                            className="inline-flex items-center gap-1.5 rounded-xl bg-red-50 px-3.5 py-2 text-sm font-semibold !text-[#b91c1c] ring-1 ring-red-200/70 hover:bg-red-100"
+                        >
+                            <span>Xem tất cả ({programs.length})</span>
+                            <ArrowRight size={15} />
+                        </Link>
+                    </div>
+                    {programs.length > 0 ? (
+                        <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+                            {programs.slice(0, 6).map((program) => (
+                                <article
+                                    key={program.id}
+                                    className="group flex flex-col overflow-hidden rounded-2xl border border-stone-200/90 bg-white shadow-xs transition hover:-translate-y-0.5 hover:border-red-200 hover:shadow-md"
+                                >
+                                    <div className="h-1.5 w-full bg-gradient-to-r from-[#b91c1c] via-[#d97706] to-[#0f766e]" aria-hidden="true" />
+                                    <div className="flex flex-1 flex-col p-5">
+                                        <div className="flex flex-wrap items-center justify-between gap-2">
+                                            <Tag color="volcano" className="!m-0 !rounded-full !font-semibold">
+                                                {getSocialAssistanceCategoryLabel(program.category)}
+                                            </Tag>
+                                            <span className="inline-flex items-center gap-1 text-xs font-medium text-slate-500">
+                                                <Calendar size={13} />
+                                                {dayjs(program.startDate).format("DD/MM/YYYY")} – {dayjs(program.endDate).format("DD/MM/YYYY")}
+                                            </span>
+                                        </div>
+                                        <h3 className="mt-3 line-clamp-2 text-base font-bold text-slate-900 group-hover:text-[#b91c1c]">
+                                            {program.title}
+                                        </h3>
+                                        <p className="mt-2 line-clamp-3 flex-1 text-sm leading-6 text-slate-600">
+                                            {program.publicDescription}
+                                        </p>
+                                        <div className="mt-4 flex items-center justify-between gap-2 border-t border-stone-100 pt-3.5">
+                                            <Link href={`${basePath}/chuong-trinh`} className="text-sm font-semibold !text-[#b91c1c] hover:underline">
+                                                Xem chi tiết &amp; văn bản
+                                            </Link>
+                                            <Link
+                                                href={`${basePath}/chuong-trinh#pledge`}
+                                                className="inline-flex items-center gap-1 rounded-lg bg-teal-50 px-3 py-1.5 text-xs font-bold !text-[#0f766e] ring-1 ring-teal-200/80 hover:bg-teal-100"
+                                            >
+                                                <HandHeart size={14} />
+                                                <span>Ủng hộ ngay</span>
+                                            </Link>
+                                        </div>
+                                    </div>
+                                </article>
+                            ))}
+                        </div>
+                    ) : (
+                        <div className="rounded-2xl border border-stone-200 bg-white py-10">
+                            <Empty description="Chưa có chương trình vận động đang công khai" />
+                        </div>
+                    )}
+                </section>
+
+                {/* Công văn hỗ trợ công khai mới nhất */}
+                <section aria-label="Công văn hỗ trợ công khai" className="space-y-4">
+                    <div className="flex flex-wrap items-center justify-between gap-3">
+                        <div>
+                            <h2 className="text-lg font-bold text-slate-900 sm:text-xl">Công văn hỗ trợ công khai</h2>
+                            <p className="text-sm text-slate-500">
+                                Văn bản triển khai, thông báo hỗ trợ và tệp đính kèm chính thức để người dân, doanh nghiệp tra cứu minh bạch.
+                            </p>
+                        </div>
+                        <Link
+                            href={`${basePath}/phan-bo`}
+                            className="inline-flex items-center gap-1.5 rounded-xl bg-teal-50 px-3.5 py-2 text-sm font-semibold !text-[#0f766e] ring-1 ring-teal-200/80 hover:bg-teal-100"
+                        >
+                            <span>Xem tất cả công văn ({dispatches.length})</span>
+                            <ArrowRight size={15} />
+                        </Link>
+                    </div>
+                    {dispatches.length > 0 ? (
+                        <div className="grid gap-4 md:grid-cols-2">
+                            {dispatches.slice(0, 4).map((dispatch) => (
+                                <article
+                                    key={dispatch.id}
+                                    className="flex flex-col rounded-2xl border border-stone-200/90 bg-white p-5 shadow-xs transition hover:border-teal-200 hover:shadow-md"
+                                >
+                                    <div className="flex flex-wrap items-center gap-2">
+                                        <span className="inline-flex items-center gap-1 rounded-md bg-red-50 px-2.5 py-0.5 text-xs font-bold text-[#b91c1c] ring-1 ring-red-200/70">
+                                            <FileText size={12} />
+                                            Số: {dispatch.documentNumber}
+                                        </span>
+                                        <span className="text-xs text-slate-500">
+                                            {dayjs(dispatch.documentDate).format("DD/MM/YYYY")}
+                                        </span>
+                                        {dispatch.programTitle ? (
+                                            <Tag color="cyan" className="!m-0 text-xs">{dispatch.programTitle}</Tag>
+                                        ) : null}
+                                    </div>
+                                    <h3 className="mt-2.5 line-clamp-2 text-base font-bold text-slate-900">{dispatch.title}</h3>
+                                    <p className="mt-1.5 line-clamp-2 flex-1 text-sm text-slate-600">{dispatch.content}</p>
+                                    <div className="mt-3.5 flex flex-wrap items-center gap-2 border-t border-stone-100 pt-3">
+                                        {dispatch.files?.length ? (
+                                            dispatch.files.slice(0, 2).map((file) => (
+                                                <Button
+                                                    key={file.uuid}
+                                                    size="small"
+                                                    type="primary"
+                                                    ghost
+                                                    loading={openingFileId === file.uuid}
+                                                    icon={<Download size={13} />}
+                                                    onClick={() => void openDispatchFile(dispatch.id, file.uuid)}
+                                                >
+                                                    <span className="max-w-[180px] truncate">{file.fileName}</span>
+                                                </Button>
+                                            ))
+                                        ) : (
+                                            <span className="inline-flex items-center gap-1 text-xs text-slate-400">
+                                                <Paperclip size={12} />
+                                                Xem chi tiết tại mục Công văn hỗ trợ
+                                            </span>
+                                        )}
+                                    </div>
+                                </article>
+                            ))}
+                        </div>
+                    ) : (
+                        <div className="rounded-2xl border border-stone-200 bg-white py-8">
+                            <Empty description="Chưa có công văn hỗ trợ nào được công khai" />
+                        </div>
+                    )}
+                </section>
+
                 {/* Filter Toolbar: Year / Program / Ward / Household Search */}
                 <PublicAssistanceToolbar
-                    title="Tra cứu bản đồ an sinh xã hội"
-                    subtitle="Lọc dữ liệu theo năm, chương trình ASXH đang triển khai, địa bàn xã/phường hoặc tra cứu hộ dân"
+                    title="Tra cứu bản đồ an sinh xã hội TP. Cần Thơ"
+                    subtitle="Lọc dữ liệu theo năm, chương trình vận động, địa bàn xã/phường hoặc tra cứu hộ dân"
                     layout="grid"
                 >
                     <Select
@@ -319,11 +508,11 @@ export default function PublicPortalHomePage({ slug }: { slug: string }) {
                         onChange={setSelectedYear}
                     />
                     <Select
-                        aria-label="Chương trình ASXH"
+                        aria-label="Chương trình vận động"
                         allowClear
                         showSearch
                         optionFilterProp="label"
-                        placeholder="Tất cả chương trình ASXH"
+                        placeholder="Tất cả chương trình vận động"
                         value={programId}
                         options={programs.map((program) => ({ value: program.id, label: program.title }))}
                         onChange={setProgramId}
@@ -358,21 +547,21 @@ export default function PublicPortalHomePage({ slug }: { slug: string }) {
                 </PublicAssistanceToolbar>
 
                 {/* 2D Leaflet Map + Right Ward Summary Panel */}
-                <section id="ban-do-an-sinh" aria-label="Bản đồ an sinh 2D" className="min-w-0 overflow-hidden rounded-2xl border border-slate-200/80 bg-white shadow-sm">
-                    <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-200/80 bg-slate-50/70 px-5 py-4">
+                <section id="ban-do-an-sinh" aria-label="Bản đồ an sinh 2D" className="min-w-0 overflow-hidden rounded-2xl border border-stone-200/90 bg-white shadow-sm">
+                    <div className="flex flex-wrap items-center justify-between gap-3 border-b border-stone-200/80 bg-stone-50/70 px-5 py-4">
                         <div className="flex min-w-0 items-center gap-3">
-                            <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-blue-50 text-[#11409a] ring-1 ring-blue-100">
+                            <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-red-50 text-[#b91c1c] ring-1 ring-red-100">
                                 <MapPinned size={19} />
                             </span>
                             <div className="min-w-0">
                                 <h2 className="truncate text-base font-bold text-slate-900">
                                     Bản đồ số 2D · {selectedWardSummary?.wardName ?? "Thành phố Cần Thơ"}
                                 </h2>
-                                <p className="text-xs text-slate-500">Bấm chọn địa bàn xã/phường để xem tổng hợp tình hình hỗ trợ</p>
+                                <p className="text-xs text-slate-500">Bấm chọn địa bàn xã/phường để xem tổng hợp tình hình hỗ trợ công khai</p>
                             </div>
                         </div>
                         <Link
-                            className="inline-flex min-h-9 items-center gap-1.5 rounded-xl !bg-blue-50 px-3.5 text-sm font-semibold !text-[#11409a] ring-1 ring-blue-100 hover:!bg-blue-100"
+                            className="inline-flex min-h-9 items-center gap-1.5 rounded-xl !bg-red-50 px-3.5 text-sm font-semibold !text-[#b91c1c] ring-1 ring-red-100 hover:!bg-red-100"
                             href={`${basePath}/ban-do`}
                         >
                             <span>Mở toàn màn hình</span>
@@ -382,15 +571,15 @@ export default function PublicPortalHomePage({ slug }: { slug: string }) {
 
                     <Spin spinning={loading || overviewLoading}>
                         <div className="grid min-w-0 lg:grid-cols-[minmax(0,1.75fr)_minmax(340px,.9fr)]">
-                            <div className="min-w-0 border-b border-slate-200/80 lg:border-b-0 lg:border-r">
+                            <div className="min-w-0 border-b border-stone-200/80 lg:border-b-0 lg:border-r">
                                 <PublicResultsMap features={mapFeatures} items={visibleMapItems} heightClassName="h-[440px] sm:h-[540px]" />
                             </div>
 
                             {/* Right Ward Summary Panel */}
-                            <aside className="flex flex-col justify-between bg-slate-50/40 p-5">
+                            <aside className="flex flex-col justify-between bg-stone-50/40 p-5">
                                 <div className="space-y-4">
                                     <div>
-                                        <p className="text-xs font-semibold uppercase tracking-wide text-[#11409a]">
+                                        <p className="text-xs font-semibold uppercase tracking-wide text-[#b91c1c]">
                                             Thông tin địa bàn
                                         </p>
                                         <h3 className="mt-1 text-lg font-bold text-slate-900">
@@ -420,13 +609,13 @@ export default function PublicPortalHomePage({ slug }: { slug: string }) {
                                     </div>
 
                                     <div className="grid grid-cols-2 gap-2.5">
-                                        <div className="rounded-xl border border-emerald-100 bg-white p-3.5 shadow-xs">
+                                        <div className="rounded-xl border border-teal-100 bg-white p-3.5 shadow-xs">
                                             <p className="text-xs text-slate-500">Đã hỗ trợ</p>
-                                            <p className="mt-1 text-xl font-bold text-emerald-700">
+                                            <p className="mt-1 text-xl font-bold text-teal-700">
                                                 {(selectedWardSummary?.supportedCount ?? 0).toLocaleString("vi-VN")} hộ
                                             </p>
                                         </div>
-                                        <div className="rounded-xl border border-slate-200 bg-white p-3.5 shadow-xs">
+                                        <div className="rounded-xl border border-stone-200 bg-white p-3.5 shadow-xs">
                                             <p className="text-xs text-slate-500">Chưa hỗ trợ</p>
                                             <p className="mt-1 text-xl font-bold text-slate-800">
                                                 {(selectedWardSummary?.unsupportedCount ?? 0).toLocaleString("vi-VN")} hộ
@@ -434,24 +623,24 @@ export default function PublicPortalHomePage({ slug }: { slug: string }) {
                                         </div>
                                     </div>
 
-                                    <div className="rounded-xl border border-blue-100 bg-white p-3.5 shadow-xs">
+                                    <div className="rounded-xl border border-amber-200/70 bg-white p-3.5 shadow-xs">
                                         <div className="flex items-center justify-between gap-2">
-                                            <span className="text-xs font-medium text-slate-600">Chương trình ASXH đang triển khai</span>
-                                            <Tag color="blue" className="!m-0 font-semibold">
+                                            <span className="text-xs font-medium text-slate-600">Chương trình đang vận động</span>
+                                            <Tag color="volcano" className="!m-0 font-semibold">
                                                 {(selectedWardSummary?.activeProgramsCount ?? programs.length).toLocaleString("vi-VN")} chương trình
                                             </Tag>
                                         </div>
                                     </div>
 
                                     {submittedSearch ? (
-                                        <div className="rounded-xl border border-slate-200 bg-white p-3.5">
+                                        <div className="rounded-xl border border-stone-200 bg-white p-3.5">
                                             <p className="mb-2 text-xs font-semibold text-slate-700">
                                                 Kết quả tra cứu hộ dân (đã ẩn thông tin định danh): {(overview?.maskedHouseholds ?? []).length}
                                             </p>
                                             {(overview?.maskedHouseholds ?? []).length > 0 ? (
                                                 <div className="max-h-44 space-y-2 overflow-y-auto pr-1">
                                                     {(overview?.maskedHouseholds ?? []).slice(0, 15).map((item) => (
-                                                        <div key={item.id} className="rounded-lg border border-slate-100 bg-slate-50 px-3 py-2 text-xs">
+                                                        <div key={item.id} className="rounded-lg border border-stone-100 bg-stone-50 px-3 py-2 text-xs">
                                                             <div className="flex items-center justify-between gap-2">
                                                                 <span className="font-semibold text-slate-900">{item.fullName}</span>
                                                                 <Tag color={povertyTypeColor(item.povertyType)} className="!m-0">
@@ -472,7 +661,7 @@ export default function PublicPortalHomePage({ slug }: { slug: string }) {
                                     ) : null}
                                 </div>
 
-                                <div className="mt-4 pt-3 border-t border-slate-200">
+                                <div className="mt-4 border-t border-stone-200 pt-3">
                                     <Button
                                         type="primary"
                                         block
@@ -480,58 +669,12 @@ export default function PublicPortalHomePage({ slug }: { slug: string }) {
                                         icon={<Info size={16} />}
                                         onClick={() => setWardDetailModalOpen(true)}
                                     >
-                                        Thông tin chi tiết
+                                        Xem tổng hợp chi tiết địa bàn
                                     </Button>
                                 </div>
                             </aside>
                         </div>
                     </Spin>
-                </section>
-
-                {/* Chương trình đang triển khai */}
-                <section aria-label="Chương trình đang triển khai" className="space-y-4">
-                    <div className="flex flex-wrap items-center justify-between gap-3">
-                        <div>
-                            <h2 className="text-lg font-bold text-slate-900">Chương trình đang triển khai</h2>
-                            <p className="text-sm text-slate-500">Các chương trình an sinh xã hội công khai tiếp nhận ủng hộ và hỗ trợ người dân</p>
-                        </div>
-                        <Link
-                            href={`${basePath}/chuong-trinh`}
-                            className="inline-flex items-center gap-1.5 text-sm font-semibold !text-[#11409a] hover:underline"
-                        >
-                            <span>Xem tất cả ({programs.length})</span>
-                            <ArrowRight size={15} />
-                        </Link>
-                    </div>
-                    {programs.length > 0 ? (
-                        <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
-                            {programs.slice(0, 6).map((program) => (
-                                <article
-                                    key={program.id}
-                                    className="flex flex-col rounded-2xl border border-slate-200/80 bg-white p-5 shadow-xs transition hover:border-blue-200 hover:shadow-md"
-                                >
-                                    <div className="flex items-center justify-between gap-2">
-                                        <Tag color="green" className="!m-0">{getSocialAssistanceCategoryLabel(program.category)}</Tag>
-                                        <span className="text-xs font-medium text-emerald-700">Đang triển khai</span>
-                                    </div>
-                                    <h3 className="mt-3 line-clamp-2 text-base font-bold text-slate-900">{program.title}</h3>
-                                    <p className="mt-2 line-clamp-3 flex-1 text-sm text-slate-600">{program.publicDescription}</p>
-                                    <div className="mt-4 flex items-center justify-between gap-2 border-t border-slate-100 pt-3">
-                                        <Link href={`${basePath}/chuong-trinh`} className="text-sm font-semibold !text-[#11409a] hover:underline">
-                                            Xem chi tiết &amp; văn bản
-                                        </Link>
-                                        <Link href={`${basePath}/chuong-trinh#pledge`} className="text-sm font-semibold !text-emerald-700 hover:underline">
-                                            Đăng ký ủng hộ
-                                        </Link>
-                                    </div>
-                                </article>
-                            ))}
-                        </div>
-                    ) : (
-                        <div className="rounded-2xl border border-slate-200 bg-white py-10">
-                            <Empty description="Chưa có chương trình đang triển khai" />
-                        </div>
-                    )}
                 </section>
             </div>
 
@@ -558,7 +701,7 @@ export default function PublicPortalHomePage({ slug }: { slug: string }) {
                         showIcon
                         message="Thông tin chuyển khoản chính thức của Ủy ban MTTQ Việt Nam TP. Cần Thơ"
                     />
-                    <dl className="space-y-3 rounded-xl border border-slate-200 bg-slate-50 p-4 text-sm">
+                    <dl className="space-y-3 rounded-xl border border-stone-200 bg-stone-50 p-4 text-sm">
                         <div>
                             <dt className="text-xs text-slate-500">Đơn vị thụ hưởng</dt>
                             <dd className="mt-0.5 font-semibold text-slate-900">{overview?.fundAccount.accountName}</dd>
@@ -570,7 +713,7 @@ export default function PublicPortalHomePage({ slug }: { slug: string }) {
                         <div>
                             <dt className="text-xs text-slate-500">Số tài khoản</dt>
                             <dd className="mt-0.5">
-                                <Typography.Text copyable strong className="font-mono text-base text-emerald-700">
+                                <Typography.Text copyable strong className="font-mono text-base text-teal-700">
                                     {overview?.fundAccount.accountNumber}
                                 </Typography.Text>
                             </dd>
@@ -585,7 +728,7 @@ export default function PublicPortalHomePage({ slug }: { slug: string }) {
                         </div>
                     </dl>
                     {overview?.fundAccount.qrImageUrl ? (
-                        <div className="flex flex-col items-center rounded-xl border border-slate-200 bg-white p-4">
+                        <div className="flex flex-col items-center rounded-xl border border-stone-200 bg-white p-4">
                             {/* eslint-disable-next-line @next/next/no-img-element */}
                             <img
                                 src={overview.fundAccount.qrImageUrl}
@@ -616,11 +759,11 @@ export default function PublicPortalHomePage({ slug }: { slug: string }) {
                             <p className="text-xs text-amber-700">Cận nghèo</p>
                             <p className="mt-1 text-lg font-bold text-amber-800">{(selectedWardSummary?.nearPoorCount ?? 0).toLocaleString("vi-VN")}</p>
                         </div>
-                        <div className="rounded-lg bg-emerald-50 p-3">
-                            <p className="text-xs text-emerald-700">Đã hỗ trợ</p>
-                            <p className="mt-1 text-lg font-bold text-emerald-800">{(selectedWardSummary?.supportedCount ?? 0).toLocaleString("vi-VN")}</p>
+                        <div className="rounded-lg bg-teal-50 p-3">
+                            <p className="text-xs text-teal-700">Đã hỗ trợ</p>
+                            <p className="mt-1 text-lg font-bold text-teal-800">{(selectedWardSummary?.supportedCount ?? 0).toLocaleString("vi-VN")}</p>
                         </div>
-                        <div className="rounded-lg bg-slate-100 p-3">
+                        <div className="rounded-lg bg-stone-100 p-3">
                             <p className="text-xs text-slate-600">Chưa hỗ trợ</p>
                             <p className="mt-1 text-lg font-bold text-slate-800">{(selectedWardSummary?.unsupportedCount ?? 0).toLocaleString("vi-VN")}</p>
                         </div>
@@ -645,12 +788,12 @@ export default function PublicPortalHomePage({ slug }: { slug: string }) {
                         ]}
                     />
 
-                    <div className="flex items-center justify-between rounded-lg border border-blue-100 bg-blue-50/50 px-4 py-3 text-sm">
+                    <div className="flex items-center justify-between rounded-lg border border-red-100 bg-red-50/50 px-4 py-3 text-sm">
                         <span className="flex items-center gap-2 font-medium text-slate-700">
-                            <Banknote size={16} className="text-[#11409a]" />
+                            <Banknote size={16} className="text-[#b91c1c]" />
                             Tổng kinh phí hỗ trợ đã ghi nhận:
                         </span>
-                        <strong className="text-[#11409a]">
+                        <strong className="text-[#b91c1c]">
                             {(overview?.totals.totalSupportAmount ?? 0).toLocaleString("vi-VN")} đ
                         </strong>
                     </div>
@@ -672,15 +815,15 @@ function HeroKpiCard({
     detailHref: string;
 }) {
     return (
-        <div className="flex flex-col justify-between rounded-2xl border border-white/15 bg-white/10 p-4 backdrop-blur-md">
-            <div className="flex items-center justify-between gap-2 text-sky-100">
+        <div className="flex flex-col justify-between rounded-2xl border border-white/20 bg-black/25 p-4 backdrop-blur-md transition hover:bg-black/35">
+            <div className="flex items-center justify-between gap-2 text-amber-100">
                 <span className="text-xs font-medium">{label}</span>
-                <span className="grid h-8 w-8 place-items-center rounded-lg bg-white/15">{icon}</span>
+                <span className="grid h-8 w-8 place-items-center rounded-lg bg-amber-400/20 text-amber-200">{icon}</span>
             </div>
             <p className="mt-2 text-2xl font-bold tabular-nums text-white sm:text-3xl">{value}</p>
             <Link
                 href={detailHref}
-                className="mt-2 inline-flex items-center gap-1 text-xs font-semibold !text-sky-200 hover:!text-white hover:underline"
+                className="mt-2 inline-flex items-center gap-1 text-xs font-semibold !text-amber-200 hover:!text-white hover:underline"
             >
                 <span>Xem chi tiết</span>
                 <ArrowRight size={12} />

@@ -27,12 +27,14 @@ const plusJakarta = Plus_Jakarta_Sans({
 
 export const metadata: Metadata = {
   title: {
-    default: 'Hệ thống cập nhật, theo dõi An sinh xã hội | GIS ASXH',
-    template: "%s | Hệ thống cập nhật, theo dõi An sinh xã hội | GIS ASXH",
+    default: 'Bản đồ An sinh Xã hội số | Ủy ban MTTQ Việt Nam TP. Cần Thơ',
+    template: "%s | Bản đồ An sinh Xã hội số — Ủy ban MTTQ Việt Nam TP. Cần Thơ",
   },
+  description: 'Hệ thống Bản đồ An sinh Xã hội số — Ủy ban Mặt trận Tổ quốc Việt Nam Thành phố Cần Thơ',
   manifest: "/manifest.webmanifest",
   icons: {
-    icon: [], // ❗ disable auto favicon
+    icon: [{ url: "/images/logo/mttq-cantho-emblem.svg", type: "image/svg+xml" }],
+    shortcut: ["/images/logo/mttq-cantho-emblem.svg"],
   },
 }
 

@@ -254,6 +254,23 @@ export type SocialAssistanceProgramDocument = {
     createdAt?: string | null;
 };
 
+export type SocialAssistanceDispatchStatus = "DRAFT" | "PUBLISHED";
+
+export type SocialAssistanceDispatch = {
+    id: string;
+    workspaceId?: string;
+    programId: string | null;
+    programTitle: string | null;
+    documentNumber: string;
+    documentDate: string;
+    title: string;
+    content: string;
+    status: SocialAssistanceDispatchStatus;
+    createdAt: string | null;
+    updatedAt: string | null;
+    files: SocialAssistanceProgramDocument[];
+};
+
 export type SocialAssistancePledgeType = "CASH" | "IN_KIND";
 export type SocialAssistancePledgeStatus = "PENDING_REVIEW" | "REVIEWED" | "RECEIVED" | "RECONCILED" | "REJECTED";
 

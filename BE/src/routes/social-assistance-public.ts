@@ -11,6 +11,10 @@ import {
 } from "@/handlers/social-assistance/programs.handlers.ts";
 import { submitPublicSocialAssistancePledge } from "@/handlers/social-assistance/pledges.handlers.ts";
 import { getPublicSocialAssistanceMapHandler } from "@/handlers/social-assistance/publications.handlers.ts";
+import {
+    downloadPublicSocialAssistanceDispatchFileHandler,
+    listPublicSocialAssistanceDispatchesHandler
+} from "@/handlers/social-assistance/dispatches.handlers.ts";
 import { listPublicDistributionBatchesHandler } from "@/handlers/social-assistance/distribution-batches.handlers.ts";
 import { listPublicDistributionOrdersHandler } from "@/handlers/social-assistance/distribution-orders.handlers.ts";
 import {
@@ -82,5 +86,15 @@ export const registerSocialAssistancePublicRoutes = (app: Application): void => 
         API_ROUTES.publicSocialAssistanceDistributionOrders,
         socialAssistanceLocationRateLimit,
         listPublicDistributionOrdersHandler
+    );
+    app.get(
+        API_ROUTES.publicSocialAssistanceDispatches,
+        socialAssistanceLocationRateLimit,
+        listPublicSocialAssistanceDispatchesHandler
+    );
+    app.get(
+        API_ROUTES.publicSocialAssistanceDispatchFileDownload,
+        socialAssistanceLocationRateLimit,
+        downloadPublicSocialAssistanceDispatchFileHandler
     );
 };

@@ -1,12 +1,10 @@
 import { PERMISSION_LABELS_VI } from "@/helpers/permissionLabels.ts";
 
 export const SOCIAL_ASSISTANCE_FEATURES = [
-    { name: "An sinh - Tiếp nhận", code: "social_assistance_intake", description: "Tiếp nhận và rà soát yêu cầu hỗ trợ an sinh xã hội", path: "/an-sinh/tiep-nhan", groupName: "social_assistance", orderIndex: 1, icon: "GridIcon", requiredPermissionCode: "social_assistance.request.view" },
-    { name: "An sinh - Cổng công khai", code: "social_assistance_portal", description: "Cấu hình tiếp nhận và công khai chương trình an sinh xã hội", path: "/an-sinh/cong-khai", groupName: "social_assistance", orderIndex: 2, icon: "PlugInIcon", requiredPermissionCode: "social_assistance.portal.manage" },
-    { name: "An sinh - Chương trình", code: "social_assistance_programs", description: "Quản lý chương trình an sinh xã hội", path: "/an-sinh/chuong-trinh", groupName: "social_assistance", orderIndex: 3, icon: "PageIcon", requiredPermissionCode: "social_assistance.program.view" },
-    { name: "An sinh - Đăng ký ủng hộ", code: "social_assistance_pledges", description: "Rà soát và đối soát đăng ký ủng hộ từ nhà tài trợ", path: "/an-sinh/tai-tro", groupName: "social_assistance", orderIndex: 4, icon: "PieChartIcon", requiredPermissionCode: "social_assistance.pledge.view" },
-    { name: "An sinh - Phân bổ hỗ trợ", code: "social_assistance_allocations", description: "Phân bổ hỗ trợ theo hồ sơ, công văn đa thành phần, điều phối và danh sách thụ hưởng", path: "/an-sinh/phan-bo", groupName: "social_assistance", orderIndex: 5, icon: "BoxCubeIcon", requiredPermissionCode: "social_assistance.allocation.view" },
-    { name: "An sinh - Duyệt kết quả công khai", code: "social_assistance_publications", description: "Xem trước và duyệt số liệu an sinh công khai", path: "/an-sinh/duyet-ket-qua", groupName: "social_assistance", orderIndex: 6, icon: "PageIcon", requiredPermissionCode: "social_assistance.publication.manage" }
+    { name: "Chương trình vận động", code: "social_assistance_programs", description: "Đăng nhu cầu, chương trình vận động và cấu hình cổng công khai", path: "/an-sinh/chuong-trinh", groupName: "social_assistance", orderIndex: 1, icon: "PageIcon", requiredPermissionCode: "social_assistance.program.view" },
+    { name: "Yêu cầu hỗ trợ", code: "social_assistance_intake", description: "Tiếp nhận và phân công xử lý yêu cầu hỗ trợ của người dân", path: "/an-sinh/tiep-nhan", groupName: "social_assistance", orderIndex: 2, icon: "GridIcon", requiredPermissionCode: "social_assistance.request.view" },
+    { name: "Đăng ký ủng hộ", code: "social_assistance_pledges", description: "Quản lý đăng ký ủng hộ từ doanh nghiệp và nhà hảo tâm", path: "/an-sinh/tai-tro", groupName: "social_assistance", orderIndex: 3, icon: "PieChartIcon", requiredPermissionCode: "social_assistance.pledge.view" },
+    { name: "Công văn hỗ trợ", code: "social_assistance_allocations", description: "Đăng tải và công khai công văn hỗ trợ kèm tệp đính kèm", path: "/an-sinh/phan-bo", groupName: "social_assistance", orderIndex: 4, icon: "BoxCubeIcon", requiredPermissionCode: "social_assistance.allocation.view" }
 ] as const;
 
 const SOCIAL_ASSISTANCE_PERMISSION_CODES = [
