@@ -327,6 +327,9 @@ export const TARGET_STATUS_COLORS: Record<SocialAssistanceTargetStatus, string> 
 
 export const getDefaultTargetCoverImage = (targetType?: string | null): string => {
     const normalized = normalizeHeader(targetType ?? "");
+    if (normalized.includes("yeu cau") || normalized.includes("request")) {
+        return "/images/targets/target-request.svg";
+    }
     if (normalized.includes("cau") || normalized.includes("bridge")) {
         return "/images/targets/target-bridge.svg";
     }

@@ -418,7 +418,9 @@ export default function PublicMapPage({ slug }: { slug: string }) {
                                                                     </h3>
                                                                     <p className="line-clamp-1 text-xs text-slate-500">
                                                                         <MapPin size={11} className="mr-1 inline text-red-600" />
-                                                                        {[target.wardName, target.address].filter(Boolean).join(" · ") || target.programTitle}
+                                                                        {target.address && target.wardName && target.address.includes(target.wardName)
+                                                                            ? target.address
+                                                                            : [target.wardName, target.address].filter(Boolean).join(" · ") || target.programTitle}
                                                                     </p>
                                                                     <div className="mt-1.5 flex items-center justify-between gap-2">
                                                                         <span className="text-xs font-bold text-[#b91c1c]">

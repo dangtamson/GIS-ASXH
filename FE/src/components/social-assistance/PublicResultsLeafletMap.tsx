@@ -137,11 +137,11 @@ const createTargetPinIcon = (
 function LayerBadgeIcon({ iconKind, color }: { iconKind: LayerVisualMeta["iconKind"]; color: string }) {
     return (
         <span
-            className="inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-md text-white shadow-xs"
+            className="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-lg text-white shadow-xs"
             style={{ backgroundColor: color }}
         >
-            <svg viewBox="0 0 36 36" className="h-3.5 w-3.5" aria-hidden="true">
-                <g transform="translate(0, 1)" dangerouslySetInnerHTML={{ __html: getInnerGlyphSvg(iconKind) }} />
+            <svg viewBox="8.5 9.5 19 15" className="h-[18px] w-[18px]" aria-hidden="true">
+                <g dangerouslySetInnerHTML={{ __html: getInnerGlyphSvg(iconKind) }} />
             </svg>
         </span>
     );
