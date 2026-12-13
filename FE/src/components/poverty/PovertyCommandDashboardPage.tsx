@@ -1,9 +1,16 @@
 "use client";
 
+import canThoBoundaryGeoJson from "@/components/poverty/command-dashboard/data/cantho.json";
 import { api, ApiError } from "@/lib/api";
 import { endpoints } from "@/lib/endpoints";
+import { TARGET_STATUS_COLORS, TARGET_STATUS_LABELS } from "@/lib/social-assistance-target-import";
 import type { PovertyArea, PovertyDashboard, PovertyMarker, WardOption } from "@/types/poverty";
-import type { SocialAssistanceProgram } from "@/types/social-assistance";
+import type {
+    SocialAssistanceProgram,
+    SocialAssistanceProgramTarget,
+    SocialAssistanceTargetStatus
+} from "@/types/social-assistance";
+import type { FeatureCollection, Geometry } from "geojson";
 import { formatNumber, povertyTypeColor, povertyTypeLabel } from "@/components/poverty/poverty-utils";
 import {
     buildPovertyDashboardQuery,
@@ -15,13 +22,14 @@ import { filterCommandCenterResults } from "@/components/poverty/command-dashboa
 import { getSocialAssistanceCategoryLabel } from "@/lib/social-assistance-utils";
 import { usePermission } from "@/hooks/usePermission";
 import { TitleSpace } from "@/components/controller";
-import { App, Button, DatePicker, Empty, Form, Input, Modal, Select, Spin, Tabs, Tag } from "antd";
+import { App, Button, DatePicker, Empty, Form, Input, Modal, Segmented, Select, Spin, Tabs, Tag } from "antd";
 import type { Dayjs } from "dayjs";
 import {
     ArrowRight,
     FolderHeart,
     HandHeart,
     HeartHandshake,
+    ImageIcon,
     MapPin,
     Plus,
     RefreshCw,
@@ -31,6 +39,17 @@ import {
 import dynamic from "next/dynamic";
 import { useRouter, useSearchParams } from "next/navigation";
 import { Suspense, useCallback, useEffect, useMemo, useState } from "react";
+
+const WARD_BOUNDARIES = canThoBoundaryGeoJson as FeatureCollection<Geometry, { adcode?: number; name?: string; parent?: { adcode?: number } }>;
+
+const AdminCampaignTargetsMap = dynamic(() => import("@/components/social-assistance/PublicResultsLeafletMap"), {
+    ssr: false,
+    loading: () => (
+        <div className="flex h-[580px] items-center justify-center rounded-xl border border-gray-200 bg-white text-sm text-gray-500">
+            Đang tải bản đồ đối tượng vận động...
+        </div>
+    ),
+});
 
 const PovertyLeafletMap = dynamic(() => import("@/components/poverty/PovertyLeafletMap"), {
     ssr: false,
@@ -83,6 +102,12 @@ function PovertyCommandCenterContent() {
     const [dashboard, setDashboard] = useState<PovertyDashboard>({});
     const [markers, setMarkers] = useState<PovertyMarker[]>([]);
     const [programs, setPrograms] = useState<SocialAssistanceProgram[]>([]);
+    const [campaignTargets, setCampaignTargets] = useState<SocialAssistanceProgramTarget[]>([]);
+    const [mapMode, setMapMode] = useState<"households" | "targets">("households");
+    const [targetProgramFilter, setTargetProgramFilter] = useState<string>();
+    const [targetTypeFilter, setTargetTypeFilter] = useState<string>();
+    const [targetStatusFilter, setTargetStatusFilter] = useState<SocialAssistanceTargetStatus>();
+    const [focusedTargetId, setFocusedTargetId] = useState<string | null>(null);
     const [wardOptions, setWardOptions] = useState<WardOption[]>([]);
     const [areaOptions, setAreaOptions] = useState<PovertyArea[]>([]);
 
@@ -112,7 +137,7 @@ function PovertyCommandCenterContent() {
                 wardCode: selectedWardCode,
                 areaId: selectedAreaId,
             });
-            const [dashboardResult, markerResult, programResult] = await Promise.all([
+            const [dashboardResult, markerResult, programResult, targetResult] = await Promise.all([
                 api.get<PovertyDashboard>(
                     dashboardQuery ? `${endpoints.poverty.dashboard}?${dashboardQuery}` : endpoints.poverty.dashboard
                 ),
@@ -120,11 +145,15 @@ function PovertyCommandCenterContent() {
                 api
                     .get<{ items?: SocialAssistanceProgram[] }>(`${endpoints.socialAssistance.programs}?status=PUBLISHED`)
                     .catch(() => ({ items: [] as SocialAssistanceProgram[] })),
+                api
+                    .get<{ items?: SocialAssistanceProgramTarget[] }>(endpoints.socialAssistance.programTargets())
+                    .catch(() => ({ items: [] as SocialAssistanceProgramTarget[] })),
             ]);
 
             setDashboard(dashboardResult);
             setMarkers(markerResult.items ?? []);
             setPrograms(programResult.items ?? []);
+            setCampaignTargets(targetResult.items ?? []);
         } catch (error) {
             notification.error({
                 message: "Không thể tải dữ liệu TT Điều hành",
@@ -438,12 +467,40 @@ function PovertyCommandCenterContent() {
         </div>
     );
 
+    const targetTypeOptions = useMemo(() => {
+        return [...new Set(campaignTargets.map((t) => t.targetType).filter(Boolean))]
+            .sort((a, b) => a.localeCompare(b, "vi"))
+            .map((value) => ({ value, label: value }));
+    }, [campaignTargets]);
+
+    const filteredCampaignTargets = useMemo(() => {
+        const keyword = (submittedSearch || searchInput).trim().toLocaleLowerCase("vi");
+        return campaignTargets.filter((target) => {
+            if (selectedWardCode && target.wardCode !== selectedWardCode) return false;
+            if (targetProgramFilter && target.programId !== targetProgramFilter) return false;
+            if (targetTypeFilter && target.targetType !== targetTypeFilter) return false;
+            if (targetStatusFilter && target.status !== targetStatusFilter) return false;
+            if (!keyword) return true;
+            return `${target.name} ${target.targetType} ${target.wardName ?? ""} ${target.address ?? ""} ${target.programTitle ?? ""} ${target.description ?? ""}`
+                .toLocaleLowerCase("vi")
+                .includes(keyword);
+        });
+    }, [campaignTargets, searchInput, selectedWardCode, submittedSearch, targetProgramFilter, targetStatusFilter, targetTypeFilter]);
+
     return (
         <div className="min-w-0 space-y-4">
             <TitleSpace
                 title="TT Điều hành"
                 actions={
                     <div className="flex flex-wrap items-center gap-2">
+                        <Segmented
+                            value={mapMode}
+                            onChange={(val) => setMapMode(val as "households" | "targets")}
+                            options={[
+                                { label: "Bản đồ hộ dân", value: "households" },
+                                { label: `Đối tượng vận động (${campaignTargets.length})`, value: "targets" },
+                            ]}
+                        />
                         <Tag color="red">Hộ nghèo: {formatNumber(poorCount)}</Tag>
                         <Tag color="orange">Cận nghèo: {formatNumber(nearPoorCount)}</Tag>
                         {vulnerableCount > 0 ? <Tag color="purple">Yếu thế: {formatNumber(vulnerableCount)}</Tag> : null}
@@ -516,24 +573,135 @@ function PovertyCommandCenterContent() {
             </section>
 
             <Spin spinning={loading}>
-                <PovertyLeafletMap
-                    markers={markers}
-                    mode="admin"
-                    loading={loading}
-                    focusedMarkerId={focusedMarkerId}
-                    highlightedWardName={selectedWardName}
-                    hideLeftPanel
-                    hideHeader
-                    rightPanelContent={rightActionPanel}
-                    canCreateHousehold={canCreateHousehold}
-                    canCreateHouseholdOnMap={canCreateHousehold}
-                    canEditMarkerPosition={canUpdateHousehold}
-                    canViewAssessmentTimeline={canViewHouseholdDetail}
-                    canUpdateHousehold={canUpdateHousehold}
-                    canViewHouseholdDetail={canViewHouseholdDetail}
-                    onRefresh={loadData}
-                    onMarkerPositionChange={handleMarkerPositionChange}
-                />
+                {mapMode === "households" ? (
+                    <PovertyLeafletMap
+                        markers={markers}
+                        mode="admin"
+                        loading={loading}
+                        focusedMarkerId={focusedMarkerId}
+                        highlightedWardName={selectedWardName}
+                        hideLeftPanel
+                        hideHeader
+                        rightPanelContent={rightActionPanel}
+                        canCreateHousehold={canCreateHousehold}
+                        canCreateHouseholdOnMap={canCreateHousehold}
+                        canEditMarkerPosition={canUpdateHousehold}
+                        canViewAssessmentTimeline={canViewHouseholdDetail}
+                        canUpdateHousehold={canUpdateHousehold}
+                        canViewHouseholdDetail={canViewHouseholdDetail}
+                        onRefresh={loadData}
+                        onMarkerPositionChange={handleMarkerPositionChange}
+                    />
+                ) : (
+                    <section className="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm">
+                        <div className="flex flex-wrap items-center gap-3 border-b border-slate-200 bg-slate-50/70 px-4 py-3">
+                            <Select
+                                allowClear
+                                showSearch
+                                optionFilterProp="label"
+                                className="w-60"
+                                placeholder="Lọc theo chương trình vận động"
+                                value={targetProgramFilter}
+                                options={programs.map((p) => ({ value: p.id, label: p.title }))}
+                                onChange={setTargetProgramFilter}
+                            />
+                            <Select
+                                allowClear
+                                showSearch
+                                optionFilterProp="label"
+                                className="w-52"
+                                placeholder="Loại đối tượng động"
+                                value={targetTypeFilter}
+                                options={targetTypeOptions}
+                                onChange={setTargetTypeFilter}
+                            />
+                            <Select
+                                allowClear
+                                className="w-44"
+                                placeholder="Trạng thái"
+                                value={targetStatusFilter}
+                                options={[
+                                    { value: "NEEDING_SUPPORT", label: "Đang kêu gọi" },
+                                    { value: "IN_PROGRESS", label: "Đang triển khai" },
+                                    { value: "COMPLETED", label: "Đã hoàn thành" },
+                                ]}
+                                onChange={setTargetStatusFilter}
+                            />
+                            <Button
+                                onClick={() => {
+                                    setTargetProgramFilter(undefined);
+                                    setTargetTypeFilter(undefined);
+                                    setTargetStatusFilter(undefined);
+                                    setFocusedTargetId(null);
+                                }}
+                            >
+                                Xóa lọc đối tượng
+                            </Button>
+                            <Button type="primary" className="ml-auto" onClick={() => router.push("/an-sinh/chuong-trinh")}>
+                                Quản lý / Import đối tượng
+                            </Button>
+                        </div>
+
+                        <div className="grid min-w-0 lg:grid-cols-[minmax(0,1.75fr)_minmax(340px,.9fr)]">
+                            <div className="min-w-0 border-b border-slate-200 lg:border-b-0 lg:border-r">
+                                <AdminCampaignTargetsMap
+                                    features={WARD_BOUNDARIES}
+                                    targets={filteredCampaignTargets}
+                                    focusedTargetId={focusedTargetId}
+                                    heightClassName="h-[600px]"
+                                />
+                            </div>
+                            <aside className="flex max-h-[600px] flex-col bg-slate-50/40">
+                                <div className="border-b border-slate-200 px-4 py-3 text-sm font-semibold text-slate-800">
+                                    Đối tượng cần hỗ trợ ({filteredCampaignTargets.length})
+                                </div>
+                                <div className="flex-1 space-y-2.5 overflow-y-auto p-3">
+                                    {filteredCampaignTargets.length > 0 ? (
+                                        filteredCampaignTargets.map((target) => (
+                                            <div
+                                                key={target.id}
+                                                onClick={() => setFocusedTargetId(target.id)}
+                                                className={`cursor-pointer rounded-xl border bg-white p-3 transition hover:border-teal-300 ${
+                                                    focusedTargetId === target.id ? "border-teal-500 ring-1 ring-teal-200" : "border-slate-200"
+                                                }`}
+                                            >
+                                                <div className="flex items-start gap-2.5">
+                                                    {target.coverImageUrl ? (
+                                                        // eslint-disable-next-line @next/next/no-img-element
+                                                        <img src={target.coverImageUrl} alt={target.name} className="h-14 w-16 shrink-0 rounded-lg object-cover" />
+                                                    ) : (
+                                                        <span className="grid h-14 w-16 shrink-0 place-items-center rounded-lg bg-slate-100 text-slate-400">
+                                                            <ImageIcon size={16} />
+                                                        </span>
+                                                    )}
+                                                    <div className="min-w-0 flex-1">
+                                                        <div className="flex flex-wrap gap-1">
+                                                            <Tag color="cyan" className="!m-0 text-[11px]">{target.targetType}</Tag>
+                                                            <Tag color={TARGET_STATUS_COLORS[target.status]} className="!m-0 text-[11px]">
+                                                                {TARGET_STATUS_LABELS[target.status]}
+                                                            </Tag>
+                                                        </div>
+                                                        <p className="mt-1 line-clamp-1 text-sm font-bold text-slate-900">{target.name}</p>
+                                                        <p className="line-clamp-1 text-xs text-slate-500">
+                                                            {[target.wardName, target.address].filter(Boolean).join(" · ") || target.programTitle}
+                                                        </p>
+                                                        {target.estimatedBudget ? (
+                                                            <p className="mt-1 text-xs font-bold text-red-700">
+                                                                {target.estimatedBudget.toLocaleString("vi-VN")} đ
+                                                            </p>
+                                                        ) : null}
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        ))
+                                    ) : (
+                                        <Empty description="Chưa có đối tượng phù hợp" className="my-10" />
+                                    )}
+                                </div>
+                            </aside>
+                        </div>
+                    </section>
+                )}
             </Spin>
 
             <Modal

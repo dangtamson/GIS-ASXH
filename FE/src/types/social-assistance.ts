@@ -256,6 +256,62 @@ export type SocialAssistanceProgramDocument = {
 
 export type SocialAssistanceDispatchStatus = "DRAFT" | "PUBLISHED";
 
+export type SocialAssistanceTargetStatus = "NEEDING_SUPPORT" | "IN_PROGRESS" | "COMPLETED";
+
+export type SocialAssistanceTargetPhoto = {
+    uuid: string;
+    fileName: string;
+    fileSize?: number | null;
+    mimeType?: string | null;
+    previewUrl?: string | null;
+    createdAt?: string | null;
+};
+
+export type SocialAssistanceProgramTarget = {
+    id: string;
+    workspaceId?: string;
+    programId: string;
+    programTitle: string | null;
+    programCategory: string | null;
+    programStatus?: string | null;
+    name: string;
+    targetType: string;
+    wardCode: string | null;
+    wardName: string | null;
+    address: string | null;
+    latitude: number | null;
+    longitude: number | null;
+    estimatedBudget: number | null;
+    raisedAmount: number;
+    quantityLabel: string | null;
+    description: string | null;
+    imageUrl: string | null;
+    coverImageUrl: string | null;
+    customFields: Record<string, string>;
+    status: SocialAssistanceTargetStatus;
+    sortOrder: number;
+    createdAt: string | null;
+    updatedAt: string | null;
+    photos: SocialAssistanceTargetPhoto[];
+};
+
+export type SocialAssistanceProgramTargetInput = {
+    name: string;
+    targetType: string;
+    wardCode?: string | null;
+    wardName?: string | null;
+    address?: string | null;
+    latitude?: number | null;
+    longitude?: number | null;
+    estimatedBudget?: number | null;
+    raisedAmount?: number | null;
+    quantityLabel?: string | null;
+    description?: string | null;
+    imageUrl?: string | null;
+    customFields?: Record<string, string>;
+    status?: SocialAssistanceTargetStatus;
+};
+
 export type SocialAssistanceDispatch = {
     id: string;
     workspaceId?: string;

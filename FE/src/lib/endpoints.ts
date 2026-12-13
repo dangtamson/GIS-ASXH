@@ -87,7 +87,31 @@ export const endpoints = {
             `/public/social-assistance/from-ward/${encodeURIComponent(wardSlug)}`,
         programs: "/social-assistance/programs",
         program: (id: string) => `/social-assistance/programs/${encodeURIComponent(id)}`,
+        programTargets: (filters?: { programId?: string; targetType?: string; wardCode?: string; status?: string; search?: string; hasCoordinates?: boolean }) => {
+            const query = new URLSearchParams();
+            if (filters?.programId) query.set("programId", filters.programId);
+            if (filters?.targetType) query.set("targetType", filters.targetType);
+            if (filters?.wardCode) query.set("wardCode", filters.wardCode);
+            if (filters?.status) query.set("status", filters.status);
+            if (filters?.search) query.set("search", filters.search);
+            if (filters?.hasCoordinates) query.set("hasCoordinates", "true");
+            const suffix = query.toString();
+            return `/social-assistance/program-targets${suffix ? `?${suffix}` : ""}`;
+        },
+        programTargetTypes: "/social-assistance/program-targets/types",
+        programTargetsImport: "/social-assistance/program-targets/import",
+        programTarget: (id: string) => `/social-assistance/program-targets/${encodeURIComponent(id)}`,
         publicPrograms: (slug: string) => `/public/social-assistance/${encodeURIComponent(slug)}/programs`,
+        publicTargets: (slug: string, filters?: { programId?: string; targetType?: string; wardCode?: string; status?: string; search?: string }) => {
+            const query = new URLSearchParams();
+            if (filters?.programId) query.set("programId", filters.programId);
+            if (filters?.targetType) query.set("targetType", filters.targetType);
+            if (filters?.wardCode) query.set("wardCode", filters.wardCode);
+            if (filters?.status) query.set("status", filters.status);
+            if (filters?.search) query.set("search", filters.search);
+            const suffix = query.toString();
+            return `/public/social-assistance/${encodeURIComponent(slug)}/targets${suffix ? `?${suffix}` : ""}`;
+        },
         publicOverview: (slug: string, filters?: { year?: number; wardCode?: string; programId?: string; search?: string }) => {
             const query = new URLSearchParams();
             if (filters?.year) query.set("year", String(filters.year));

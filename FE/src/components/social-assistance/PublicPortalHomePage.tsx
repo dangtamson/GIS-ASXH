@@ -5,13 +5,19 @@ import { endpoints } from "@/lib/endpoints";
 import { publicApiGet } from "@/lib/public-api";
 import { getSocialAssistanceCategoryLabel } from "@/lib/social-assistance-utils";
 import { povertyTypeColor, povertyTypeLabel } from "@/components/poverty/poverty-utils";
+import {
+    TARGET_STATUS_COLORS,
+    TARGET_STATUS_LABELS
+} from "@/lib/social-assistance-target-import";
 import type {
     PublicPortalOverviewResponse,
     SocialAssistanceDispatch,
     SocialAssistanceProgram,
-    SocialAssistancePublicMapItem
+    SocialAssistanceProgramTarget,
+    SocialAssistancePublicMapItem,
+    SocialAssistanceTargetStatus
 } from "@/types/social-assistance";
-import { Alert, Button, Empty, Input, Modal, Select, Spin, Table, Tag, Typography } from "antd";
+import { Alert, Button, Empty, Input, Modal, Segmented, Select, Spin, Table, Tag, Typography } from "antd";
 import type { FeatureCollection, Geometry } from "geojson";
 import dayjs from "dayjs";
 import {
@@ -24,8 +30,10 @@ import {
     FolderHeart,
     HandHeart,
     HeartHandshake,
+    ImageIcon,
     Info,
     Landmark,
+    MapPin,
     MapPinned,
     Paperclip,
     RotateCcw,
@@ -36,6 +44,7 @@ import dynamic from "next/dynamic";
 import Link from "next/link";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { PublicAssistanceLayout, PublicAssistanceToolbar } from "./SocialAssistanceLayout";
+import PublicTargetDetailModal from "./PublicTargetDetailModal";
 
 const PublicResultsMap = dynamic(() => import("./PublicResultsLeafletMap"), { ssr: false });
 type BoundaryProperties = { adcode?: number; name?: string; parent?: { adcode?: number }; center?: number[] };
@@ -48,6 +57,8 @@ const WARD_NAMES = new Map(
 export default function PublicPortalHomePage({ slug }: { slug: string }) {
     const [programs, setPrograms] = useState<SocialAssistanceProgram[]>([]);
     const [dispatches, setDispatches] = useState<SocialAssistanceDispatch[]>([]);
+    const [targets, setTargets] = useState<SocialAssistanceProgramTarget[]>([]);
+    const [targetTypes, setTargetTypes] = useState<string[]>([]);
     const [mapItems, setMapItems] = useState<SocialAssistancePublicMapItem[]>([]);
     const [overview, setOverview] = useState<PublicPortalOverviewResponse | null>(null);
     const [loading, setLoading] = useState(true);
@@ -57,9 +68,14 @@ export default function PublicPortalHomePage({ slug }: { slug: string }) {
 
     const [selectedYear, setSelectedYear] = useState<number>();
     const [programId, setProgramId] = useState<string>();
+    const [selectedTargetType, setSelectedTargetType] = useState<string>();
+    const [selectedTargetStatus, setSelectedTargetStatus] = useState<SocialAssistanceTargetStatus>();
     const [selectedWard, setSelectedWard] = useState<string>();
     const [searchInput, setSearchInput] = useState("");
     const [submittedSearch, setSubmittedSearch] = useState("");
+    const [sidePanelMode, setSidePanelMode] = useState<"targets" | "ward">("targets");
+    const [focusedTargetId, setFocusedTargetId] = useState<string | null>(null);
+    const [detailTarget, setDetailTarget] = useState<SocialAssistanceProgramTarget | null>(null);
 
     const [fundModalOpen, setFundModalOpen] = useState(false);
     const [wardDetailModalOpen, setWardDetailModalOpen] = useState(false);
@@ -70,16 +86,27 @@ export default function PublicPortalHomePage({ slug }: { slug: string }) {
         setLoading(true);
         setLoadError(null);
         try {
-            const [programsRes, mapRes, overviewRes, dispatchesRes] = await Promise.allSettled([
+            const [programsRes, mapRes, overviewRes, dispatchesRes, targetsRes] = await Promise.allSettled([
                 publicApiGet<ListResponse<SocialAssistanceProgram>>(endpoints.socialAssistance.publicPrograms(slug)),
                 publicApiGet<ListResponse<SocialAssistancePublicMapItem>>(endpoints.socialAssistance.publicMap(slug)),
                 publicApiGet<PublicPortalOverviewResponse>(endpoints.socialAssistance.publicOverview(slug)),
-                publicApiGet<ListResponse<SocialAssistanceDispatch>>(endpoints.socialAssistance.publicDispatches(slug))
+                publicApiGet<ListResponse<SocialAssistanceDispatch>>(endpoints.socialAssistance.publicDispatches(slug)),
+                publicApiGet<{ items: SocialAssistanceProgramTarget[]; targetTypes?: string[] }>(
+                    endpoints.socialAssistance.publicTargets(slug)
+                )
             ]);
             if (programsRes.status === "fulfilled") setPrograms(programsRes.value.items ?? []);
             if (mapRes.status === "fulfilled") setMapItems(mapRes.value.items ?? []);
             if (overviewRes.status === "fulfilled") setOverview(overviewRes.value);
             if (dispatchesRes.status === "fulfilled") setDispatches(dispatchesRes.value.items ?? []);
+            if (targetsRes.status === "fulfilled") {
+                const loadedTargets = targetsRes.value.items ?? [];
+                setTargets(loadedTargets);
+                setTargetTypes(targetsRes.value.targetTypes ?? []);
+                if (loadedTargets.length === 0) setSidePanelMode("ward");
+            } else {
+                setSidePanelMode("ward");
+            }
             if (programsRes.status === "rejected" && mapRes.status === "rejected" && overviewRes.status === "rejected") {
                 setLoadError("Cổng thông tin hiện chưa mở hoặc không kết nối được. Vui lòng thử lại sau.");
             }
@@ -213,12 +240,30 @@ export default function PublicPortalHomePage({ slug }: { slug: string }) {
         };
     }, [overview, selectedWard]);
 
+    const filteredTargets = useMemo(() => {
+        const keyword = (submittedSearch || searchInput).trim().toLocaleLowerCase("vi");
+        return targets.filter((target) => {
+            if (programId && target.programId !== programId) return false;
+            if (selectedTargetType && target.targetType !== selectedTargetType) return false;
+            if (selectedTargetStatus && target.status !== selectedTargetStatus) return false;
+            if (selectedWard && target.wardCode !== selectedWard) return false;
+            if (!keyword) return true;
+            const customText = Object.entries(target.customFields ?? {}).flat().join(" ");
+            return `${target.name} ${target.targetType} ${target.wardName ?? ""} ${target.address ?? ""} ${target.programTitle ?? ""} ${target.description ?? ""} ${customText}`
+                .toLocaleLowerCase("vi")
+                .includes(keyword);
+        });
+    }, [programId, searchInput, selectedTargetStatus, selectedTargetType, selectedWard, submittedSearch, targets]);
+
     const handleResetFilters = () => {
         setSelectedYear(undefined);
         setProgramId(undefined);
+        setSelectedTargetType(undefined);
+        setSelectedTargetStatus(undefined);
         setSelectedWard(undefined);
         setSearchInput("");
         setSubmittedSearch("");
+        setFocusedTargetId(null);
     };
 
     return (
@@ -529,19 +574,20 @@ export default function PublicPortalHomePage({ slug }: { slug: string }) {
                     )}
                 </section>
 
-                {/* Filter Toolbar: Year / Program / Ward / Household Search */}
+                {/* Filter Toolbar: Year / Program / Dynamic Target Type / Status / Ward / Search */}
                 <PublicAssistanceToolbar
-                    title="Tra cứu bản đồ an sinh xã hội TP. Cần Thơ"
-                    subtitle="Lọc dữ liệu theo năm, chương trình vận động, địa bàn xã/phường hoặc tra cứu hộ dân"
+                    title="Tra cứu bản đồ đối tượng cần hỗ trợ & an sinh TP. Cần Thơ"
+                    subtitle="Lọc trực tiếp theo chương trình vận động, loại đối tượng (cầu, nhà ở, điểm trường...), trạng thái kêu gọi, xã/phường hoặc tìm kiếm"
                     layout="grid"
                 >
-                    <Select
-                        aria-label="Năm"
+                    <Input
+                        aria-label="Tìm kiếm đối tượng, công trình hoặc hộ dân"
                         allowClear
-                        placeholder="Tất cả năm"
-                        value={selectedYear}
-                        options={(overview?.availableYears ?? []).map((year) => ({ value: year, label: `Năm ${year}` }))}
-                        onChange={setSelectedYear}
+                        prefix={<Search size={15} className="text-slate-400" />}
+                        placeholder="Tìm tên cầu, nhà ở, hộ dân, địa chỉ..."
+                        value={searchInput}
+                        onChange={(event) => setSearchInput(event.target.value)}
+                        onPressEnter={() => setSubmittedSearch(searchInput.trim())}
                     />
                     <Select
                         aria-label="Chương trình vận động"
@@ -554,6 +600,28 @@ export default function PublicPortalHomePage({ slug }: { slug: string }) {
                         onChange={setProgramId}
                     />
                     <Select
+                        aria-label="Loại đối tượng cần hỗ trợ"
+                        allowClear
+                        showSearch
+                        optionFilterProp="label"
+                        placeholder="Tất cả loại đối tượng"
+                        value={selectedTargetType}
+                        options={targetTypes.map((type) => ({ value: type, label: type }))}
+                        onChange={setSelectedTargetType}
+                    />
+                    <Select
+                        aria-label="Trạng thái kêu gọi"
+                        allowClear
+                        placeholder="Tất cả trạng thái"
+                        value={selectedTargetStatus}
+                        options={[
+                            { value: "NEEDING_SUPPORT", label: "Đang kêu gọi" },
+                            { value: "IN_PROGRESS", label: "Đang triển khai" },
+                            { value: "COMPLETED", label: "Đã hoàn thành" }
+                        ]}
+                        onChange={setSelectedTargetStatus}
+                    />
+                    <Select
                         aria-label="Địa bàn xã/phường"
                         allowClear
                         showSearch
@@ -563,14 +631,13 @@ export default function PublicPortalHomePage({ slug }: { slug: string }) {
                         options={wardSelectOptions}
                         onChange={setSelectedWard}
                     />
-                    <Input
-                        aria-label="Tìm kiếm hộ dân"
+                    <Select
+                        aria-label="Năm"
                         allowClear
-                        prefix={<Search size={15} className="text-slate-400" />}
-                        placeholder="Tìm tên hộ dân, ấp/khu vực..."
-                        value={searchInput}
-                        onChange={(event) => setSearchInput(event.target.value)}
-                        onPressEnter={() => setSubmittedSearch(searchInput.trim())}
+                        placeholder="Tất cả năm"
+                        value={selectedYear}
+                        options={(overview?.availableYears ?? []).map((year) => ({ value: year, label: `Năm ${year}` }))}
+                        onChange={setSelectedYear}
                     />
                     <div className="flex items-center gap-2 lg:ml-auto">
                         <Button type="primary" icon={<Search size={15} />} onClick={() => setSubmittedSearch(searchInput.trim())}>
@@ -582,8 +649,8 @@ export default function PublicPortalHomePage({ slug }: { slug: string }) {
                     </div>
                 </PublicAssistanceToolbar>
 
-                {/* 2D Leaflet Map + Right Ward Summary Panel */}
-                <section id="ban-do-an-sinh" aria-label="Bản đồ an sinh 2D" className="min-w-0 overflow-hidden rounded-2xl border border-stone-200/90 bg-white shadow-sm">
+                {/* 2D Leaflet Map + Right Interactive Targets & Ward Summary Panel */}
+                <section id="ban-do-an-sinh" aria-label="Bản đồ an sinh 2D" className="min-w-0 overflow-hidden rounded-2xl border border-slate-200/90 bg-white shadow-sm">
                     <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-200/80 bg-slate-50/70 px-5 py-4">
                         <div className="flex min-w-0 items-center gap-3">
                             <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-teal-50 text-[#0f5c6e] ring-1 ring-teal-100">
@@ -593,7 +660,9 @@ export default function PublicPortalHomePage({ slug }: { slug: string }) {
                                 <h2 className="truncate text-base font-bold text-slate-900">
                                     Bản đồ số 2D · {selectedWardSummary?.wardName ?? "Thành phố Cần Thơ"}
                                 </h2>
-                                <p className="text-xs text-slate-500">Bấm chọn địa bàn xã/phường để xem tổng hợp tình hình hỗ trợ công khai</p>
+                                <p className="text-xs text-slate-500">
+                                    Hiển thị {filteredTargets.length} đối tượng cần hỗ trợ — bấm vào ghim trên bản đồ để xem hình ảnh, thông số &amp; chỉ đường
+                                </p>
                             </div>
                         </div>
                         <Link
@@ -606,108 +675,203 @@ export default function PublicPortalHomePage({ slug }: { slug: string }) {
                     </div>
 
                     <Spin spinning={loading || overviewLoading}>
-                        <div className="grid min-w-0 lg:grid-cols-[minmax(0,1.75fr)_minmax(340px,.9fr)]">
-                            <div className="min-w-0 border-b border-stone-200/80 lg:border-b-0 lg:border-r">
-                                <PublicResultsMap features={mapFeatures} items={visibleMapItems} heightClassName="h-[440px] sm:h-[540px]" />
+                        <div className="grid min-w-0 lg:grid-cols-[minmax(0,1.75fr)_minmax(350px,.95fr)]">
+                            <div className="min-w-0 border-b border-slate-200/80 lg:border-b-0 lg:border-r">
+                                <PublicResultsMap
+                                    features={mapFeatures}
+                                    items={visibleMapItems}
+                                    targets={filteredTargets}
+                                    focusedTargetId={focusedTargetId}
+                                    onSelectTarget={(target) => {
+                                        setFocusedTargetId(target.id);
+                                        setDetailTarget(target);
+                                    }}
+                                    heightClassName="h-[460px] sm:h-[580px]"
+                                />
                             </div>
 
-                            {/* Right Ward Summary Panel */}
-                            <aside className="flex flex-col justify-between bg-stone-50/40 p-5">
-                                <div className="space-y-4">
-                                    <div>
-                                        <p className="text-xs font-semibold uppercase tracking-wide text-[#b91c1c]">
-                                            Thông tin địa bàn
-                                        </p>
-                                        <h3 className="mt-1 text-lg font-bold text-slate-900">
-                                            {selectedWardSummary?.wardName ?? "Toàn Thành phố Cần Thơ"}
-                                        </h3>
-                                    </div>
-
-                                    <div className="grid grid-cols-3 gap-2.5">
-                                        <div className="rounded-xl border border-rose-100 bg-rose-50/70 p-3">
-                                            <p className="text-[11px] font-medium text-rose-700">Hộ nghèo</p>
-                                            <p className="mt-1 text-xl font-bold text-rose-800">
-                                                {(selectedWardSummary?.poorCount ?? 0).toLocaleString("vi-VN")}
-                                            </p>
-                                        </div>
-                                        <div className="rounded-xl border border-amber-100 bg-amber-50/70 p-3">
-                                            <p className="text-[11px] font-medium text-amber-700">Cận nghèo</p>
-                                            <p className="mt-1 text-xl font-bold text-amber-800">
-                                                {(selectedWardSummary?.nearPoorCount ?? 0).toLocaleString("vi-VN")}
-                                            </p>
-                                        </div>
-                                        <div className="rounded-xl border border-purple-100 bg-purple-50/70 p-3">
-                                            <p className="text-[11px] font-medium text-purple-700">Yếu thế</p>
-                                            <p className="mt-1 text-xl font-bold text-purple-800">
-                                                {(selectedWardSummary?.vulnerableCount ?? 0).toLocaleString("vi-VN")}
-                                            </p>
-                                        </div>
-                                    </div>
-
-                                    <div className="grid grid-cols-2 gap-2.5">
-                                        <div className="rounded-xl border border-teal-100 bg-white p-3.5 shadow-xs">
-                                            <p className="text-xs text-slate-500">Đã hỗ trợ</p>
-                                            <p className="mt-1 text-xl font-bold text-teal-700">
-                                                {(selectedWardSummary?.supportedCount ?? 0).toLocaleString("vi-VN")} hộ
-                                            </p>
-                                        </div>
-                                        <div className="rounded-xl border border-stone-200 bg-white p-3.5 shadow-xs">
-                                            <p className="text-xs text-slate-500">Chưa hỗ trợ</p>
-                                            <p className="mt-1 text-xl font-bold text-slate-800">
-                                                {(selectedWardSummary?.unsupportedCount ?? 0).toLocaleString("vi-VN")} hộ
-                                            </p>
-                                        </div>
-                                    </div>
-
-                                    <div className="rounded-xl border border-amber-200/70 bg-white p-3.5 shadow-xs">
-                                        <div className="flex items-center justify-between gap-2">
-                                            <span className="text-xs font-medium text-slate-600">Chương trình đang vận động</span>
-                                            <Tag color="volcano" className="!m-0 font-semibold">
-                                                {(selectedWardSummary?.activeProgramsCount ?? programs.length).toLocaleString("vi-VN")} chương trình
-                                            </Tag>
-                                        </div>
-                                    </div>
-
-                                    {submittedSearch ? (
-                                        <div className="rounded-xl border border-stone-200 bg-white p-3.5">
-                                            <p className="mb-2 text-xs font-semibold text-slate-700">
-                                                Kết quả tra cứu hộ dân (đã ẩn thông tin định danh): {(overview?.maskedHouseholds ?? []).length}
-                                            </p>
-                                            {(overview?.maskedHouseholds ?? []).length > 0 ? (
-                                                <div className="max-h-44 space-y-2 overflow-y-auto pr-1">
-                                                    {(overview?.maskedHouseholds ?? []).slice(0, 15).map((item) => (
-                                                        <div key={item.id} className="rounded-lg border border-stone-100 bg-stone-50 px-3 py-2 text-xs">
-                                                            <div className="flex items-center justify-between gap-2">
-                                                                <span className="font-semibold text-slate-900">{item.fullName}</span>
-                                                                <Tag color={povertyTypeColor(item.povertyType)} className="!m-0">
-                                                                    {povertyTypeLabel(item.povertyType)}
-                                                                </Tag>
-                                                            </div>
-                                                            <p className="mt-0.5 text-slate-500">
-                                                                {[item.areaName, item.wardName].filter(Boolean).join(" · ")} ·{" "}
-                                                                {item.supported ? "Đã hỗ trợ" : "Chưa hỗ trợ"}
-                                                            </p>
-                                                        </div>
-                                                    ))}
-                                                </div>
-                                            ) : (
-                                                <p className="text-xs text-slate-500">Không tìm thấy hộ phù hợp.</p>
-                                            )}
-                                        </div>
-                                    ) : null}
-                                </div>
-
-                                <div className="mt-4 border-t border-stone-200 pt-3">
-                                    <Button
-                                        type="primary"
+                            {/* Right Side Panel: Switch between Support Targets List & Ward Summary */}
+                            <aside className="flex max-h-[580px] flex-col justify-between bg-slate-50/40 p-4 sm:p-5">
+                                <div className="mb-3">
+                                    <Segmented
                                         block
-                                        size="large"
-                                        icon={<Info size={16} />}
-                                        onClick={() => setWardDetailModalOpen(true)}
-                                    >
-                                        Xem tổng hợp chi tiết địa bàn
-                                    </Button>
+                                        value={sidePanelMode}
+                                        onChange={(val) => setSidePanelMode(val as "targets" | "ward")}
+                                        options={[
+                                            { label: `Đối tượng hỗ trợ (${filteredTargets.length})`, value: "targets" },
+                                            { label: "Tổng hợp địa bàn", value: "ward" }
+                                        ]}
+                                    />
                                 </div>
+
+                                {sidePanelMode === "targets" ? (
+                                    <div className="flex flex-1 flex-col overflow-hidden">
+                                        {filteredTargets.length > 0 ? (
+                                            <div className="flex-1 space-y-2.5 overflow-y-auto pr-1">
+                                                {filteredTargets.map((target) => (
+                                                    <article
+                                                        key={target.id}
+                                                        onClick={() => setFocusedTargetId(target.id)}
+                                                        className={`cursor-pointer rounded-xl border bg-white p-3 transition hover:border-teal-300 hover:shadow-xs ${
+                                                            focusedTargetId === target.id
+                                                                ? "border-[#0f5c6e] ring-1 ring-teal-200"
+                                                                : "border-slate-200/90"
+                                                        }`}
+                                                    >
+                                                        <div className="flex items-start gap-3">
+                                                            {target.coverImageUrl ? (
+                                                                // eslint-disable-next-line @next/next/no-img-element
+                                                                <img
+                                                                    src={target.coverImageUrl}
+                                                                    alt={target.name}
+                                                                    className="h-16 w-20 shrink-0 rounded-lg border border-slate-200 object-cover"
+                                                                />
+                                                            ) : (
+                                                                <span className="grid h-16 w-20 shrink-0 place-items-center rounded-lg border border-dashed border-slate-200 bg-slate-50 text-slate-400">
+                                                                    <ImageIcon size={18} />
+                                                                </span>
+                                                            )}
+                                                            <div className="min-w-0 flex-1">
+                                                                <div className="flex flex-wrap items-center gap-1">
+                                                                    <Tag color="cyan" className="!m-0 text-[11px]">{target.targetType}</Tag>
+                                                                    <Tag color={TARGET_STATUS_COLORS[target.status]} className="!m-0 text-[11px]">
+                                                                        {TARGET_STATUS_LABELS[target.status]}
+                                                                    </Tag>
+                                                                </div>
+                                                                <h3 className="mt-1 line-clamp-1 text-sm font-bold text-slate-900">
+                                                                    {target.name}
+                                                                </h3>
+                                                                <p className="line-clamp-1 text-xs text-slate-500">
+                                                                    <MapPin size={11} className="mr-1 inline text-red-600" />
+                                                                    {[target.wardName, target.address].filter(Boolean).join(" · ") || target.programTitle}
+                                                                </p>
+                                                                <div className="mt-1.5 flex items-center justify-between gap-2">
+                                                                    <span className="text-xs font-bold text-[#b91c1c]">
+                                                                        {target.estimatedBudget
+                                                                            ? `${target.estimatedBudget.toLocaleString("vi-VN")} đ`
+                                                                            : target.quantityLabel || "Xem chi tiết"}
+                                                                    </span>
+                                                                    <button
+                                                                        type="button"
+                                                                        onClick={(e) => {
+                                                                            e.stopPropagation();
+                                                                            setDetailTarget(target);
+                                                                        }}
+                                                                        className="text-xs font-semibold text-[#0f5c6e] hover:underline"
+                                                                    >
+                                                                        Chi tiết &amp; ảnh →
+                                                                    </button>
+                                                                </div>
+                                                            </div>
+                                                        </div>
+                                                    </article>
+                                                ))}
+                                            </div>
+                                        ) : (
+                                            <div className="flex flex-1 items-center justify-center rounded-xl border border-dashed border-slate-200 bg-white p-6">
+                                                <Empty description="Chưa có đối tượng hỗ trợ phù hợp bộ lọc" />
+                                            </div>
+                                        )}
+                                    </div>
+                                ) : (
+                                    <div className="flex flex-1 flex-col justify-between overflow-y-auto">
+                                        <div className="space-y-4">
+                                            <div>
+                                                <p className="text-xs font-semibold uppercase tracking-wide text-[#0f5c6e]">
+                                                    Thông tin địa bàn
+                                                </p>
+                                                <h3 className="mt-1 text-lg font-bold text-slate-900">
+                                                    {selectedWardSummary?.wardName ?? "Toàn Thành phố Cần Thơ"}
+                                                </h3>
+                                            </div>
+
+                                            <div className="grid grid-cols-3 gap-2.5">
+                                                <div className="rounded-xl border border-rose-100 bg-rose-50/70 p-3">
+                                                    <p className="text-[11px] font-medium text-rose-700">Hộ nghèo</p>
+                                                    <p className="mt-1 text-xl font-bold text-rose-800">
+                                                        {(selectedWardSummary?.poorCount ?? 0).toLocaleString("vi-VN")}
+                                                    </p>
+                                                </div>
+                                                <div className="rounded-xl border border-amber-100 bg-amber-50/70 p-3">
+                                                    <p className="text-[11px] font-medium text-amber-700">Cận nghèo</p>
+                                                    <p className="mt-1 text-xl font-bold text-amber-800">
+                                                        {(selectedWardSummary?.nearPoorCount ?? 0).toLocaleString("vi-VN")}
+                                                    </p>
+                                                </div>
+                                                <div className="rounded-xl border border-purple-100 bg-purple-50/70 p-3">
+                                                    <p className="text-[11px] font-medium text-purple-700">Yếu thế</p>
+                                                    <p className="mt-1 text-xl font-bold text-purple-800">
+                                                        {(selectedWardSummary?.vulnerableCount ?? 0).toLocaleString("vi-VN")}
+                                                    </p>
+                                                </div>
+                                            </div>
+
+                                            <div className="grid grid-cols-2 gap-2.5">
+                                                <div className="rounded-xl border border-teal-100 bg-white p-3.5 shadow-xs">
+                                                    <p className="text-xs text-slate-500">Đã hỗ trợ</p>
+                                                    <p className="mt-1 text-xl font-bold text-teal-700">
+                                                        {(selectedWardSummary?.supportedCount ?? 0).toLocaleString("vi-VN")} hộ
+                                                    </p>
+                                                </div>
+                                                <div className="rounded-xl border border-slate-200 bg-white p-3.5 shadow-xs">
+                                                    <p className="text-xs text-slate-500">Chưa hỗ trợ</p>
+                                                    <p className="mt-1 text-xl font-bold text-slate-800">
+                                                        {(selectedWardSummary?.unsupportedCount ?? 0).toLocaleString("vi-VN")} hộ
+                                                    </p>
+                                                </div>
+                                            </div>
+
+                                            <div className="rounded-xl border border-slate-200 bg-white p-3.5 shadow-xs">
+                                                <div className="flex items-center justify-between gap-2">
+                                                    <span className="text-xs font-medium text-slate-600">Chương trình đang vận động</span>
+                                                    <Tag color="cyan" className="!m-0 font-semibold">
+                                                        {(selectedWardSummary?.activeProgramsCount ?? programs.length).toLocaleString("vi-VN")} chương trình
+                                                    </Tag>
+                                                </div>
+                                            </div>
+
+                                            {submittedSearch ? (
+                                                <div className="rounded-xl border border-slate-200 bg-white p-3.5">
+                                                    <p className="mb-2 text-xs font-semibold text-slate-700">
+                                                        Kết quả tra cứu hộ dân (đã ẩn thông tin định danh): {(overview?.maskedHouseholds ?? []).length}
+                                                    </p>
+                                                    {(overview?.maskedHouseholds ?? []).length > 0 ? (
+                                                        <div className="max-h-40 space-y-2 overflow-y-auto pr-1">
+                                                            {(overview?.maskedHouseholds ?? []).slice(0, 15).map((item) => (
+                                                                <div key={item.id} className="rounded-lg border border-slate-100 bg-slate-50 px-3 py-2 text-xs">
+                                                                    <div className="flex items-center justify-between gap-2">
+                                                                        <span className="font-semibold text-slate-900">{item.fullName}</span>
+                                                                        <Tag color={povertyTypeColor(item.povertyType)} className="!m-0">
+                                                                            {povertyTypeLabel(item.povertyType)}
+                                                                        </Tag>
+                                                                    </div>
+                                                                    <p className="mt-0.5 text-slate-500">
+                                                                        {[item.areaName, item.wardName].filter(Boolean).join(" · ")} ·{" "}
+                                                                        {item.supported ? "Đã hỗ trợ" : "Chưa hỗ trợ"}
+                                                                    </p>
+                                                                </div>
+                                                            ))}
+                                                        </div>
+                                                    ) : (
+                                                        <p className="text-xs text-slate-500">Không tìm thấy hộ phù hợp.</p>
+                                                    )}
+                                                </div>
+                                            ) : null}
+                                        </div>
+
+                                        <div className="mt-4 border-t border-slate-200 pt-3">
+                                            <Button
+                                                type="primary"
+                                                block
+                                                size="large"
+                                                icon={<Info size={16} />}
+                                                onClick={() => setWardDetailModalOpen(true)}
+                                            >
+                                                Xem tổng hợp chi tiết địa bàn
+                                            </Button>
+                                        </div>
+                                    </div>
+                                )}
                             </aside>
                         </div>
                     </Spin>
@@ -835,6 +999,12 @@ export default function PublicPortalHomePage({ slug }: { slug: string }) {
                     </div>
                 </div>
             </Modal>
+            <PublicTargetDetailModal
+                slug={slug}
+                target={detailTarget}
+                open={Boolean(detailTarget)}
+                onClose={() => setDetailTarget(null)}
+            />
         </PublicAssistanceLayout>
     );
 }

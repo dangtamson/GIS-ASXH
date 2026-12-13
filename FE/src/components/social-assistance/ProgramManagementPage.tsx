@@ -1,23 +1,30 @@
 "use client";
 
+import canThoBoundaryGeoJson from "@/components/poverty/command-dashboard/data/cantho.json";
 import { api } from "@/lib/api";
 import { endpoints } from "@/lib/endpoints";
 import { getSocialAssistanceCategoryLabel } from "@/lib/social-assistance-utils";
+import { TARGET_STATUS_COLORS, TARGET_STATUS_LABELS } from "@/lib/social-assistance-target-import";
 import { UploadAttachmentsField } from "@/components/controller";
 import type { AttachmentType } from "@/components/controller/input/UploadAttachmentField";
 import { SocialAssistancePage, SocialAssistanceToolbar } from "./SocialAssistanceLayout";
+import ProgramTargetManagerDrawer from "./ProgramTargetManagerDrawer";
 import type {
     SocialAssistanceProgram,
     SocialAssistanceProgramDocument,
     SocialAssistanceProgramStatus,
-    SocialAssistancePublicPortal
+    SocialAssistanceProgramTarget,
+    SocialAssistancePublicPortal,
+    SocialAssistanceTargetStatus
 } from "@/types/social-assistance";
 import {
     Alert,
     App,
+    Badge,
     Button,
     DatePicker,
     Drawer,
+    Empty,
     Form,
     Input,
     Modal,
@@ -27,11 +34,13 @@ import {
     Spin,
     Switch,
     Table,
+    Tabs,
     Tag,
     Tooltip,
     Typography
 } from "antd";
 import type { TableColumnsType } from "antd";
+import type { FeatureCollection, Geometry } from "geojson";
 import dayjs, { type Dayjs } from "dayjs";
 import {
     Copy,
@@ -40,14 +49,28 @@ import {
     FileText,
     FolderHeart,
     Globe,
+    ImageIcon,
+    MapPin,
+    MapPinned,
     Pencil,
     Plus,
     Radio,
+    RotateCcw,
     Search,
     Trash2,
     X
 } from "lucide-react";
-import { useCallback, useEffect, useState } from "react";
+import dynamic from "next/dynamic";
+import { useCallback, useEffect, useMemo, useState } from "react";
+
+const AdminTargetsMap = dynamic(() => import("./PublicResultsLeafletMap"), { ssr: false });
+
+type BoundaryProperties = { adcode?: number; name?: string; parent?: { adcode?: number } };
+const WARD_BOUNDARIES = canThoBoundaryGeoJson as FeatureCollection<Geometry, BoundaryProperties>;
+const CANTHO_WARDS = WARD_BOUNDARIES.features
+    .map((f) => ({ code: String(f.properties?.adcode ?? ""), name: String(f.properties?.name ?? "") }))
+    .filter((w) => w.code && w.name)
+    .sort((a, b) => a.name.localeCompare(b.name, "vi"));
 
 const CATEGORY_OPTIONS = [
     { value: "FOOD", label: "Lương thực, thực phẩm" },
@@ -88,7 +111,10 @@ type ProgramFormValues = Omit<SocialAssistanceProgram, "id" | "startDate" | "end
 export default function ProgramManagementPage() {
     const [form] = Form.useForm<ProgramFormValues>();
     const { message } = App.useApp();
+
+    const [activeTab, setActiveTab] = useState<"programs" | "map">("programs");
     const [items, setItems] = useState<SocialAssistanceProgram[]>([]);
+    const [allTargets, setAllTargets] = useState<SocialAssistanceProgramTarget[]>([]);
     const [editing, setEditing] = useState<SocialAssistanceProgram | null>(null);
     const [modalOpen, setModalOpen] = useState(false);
     const [loading, setLoading] = useState(true);
@@ -100,7 +126,19 @@ export default function ProgramManagementPage() {
     const [existingDocs, setExistingDocs] = useState<SocialAssistanceProgramDocument[]>([]);
     const [loadingDocs, setLoadingDocs] = useState(false);
 
-    // Public portal settings drawer (replaces standalone /an-sinh/cong-khai menu)
+    // Target manager drawer state
+    const [targetDrawerProgram, setTargetDrawerProgram] = useState<SocialAssistanceProgram | null>(null);
+    const [initialEditTarget, setInitialEditTarget] = useState<SocialAssistanceProgramTarget | null>(null);
+
+    // Admin map filter state
+    const [mapProgramFilter, setMapProgramFilter] = useState<string>();
+    const [mapTypeFilter, setMapTypeFilter] = useState<string>();
+    const [mapWardFilter, setMapWardFilter] = useState<string>();
+    const [mapStatusFilter, setMapStatusFilter] = useState<SocialAssistanceTargetStatus>();
+    const [mapSearch, setMapSearch] = useState("");
+    const [focusedTargetId, setFocusedTargetId] = useState<string | null>(null);
+
+    // Public portal settings drawer
     const [portalDrawerOpen, setPortalDrawerOpen] = useState(false);
     const [portal, setPortal] = useState<SocialAssistancePublicPortal | null>(null);
     const [portalLoading, setPortalLoading] = useState(false);
@@ -109,12 +147,56 @@ export default function ProgramManagementPage() {
     const visibleItems = items.filter((item) => (!statusFilter || item.status === statusFilter)
         && `${item.title} ${getSocialAssistanceCategoryLabel(item.category)}`.toLocaleLowerCase("vi").includes(search.trim().toLocaleLowerCase("vi")));
 
-    const loadPrograms = useCallback(async () => {
+    const targetCountByProgram = useMemo(() => {
+        const counts = new Map<string, number>();
+        for (const t of allTargets) {
+            counts.set(t.programId, (counts.get(t.programId) ?? 0) + 1);
+        }
+        return counts;
+    }, [allTargets]);
+
+    const dynamicTargetTypeOptions = useMemo(() => {
+        const types = [...new Set(allTargets.map((t) => t.targetType).filter(Boolean))].sort((a, b) =>
+            a.localeCompare(b, "vi")
+        );
+        return types.map((value) => ({ value, label: value }));
+    }, [allTargets]);
+
+    const filteredMapTargets = useMemo(() => {
+        const keyword = mapSearch.trim().toLocaleLowerCase("vi");
+        return allTargets.filter((target) => {
+            if (mapProgramFilter && target.programId !== mapProgramFilter) return false;
+            if (mapTypeFilter && target.targetType !== mapTypeFilter) return false;
+            if (mapWardFilter && target.wardCode !== mapWardFilter) return false;
+            if (mapStatusFilter && target.status !== mapStatusFilter) return false;
+            if (!keyword) return true;
+            return `${target.name} ${target.targetType} ${target.wardName ?? ""} ${target.address ?? ""} ${target.programTitle ?? ""} ${target.description ?? ""}`
+                .toLocaleLowerCase("vi")
+                .includes(keyword);
+        });
+    }, [allTargets, mapProgramFilter, mapSearch, mapStatusFilter, mapTypeFilter, mapWardFilter]);
+
+    const mapFeatures = useMemo(() => {
+        if (!mapWardFilter) return WARD_BOUNDARIES;
+        const matched = WARD_BOUNDARIES.features.filter(
+            (feature) => String(feature.properties?.adcode ?? "") === mapWardFilter
+        );
+        return {
+            type: "FeatureCollection" as const,
+            features: matched.length > 0 ? matched : WARD_BOUNDARIES.features
+        };
+    }, [mapWardFilter]);
+
+    const loadProgramsAndTargets = useCallback(async () => {
         setLoading(true);
         setError(null);
         try {
-            const response = await api.get<ProgramResponse>(endpoints.socialAssistance.programs);
-            setItems(response.items ?? []);
+            const [programRes, targetRes] = await Promise.all([
+                api.get<ProgramResponse>(endpoints.socialAssistance.programs),
+                api.get<{ items: SocialAssistanceProgramTarget[] }>(endpoints.socialAssistance.programTargets())
+            ]);
+            setItems(programRes.items ?? []);
+            setAllTargets(targetRes.items ?? []);
         } catch (loadError) {
             setError(loadError instanceof Error ? loadError.message : "Không thể tải chương trình vận động.");
         } finally {
@@ -149,9 +231,9 @@ export default function ProgramManagementPage() {
     }, []);
 
     useEffect(() => {
-        void loadPrograms();
+        void loadProgramsAndTargets();
         void loadPortal();
-    }, [loadPrograms, loadPortal]);
+    }, [loadProgramsAndTargets, loadPortal]);
 
     const openCreate = () => {
         setEditing(null);
@@ -224,7 +306,7 @@ export default function ProgramManagementPage() {
             } else {
                 const response = await api.post<ProgramItemResponse>(endpoints.socialAssistance.programs, payload);
                 savedProgramId = response.item?.id;
-                await loadPrograms();
+                await loadProgramsAndTargets();
             }
 
             if (savedProgramId && docAttachments.length > 0) {
@@ -293,6 +375,14 @@ export default function ProgramManagementPage() {
         }
     };
 
+    const openTargetEditorFromMap = (target: SocialAssistanceProgramTarget) => {
+        const matchedProgram = items.find((p) => p.id === target.programId) ?? null;
+        if (matchedProgram) {
+            setInitialEditTarget(target);
+            setTargetDrawerProgram(matchedProgram);
+        }
+    };
+
     const portalPath = portal ? `/an-sinh/${portal.publicAlias || portal.publicSlug}` : "";
     const publicPortalFullUrl = typeof window !== "undefined" && portalPath ? `${window.location.origin}${portalPath}` : portalPath;
 
@@ -319,19 +409,40 @@ export default function ProgramManagementPage() {
                 </div>
             )
         },
-        { title: "Nhóm hỗ trợ", dataIndex: "category", key: "category", width: 160, render: getSocialAssistanceCategoryLabel },
-        { title: "Thời gian", key: "dates", width: 190, render: (_, row) => `${dayjs(row.startDate).format("DD/MM/YYYY")} – ${dayjs(row.endDate).format("DD/MM/YYYY")}` },
+        { title: "Nhóm hỗ trợ", dataIndex: "category", key: "category", width: 150, render: getSocialAssistanceCategoryLabel },
+        {
+            title: "Đối tượng hỗ trợ",
+            key: "targets",
+            width: 175,
+            render: (_, row) => {
+                const count = targetCountByProgram.get(row.id) ?? 0;
+                return (
+                    <Button
+                        size="small"
+                        icon={<MapPin size={14} />}
+                        onClick={() => {
+                            setInitialEditTarget(null);
+                            setTargetDrawerProgram(row);
+                        }}
+                    >
+                        <span>Đối tượng</span>
+                        <Badge count={count} showZero color={count > 0 ? "#0f766e" : "#94a3b8"} className="ml-1.5" />
+                    </Button>
+                );
+            }
+        },
+        { title: "Thời gian", key: "dates", width: 175, render: (_, row) => `${dayjs(row.startDate).format("DD/MM/YYYY")} – ${dayjs(row.endDate).format("DD/MM/YYYY")}` },
         {
             title: "Trạng thái",
             dataIndex: "status",
             key: "status",
-            width: 140,
+            width: 130,
             render: (status: SocialAssistanceProgramStatus) => <Tag color={STATUS_COLORS[status]}>{STATUS_LABELS[status]}</Tag>
         },
         {
             title: "Thao tác",
             key: "actions",
-            width: 220,
+            width: 210,
             render: (_, row) => (
                 <Space wrap>
                     <Tooltip title="Sửa chương trình & văn bản"><Button aria-label="Sửa chương trình" icon={<Pencil size={15} />} onClick={() => openEdit(row)} /></Tooltip>
@@ -368,14 +479,202 @@ export default function ProgramManagementPage() {
             }
         >
             {error ? <Alert type="error" showIcon message={error} /> : null}
-            <section className="overflow-hidden rounded-lg border border-slate-200 bg-white">
-                <SocialAssistanceToolbar title="Tìm kiếm chương trình vận động">
-                    <Input aria-label="Tìm chương trình" prefix={<Search size={16} className="text-gray-400" />} allowClear placeholder="Tên chương trình, nhóm hỗ trợ" value={search} onChange={(event) => setSearch(event.target.value)} />
-                    <Select aria-label="Trạng thái chương trình" allowClear placeholder="Tất cả trạng thái" value={statusFilter} options={Object.entries(STATUS_LABELS).map(([value, label]) => ({ value, label }))} onChange={setStatusFilter} />
-                    <span className="self-center text-sm text-gray-500">{visibleItems.length} chương trình</span>
-                </SocialAssistanceToolbar>
-                <Table rowKey="id" columns={columns} dataSource={visibleItems} loading={loading} pagination={{ pageSize: 20, hideOnSinglePage: true }} scroll={{ x: 880 }} locale={{ emptyText: "Chưa có chương trình vận động nào" }} />
-            </section>
+
+            <Tabs
+                activeKey={activeTab}
+                onChange={(key) => setActiveTab(key as "programs" | "map")}
+                items={[
+                    {
+                        key: "programs",
+                        label: (
+                            <span className="inline-flex items-center gap-1.5">
+                                <FolderHeart size={15} />
+                                Danh sách chương trình ({items.length})
+                            </span>
+                        )
+                    },
+                    {
+                        key: "map",
+                        label: (
+                            <span className="inline-flex items-center gap-1.5">
+                                <MapPinned size={15} />
+                                Bản đồ đối tượng cần hỗ trợ ({allTargets.length})
+                            </span>
+                        )
+                    }
+                ]}
+            />
+
+            {activeTab === "programs" ? (
+                <section className="overflow-hidden rounded-lg border border-slate-200 bg-white">
+                    <SocialAssistanceToolbar title="Tìm kiếm chương trình vận động">
+                        <Input aria-label="Tìm chương trình" prefix={<Search size={16} className="text-gray-400" />} allowClear placeholder="Tên chương trình, nhóm hỗ trợ" value={search} onChange={(event) => setSearch(event.target.value)} />
+                        <Select aria-label="Trạng thái chương trình" allowClear placeholder="Tất cả trạng thái" value={statusFilter} options={Object.entries(STATUS_LABELS).map(([value, label]) => ({ value, label }))} onChange={setStatusFilter} />
+                        <span className="self-center text-sm text-gray-500">{visibleItems.length} chương trình</span>
+                    </SocialAssistanceToolbar>
+                    <Table rowKey="id" columns={columns} dataSource={visibleItems} loading={loading} pagination={{ pageSize: 20, hideOnSinglePage: true }} scroll={{ x: 1020 }} locale={{ emptyText: "Chưa có chương trình vận động nào" }} />
+                </section>
+            ) : (
+                <section className="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-xs">
+                    <SocialAssistanceToolbar title="Bộ lọc bản đồ đối tượng cần hỗ trợ" layout="grid">
+                        <Input
+                            aria-label="Tìm đối tượng trên bản đồ"
+                            allowClear
+                            prefix={<Search size={15} className="text-slate-400" />}
+                            placeholder="Tìm tên cầu, công trình, địa chỉ..."
+                            value={mapSearch}
+                            onChange={(e) => setMapSearch(e.target.value)}
+                        />
+                        <Select
+                            aria-label="Lọc theo chương trình"
+                            allowClear
+                            showSearch
+                            optionFilterProp="label"
+                            placeholder="Tất cả chương trình"
+                            value={mapProgramFilter}
+                            options={items.map((p) => ({ value: p.id, label: p.title }))}
+                            onChange={setMapProgramFilter}
+                        />
+                        <Select
+                            aria-label="Lọc theo loại đối tượng"
+                            allowClear
+                            showSearch
+                            optionFilterProp="label"
+                            placeholder="Tất cả loại đối tượng"
+                            value={mapTypeFilter}
+                            options={dynamicTargetTypeOptions}
+                            onChange={setMapTypeFilter}
+                        />
+                        <Select
+                            aria-label="Lọc theo xã/phường"
+                            allowClear
+                            showSearch
+                            optionFilterProp="label"
+                            placeholder="Tất cả xã/phường"
+                            value={mapWardFilter}
+                            options={CANTHO_WARDS.map((w) => ({ value: w.code, label: w.name }))}
+                            onChange={setMapWardFilter}
+                        />
+                        <Select
+                            aria-label="Lọc theo trạng thái"
+                            allowClear
+                            placeholder="Tất cả trạng thái"
+                            value={mapStatusFilter}
+                            options={[
+                                { value: "NEEDING_SUPPORT", label: "Đang kêu gọi" },
+                                { value: "IN_PROGRESS", label: "Đang triển khai" },
+                                { value: "COMPLETED", label: "Đã hoàn thành" }
+                            ]}
+                            onChange={setMapStatusFilter}
+                        />
+                        <Button
+                            icon={<RotateCcw size={15} />}
+                            onClick={() => {
+                                setMapSearch("");
+                                setMapProgramFilter(undefined);
+                                setMapTypeFilter(undefined);
+                                setMapWardFilter(undefined);
+                                setMapStatusFilter(undefined);
+                                setFocusedTargetId(null);
+                            }}
+                        >
+                            Đặt lại
+                        </Button>
+                    </SocialAssistanceToolbar>
+
+                    <div className="grid min-w-0 lg:grid-cols-[minmax(0,1.75fr)_minmax(340px,.9fr)]">
+                        <div className="min-w-0 border-b border-slate-200 lg:border-b-0 lg:border-r">
+                            <AdminTargetsMap
+                                features={mapFeatures}
+                                targets={filteredMapTargets}
+                                focusedTargetId={focusedTargetId}
+                                onSelectTarget={openTargetEditorFromMap}
+                                heightClassName="h-[560px]"
+                            />
+                        </div>
+
+                        <aside className="flex max-h-[560px] flex-col bg-slate-50/40">
+                            <div className="flex items-center justify-between border-b border-slate-200 px-4 py-3">
+                                <span className="text-sm font-semibold text-slate-800">
+                                    Danh sách điểm ({filteredMapTargets.length})
+                                </span>
+                                <span className="text-xs text-slate-500">
+                                    {filteredMapTargets.filter((t) => t.latitude != null && t.longitude != null).length} có tọa độ
+                                </span>
+                            </div>
+                            <div className="flex-1 space-y-2.5 overflow-y-auto p-3">
+                                {filteredMapTargets.length > 0 ? (
+                                    filteredMapTargets.map((target) => (
+                                        <div
+                                            key={target.id}
+                                            className={`cursor-pointer rounded-xl border bg-white p-3 transition hover:border-teal-300 hover:shadow-xs ${
+                                                focusedTargetId === target.id ? "border-teal-500 ring-1 ring-teal-200" : "border-slate-200"
+                                            }`}
+                                            onClick={() => setFocusedTargetId(target.id)}
+                                        >
+                                            <div className="flex items-start gap-2.5">
+                                                {target.coverImageUrl ? (
+                                                    // eslint-disable-next-line @next/next/no-img-element
+                                                    <img
+                                                        src={target.coverImageUrl}
+                                                        alt={target.name}
+                                                        className="h-14 w-16 shrink-0 rounded-lg object-cover"
+                                                    />
+                                                ) : (
+                                                    <span className="grid h-14 w-16 shrink-0 place-items-center rounded-lg bg-slate-100 text-slate-400">
+                                                        <ImageIcon size={16} />
+                                                    </span>
+                                                )}
+                                                <div className="min-w-0 flex-1">
+                                                    <div className="flex flex-wrap items-center gap-1">
+                                                        <Tag color="cyan" className="!m-0 text-[11px]">{target.targetType}</Tag>
+                                                        <Tag color={TARGET_STATUS_COLORS[target.status]} className="!m-0 text-[11px]">
+                                                            {TARGET_STATUS_LABELS[target.status]}
+                                                        </Tag>
+                                                    </div>
+                                                    <p className="mt-1 line-clamp-1 text-sm font-bold text-slate-900">{target.name}</p>
+                                                    <p className="line-clamp-1 text-xs text-slate-500">
+                                                        {target.wardName || target.address || target.programTitle}
+                                                    </p>
+                                                    <div className="mt-1.5 flex items-center justify-between gap-2">
+                                                        <span className="text-xs font-semibold text-red-700">
+                                                            {target.estimatedBudget ? `${target.estimatedBudget.toLocaleString("vi-VN")} đ` : target.quantityLabel || ""}
+                                                        </span>
+                                                        <Button
+                                                            size="small"
+                                                            type="link"
+                                                            className="!h-auto !p-0 text-xs"
+                                                            onClick={(e) => {
+                                                                e.stopPropagation();
+                                                                openTargetEditorFromMap(target);
+                                                            }}
+                                                        >
+                                                            Sửa
+                                                        </Button>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    ))
+                                ) : (
+                                    <Empty description="Không có đối tượng phù hợp bộ lọc" className="my-8" />
+                                )}
+                            </div>
+                        </aside>
+                    </div>
+                </section>
+            )}
+
+            <ProgramTargetManagerDrawer
+                program={targetDrawerProgram}
+                open={Boolean(targetDrawerProgram)}
+                initialEditTarget={initialEditTarget}
+                onClose={() => {
+                    setTargetDrawerProgram(null);
+                    setInitialEditTarget(null);
+                }}
+                onChanged={loadProgramsAndTargets}
+            />
 
             <Modal
                 title={editing ? "Cập nhật chương trình vận động" : "Đăng nhu cầu / Chương trình vận động mới"}
@@ -390,7 +689,7 @@ export default function ProgramManagementPage() {
             >
                 <Form form={form} layout="vertical">
                     <Form.Item label="Tên chương trình / Nhu cầu vận động" name="title" rules={[{ required: true, whitespace: true, message: "Vui lòng nhập tên chương trình" }]}>
-                        <Input maxLength={255} placeholder="VD: Vận động xây dựng 50 căn nhà Đại đoàn kết năm 2026" />
+                        <Input maxLength={255} placeholder="VD: Kêu gọi xây dựng 10 cây cầu dân sinh TP. Cần Thơ năm 2026" />
                     </Form.Item>
                     <Form.Item label="Nhóm hỗ trợ" name="category" rules={[{ required: true, message: "Vui lòng chọn nhóm hỗ trợ" }]}>
                         <Select options={CATEGORY_OPTIONS} placeholder="Chọn nhóm hỗ trợ" />
@@ -399,7 +698,7 @@ export default function ProgramManagementPage() {
                         <Input.TextArea autoSize={{ minRows: 3, maxRows: 6 }} maxLength={5000} showCount placeholder="Mô tả rõ mục đích, nhu cầu cần hỗ trợ để người dân, doanh nghiệp dễ nắm bắt..." />
                     </Form.Item>
                     <Form.Item label="Đối tượng thụ hưởng / Điều kiện tham gia" name="eligibilitySummary" rules={[{ required: true, whitespace: true, message: "Vui lòng nhập đối tượng thụ hưởng" }]}>
-                        <Input.TextArea autoSize={{ minRows: 2, maxRows: 4 }} maxLength={2000} placeholder="VD: Hộ nghèo, cận nghèo, hộ có hoàn cảnh đặc biệt khó khăn trên địa bàn TP. Cần Thơ" />
+                        <Input.TextArea autoSize={{ minRows: 2, maxRows: 4 }} maxLength={2000} placeholder="VD: Các ấp, khu vực có cầu gỗ xuống cấp trên địa bàn TP. Cần Thơ" />
                     </Form.Item>
                     <div className="grid gap-3 sm:grid-cols-2">
                         <Form.Item label="Ngày bắt đầu" name="startDate" rules={[{ required: true, message: "Vui lòng chọn ngày bắt đầu" }]}>
@@ -467,7 +766,7 @@ export default function ProgramManagementPage() {
                                 <p className="text-xs font-semibold uppercase tracking-wide text-red-700">
                                     Đường dẫn trang chủ công khai
                                 </p>
-                                <Typography.Paragraph className="!mb-3 !mt-1 font-mono text-xs text-slate-800 break-all">
+                                <Typography.Paragraph className="!mb-3 !mt-1 break-all font-mono text-xs text-slate-800">
                                     {publicPortalFullUrl}
                                 </Typography.Paragraph>
                                 <Space wrap>
@@ -490,7 +789,7 @@ export default function ProgramManagementPage() {
                                 <div className="flex items-center justify-between gap-4 p-4">
                                     <div>
                                         <p className="text-sm font-semibold text-slate-900">Công khai chương trình vận động &amp; ủng hộ</p>
-                                        <p className="text-xs text-slate-500">Hiển thị các chương trình đang vận động và biểu mẫu đăng ký ủng hộ.</p>
+                                        <p className="text-xs text-slate-500">Hiển thị các chương trình đang vận động, đối tượng hỗ trợ và biểu mẫu đăng ký ủng hộ.</p>
                                     </div>
                                     <Switch
                                         checked={portal.programsEnabled}
@@ -523,7 +822,7 @@ export default function ProgramManagementPage() {
                                 <div className="flex items-center justify-between gap-4 p-4">
                                     <div>
                                         <p className="text-sm font-semibold text-slate-900">Công khai bản đồ &amp; thống kê hỗ trợ</p>
-                                        <p className="text-xs text-slate-500">Hiển thị bản đồ 2D và số liệu tổng hợp công khai theo xã/phường.</p>
+                                        <p className="text-xs text-slate-500">Hiển thị bản đồ 2D, các điểm đối tượng cần hỗ trợ và số liệu theo xã/phường.</p>
                                     </div>
                                     <Switch
                                         checked={portal.resultsEnabled}

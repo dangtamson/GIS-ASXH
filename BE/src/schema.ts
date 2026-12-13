@@ -449,6 +449,56 @@ export const socialAssistancePrograms = applicationSchema.table(
   })
 );
 
+export const socialAssistanceProgramTargets = applicationSchema.table(
+  "social_assistance_program_targets",
+  {
+    id: uuid("id").defaultRandom().primaryKey(),
+    workspaceId: uuid("workspace_id")
+      .notNull()
+      .references(() => workspaces.uuid, { onDelete: "cascade" }),
+    programId: uuid("program_id")
+      .notNull()
+      .references(() => socialAssistancePrograms.id, { onDelete: "cascade" }),
+    name: varchar("name", { length: 255 }).notNull(),
+    targetType: varchar("target_type", { length: 120 }).notNull().default("Đối tượng hỗ trợ"),
+    wardCode: varchar("ward_code", { length: 32 }),
+    wardName: varchar("ward_name", { length: 150 }),
+    address: text("address"),
+    latitude: doublePrecision("latitude"),
+    longitude: doublePrecision("longitude"),
+    estimatedBudget: numeric("estimated_budget", { precision: 18, scale: 2 }),
+    raisedAmount: numeric("raised_amount", { precision: 18, scale: 2 }).notNull().default("0"),
+    quantityLabel: varchar("quantity_label", { length: 150 }),
+    description: text("description"),
+    imageUrl: text("image_url"),
+    customFields: jsonb("custom_fields").$type<Record<string, string>>().notNull().default({}),
+    status: varchar("status", { length: 32 }).notNull().default("NEEDING_SUPPORT"),
+    sortOrder: integer("sort_order").notNull().default(0),
+    createdBy: uuid("created_by").references(() => accounts.uuid, { onDelete: "set null" }),
+    updatedBy: uuid("updated_by").references(() => accounts.uuid, { onDelete: "set null" }),
+    createdAt: timestamp("created_at", { precision: 6, withTimezone: true }).defaultNow(),
+    updatedAt: timestamp("updated_at", { precision: 6, withTimezone: true }).defaultNow()
+  },
+  (table) => ({
+    idxSaProgramTargetsWorkspaceProgram: index("idx_sa_program_targets_workspace_program").on(
+      table.workspaceId,
+      table.programId
+    ),
+    idxSaProgramTargetsWorkspaceType: index("idx_sa_program_targets_workspace_type").on(
+      table.workspaceId,
+      table.targetType
+    ),
+    idxSaProgramTargetsWorkspaceWard: index("idx_sa_program_targets_workspace_ward").on(
+      table.workspaceId,
+      table.wardCode
+    ),
+    idxSaProgramTargetsWorkspaceStatus: index("idx_sa_program_targets_workspace_status").on(
+      table.workspaceId,
+      table.status
+    )
+  })
+);
+
 export const socialAssistanceDispatches = applicationSchema.table(
   "social_assistance_dispatches",
   {

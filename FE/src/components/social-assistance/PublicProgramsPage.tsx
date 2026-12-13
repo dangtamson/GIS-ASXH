@@ -10,13 +10,16 @@ import {
 import { PublicAssistanceLayout } from "./SocialAssistanceLayout";
 import { endpoints } from "@/lib/endpoints";
 import { publicApiGet, publicApiPost } from "@/lib/public-api";
+import { TARGET_STATUS_COLORS, TARGET_STATUS_LABELS } from "@/lib/social-assistance-target-import";
 import type {
     PublicMaskedBeneficiary,
     SocialAssistancePledgeType,
     SocialAssistanceProgram,
     SocialAssistanceProgramDocument,
+    SocialAssistanceProgramTarget,
     SocialAssistancePublicMapItem
 } from "@/types/social-assistance";
+import PublicTargetDetailModal from "./PublicTargetDetailModal";
 import { Alert, Button, Checkbox, Empty, Form, Input, InputNumber, Modal, Result, Segmented, Select, Spin, Table, Tabs, Tag, Typography } from "antd";
 import type { FeatureCollection, Geometry } from "geojson";
 import dayjs from "dayjs";
@@ -50,7 +53,12 @@ export default function PublicProgramsPage({ slug }: Props) {
     const pledgeType = Form.useWatch("pledgeType", form);
     const formRef = useRef<HTMLElement>(null);
     const [programs, setPrograms] = useState<SocialAssistanceProgram[]>([]);
+    const [targets, setTargets] = useState<SocialAssistanceProgramTarget[]>([]);
+    const [targetTypes, setTargetTypes] = useState<string[]>([]);
     const [mapItems, setMapItems] = useState<SocialAssistancePublicMapItem[]>([]);
+    const [selectedTargetType, setSelectedTargetType] = useState<string>();
+    const [focusedTargetId, setFocusedTargetId] = useState<string | null>(null);
+    const [selectedDetailTarget, setSelectedDetailTarget] = useState<SocialAssistanceProgramTarget | null>(null);
     const [loading, setLoading] = useState(true);
     const [submitting, setSubmitting] = useState(false);
     const [pledgeReference, setPledgeReference] = useState<string | null>(null);
@@ -72,8 +80,11 @@ export default function PublicProgramsPage({ slug }: Props) {
         let active = true;
         void Promise.allSettled([
             publicApiGet<ProgramResponse>(endpoints.socialAssistance.publicPrograms(slug)),
-            publicApiGet<MapResponse>(endpoints.socialAssistance.publicMap(slug))
-        ]).then(([programResult, mapResult]) => {
+            publicApiGet<MapResponse>(endpoints.socialAssistance.publicMap(slug)),
+            publicApiGet<{ items: SocialAssistanceProgramTarget[]; targetTypes?: string[] }>(
+                endpoints.socialAssistance.publicTargets(slug)
+            )
+        ]).then(([programResult, mapResult, targetsResult]) => {
             if (!active) return;
             if (programResult.status === "fulfilled") {
                 setPrograms(programResult.value.items ?? []);
@@ -83,6 +94,10 @@ export default function PublicProgramsPage({ slug }: Props) {
             }
             if (mapResult.status === "fulfilled") setMapItems(mapResult.value.items ?? []);
             else setMapError(mapResult.reason instanceof Error ? mapResult.reason.message : "Không thể tải bản đồ phân bổ.");
+            if (targetsResult.status === "fulfilled") {
+                setTargets(targetsResult.value.items ?? []);
+                setTargetTypes(targetsResult.value.targetTypes ?? []);
+            }
         }).finally(() => { if (active) setLoading(false); });
         return () => { active = false; };
     }, [slug]);
@@ -91,21 +106,49 @@ export default function PublicProgramsPage({ slug }: Props) {
         value: category,
         label: getSocialAssistanceCategoryLabel(category)
     }));
-    const visiblePrograms = programs.filter((program) => (!categoryFilter || program.category === categoryFilter)
-        && `${program.title} ${program.publicDescription} ${program.eligibilitySummary}`.toLocaleLowerCase("vi").includes(search.trim().toLocaleLowerCase("vi")));
-    const visibleProgramIds = new Set(visiblePrograms.map((program) => program.id));
+    const visiblePrograms = useMemo(
+        () =>
+            programs.filter((program) => (!categoryFilter || program.category === categoryFilter)
+                && `${program.title} ${program.publicDescription} ${program.eligibilitySummary}`.toLocaleLowerCase("vi").includes(search.trim().toLocaleLowerCase("vi"))),
+        [categoryFilter, programs, search]
+    );
+    const visibleProgramIds = useMemo(
+        () => new Set(visiblePrograms.map((program) => program.id)),
+        [visiblePrograms]
+    );
     const filteredMapItems = mapItems.filter((item) => visibleProgramIds.has(item.programId));
     const visibleMapItems = filteredMapItems.filter((item) => !selectedWard || item.wardCode === selectedWard);
     const overview = getPublicSocialAssistanceProgramSummary(visiblePrograms, visibleMapItems);
     const wardRows = buildPublicSocialAssistanceWardSummary(filteredMapItems);
     const wardOptions = [...new Set(wardRows.map((ward) => ward.wardCode))];
-    const mapFeatures = useMemo(() => ({
-        type: "FeatureCollection" as const,
-        features: WARD_BOUNDARIES.features.filter((feature) => visibleMapItems.some((item) =>
-            String(feature.properties?.adcode ?? "") === item.wardCode
-            && String(feature.properties?.parent?.adcode ?? "") === item.provinceCode
-        ))
-    }), [visibleMapItems]);
+    const visibleTargets = useMemo(
+        () =>
+            targets.filter(
+                (t) =>
+                    visibleProgramIds.has(t.programId)
+                    && (!selectedTargetType || t.targetType === selectedTargetType)
+                    && (!selectedWard || t.wardCode === selectedWard)
+            ),
+        [selectedTargetType, selectedWard, targets, visibleProgramIds]
+    );
+    const detailTargets = useMemo(
+        () => (detailProgram ? targets.filter((t) => t.programId === detailProgram.id) : []),
+        [detailProgram, targets]
+    );
+    const mapFeatures = useMemo(() => {
+        const matched = WARD_BOUNDARIES.features.filter((feature) =>
+            visibleMapItems.some(
+                (item) =>
+                    String(feature.properties?.adcode ?? "") === item.wardCode
+                    && String(feature.properties?.parent?.adcode ?? "") === item.provinceCode
+            )
+            || visibleTargets.some((t) => String(feature.properties?.adcode ?? "") === t.wardCode)
+        );
+        return {
+            type: "FeatureCollection" as const,
+            features: matched.length > 0 ? matched : WARD_BOUNDARIES.features
+        };
+    }, [visibleMapItems, visibleTargets]);
     const detailMapItems = useMemo(
         () => detailProgram ? mapItems.filter((item) => item.programId === detailProgram.id) : [],
         [detailProgram, mapItems]
@@ -241,14 +284,15 @@ export default function PublicProgramsPage({ slug }: Props) {
                 </section>
 
                 <section aria-label="Lọc chương trình" className="rounded-2xl border border-slate-200/80 bg-white p-4 shadow-sm shadow-slate-200/50 sm:p-5">
-                    <div className="grid min-w-0 gap-3 md:grid-cols-[minmax(220px,1.4fr)_minmax(190px,1fr)_minmax(190px,1fr)_auto]">
-                        <Input aria-label="Tìm chương trình" prefix={<Search size={16} className="text-slate-400" />} allowClear placeholder="Tìm chương trình an sinh..." value={search} onChange={(event) => { setSearch(event.target.value); setSelectedWard(undefined); }} />
+                    <div className="grid min-w-0 gap-3 md:grid-cols-[minmax(200px,1.3fr)_minmax(170px,1fr)_minmax(170px,1fr)_minmax(170px,1fr)_auto]">
+                        <Input aria-label="Tìm chương trình" prefix={<Search size={16} className="text-slate-400" />} allowClear placeholder="Tìm chương trình, đối tượng..." value={search} onChange={(event) => { setSearch(event.target.value); setSelectedWard(undefined); }} />
                         <Select aria-label="Lĩnh vực hỗ trợ" allowClear placeholder="Tất cả lĩnh vực" value={categoryFilter} options={categoryOptions} onChange={(value) => { setCategoryFilter(value); setSelectedWard(undefined); }} />
-                        <Select aria-label="Địa bàn trên bản đồ" allowClear placeholder="Tất cả địa bàn bản đồ" value={selectedWard} options={wardOptions.map((wardCode) => ({ value: wardCode, label: WARD_NAMES.get(wardCode) || `Xã/phường ${wardCode}` }))} onChange={setSelectedWard} />
+                        <Select aria-label="Loại đối tượng hỗ trợ" allowClear showSearch optionFilterProp="label" placeholder="Tất cả loại đối tượng" value={selectedTargetType} options={targetTypes.map((t) => ({ value: t, label: t }))} onChange={setSelectedTargetType} />
+                        <Select aria-label="Địa bàn trên bản đồ" allowClear showSearch optionFilterProp="label" placeholder="Tất cả địa bàn bản đồ" value={selectedWard} options={wardOptions.map((wardCode) => ({ value: wardCode, label: WARD_NAMES.get(wardCode) || `Xã/phường ${wardCode}` }))} onChange={setSelectedWard} />
                         <Segmented aria-label="Kiểu hiển thị chương trình" value={viewMode} options={[{ value: "cards", label: "Lưới thẻ" }, { value: "table", label: "Danh sách" }]} onChange={(value) => setViewMode(value as "cards" | "table")} />
                     </div>
                     <div className="mt-3 flex justify-end border-t border-slate-100 pt-3">
-                        <Button icon={<RotateCcw size={15} />} onClick={() => { setSearch(""); setCategoryFilter(undefined); setSelectedWard(undefined); }}>Đặt lại bộ lọc</Button>
+                        <Button icon={<RotateCcw size={15} />} onClick={() => { setSearch(""); setCategoryFilter(undefined); setSelectedTargetType(undefined); setSelectedWard(undefined); }}>Đặt lại bộ lọc</Button>
                     </div>
                 </section>
 
@@ -269,6 +313,7 @@ export default function PublicProgramsPage({ slug }: Props) {
                                 <div className={viewMode === "cards" ? "grid gap-5 md:grid-cols-2" : "space-y-4"}>
                                     {visiblePrograms.map((program) => {
                                         const wardCount = new Set(mapItems.filter((item) => item.programId === program.id).map((item) => item.wardCode)).size;
+                                        const programTargetCount = targets.filter((t) => t.programId === program.id).length;
                                         return (
                                             <article key={program.id} className="group flex min-w-0 flex-col overflow-hidden rounded-2xl border border-slate-200/85 bg-white shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:border-teal-200 hover:shadow-md">
                                                 <div className="h-1 w-full bg-gradient-to-r from-[#0c3547] via-[#0f766e] to-[#d97706]" aria-hidden="true" />
@@ -282,6 +327,12 @@ export default function PublicProgramsPage({ slug }: Props) {
                                                     </div>
                                                     <h3 className="mt-3 text-base font-bold leading-snug text-slate-900 transition-colors group-hover:text-[#11409a]">{program.title}</h3>
                                                     <div className="mt-2.5 flex flex-wrap gap-2 text-xs">
+                                                        {programTargetCount > 0 ? (
+                                                            <span className="inline-flex items-center gap-1 rounded-lg bg-rose-50 px-2.5 py-1 font-semibold text-[#b91c1c]">
+                                                                <MapPin size={13} />
+                                                                {programTargetCount} đối tượng cần hỗ trợ
+                                                            </span>
+                                                        ) : null}
                                                         {wardCount > 0 ? (
                                                             <span className="inline-flex items-center gap-1 rounded-lg bg-blue-50 px-2.5 py-1 font-medium text-[#11409a]">
                                                                 <MapPinned size={13} />
@@ -326,10 +377,18 @@ export default function PublicProgramsPage({ slug }: Props) {
                                 </div>
                                 {mapError ? (
                                     <div className="p-4"><Alert type="error" showIcon message="Không thể tải bản đồ phân bổ" description={mapError} /></div>
-                                ) : mapFeatures.features.length ? (
-                                    <PublicResultsMap features={mapFeatures} items={visibleMapItems} heightClassName="h-[320px] sm:h-[380px]" />
                                 ) : (
-                                    <div className="grid h-64 place-items-center p-4"><Empty description="Chưa có kết quả địa bàn đã duyệt" /></div>
+                                    <PublicResultsMap
+                                        features={mapFeatures}
+                                        items={visibleMapItems}
+                                        targets={visibleTargets}
+                                        focusedTargetId={focusedTargetId}
+                                        onSelectTarget={(target) => {
+                                            setFocusedTargetId(target.id);
+                                            setSelectedDetailTarget(target);
+                                        }}
+                                        heightClassName="h-[340px] sm:h-[380px]"
+                                    />
                                 )}
                                 <div className="grid grid-cols-2 gap-px border-t border-slate-200/80 bg-slate-200/70">
                                     <div className="bg-white p-4">
@@ -493,18 +552,77 @@ export default function PublicProgramsPage({ slug }: Props) {
                                 )
                             },
                             {
+                                key: "targets",
+                                label: `Đối tượng cần hỗ trợ (${detailTargets.length})`,
+                                children: (
+                                    <div className="space-y-4 py-2">
+                                        {detailTargets.length > 0 ? (
+                                            <>
+                                                <div className="overflow-hidden rounded-xl border border-slate-200">
+                                                    <PublicResultsMap
+                                                        features={WARD_BOUNDARIES}
+                                                        targets={detailTargets}
+                                                        onSelectTarget={(target) => setSelectedDetailTarget(target)}
+                                                        heightClassName="h-[280px]"
+                                                    />
+                                                </div>
+                                                <div className="grid gap-3 sm:grid-cols-2">
+                                                    {detailTargets.map((target) => (
+                                                        <div
+                                                            key={target.id}
+                                                            onClick={() => setSelectedDetailTarget(target)}
+                                                            className="flex cursor-pointer gap-3 rounded-xl border border-slate-200 bg-white p-3 transition hover:border-teal-300 hover:shadow-xs"
+                                                        >
+                                                            {target.coverImageUrl ? (
+                                                                // eslint-disable-next-line @next/next/no-img-element
+                                                                <img
+                                                                    src={target.coverImageUrl}
+                                                                    alt={target.name}
+                                                                    className="h-16 w-20 shrink-0 rounded-lg object-cover"
+                                                                />
+                                                            ) : null}
+                                                            <div className="min-w-0 flex-1">
+                                                                <div className="flex flex-wrap gap-1">
+                                                                    <Tag color="cyan" className="!m-0 text-[11px]">{target.targetType}</Tag>
+                                                                    <Tag color={TARGET_STATUS_COLORS[target.status]} className="!m-0 text-[11px]">
+                                                                        {TARGET_STATUS_LABELS[target.status]}
+                                                                    </Tag>
+                                                                </div>
+                                                                <p className="mt-1 line-clamp-1 text-sm font-bold text-slate-900">{target.name}</p>
+                                                                <p className="line-clamp-1 text-xs text-slate-500">
+                                                                    {[target.wardName, target.address].filter(Boolean).join(" · ")}
+                                                                </p>
+                                                                {target.estimatedBudget ? (
+                                                                    <p className="mt-1 text-xs font-bold text-[#b91c1c]">
+                                                                        {target.estimatedBudget.toLocaleString("vi-VN")} đ
+                                                                    </p>
+                                                                ) : null}
+                                                            </div>
+                                                        </div>
+                                                    ))}
+                                                </div>
+                                            </>
+                                        ) : (
+                                            <Empty description="Chương trình này chưa có danh sách đối tượng chi tiết" />
+                                        )}
+                                    </div>
+                                )
+                            },
+                            {
                                 key: "map",
                                 label: "Bản đồ & địa bàn",
                                 children: (
                                     <div className="space-y-3 py-2">
-                                        <p className="text-sm text-slate-600">Bản đồ phân bổ theo xã/phường đã được duyệt công khai.</p>
-                                        {detailMapFeatures.features.length ? (
-                                            <div className="overflow-hidden rounded-xl border border-slate-200">
-                                                <PublicResultsMap features={detailMapFeatures} items={detailMapItems} heightClassName="h-[320px] sm:h-[440px]" />
-                                            </div>
-                                        ) : (
-                                            <Empty description="Chưa có kết quả địa bàn đã duyệt cho chương trình này" />
-                                        )}
+                                        <p className="text-sm text-slate-600">Bản đồ điểm đối tượng cần hỗ trợ và phân bổ theo xã/phường.</p>
+                                        <div className="overflow-hidden rounded-xl border border-slate-200">
+                                            <PublicResultsMap
+                                                features={detailMapFeatures.features.length ? detailMapFeatures : WARD_BOUNDARIES}
+                                                items={detailMapItems}
+                                                targets={detailTargets}
+                                                onSelectTarget={(target) => setSelectedDetailTarget(target)}
+                                                heightClassName="h-[320px] sm:h-[440px]"
+                                            />
+                                        </div>
                                     </div>
                                 )
                             },
@@ -548,6 +666,18 @@ export default function PublicProgramsPage({ slug }: Props) {
                         ]} />
                     </> : null}
                 </Modal>
+                <PublicTargetDetailModal
+                    slug={slug}
+                    target={selectedDetailTarget}
+                    open={Boolean(selectedDetailTarget)}
+                    onClose={() => setSelectedDetailTarget(null)}
+                    onSupportProgram={(pId) => {
+                        setDetailProgram(null);
+                        form.setFieldValue("programId", pId);
+                        handleValuesChange();
+                        formRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
+                    }}
+                />
             </div>
         </PublicAssistanceLayout>
     );
