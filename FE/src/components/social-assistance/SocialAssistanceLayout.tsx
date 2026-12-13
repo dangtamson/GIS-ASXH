@@ -93,8 +93,7 @@ export function PublicAssistanceLayout({
         { href: basePath, label: "Trang chủ" },
         { href: `${basePath}/ban-do`, label: "Bản đồ số" },
         { href: `${basePath}/chuong-trinh`, label: "Chương trình vận động" },
-        { href: `${basePath}/phan-bo`, label: "Công văn hỗ trợ" },
-        { href: `${basePath}/ung-ho`, label: "Đăng ký ủng hộ" }
+        { href: `${basePath}/phan-bo`, label: "Công văn hỗ trợ" }
     ];
     return (
         <ConfigProvider locale={viVN} theme={{

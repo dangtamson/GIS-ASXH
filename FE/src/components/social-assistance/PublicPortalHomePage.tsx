@@ -221,64 +221,115 @@ export default function PublicPortalHomePage({ slug }: { slug: string }) {
                     </div>
                 </section>
 
-                {/* 2-Way Support Action Banner */}
-                <section aria-label="Kết nối hỗ trợ hai chiều" className="rounded-2xl border border-slate-200/80 bg-white p-5 shadow-xs">
-                    <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
-                        <div>
-                            <h2 className="text-base font-bold text-slate-900">Kết nối nguồn lực an sinh hai chiều</h2>
-                            <p className="text-xs text-slate-500">
-                                Người dân gửi đề nghị hỗ trợ hoặc doanh nghiệp, nhà hảo tâm đăng ký đồng hành cùng Ủy ban MTTQ Việt Nam TP. Cần Thơ.
+                {/* Prominent 2-Way Support Action Hub */}
+                <section
+                    aria-label="Kết nối hỗ trợ hai chiều"
+                    className="relative overflow-hidden rounded-3xl border border-teal-200/80 bg-gradient-to-br from-white via-[#f4faf9] to-[#fff9f0] p-6 shadow-md shadow-slate-900/6 sm:p-7"
+                >
+                    <div
+                        className="pointer-events-none absolute inset-x-0 top-0 h-1.5 bg-gradient-to-r from-[#c81e1e] via-[#d97706] to-[#0f766e]"
+                        aria-hidden="true"
+                    />
+
+                    <div className="mb-5 flex flex-wrap items-end justify-between gap-3">
+                        <div className="space-y-1">
+                            <span className="inline-flex items-center gap-2 rounded-full bg-rose-50 px-3 py-1 text-[11px] font-bold uppercase tracking-wider text-[#b91c1c] ring-1 ring-rose-200/80">
+                                <span className="h-2 w-2 animate-pulse rounded-full bg-[#dc2626]" />
+                                Kết nối nguồn lực an sinh hai chiều
+                            </span>
+                            <h2 className="text-lg font-extrabold tracking-tight text-slate-900 sm:text-xl">
+                                Gửi đề nghị hỗ trợ hoặc đăng ký đồng hành cùng TP. Cần Thơ
+                            </h2>
+                            <p className="text-xs text-slate-600 sm:text-sm">
+                                Chọn nhanh thao tác phù hợp dành cho người dân cần trợ giúp hoặc doanh nghiệp, nhà hảo tâm muốn đóng góp.
                             </p>
                         </div>
                     </div>
-                    <div className="grid gap-3 md:grid-cols-3">
+
+                    <div className="grid gap-4 md:grid-cols-3">
                         <Link
                             href={`${basePath}/dang-ky?source=WEBSITE`}
-                            className="group flex items-center justify-between gap-3 rounded-xl border border-rose-200/80 bg-rose-50/50 px-4 py-3.5 transition hover:border-rose-300 hover:bg-rose-50"
+                            className="group relative flex flex-col justify-between overflow-hidden rounded-2xl border-2 border-rose-200/90 bg-white p-5 shadow-sm transition-all duration-200 hover:-translate-y-1 hover:border-[#c81e1e] hover:shadow-lg hover:shadow-rose-900/10"
                         >
-                            <div className="flex min-w-0 items-center gap-3">
-                                <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-[#b91c1c] text-white shadow-xs">
-                                    <HeartHandshake size={20} />
-                                </span>
-                                <div className="min-w-0">
-                                    <strong className="block text-sm font-bold text-slate-900">Đề nghị hỗ trợ khó khăn</strong>
-                                    <span className="block text-xs text-slate-600">Gửi yêu cầu khảo sát, trợ giúp khẩn cấp</span>
+                            <div className="space-y-3">
+                                <div className="flex items-center justify-between gap-2">
+                                    <span className="grid h-12 w-12 shrink-0 place-items-center rounded-2xl bg-gradient-to-br from-[#dc2626] to-[#991b1b] text-white shadow-md shadow-red-900/20">
+                                        <HeartHandshake size={23} />
+                                    </span>
+                                    <span className="rounded-full bg-rose-50 px-2.5 py-1 text-[11px] font-bold text-[#b91c1c] ring-1 ring-rose-200/80">
+                                        Dành cho người dân
+                                    </span>
+                                </div>
+                                <div>
+                                    <strong className="block text-base font-extrabold text-slate-900 group-hover:text-[#b91c1c]">
+                                        Đề nghị hỗ trợ khó khăn
+                                    </strong>
+                                    <p className="mt-1 text-xs leading-5 text-slate-600">
+                                        Gửi yêu cầu khảo sát, trợ giúp khẩn cấp trực tuyến đến Ủy ban MTTQ xã/phường.
+                                    </p>
                                 </div>
                             </div>
-                            <ArrowRight size={16} className="shrink-0 text-[#b91c1c] transition group-hover:translate-x-0.5" />
+                            <div className="mt-4 inline-flex w-full items-center justify-center gap-2 rounded-xl bg-[#c81e1e] px-4 py-2.5 text-sm font-bold text-white shadow-xs transition group-hover:bg-[#a61818]">
+                                <span>Gửi đề nghị hỗ trợ</span>
+                                <ArrowRight size={16} className="transition group-hover:translate-x-0.5" />
+                            </div>
                         </Link>
 
                         <Link
                             href={`${basePath}/ung-ho`}
-                            className="group flex items-center justify-between gap-3 rounded-xl border border-sky-200/80 bg-sky-50/50 px-4 py-3.5 transition hover:border-sky-300 hover:bg-sky-50"
+                            className="group relative flex flex-col justify-between overflow-hidden rounded-2xl border-2 border-sky-200/90 bg-white p-5 shadow-sm transition-all duration-200 hover:-translate-y-1 hover:border-[#0f5c6e] hover:shadow-lg hover:shadow-sky-900/10"
                         >
-                            <div className="flex min-w-0 items-center gap-3">
-                                <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-[#0e5a74] text-white shadow-xs">
-                                    <HandHeart size={20} />
-                                </span>
-                                <div className="min-w-0">
-                                    <strong className="block text-sm font-bold text-slate-900">Đăng ký ủng hộ chương trình</strong>
-                                    <span className="block text-xs text-slate-600">Đồng hành trực tiếp theo nhu cầu vận động</span>
+                            <div className="space-y-3">
+                                <div className="flex items-center justify-between gap-2">
+                                    <span className="grid h-12 w-12 shrink-0 place-items-center rounded-2xl bg-gradient-to-br from-[#0e5a74] to-[#0c3547] text-white shadow-md shadow-sky-900/20">
+                                        <HandHeart size={23} />
+                                    </span>
+                                    <span className="rounded-full bg-sky-50 px-2.5 py-1 text-[11px] font-bold text-[#0e5a74] ring-1 ring-sky-200/80">
+                                        Doanh nghiệp &amp; MTQ
+                                    </span>
+                                </div>
+                                <div>
+                                    <strong className="block text-base font-extrabold text-slate-900 group-hover:text-[#0f5c6e]">
+                                        Đăng ký ủng hộ chương trình
+                                    </strong>
+                                    <p className="mt-1 text-xs leading-5 text-slate-600">
+                                        Đăng ký ủng hộ tiền mặt hoặc hiện vật đồng hành trực tiếp theo từng chương trình vận động.
+                                    </p>
                                 </div>
                             </div>
-                            <ArrowRight size={16} className="shrink-0 text-[#0e5a74] transition group-hover:translate-x-0.5" />
+                            <div className="mt-4 inline-flex w-full items-center justify-center gap-2 rounded-xl bg-[#0f5c6e] px-4 py-2.5 text-sm font-bold text-white shadow-xs transition group-hover:bg-[#0c4756]">
+                                <span>Đăng ký ủng hộ ngay</span>
+                                <ArrowRight size={16} className="transition group-hover:translate-x-0.5" />
+                            </div>
                         </Link>
 
                         <button
                             type="button"
                             onClick={() => setFundModalOpen(true)}
-                            className="group flex items-center justify-between gap-3 rounded-xl border border-teal-200/80 bg-teal-50/50 px-4 py-3.5 text-left transition hover:border-teal-300 hover:bg-teal-50"
+                            className="group relative flex flex-col justify-between overflow-hidden rounded-2xl border-2 border-teal-200/90 bg-white p-5 text-left shadow-sm transition-all duration-200 hover:-translate-y-1 hover:border-[#0f766e] hover:shadow-lg hover:shadow-teal-900/10"
                         >
-                            <div className="flex min-w-0 items-center gap-3">
-                                <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-[#0f766e] text-white shadow-xs">
-                                    <Landmark size={20} />
-                                </span>
-                                <div className="min-w-0">
-                                    <strong className="block text-sm font-bold text-slate-900">Ủng hộ Quỹ &ldquo;Vì người nghèo&rdquo;</strong>
-                                    <span className="block text-xs text-slate-600">Xem số tài khoản &amp; mã QR chính thức</span>
+                            <div className="space-y-3">
+                                <div className="flex items-center justify-between gap-2">
+                                    <span className="grid h-12 w-12 shrink-0 place-items-center rounded-2xl bg-gradient-to-br from-[#0f766e] to-[#115e59] text-white shadow-md shadow-teal-900/20">
+                                        <Landmark size={23} />
+                                    </span>
+                                    <span className="rounded-full bg-teal-50 px-2.5 py-1 text-[11px] font-bold text-[#0f766e] ring-1 ring-teal-200/80">
+                                        Chuyển khoản trực tiếp
+                                    </span>
+                                </div>
+                                <div>
+                                    <strong className="block text-base font-extrabold text-slate-900 group-hover:text-[#0f766e]">
+                                        Ủng hộ Quỹ &ldquo;Vì người nghèo&rdquo;
+                                    </strong>
+                                    <p className="mt-1 text-xs leading-5 text-slate-600">
+                                        Xem số tài khoản chính thức &amp; quét mã QR của Ủy ban MTTQ Việt Nam TP. Cần Thơ.
+                                    </p>
                                 </div>
                             </div>
-                            <ArrowRight size={16} className="shrink-0 text-[#0f766e] transition group-hover:translate-x-0.5" />
+                            <div className="mt-4 inline-flex w-full items-center justify-center gap-2 rounded-xl bg-[#0f766e] px-4 py-2.5 text-sm font-bold text-white shadow-xs transition group-hover:bg-[#0d625b]">
+                                <span>Xem STK &amp; Mã QR</span>
+                                <ArrowRight size={16} className="transition group-hover:translate-x-0.5" />
+                            </div>
                         </button>
                     </div>
                 </section>
