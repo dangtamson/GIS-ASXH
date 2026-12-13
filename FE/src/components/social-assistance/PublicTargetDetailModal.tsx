@@ -60,7 +60,13 @@ export default function PublicTargetDetailModal({
     const safeIndex = activePhotoIndex < gallery.length ? activePhotoIndex : 0;
     const currentPhoto = gallery[safeIndex] ?? resolveTargetCoverImage(target);
     const basePath = `/an-sinh/${encodeURIComponent(slug)}`;
+    const isCommunityRequest = target.sourceKind === "REQUEST";
+    const isSupportedRequest = isCommunityRequest && target.requestStatus === "SUPPORTED";
+    const statusLabel = isCommunityRequest
+        ? (isSupportedRequest ? "Đã hỗ trợ" : "Đang xác minh")
+        : TARGET_STATUS_LABELS[target.status];
     const hasCoords = typeof target.latitude === "number" && typeof target.longitude === "number";
+    const canLocateOnMap = hasCoords || Boolean(target.wardCode);
     const mapsUrl = hasCoords
         ? `https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(
             `${target.latitude},${target.longitude}`
@@ -89,7 +95,7 @@ export default function PublicTargetDetailModal({
                         <div className="mb-1 flex flex-wrap items-center gap-1.5">
                             <Tag color="cyan" className="!m-0 !text-[11px]">{target.targetType}</Tag>
                             <Tag color={TARGET_STATUS_COLORS[target.status]} className="!m-0 !text-[11px]">
-                                {TARGET_STATUS_LABELS[target.status]}
+                                {statusLabel}
                             </Tag>
                         </div>
                         <div className="text-sm font-bold leading-snug text-slate-900">{target.name}</div>
@@ -106,7 +112,7 @@ export default function PublicTargetDetailModal({
                 footer={
                     <div className="flex flex-wrap items-center justify-between gap-2">
                         <div className="flex flex-wrap gap-1.5">
-                            {hasCoords ? (
+                            {canLocateOnMap ? (
                                 <Link href={`${basePath}/ban-do?targetId=${encodeURIComponent(target.id)}`} onClick={handleClose}>
                                     <Button size="small" icon={<MapPinned size={13} />}>
                                         Xem trên bản đồ
@@ -127,7 +133,7 @@ export default function PublicTargetDetailModal({
                         </div>
                         <div className="flex flex-wrap gap-1.5">
                             <Button size="small" onClick={handleClose}>Đóng</Button>
-                            {onSupportProgram ? (
+                            {isSupportedRequest ? null : onSupportProgram && target.programId ? (
                                 <Button
                                     size="small"
                                     type="primary"
@@ -140,9 +146,16 @@ export default function PublicTargetDetailModal({
                                     Đăng ký ủng hộ
                                 </Button>
                             ) : (
-                                <Link href={`${basePath}/ung-ho?programId=${encodeURIComponent(target.programId)}`} onClick={handleClose}>
+                                <Link
+                                    href={
+                                        target.programId
+                                            ? `${basePath}/ung-ho?programId=${encodeURIComponent(target.programId)}`
+                                            : `${basePath}/ung-ho`
+                                    }
+                                    onClick={handleClose}
+                                >
                                     <Button size="small" type="primary" icon={<HandHeart size={13} />}>
-                                        Đăng ký ủng hộ
+                                        {isCommunityRequest ? "Chung tay hỗ trợ" : "Đăng ký ủng hộ"}
                                     </Button>
                                 </Link>
                             )}
@@ -249,6 +262,20 @@ export default function PublicTargetDetailModal({
                                     className="!mb-0 !mt-1"
                                     size="small"
                                 />
+                            ) : null}
+                        </div>
+                    ) : null}
+
+                    {isSupportedRequest && target.supportDetails ? (
+                        <div className="rounded-xl border border-emerald-200 bg-emerald-50/70 px-3 py-2 text-xs text-emerald-900">
+                            <p className="mb-0.5 text-[11px] font-bold uppercase tracking-wide text-emerald-800">
+                                Kết quả đã hỗ trợ
+                            </p>
+                            <p className="whitespace-pre-wrap leading-5">{target.supportDetails}</p>
+                            {target.raisedAmount > 0 ? (
+                                <p className="mt-1 font-mono font-bold text-emerald-700">
+                                    Kinh phí hỗ trợ: {target.raisedAmount.toLocaleString("vi-VN")} đ
+                                </p>
                             ) : null}
                         </div>
                     ) : null}

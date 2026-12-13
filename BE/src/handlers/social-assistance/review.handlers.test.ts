@@ -100,8 +100,8 @@ describe("updateSocialAssistanceRequestStatusAdmin", () => {
     });
 
     it("rejects an invalid state jump without updating or auditing", async () => {
-        getSocialAssistanceRequestById.mockResolvedValue(requestRow("RECEIVED"));
-        const req = createRequest({ status: "VERIFIED", internalReason: "Checked" });
+        getSocialAssistanceRequestById.mockResolvedValue(requestRow("SUPPORTED"));
+        const req = createRequest({ status: "REJECTED", internalReason: "Invalid rollback" });
         const res = createMockRes();
 
         updateSocialAssistanceRequestStatusAdmin(req, res, vi.fn());
@@ -112,10 +112,26 @@ describe("updateSocialAssistanceRequestStatusAdmin", () => {
         expect(createAuditLog).not.toHaveBeenCalled();
     });
 
+    it("requires supportDetails when transitioning to SUPPORTED", async () => {
+        const req = createRequest({ status: "SUPPORTED" });
+        const res = createMockRes();
+
+        updateSocialAssistanceRequestStatusAdmin(req, res, vi.fn());
+        await flushAsync();
+
+        expect(res.status).toHaveBeenCalledWith(400);
+        expect(updateSocialAssistanceRequestStatus).not.toHaveBeenCalled();
+    });
+
     it("updates a valid transition and writes an audit record", async () => {
         getSocialAssistanceRequestById.mockResolvedValue(requestRow("IN_REVIEW"));
-        updateSocialAssistanceRequestStatus.mockResolvedValue(requestRow("VERIFIED"));
-        const req = createRequest({ status: "VERIFIED", internalReason: "Da doi chieu" });
+        updateSocialAssistanceRequestStatus.mockResolvedValue(requestRow("SUPPORTED"));
+        const req = createRequest({
+            status: "SUPPORTED",
+            internalReason: "Da doi chieu",
+            supportDetails: "Da trao 5 trieu dong tien mat",
+            supportAmount: 5000000
+        });
         const res = createMockRes();
 
         updateSocialAssistanceRequestStatusAdmin(req, res, vi.fn());
@@ -125,9 +141,13 @@ describe("updateSocialAssistanceRequestStatusAdmin", () => {
             REQUEST_ID,
             "workspace-1",
             scope,
-            "VERIFIED",
+            "SUPPORTED",
             "Da doi chieu",
-            "account-1"
+            "account-1",
+            {
+                supportDetails: "Da trao 5 trieu dong tien mat",
+                supportAmount: 5000000
+            }
         );
         expect(createAuditLog).toHaveBeenCalledWith(
             expect.objectContaining({
@@ -136,7 +156,13 @@ describe("updateSocialAssistanceRequestStatusAdmin", () => {
                 entityId: REQUEST_ID,
                 actorId: "account-1",
                 workspaceId: "workspace-1",
-                details: expect.objectContaining({ from: "IN_REVIEW", to: "VERIFIED", note: "Da doi chieu" })
+                details: expect.objectContaining({
+                    from: "IN_REVIEW",
+                    to: "SUPPORTED",
+                    note: "Da doi chieu",
+                    supportDetails: "Da trao 5 trieu dong tien mat",
+                    supportAmount: 5000000
+                })
             }),
             req
         );

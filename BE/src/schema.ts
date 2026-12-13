@@ -391,6 +391,9 @@ export const socialAssistanceRequests = applicationSchema.table(
     assignedBy: uuid("assigned_by").references(() => accounts.uuid, { onDelete: "set null" }),
     assignedAt: timestamp("assigned_at", { precision: 6, withTimezone: true }),
     assignmentNote: text("assignment_note"),
+    supportDetails: text("support_details"),
+    supportAmount: numeric("support_amount", { precision: 14, scale: 2, mode: "number" }),
+    supportedAt: timestamp("supported_at", { precision: 6, withTimezone: true }),
     createdAt: timestamp("created_at", { precision: 6, withTimezone: true }).defaultNow(),
     updatedAt: timestamp("updated_at", { precision: 6, withTimezone: true }).defaultNow()
   },

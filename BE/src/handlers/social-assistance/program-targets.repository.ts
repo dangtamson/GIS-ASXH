@@ -1,7 +1,13 @@
 import { and, asc, desc, eq, inArray, isNull } from "drizzle-orm";
 import { db } from "@/services/db/drizzle.ts";
 import { getSupabaseAdmin } from "@/services/supabase.ts";
-import { files, socialAssistancePrograms, socialAssistanceProgramTargets } from "@/schema.ts";
+import {
+    files,
+    socialAssistancePrograms,
+    socialAssistanceProgramTargets,
+    socialAssistanceRequests,
+    wards
+} from "@/schema.ts";
 import { getPublicPortalBySlug } from "./requests.repository.ts";
 import {
     DEFAULT_SOCIAL_ASSISTANCE_TARGET_TYPES,
@@ -47,6 +53,10 @@ export type ProgramTargetRecord = {
     createdAt: Date | null;
     updatedAt: Date | null;
     photos: ProgramTargetPhoto[];
+    sourceKind?: "TARGET" | "REQUEST";
+    requestStatus?: string | null;
+    supportDetails?: string | null;
+    supportedAt?: Date | null;
 };
 
 const toNumericString = (value: number | null | undefined): string | null =>
@@ -414,6 +424,121 @@ export const bulkImportProgramTargets = async (
     return inserted;
 };
 
+const REQUEST_CATEGORY_LABELS_VI: Record<string, string> = {
+    FOOD: "Lương thực, thực phẩm",
+    HEALTHCARE: "Y tế, chăm sóc sức khỏe",
+    HOUSING: "Nhà ở, sửa chữa nhà",
+    EDUCATION: "Học tập, giáo dục",
+    LIVELIHOOD: "Sinh kế, việc làm",
+    CASH: "Hỗ trợ tiền mặt",
+    OTHER: "Hỗ trợ khẩn cấp"
+};
+
+const PUBLIC_REQUEST_TARGET_TYPE = "Yêu cầu hỗ trợ";
+
+const listPublicVisibleRequestTargets = async (
+    workspaceId: string,
+    query: ProgramTargetListQuery = {}
+): Promise<ProgramTargetRecord[]> => {
+    // Community requests are not linked to a specific fundraising program
+    if (query.programId) return [];
+    if (query.targetType && query.targetType !== PUBLIC_REQUEST_TARGET_TYPE) return [];
+
+    const requestRows = await db
+        .select({
+            id: socialAssistanceRequests.id,
+            workspaceId: socialAssistanceRequests.workspaceId,
+            needCategory: socialAssistanceRequests.needCategory,
+            needDescription: socialAssistanceRequests.needDescription,
+            wardCode: socialAssistanceRequests.wardCode,
+            latitude: socialAssistanceRequests.latitude,
+            longitude: socialAssistanceRequests.longitude,
+            status: socialAssistanceRequests.status,
+            supportDetails: socialAssistanceRequests.supportDetails,
+            supportAmount: socialAssistanceRequests.supportAmount,
+            supportedAt: socialAssistanceRequests.supportedAt,
+            createdAt: socialAssistanceRequests.createdAt,
+            updatedAt: socialAssistanceRequests.updatedAt
+        })
+        .from(socialAssistanceRequests)
+        .where(
+            and(
+                eq(socialAssistanceRequests.workspaceId, workspaceId),
+                inArray(socialAssistanceRequests.status, ["IN_REVIEW", "VERIFIED", "SUPPORTED"])
+            )
+        )
+        .orderBy(desc(socialAssistanceRequests.updatedAt), desc(socialAssistanceRequests.createdAt));
+
+    if (requestRows.length === 0) return [];
+
+    const wardCodes = [...new Set(requestRows.map((r) => r.wardCode).filter(Boolean))];
+    const wardRows = wardCodes.length > 0
+        ? await db
+            .select({ code: wards.code, name: wards.name, fullName: wards.fullName })
+            .from(wards)
+            .where(inArray(wards.code, wardCodes))
+        : [];
+    const wardMap = new Map(wardRows.map((w) => [w.code, w.fullName || w.name]));
+
+    const keyword = query.search?.trim().toLocaleLowerCase("vi") || "";
+
+    return requestRows
+        .map((row): ProgramTargetRecord => {
+            const categoryLabel = REQUEST_CATEGORY_LABELS_VI[row.needCategory] ?? "Hỗ trợ khó khăn";
+            const wardName = wardMap.get(row.wardCode) ?? null;
+            const mappedStatus = row.status === "SUPPORTED" ? "COMPLETED" : "IN_PROGRESS";
+            const supportAmt = row.supportAmount != null && Number(row.supportAmount) > 0 ? Number(row.supportAmount) : 0;
+            const customFields: Record<string, string> = {
+                "Lĩnh vực": categoryLabel,
+                "Tình trạng": row.status === "SUPPORTED" ? "Đã hỗ trợ" : "Đang xác minh"
+            };
+            if (row.status === "SUPPORTED" && row.supportDetails) {
+                customFields["Đã hỗ trợ"] = row.supportDetails;
+            }
+
+            return {
+                id: `req:${row.id}`,
+                workspaceId: row.workspaceId,
+                programId: "",
+                programTitle: row.status === "SUPPORTED" ? "Yêu cầu cộng đồng · Đã hỗ trợ" : "Yêu cầu cộng đồng · Đang xác minh",
+                programCategory: row.needCategory,
+                programStatus: "PUBLISHED",
+                name: `Yêu cầu hỗ trợ · ${categoryLabel}`,
+                targetType: PUBLIC_REQUEST_TARGET_TYPE,
+                wardCode: row.wardCode,
+                wardName,
+                // Strictly mask street address & personal info for public privacy
+                address: wardName ? `${wardName}, TP. Cần Thơ` : "TP. Cần Thơ",
+                latitude: typeof row.latitude === "number" && Number.isFinite(row.latitude) ? row.latitude : null,
+                longitude: typeof row.longitude === "number" && Number.isFinite(row.longitude) ? row.longitude : null,
+                estimatedBudget: null,
+                raisedAmount: supportAmt,
+                quantityLabel: row.status === "SUPPORTED" ? "Đã hoàn thành hỗ trợ" : "Đang khảo sát, xác minh",
+                description: row.needDescription,
+                imageUrl: null,
+                coverImageUrl: null,
+                customFields,
+                status: mappedStatus,
+                sortOrder: 9999,
+                createdAt: row.createdAt,
+                updatedAt: row.updatedAt,
+                photos: [],
+                sourceKind: "REQUEST",
+                requestStatus: row.status,
+                supportDetails: row.supportDetails ?? null,
+                supportedAt: row.supportedAt ?? null
+            };
+        })
+        .filter((item) => {
+            if (query.wardCode && item.wardCode !== query.wardCode) return false;
+            if (query.status && item.status !== query.status) return false;
+            if (!keyword) return true;
+            return `${item.name} ${item.wardName ?? ""} ${item.description ?? ""} ${item.supportDetails ?? ""}`
+                .toLocaleLowerCase("vi")
+                .includes(keyword);
+        });
+};
+
 export const listPublicProgramTargets = async (
     slug: string,
     query: ProgramTargetListQuery = {}
@@ -423,12 +548,21 @@ export const listPublicProgramTargets = async (
         (await getPublicPortalBySlug(slug, "resultsEnabled"));
     if (!portal) return null;
 
-    const items = await listProgramTargets(portal.workspaceId, query, { publishedProgramsOnly: true });
-    const allPublished =
-        query.targetType || query.programId || query.wardCode || query.status || query.search
-            ? await listProgramTargets(portal.workspaceId, {}, { publishedProgramsOnly: true })
-            : items;
-    const targetTypes = [...new Set(allPublished.map((item) => item.targetType).filter(Boolean))].sort((a, b) =>
+    const [programTargets, requestTargets] = await Promise.all([
+        listProgramTargets(portal.workspaceId, query, { publishedProgramsOnly: true }),
+        listPublicVisibleRequestTargets(portal.workspaceId, query)
+    ]);
+
+    const items = [...programTargets, ...requestTargets];
+    const hasFilters = Boolean(query.targetType || query.programId || query.wardCode || query.status || query.search);
+    const allItems = hasFilters
+        ? [
+            ...(await listProgramTargets(portal.workspaceId, {}, { publishedProgramsOnly: true })),
+            ...(await listPublicVisibleRequestTargets(portal.workspaceId, {}))
+        ]
+        : items;
+
+    const targetTypes = [...new Set(allItems.map((item) => item.targetType).filter(Boolean))].sort((a, b) =>
         a.localeCompare(b, "vi")
     );
 

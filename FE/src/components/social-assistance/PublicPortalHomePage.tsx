@@ -135,14 +135,16 @@ export default function PublicPortalHomePage({ slug }: { slug: string }) {
     const layerCounts = useMemo(() => {
         let bridges = 0;
         let houses = 0;
+        let requests = 0;
         let others = 0;
         for (const t of targets) {
             const norm = normalizeVietnameseLookupKey(t.targetType);
-            if (norm.includes("cau") || norm.includes("bridge")) bridges += 1;
+            if (t.sourceKind === "REQUEST" || norm.includes("yeu cau")) requests += 1;
+            else if (norm.includes("cau") || norm.includes("bridge")) bridges += 1;
             else if (norm.includes("nha") || norm.includes("house")) houses += 1;
             else others += 1;
         }
-        return { bridges, houses, others, total: targets.length };
+        return { bridges, houses, requests, others, total: targets.length };
     }, [targets]);
 
     return (
@@ -457,6 +459,10 @@ export default function PublicPortalHomePage({ slug }: { slug: string }) {
                                 <span className="inline-flex items-center gap-1.5 rounded-full bg-white/12 px-2.5 py-1 text-amber-100 ring-1 ring-white/15">
                                     <span className="h-2 w-2 rounded-full bg-amber-300" />
                                     Nhà ở: {layerCounts.houses}
+                                </span>
+                                <span className="inline-flex items-center gap-1.5 rounded-full bg-white/12 px-2.5 py-1 text-rose-100 ring-1 ring-white/15">
+                                    <span className="h-2 w-2 rounded-full bg-rose-400" />
+                                    Yêu cầu hỗ trợ: {layerCounts.requests}
                                 </span>
                                 {layerCounts.others > 0 ? (
                                     <span className="inline-flex items-center gap-1.5 rounded-full bg-white/12 px-2.5 py-1 text-teal-100 ring-1 ring-white/15">

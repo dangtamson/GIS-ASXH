@@ -134,6 +134,7 @@ export const createPublicRequest = async (
     if (existingReceipt) return { receiptCode: existingReceipt };
 
     const receiptCode = `SA-${randomUUID()}`;
+    const now = new Date();
     const [created] = await db
         .insert(socialAssistanceRequests)
         .values({
@@ -152,7 +153,11 @@ export const createPublicRequest = async (
             areaId: input.areaId,
             latitude: input.latitude,
             longitude: input.longitude,
-            consentAt: new Date()
+            assignedWardCode: input.wardCode,
+            assignmentType: "SURVEY",
+            assignedAt: now,
+            assignmentNote: "Tự động phân công theo địa bàn xã/phường người dân đăng ký",
+            consentAt: now
         })
         .onConflictDoNothing({
             target: [socialAssistanceRequests.portalId, socialAssistanceRequests.idempotencyKeyHash]
@@ -178,7 +183,12 @@ export const getSocialAssistanceRequestById = async (
         .where(and(eq(socialAssistanceRequests.id, id), eq(socialAssistanceRequests.workspaceId, workspaceId)))
         .limit(1);
 
-    if (!request || !isLocationWithinScope(scope, request)) return null;
+    if (!request) return null;
+    const withinRequestScope = isLocationWithinScope(scope, request);
+    const withinAssignedWard = Boolean(
+        request.assignedWardCode && scope.wardCodes.includes(request.assignedWardCode)
+    );
+    if (!withinRequestScope && !withinAssignedWard) return null;
     return request;
 };
 
@@ -195,7 +205,10 @@ export const listSocialAssistanceRequests = async (
 
         const locationConditions: SQL[] = [];
         if (scope.areaIds.length > 0) locationConditions.push(inArray(socialAssistanceRequests.areaId, scope.areaIds));
-        if (scope.wardCodes.length > 0) locationConditions.push(inArray(socialAssistanceRequests.wardCode, scope.wardCodes));
+        if (scope.wardCodes.length > 0) {
+            locationConditions.push(inArray(socialAssistanceRequests.wardCode, scope.wardCodes));
+            locationConditions.push(inArray(socialAssistanceRequests.assignedWardCode, scope.wardCodes));
+        }
         if (scope.provinceCodes.length > 0) {
             locationConditions.push(inArray(socialAssistanceRequests.provinceCode, scope.provinceCodes));
         }
@@ -264,7 +277,11 @@ export const updateSocialAssistanceRequestStatus = async (
     scope: PovertyAccessScope,
     status: SocialAssistanceRequestStatus,
     internalReason: string | undefined,
-    actorId: string
+    actorId: string,
+    options?: {
+        supportDetails?: string;
+        supportAmount?: number | null;
+    }
 ) => {
     const existing = await getSocialAssistanceRequestById(id, workspaceId, scope);
     if (!existing) return null;
@@ -282,9 +299,18 @@ export const updateSocialAssistanceRequestStatus = async (
     const now = new Date();
     const updateData = {
         status,
-        internalReason: internalReason ?? null,
+        internalReason: internalReason !== undefined ? internalReason : existing.internalReason,
         updatedAt: now,
-        ...(status === "VERIFIED" ? { verifiedBy: actorId, verifiedAt: now } : {})
+        ...(status === "VERIFIED" ? { verifiedBy: actorId, verifiedAt: now } : {}),
+        ...(status === "SUPPORTED"
+            ? {
+                supportDetails: options?.supportDetails ?? existing.supportDetails ?? null,
+                supportAmount: options?.supportAmount !== undefined ? options.supportAmount : existing.supportAmount ?? null,
+                supportedAt: existing.supportedAt ?? now,
+                verifiedBy: existing.verifiedBy ?? actorId,
+                verifiedAt: existing.verifiedAt ?? now
+            }
+            : {})
     };
     const [updated] = await db
         .update(socialAssistanceRequests)

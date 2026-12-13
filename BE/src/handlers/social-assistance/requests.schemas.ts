@@ -5,6 +5,7 @@ export const SOCIAL_ASSISTANCE_REQUEST_STATUSES = [
     "IN_REVIEW",
     "NEEDS_INFORMATION",
     "VERIFIED",
+    "SUPPORTED",
     "REJECTED"
 ] as const;
 

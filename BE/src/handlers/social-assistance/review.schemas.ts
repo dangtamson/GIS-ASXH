@@ -3,11 +3,12 @@ import type { SocialAssistanceRequestStatus } from "./requests.schemas.ts";
 import { socialAssistanceRequestStatusSchema } from "./requests.schemas.ts";
 
 const REQUEST_STATUS_TRANSITIONS: Record<SocialAssistanceRequestStatus, readonly SocialAssistanceRequestStatus[]> = {
-    RECEIVED: ["IN_REVIEW"],
-    IN_REVIEW: ["NEEDS_INFORMATION", "VERIFIED", "REJECTED"],
-    NEEDS_INFORMATION: ["IN_REVIEW"],
-    VERIFIED: [],
-    REJECTED: []
+    RECEIVED: ["IN_REVIEW", "VERIFIED", "SUPPORTED", "REJECTED"],
+    IN_REVIEW: ["NEEDS_INFORMATION", "VERIFIED", "SUPPORTED", "REJECTED"],
+    NEEDS_INFORMATION: ["IN_REVIEW", "VERIFIED", "SUPPORTED", "REJECTED"],
+    VERIFIED: ["IN_REVIEW", "SUPPORTED", "REJECTED"],
+    SUPPORTED: ["SUPPORTED", "IN_REVIEW"],
+    REJECTED: ["IN_REVIEW"]
 };
 
 export const canTransitionSocialAssistanceRequest = (
@@ -45,10 +46,19 @@ export type SocialAssistanceRequestAssignInput = z.infer<typeof socialAssistance
 export const socialAssistanceRequestStatusUpdateSchema = z
     .object({
         status: socialAssistanceRequestStatusSchema,
-        internalReason: z.string().trim().max(2000).optional()
+        internalReason: z.string().trim().max(2000).optional(),
+        supportDetails: z.string().trim().max(4000).optional(),
+        supportAmount: z.preprocess(
+            (val) => (val === "" || val === null ? null : val),
+            z.coerce.number().min(0).max(999999999999).nullable().optional()
+        )
     })
     .strict()
     .refine((value) => value.status !== "REJECTED" || Boolean(value.internalReason), {
         message: "A reason is required when rejecting a request",
         path: ["internalReason"]
+    })
+    .refine((value) => value.status !== "SUPPORTED" || Boolean(value.supportDetails), {
+        message: "Vui lòng nhập chi tiết nội dung đã hỗ trợ",
+        path: ["supportDetails"]
     });

@@ -8,9 +8,10 @@ import type {
 
 const REQUEST_STATUS_LABELS: Record<string, string> = {
     RECEIVED: "Mới tiếp nhận",
-    IN_REVIEW: "Đang rà soát",
+    IN_REVIEW: "Đang xác minh",
     NEEDS_INFORMATION: "Cần bổ sung thông tin",
     VERIFIED: "Đã xác minh",
+    SUPPORTED: "Đã hỗ trợ",
     REJECTED: "Từ chối"
 };
 

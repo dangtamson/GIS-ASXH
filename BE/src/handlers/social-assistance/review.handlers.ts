@@ -141,7 +141,11 @@ export const updateSocialAssistanceRequestStatusAdmin = asyncHandler(
             scope,
             body.data.status,
             body.data.internalReason,
-            req.accountId
+            req.accountId,
+            {
+                supportDetails: body.data.supportDetails,
+                supportAmount: body.data.supportAmount
+            }
         );
         if (!updated) {
             sendError(res, HttpErrors.NotFound("Social assistance request"));
@@ -158,13 +162,22 @@ export const updateSocialAssistanceRequestStatusAdmin = asyncHandler(
                 details: {
                     from: existing.status,
                     to: updated.status,
-                    note: body.data.internalReason ?? null
+                    note: body.data.internalReason ?? null,
+                    supportDetails: body.data.supportDetails ?? null,
+                    supportAmount: body.data.supportAmount ?? null
                 }
             },
             req
         );
 
-        const response = apiResponse.success(HttpStatusCode.OK, { item: updated }, "Social assistance request updated");
+        const enriched = typeof resolveWardNameMap === "function" && typeof attachWardNamesToRequests === "function"
+            ? attachWardNamesToRequests(
+                [updated],
+                await resolveWardNameMap([updated.wardCode, updated.assignedWardCode])
+            )[0] ?? updated
+            : updated;
+
+        const response = apiResponse.success(HttpStatusCode.OK, { item: enriched }, "Social assistance request updated");
         res.status(response.code).send(response);
     }
 );

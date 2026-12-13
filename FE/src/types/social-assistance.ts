@@ -3,6 +3,7 @@ export type SocialAssistanceRequestStatus =
     | "IN_REVIEW"
     | "NEEDS_INFORMATION"
     | "VERIFIED"
+    | "SUPPORTED"
     | "REJECTED";
 
 export type SocialAssistanceRequestSource = "MAP" | "WEBSITE" | "FACEBOOK" | "ZALO_OA" | "STAFF" | "OTHER";
@@ -60,6 +61,9 @@ export type SocialAssistanceRequest = {
     assignmentType?: "SURVEY" | "SUPPORT" | null;
     assignedAt?: string | null;
     assignmentNote?: string | null;
+    supportDetails?: string | null;
+    supportAmount?: number | null;
+    supportedAt?: string | null;
     createdAt: string | null;
 };
 
@@ -311,6 +315,10 @@ export type SocialAssistanceProgramTarget = {
     createdAt: string | null;
     updatedAt: string | null;
     photos: SocialAssistanceTargetPhoto[];
+    sourceKind?: "TARGET" | "REQUEST";
+    requestStatus?: string | null;
+    supportDetails?: string | null;
+    supportedAt?: string | null;
 };
 
 export type SocialAssistanceProgramTargetInput = {

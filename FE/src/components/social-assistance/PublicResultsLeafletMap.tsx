@@ -52,6 +52,9 @@ const DYNAMIC_COLORS = ["#7c3aed", "#0891b2", "#be123c", "#0f766e", "#4f46e5", "
 
 const resolveTargetLayerVisual = (rawType: string): LayerVisualMeta => {
     const normalized = normalizeVietnameseLookupKey(rawType || "Đối tượng hỗ trợ");
+    if (normalized.includes("yeu cau")) {
+        return { key: "yeu-cau-ho-tro", label: "Yêu cầu hỗ trợ", color: "#e11d48", iconKind: "people" };
+    }
     if (normalized.includes("cau") || normalized.includes("bridge")) {
         return { key: "cau", label: rawType.trim() || "Cầu", color: "#0284c7", iconKind: "bridge" };
     }
@@ -301,20 +304,31 @@ function TargetPopupBody({
     }, [target]);
 
     const thumbUrl = gallery[0] ?? resolveTargetCoverImage(target);
-    const statusLabel = TARGET_STATUS_LABELS[target.status] ?? "Đang kêu gọi";
+    const isCommunityRequest = target.sourceKind === "REQUEST";
+    const isSupportedRequest = isCommunityRequest && target.requestStatus === "SUPPORTED";
+    const statusLabel = isCommunityRequest
+        ? (isSupportedRequest ? "Đã hỗ trợ" : "Đang xác minh")
+        : (TARGET_STATUS_LABELS[target.status] ?? "Đang kêu gọi");
     const budgetText = formatBudget(target.estimatedBudget);
     const budgetPercent =
         target.estimatedBudget && target.estimatedBudget > 0
             ? Math.min(100, Math.round((target.raisedAmount / target.estimatedBudget) * 100))
             : null;
-    const customEntries = Object.entries(target.customFields ?? {});
-    const mapsUrl = `https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(
-        `${target.latitude},${target.longitude}`
-    )}&travelmode=driving`;
-    const pledgeUrl = publicSlug
-        ? `/an-sinh/${encodeURIComponent(publicSlug)}/ung-ho?programId=${encodeURIComponent(target.programId)}`
+    const customEntries = Object.entries(target.customFields ?? {}).filter(
+        ([key]) => !(isCommunityRequest && (key === "Đã hỗ trợ" || key === "Tình trạng"))
+    );
+    const hasExactCoords = typeof target.latitude === "number" && typeof target.longitude === "number";
+    const mapsUrl = hasExactCoords
+        ? `https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(
+            `${target.latitude},${target.longitude}`
+        )}&travelmode=driving`
         : null;
-    const programDetailUrl = publicSlug
+    const pledgeUrl = publicSlug
+        ? target.programId
+            ? `/an-sinh/${encodeURIComponent(publicSlug)}/ung-ho?programId=${encodeURIComponent(target.programId)}`
+            : `/an-sinh/${encodeURIComponent(publicSlug)}/ung-ho`
+        : null;
+    const programDetailUrl = publicSlug && target.programId
         ? `/an-sinh/${encodeURIComponent(publicSlug)}/chuong-trinh/${encodeURIComponent(target.programId)}`
         : null;
 
@@ -424,6 +438,20 @@ function TargetPopupBody({
                 </div>
             ) : null}
 
+            {isSupportedRequest && target.supportDetails ? (
+                <div className="rounded-lg border border-emerald-200 bg-emerald-50/75 px-2.5 py-2 text-xs text-emerald-900">
+                    <div className="font-bold text-emerald-800">Kết quả đã hỗ trợ:</div>
+                    <p className="!mb-0 !mt-0.5 line-clamp-3 leading-snug text-emerald-900">
+                        {target.supportDetails}
+                    </p>
+                    {target.raisedAmount > 0 ? (
+                        <div className="mt-1 font-mono text-[11px] font-bold text-emerald-700">
+                            Kinh phí: {target.raisedAmount.toLocaleString("vi-VN")} đ
+                        </div>
+                    ) : null}
+                </div>
+            ) : null}
+
             {target.description ? (
                 <p className="!m-0 line-clamp-3 text-xs leading-relaxed text-slate-600">
                     {target.description}
@@ -441,13 +469,17 @@ function TargetPopupBody({
             ) : null}
 
             <div className="flex items-center justify-between gap-2 border-t border-slate-100 pt-2">
-                {pledgeUrl ? (
+                {isSupportedRequest ? (
+                    <span className="inline-flex items-center gap-1 rounded-lg bg-emerald-50 px-2.5 py-1 text-xs font-bold text-emerald-700">
+                        Đã hoàn thành hỗ trợ
+                    </span>
+                ) : pledgeUrl ? (
                     <a
                         href={pledgeUrl}
                         className="inline-flex items-center gap-1.5 rounded-lg !bg-[#c81e1e] px-3 py-1.5 text-xs font-bold !text-white hover:!bg-[#a61818]"
                     >
                         <HandHeart size={13} />
-                        <span>Ủng hộ ngay</span>
+                        <span>{isCommunityRequest ? "Chung tay hỗ trợ" : "Ủng hộ ngay"}</span>
                     </a>
                 ) : onSelectTarget ? (
                     <button
@@ -460,15 +492,17 @@ function TargetPopupBody({
                 ) : (
                     <span />
                 )}
-                <a
-                    href={mapsUrl}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="inline-flex items-center gap-1 rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-1.5 text-xs font-semibold !text-[#0f5c6e] hover:border-teal-200 hover:bg-teal-50"
-                >
-                    <Navigation size={12} />
-                    <span>Chỉ đường</span>
-                </a>
+                {mapsUrl ? (
+                    <a
+                        href={mapsUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="inline-flex items-center gap-1 rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-1.5 text-xs font-semibold !text-[#0f5c6e] hover:border-teal-200 hover:bg-teal-50"
+                    >
+                        <Navigation size={12} />
+                        <span>Chỉ đường</span>
+                    </a>
+                ) : null}
             </div>
         </div>
     );
@@ -517,23 +551,61 @@ export default function PublicResultsLeafletMap({
         return () => window.removeEventListener("keydown", handleKeyDown);
     }, [lightbox]);
 
-    const geoTargets = useMemo(
-        () =>
-            targets.filter(
-                (t) =>
-                    typeof t.latitude === "number" &&
-                    typeof t.longitude === "number" &&
-                    Number.isFinite(t.latitude) &&
-                    Number.isFinite(t.longitude)
-            ),
-        [targets]
-    );
+    const wardCentroidMap = useMemo(() => {
+        const map = new Map<string, [number, number]>();
+        for (const feature of features.features ?? []) {
+            const code = String(feature.properties?.adcode ?? "");
+            if (!code) continue;
+            try {
+                const center = L.geoJSON(feature).getBounds().getCenter();
+                if (Number.isFinite(center.lat) && Number.isFinite(center.lng)) {
+                    map.set(code, [center.lat, center.lng]);
+                }
+            } catch {
+                // Skip invalid feature geometry
+            }
+        }
+        return map;
+    }, [features]);
 
-    // Build independent toggleable layers: always include preset Cầu & Nhà ở first, plus all dynamic target types
+    const geoTargets = useMemo(() => {
+        const resolved: SocialAssistanceProgramTarget[] = [];
+        const wardSlotCounts = new Map<string, number>();
+        for (const t of targets) {
+            if (
+                typeof t.latitude === "number" &&
+                typeof t.longitude === "number" &&
+                Number.isFinite(t.latitude) &&
+                Number.isFinite(t.longitude)
+            ) {
+                resolved.push(t);
+                continue;
+            }
+            // Fallback to ward centroid (with subtle spiral offset) for verified/supported community requests without GPS pin
+            if (t.wardCode) {
+                const centroid = wardCentroidMap.get(t.wardCode);
+                if (centroid) {
+                    const slot = wardSlotCounts.get(t.wardCode) ?? 0;
+                    wardSlotCounts.set(t.wardCode, slot + 1);
+                    const angle = slot * 2.39996;
+                    const radius = slot === 0 ? 0 : 0.0022 * Math.sqrt(slot);
+                    resolved.push({
+                        ...t,
+                        latitude: centroid[0] + Math.sin(angle) * radius,
+                        longitude: centroid[1] + Math.cos(angle) * radius
+                    });
+                }
+            }
+        }
+        return resolved;
+    }, [targets, wardCentroidMap]);
+
+    // Build independent toggleable layers: preset Cầu, Nhà ở, Yêu cầu hỗ trợ + all dynamic target types
     const targetLayers = useMemo(() => {
         const layerMap = new Map<string, LayerVisualMeta & { count: number }>();
         layerMap.set("cau", { key: "cau", label: "Cầu", color: "#0284c7", iconKind: "bridge", count: 0 });
         layerMap.set("nha-o", { key: "nha-o", label: "Nhà ở", color: "#d97706", iconKind: "house", count: 0 });
+        layerMap.set("yeu-cau-ho-tro", { key: "yeu-cau-ho-tro", label: "Yêu cầu hỗ trợ", color: "#e11d48", iconKind: "people", count: 0 });
 
         for (const target of geoTargets) {
             const visual = resolveTargetLayerVisual(target.targetType);

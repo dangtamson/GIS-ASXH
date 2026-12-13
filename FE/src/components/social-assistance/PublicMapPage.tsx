@@ -141,7 +141,7 @@ export default function PublicMapPage({ slug }: { slug: string }) {
     }, [loadFilteredOverview, loading]);
 
     const allTargetTypeOptions = useMemo(() => {
-        const set = new Set<string>(["Cầu", "Nhà ở", ...targetTypes]);
+        const set = new Set<string>(["Cầu", "Nhà ở", "Yêu cầu hỗ trợ", ...targetTypes]);
         if (targetTypes.length === 0) {
             for (const preset of DEFAULT_TARGET_TYPE_PRESETS.slice(0, 4)) set.add(preset);
         }
@@ -408,7 +408,9 @@ export default function PublicMapPage({ slug }: { slug: string }) {
                                                                     <div className="flex flex-wrap gap-1">
                                                                         <Tag color="cyan" className="!m-0 text-[11px]">{target.targetType}</Tag>
                                                                         <Tag color={TARGET_STATUS_COLORS[target.status]} className="!m-0 text-[11px]">
-                                                                            {TARGET_STATUS_LABELS[target.status]}
+                                                                            {target.sourceKind === "REQUEST"
+                                                                                ? (target.requestStatus === "SUPPORTED" ? "Đã hỗ trợ" : "Đang xác minh")
+                                                                                : TARGET_STATUS_LABELS[target.status]}
                                                                         </Tag>
                                                                     </div>
                                                                     <h3 className="mt-1 line-clamp-1 text-sm font-bold text-slate-900">
