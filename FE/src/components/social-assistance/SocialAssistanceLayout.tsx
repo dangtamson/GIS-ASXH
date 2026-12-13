@@ -234,7 +234,7 @@ export function PublicAssistanceLayout({
                         open={mobileMenuOpen}
                         onClose={() => setMobileMenuOpen(false)}
                         placement="right"
-                        width={300}
+                        size={300}
                         zIndex={1200}
                         title={
                             <div className="flex items-center gap-2.5 pr-2">

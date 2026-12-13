@@ -204,7 +204,7 @@ export default function DistributionBatchManagementPage() {
                 title={selected?.documentNumber ?? "Chi tiết đợt phân bổ"}
                 open={Boolean(selected)}
                 onClose={() => setSelected(null)}
-                width="min(760px, calc(100vw - 24px))"
+                size="min(760px, calc(100vw - 24px))"
                 extra={selected ? <Space wrap>
                     {selected.status === "DRAFT" ? <Button icon={<Search size={15} />} onClick={() => openEdit(selected)}>Sửa nháp</Button> : null}
                     {selected.status === "PUBLISHED" ? <Popconfirm title="Kết thúc đợt này? Lịch sử công khai sẽ được giữ lại." okText="Kết thúc" cancelText="Hủy" onConfirm={() => void transition(selected, "CLOSED")}><Button danger icon={<X size={15} />} loading={saving}>Kết thúc</Button></Popconfirm> : null}

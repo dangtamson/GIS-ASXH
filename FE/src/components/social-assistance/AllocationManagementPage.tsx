@@ -546,7 +546,7 @@ export default function AllocationManagementPage() {
                 open={Boolean(viewing)}
                 onClose={() => setViewing(null)}
                 zIndex={1050}
-                width="min(600px, calc(100vw - 24px))"
+                size="min(600px, calc(100vw - 24px))"
                 extra={viewing ? (
                     <Button icon={<Pencil size={14} />} onClick={() => { const current = viewing; setViewing(null); openEdit(current); }}>
                         Chỉnh sửa

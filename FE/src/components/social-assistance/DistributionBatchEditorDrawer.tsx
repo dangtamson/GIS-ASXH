@@ -253,7 +253,7 @@ export default function DistributionBatchEditorDrawer({
             title={batch ? "Chỉnh sửa đợt phân bổ nháp" : supersedesBatchId ? "Tạo đợt điều chỉnh" : "Tạo đợt phân bổ"}
             open={open}
             onClose={onClose}
-            width="min(920px, calc(100vw - 24px))"
+            size="min(920px, calc(100vw - 24px))"
             destroyOnHidden
             footer={<div className="flex justify-end gap-2"><Button onClick={onClose}>Hủy</Button><Button type="primary" loading={saving} disabled={!linesValid || !totalsMatch || loadingCatalog} onClick={() => void save()}>Lưu bản nháp</Button></div>}
         >

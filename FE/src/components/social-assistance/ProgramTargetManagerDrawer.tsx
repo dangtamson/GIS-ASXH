@@ -444,7 +444,7 @@ export default function ProgramTargetManagerDrawer({
                 open={open}
                 onClose={onClose}
                 zIndex={1050}
-                width="min(980px, calc(100vw - 24px))"
+                size="min(980px, calc(100vw - 24px))"
                 extra={
                     <Space wrap>
                         <Button

@@ -221,7 +221,7 @@ export default function PledgeReviewPage() {
                 open={Boolean(selected)}
                 onClose={() => setSelected(null)}
                 zIndex={1050}
-                width="min(580px, calc(100vw - 24px))"
+                size="min(580px, calc(100vw - 24px))"
                 footer={
                     selected && selected.status !== "RECONCILED" && selected.status !== "REJECTED" ? (
                         <div className="flex flex-wrap items-center justify-between gap-2 py-1">

@@ -476,7 +476,7 @@ export default function RequestQueuePage() {
                 open={Boolean(selected) || detailLoading}
                 onClose={() => setSelected(null)}
                 zIndex={1050}
-                width="min(620px, calc(100vw - 24px))"
+                size="min(620px, calc(100vw - 24px))"
                 loading={detailLoading}
                 extra={
                     selected ? (

@@ -191,7 +191,7 @@ export default function DistributionOrderManagementPage() {
                 <Table rowKey="id" columns={columns} dataSource={items} loading={loading} pagination={{ pageSize: 25, hideOnSinglePage: true }} scroll={{ x: 900 }} locale={{ emptyText: <Empty description="Chưa có công văn phân bổ" /> }} />
             </section>
 
-            <Drawer title={editing ? "Sửa công văn" : "Tạo công văn phân bổ"} open={editorOpen} onClose={() => setEditorOpen(false)} width="min(900px, calc(100vw - 24px))" footer={<Button type="primary" block loading={saving} onClick={() => void save()}>Lưu bản nháp</Button>}>
+            <Drawer title={editing ? "Sửa công văn" : "Tạo công văn phân bổ"} open={editorOpen} onClose={() => setEditorOpen(false)} size="min(900px, calc(100vw - 24px))" footer={<Button type="primary" block loading={saving} onClick={() => void save()}>Lưu bản nháp</Button>}>
                 <Form<DistributionOrderCreateInput> form={form} layout="vertical">
                     <div className="grid gap-3 md:grid-cols-2">
                         <Form.Item name="documentNumber" label="Số công văn" rules={[{ required: true }]}><Input /></Form.Item>
@@ -255,7 +255,7 @@ export default function DistributionOrderManagementPage() {
                 </Form>
             </Drawer>
 
-            <Drawer title={selected ? `${selected.documentNumber} - ${selected.title}` : "Chi tiết công văn"} open={Boolean(selected)} onClose={() => setSelected(null)} width="min(760px, calc(100vw - 24px))">
+            <Drawer title={selected ? `${selected.documentNumber} - ${selected.title}` : "Chi tiết công văn"} open={Boolean(selected)} onClose={() => setSelected(null)} size="min(760px, calc(100vw - 24px))">
                 {selected ? <>
                     <Tag color={statusColors[selected.status]}>{statusLabels[selected.status]}</Tag>
                     {selected.components.map((component) => <section key={component.id} className="mt-3 rounded-lg border border-slate-200 p-3">

@@ -1037,7 +1037,7 @@ export default function ProgramManagementPage() {
                 open={portalDrawerOpen}
                 onClose={() => setPortalDrawerOpen(false)}
                 zIndex={1050}
-                width="min(560px, calc(100vw - 24px))"
+                size="min(560px, calc(100vw - 24px))"
             >
                 <Spin spinning={portalLoading}>
                     <Tabs
