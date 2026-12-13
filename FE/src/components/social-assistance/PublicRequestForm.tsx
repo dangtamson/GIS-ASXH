@@ -1,6 +1,7 @@
 "use client";
 
 import PovertyCoordinatePicker from "@/components/poverty/PovertyCoordinatePicker";
+import { DEFAULT_CANTHO_PROVINCE_CODE } from "@/components/poverty/poverty-location-utils";
 import { PublicAssistanceLayout } from "./SocialAssistanceLayout";
 import {
     buildPublicSocialAssistanceRequestPayload,
@@ -48,11 +49,24 @@ export default function PublicRequestForm({ slug, source }: Props) {
         let active = true;
         setLoadingProvinces(true);
         void publicApiGet<LocationResponse>(endpoints.socialAssistance.publicProvinces(slug))
-            .then((response) => { if (active) setProvinces(response.items ?? []); })
+            .then((response) => {
+                if (!active) return;
+                const items = response.items ?? [];
+                setProvinces(items);
+                const currentProvince = form.getFieldValue("provinceCode");
+                if (!currentProvince) {
+                    const canTho = items.find(
+                        (item) =>
+                            item.code === DEFAULT_CANTHO_PROVINCE_CODE ||
+                            (item.fullName || item.name).toLocaleLowerCase("vi").includes("cần thơ")
+                    );
+                    form.setFieldValue("provinceCode", canTho?.code ?? DEFAULT_CANTHO_PROVINCE_CODE);
+                }
+            })
             .catch((loadError: unknown) => { if (active) setError(loadError instanceof Error ? loadError.message : "Không thể tải địa bàn."); })
             .finally(() => { if (active) setLoadingProvinces(false); });
         return () => { active = false; };
-    }, [slug]);
+    }, [form, slug]);
 
     useEffect(() => {
         let active = true;
@@ -99,6 +113,7 @@ export default function PublicRequestForm({ slug, source }: Props) {
             );
             setReceiptCode(response.receiptCode);
             form.resetFields();
+            form.setFieldValue("provinceCode", DEFAULT_CANTHO_PROVINCE_CODE);
             failedSubmission.current = false;
         } catch (submitError) {
             failedSubmission.current = true;
@@ -153,7 +168,7 @@ export default function PublicRequestForm({ slug, source }: Props) {
                     </div>
                     <div className="p-5 sm:p-8">
                         {error ? <Alert className="mb-5 !rounded-xl" type="error" showIcon message={error} /> : null}
-                        <Form<FormValues> form={form} layout="vertical" preserve initialValues={{ source }} onValuesChange={handleValuesChange}>
+                        <Form<FormValues> form={form} layout="vertical" preserve initialValues={{ source, provinceCode: DEFAULT_CANTHO_PROVINCE_CODE }} onValuesChange={handleValuesChange}>
                             <Form.Item name="source" hidden><Input /></Form.Item>
                             {step === 0 ? (
                                 <div className="grid gap-x-5 md:grid-cols-2">

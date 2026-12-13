@@ -267,11 +267,31 @@ export default function DistributionBatchEditorDrawer({
                         <Form.Item label="Nguồn kinh phí" name="fundingSourceText" rules={[{ required: true, whitespace: true }]}><Input maxLength={2000} /></Form.Item>
                         <Form.Item label="Hình thức hỗ trợ" name="supportItemName" rules={[{ required: true, whitespace: true }]}><Input maxLength={255} /></Form.Item>
                         <Form.Item label="Đơn vị tính" name="unitLabel" rules={[{ required: true, whitespace: true }]}><Input maxLength={40} /></Form.Item>
-                        <Form.Item label="Đơn giá (đồng)" name="unitAmount" rules={[{ required: true }, { type: "number", min: 1 }]}><InputNumber className="w-full" min={1} precision={0} /></Form.Item>
+                        <Form.Item label="Đơn giá (đồng)" name="unitAmount" rules={[{ required: true }, { type: "number", min: 1 }]}>
+                            <InputNumber<number>
+                                className="!w-full"
+                                style={{ width: "100%" }}
+                                min={1}
+                                precision={0}
+                                formatter={(value) => (value == null ? "" : `${value}`.replace(/\B(?=(\d{3})+(?!\d))/g, ","))}
+                                parser={(value) => Number((value ?? "").replace(/[^\d]/g, "")) || 0}
+                                addonAfter="đ"
+                            />
+                        </Form.Item>
                         <Form.Item label="Chương trình liên kết (không bắt buộc)" name="programId"><Select allowClear options={programs.map((program) => ({ value: program.id, label: program.title }))} /></Form.Item>
-                        <Form.Item label="Tổng số lượng theo công văn" name="declaredTotalQuantity" rules={[{ required: true }, { type: "number", min: 1 }]}><InputNumber className="w-full" min={1} precision={0} /></Form.Item>
-                        <Form.Item label="Tổng kinh phí theo công văn (đồng)" name="declaredTotalAmount" rules={[{ required: true }, { type: "number", min: 1 }]}><InputNumber className="w-full" min={1} precision={0} /></Form.Item>
-                        <Form.Item label="Năm phê duyệt danh sách hộ" name="eligibilityApprovalYear"><InputNumber className="w-full" min={1900} max={2200} precision={0} /></Form.Item>
+                        <Form.Item label="Tổng số lượng theo công văn" name="declaredTotalQuantity" rules={[{ required: true }, { type: "number", min: 1 }]}><InputNumber className="!w-full" style={{ width: "100%" }} min={1} precision={0} /></Form.Item>
+                        <Form.Item label="Tổng kinh phí theo công văn (đồng)" name="declaredTotalAmount" rules={[{ required: true }, { type: "number", min: 1 }]}>
+                            <InputNumber<number>
+                                className="!w-full"
+                                style={{ width: "100%" }}
+                                min={1}
+                                precision={0}
+                                formatter={(value) => (value == null ? "" : `${value}`.replace(/\B(?=(\d{3})+(?!\d))/g, ","))}
+                                parser={(value) => Number((value ?? "").replace(/[^\d]/g, "")) || 0}
+                                addonAfter="đ"
+                            />
+                        </Form.Item>
+                        <Form.Item label="Năm phê duyệt danh sách hộ" name="eligibilityApprovalYear"><InputNumber className="!w-full" style={{ width: "100%" }} min={1900} max={2200} precision={0} /></Form.Item>
                         <Form.Item label="Hạn nộp hồ sơ" name="submissionDeadline"><DatePicker className="w-full" format="DD/MM/YYYY" /></Form.Item>
                         <Form.Item label="Hạn hoàn thành" name="completionDeadline"><DatePicker className="w-full" format="DD/MM/YYYY" /></Form.Item>
                     </div>
@@ -287,7 +307,7 @@ export default function DistributionBatchEditorDrawer({
                                 <FileSpreadsheet size={15} /> Nhập bảng tính
                                 <input className="sr-only" type="file" accept=".xlsx,.xls" onChange={(event) => { void previewImport(event.target.files?.[0]); event.currentTarget.value = ""; }} />
                             </label>
-                            <Button icon={<Plus size={15} />} onClick={() => setLines((current) => [...current, { provinceCode: "", wardCode: "", allocatedQuantity: 0 }])}>Thêm địa bàn</Button>
+                            <Button icon={<Plus size={15} />} onClick={() => setLines((current) => [...current, { provinceCode: "92", wardCode: "", allocatedQuantity: 0 }])}>Thêm địa bàn</Button>
                         </Space>
                     </div>
                     {catalogError ? <Alert type="error" showIcon message={catalogError} /> : null}

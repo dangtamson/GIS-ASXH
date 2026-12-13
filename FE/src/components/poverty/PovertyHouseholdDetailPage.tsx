@@ -896,9 +896,18 @@ export default function PovertyHouseholdDetailPage({ id }: Props) {
                                 <div className="mb-3 text-sm font-semibold text-gray-800">Số tiền theo loại hỗ trợ</div>
                                 <Row gutter={[16, 16]}>
                                     {selectedSupportTypes.map((type) => (
-                                        <Col xs={24} sm={12} md={4} key={type}>
+                                        <Col xs={24} sm={12} md={8} key={type}>
                                             <Form.Item name={["amounts", type]} label={supportTypeLabel(type)}>
-                                                <InputNumber className="w-full" min={0} addonAfter="đ" />
+                                                <InputNumber<number>
+                                                    className="!w-full"
+                                                    style={{ width: "100%" }}
+                                                    min={0}
+                                                    step={100000}
+                                                    formatter={(value) => (value == null ? "" : `${value}`.replace(/\B(?=(\d{3})+(?!\d))/g, ","))}
+                                                    parser={(value) => Number((value ?? "").replace(/[^\d]/g, "")) || 0}
+                                                    addonAfter="đ"
+                                                    placeholder="VD: 5,000,000"
+                                                />
                                             </Form.Item>
                                         </Col>
                                     ))}

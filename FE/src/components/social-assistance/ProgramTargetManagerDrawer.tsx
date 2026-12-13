@@ -578,33 +578,56 @@ export default function ProgramTargetManagerDrawer({
                         </div>
                         <div className="mt-3 grid gap-3 sm:grid-cols-2">
                             <Form.Item label="Vĩ độ (Latitude)" name="latitude" className="!mb-0">
-                                <InputNumber className="w-full" step={0.0001} min={-90} max={90} placeholder="VD: 10.01245" />
+                                <InputNumber
+                                    className="!w-full font-mono"
+                                    style={{ width: "100%" }}
+                                    step={0.00001}
+                                    precision={6}
+                                    min={-90}
+                                    max={90}
+                                    placeholder="VD: 10.045162"
+                                />
                             </Form.Item>
                             <Form.Item label="Kinh độ (Longitude)" name="longitude" className="!mb-0">
-                                <InputNumber className="w-full" step={0.0001} min={-180} max={180} placeholder="VD: 105.78123" />
+                                <InputNumber
+                                    className="!w-full font-mono"
+                                    style={{ width: "100%" }}
+                                    step={0.00001}
+                                    precision={6}
+                                    min={-180}
+                                    max={180}
+                                    placeholder="VD: 105.746854"
+                                />
                             </Form.Item>
                         </div>
                     </div>
 
-                    <div className="grid gap-3 sm:grid-cols-3">
-                        <Form.Item label="Quy mô / Thông số ngắn" name="quantityLabel">
-                            <Input maxLength={150} placeholder="VD: Dài 24m × Rộng 3,2m" />
-                        </Form.Item>
+                    <Form.Item label="Quy mô / Thông số ngắn" name="quantityLabel">
+                        <Input maxLength={150} placeholder="VD: Dài 24m × Rộng 3,2m hoặc Nhà cấp 4 diện tích 48m²" />
+                    </Form.Item>
+
+                    <div className="grid gap-3 sm:grid-cols-2">
                         <Form.Item label="Kinh phí dự kiến (VNĐ)" name="estimatedBudget">
-                            <InputNumber
-                                className="w-full"
+                            <InputNumber<number>
+                                className="!w-full"
+                                style={{ width: "100%" }}
                                 min={0}
                                 step={1000000}
-                                formatter={(value) => `${value}`.replace(/\B(?=(\d{3})+(?!\d))/g, ",")}
+                                formatter={(value) => (value == null ? "" : `${value}`.replace(/\B(?=(\d{3})+(?!\d))/g, ","))}
+                                parser={(value) => Number((value ?? "").replace(/[^\d]/g, "")) || 0}
+                                addonAfter="đ"
                                 placeholder="VD: 350,000,000"
                             />
                         </Form.Item>
                         <Form.Item label="Đã vận động (VNĐ)" name="raisedAmount">
-                            <InputNumber
-                                className="w-full"
+                            <InputNumber<number>
+                                className="!w-full"
+                                style={{ width: "100%" }}
                                 min={0}
                                 step={1000000}
-                                formatter={(value) => `${value}`.replace(/\B(?=(\d{3})+(?!\d))/g, ",")}
+                                formatter={(value) => (value == null ? "" : `${value}`.replace(/\B(?=(\d{3})+(?!\d))/g, ","))}
+                                parser={(value) => Number((value ?? "").replace(/[^\d]/g, "")) || 0}
+                                addonAfter="đ"
                                 placeholder="0"
                             />
                         </Form.Item>

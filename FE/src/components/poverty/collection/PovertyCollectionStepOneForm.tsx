@@ -334,33 +334,37 @@ export default function PovertyCollectionStepOneForm({
                             <Input.TextArea rows={3} placeholder="Số nhà, tên đường, mô tả vị trí thực tế..." />
                         </Form.Item>
                     </Col>
-                    <Col xs={10} span={10}>
+                    <Col xs={24} sm={10}>
                         <Form.Item name="latitude" label="Vĩ độ" rules={[{ required: true, message: "Vui lòng nhập vĩ độ" }]}>
                             <InputNumber
-                                className="w-full"
+                                className="!w-full font-mono"
                                 size="large"
                                 min={-90}
                                 max={90}
                                 step={0.000001}
+                                precision={6}
                                 stringMode={false}
                                 style={{ width: "100%" }}
+                                placeholder="VD: 10.045162"
                             />
                         </Form.Item>
                     </Col>
-                    <Col xs={10} span={10}>
+                    <Col xs={24} sm={10}>
                         <Form.Item name="longitude" label="Kinh độ" rules={[{ required: true, message: "Vui lòng nhập kinh độ" }]}>
                             <InputNumber
-                                className="w-full"
+                                className="!w-full font-mono"
                                 size="large"
                                 min={-180}
                                 max={180}
                                 step={0.000001}
+                                precision={6}
                                 stringMode={false}
                                 style={{ width: "100%" }}
+                                placeholder="VD: 105.746854"
                             />
                         </Form.Item>
                     </Col>
-                    <Col xs={4} span={4}>
+                    <Col xs={24} sm={4}>
                         <div className="flex items-end h-full">
                             <Button
                                 size="large"

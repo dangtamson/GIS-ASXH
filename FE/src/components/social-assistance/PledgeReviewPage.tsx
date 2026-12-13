@@ -4,7 +4,7 @@ import { api } from "@/lib/api";
 import { endpoints } from "@/lib/endpoints";
 import { SocialAssistancePage, SocialAssistanceToolbar } from "./SocialAssistanceLayout";
 import type { SocialAssistancePledge, SocialAssistancePledgeStatus } from "@/types/social-assistance";
-import { Alert, App, Button, Drawer, Empty, Input, Select, Space, Spin, Table, Tag, Typography } from "antd";
+import { Alert, App, Button, Drawer, Empty, Input, InputNumber, Select, Space, Spin, Table, Tag, Typography } from "antd";
 import type { TableColumnsType } from "antd";
 import { Check, HandHeart, RotateCw, Search } from "lucide-react";
 import { useCallback, useEffect, useState } from "react";
@@ -199,7 +199,18 @@ export default function PledgeReviewPage() {
                             <div className="sm:col-span-2"><dt className="text-xs text-slate-500">Nội dung đăng ký hỗ trợ</dt><dd className="mt-1 font-medium">{selected.pledgeType === "CASH" ? formatCurrency(selected.pledgedAmount) : selected.itemDescription}</dd></div>
                         </dl>
                         {(selected.status === "PENDING_REVIEW" || selected.status === "REVIEWED") && selected.pledgeType === "CASH" ? (
-                            <Input type="number" min={1} value={receivedAmount ?? undefined} onChange={(event) => setReceivedAmount(event.target.value ? Number(event.target.value) : null)} addonAfter="đ" placeholder="Số tiền thực nhận" />
+                            <InputNumber
+                                className="!w-full"
+                                style={{ width: "100%" }}
+                                min={1}
+                                step={100000}
+                                value={receivedAmount ?? undefined}
+                                onChange={(value) => setReceivedAmount(typeof value === "number" ? value : null)}
+                                formatter={(value) => (value == null ? "" : `${value}`.replace(/\B(?=(\d{3})+(?!\d))/g, ","))}
+                                parser={(value) => Number((value ?? "").replace(/[^\d]/g, "")) || 0}
+                                addonAfter="đ"
+                                placeholder="Số tiền thực nhận (VD: 5,000,000)"
+                            />
                         ) : null}
                         {(selected.status === "PENDING_REVIEW" || selected.status === "REVIEWED") && selected.pledgeType === "IN_KIND" ? (
                             <Input.TextArea value={receivedDescription} onChange={(event) => setReceivedDescription(event.target.value)} placeholder="Hiện vật thực nhận" autoSize={{ minRows: 2, maxRows: 4 }} />

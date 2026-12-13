@@ -211,11 +211,29 @@ export default function DistributionOrderManagementPage() {
                                 <div className="grid gap-3 md:grid-cols-2">
                                     <Form.Item name={[componentField.name, "name"]} label="Tên hỗ trợ" rules={[{ required: true }]}><Input /></Form.Item>
                                     <Form.Item name={[componentField.name, "unitLabel"]} label="Đơn vị" rules={[{ required: true }]}><Input placeholder="triệu đồng, căn, xe đạp" /></Form.Item>
-                                    <Form.Item name={[componentField.name, "unitAmount"]} label="Giá trị mỗi đơn vị" rules={[{ required: true }]}><InputNumber className="w-full" min={1} /></Form.Item>
+                                    <Form.Item name={[componentField.name, "unitAmount"]} label="Giá trị mỗi đơn vị" rules={[{ required: true }]}>
+                                        <InputNumber<number>
+                                            className="!w-full"
+                                            style={{ width: "100%" }}
+                                            min={1}
+                                            formatter={(value) => (value == null ? "" : `${value}`.replace(/\B(?=(\d{3})+(?!\d))/g, ","))}
+                                            parser={(value) => Number((value ?? "").replace(/[^\d]/g, "")) || 0}
+                                            addonAfter="đ"
+                                        />
+                                    </Form.Item>
                                     <Form.Item name={[componentField.name, "period"]} label="Chu kỳ" rules={[{ required: true }]}><Select options={[{ value: "ONCE", label: "Một lần" }, { value: "MONTHLY", label: "Hàng tháng" }]} /></Form.Item>
-                                    <Form.Item name={[componentField.name, "periodCount"]} label="Số kỳ" rules={[{ required: true }]}><InputNumber className="w-full" min={1} max={120} /></Form.Item>
-                                    <Form.Item name={[componentField.name, "declaredTotalQuantity"]} label="Tổng số lượng" rules={[{ required: true }]}><InputNumber className="w-full" min={1} /></Form.Item>
-                                    <Form.Item name={[componentField.name, "declaredTotalAmount"]} label="Tổng tiền đã công bố"><InputNumber className="w-full" min={1} /></Form.Item>
+                                    <Form.Item name={[componentField.name, "periodCount"]} label="Số kỳ" rules={[{ required: true }]}><InputNumber className="!w-full" style={{ width: "100%" }} min={1} max={120} /></Form.Item>
+                                    <Form.Item name={[componentField.name, "declaredTotalQuantity"]} label="Tổng số lượng" rules={[{ required: true }]}><InputNumber className="!w-full" style={{ width: "100%" }} min={1} /></Form.Item>
+                                    <Form.Item name={[componentField.name, "declaredTotalAmount"]} label="Tổng tiền đã công bố">
+                                        <InputNumber<number>
+                                            className="!w-full"
+                                            style={{ width: "100%" }}
+                                            min={1}
+                                            formatter={(value) => (value == null ? "" : `${value}`.replace(/\B(?=(\d{3})+(?!\d))/g, ","))}
+                                            parser={(value) => Number((value ?? "").replace(/[^\d]/g, "")) || 0}
+                                            addonAfter="đ"
+                                        />
+                                    </Form.Item>
                                 </div>
                                 <Form.Item name={[componentField.name, "eligibilitySummary"]} label="Điều kiện ưu tiên" rules={[{ required: true }]}><Input.TextArea rows={2} /></Form.Item>
                                 <Form.List name={[componentField.name, "allocations"]}>

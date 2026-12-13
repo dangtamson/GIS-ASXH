@@ -273,11 +273,13 @@ export default function PublicPledgePage({ slug }: { slug: string }) {
                                                 { type: "number", min: 1000, message: "Số tiền tối thiểu 1.000 đ" }
                                             ]}
                                         >
-                                            <InputNumber
-                                                className="w-full"
+                                            <InputNumber<number>
+                                                className="!w-full"
+                                                style={{ width: "100%" }}
                                                 min={1000}
                                                 step={100000}
-                                                formatter={(value) => `${value}`.replace(/\B(?=(\d{3})+(?!\d))/g, ",")}
+                                                formatter={(value) => (value == null ? "" : `${value}`.replace(/\B(?=(\d{3})+(?!\d))/g, ","))}
+                                                parser={(value) => Number((value ?? "").replace(/[^\d]/g, "")) || 0}
                                                 addonAfter="đ"
                                                 placeholder="VD: 5,000,000"
                                             />

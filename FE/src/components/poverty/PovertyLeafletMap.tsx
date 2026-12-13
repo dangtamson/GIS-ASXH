@@ -2020,7 +2020,7 @@ export default function PovertyLeafletMap({
             year: marker.year,
             povertyType: String(marker.povertyType ?? "POOR"),
             status: String(marker.status ?? "ACTIVE"),
-            provinceCode: marker.provinceCode ?? undefined,
+            provinceCode: marker.provinceCode || DEFAULT_CANTHO_PROVINCE_CODE,
             wardCode: marker.wardCode ?? undefined,
             areaId: marker.areaId ?? undefined,
             address: marker.address ?? undefined,
@@ -2737,9 +2737,9 @@ export default function PovertyLeafletMap({
                                 </div>
                             </div>
                             <Row align="bottom" gutter={[16, 16]}>
-                                <Col xs={24} sm={12} md={8} lg={8}><Form.Item name="latitude" label="Vĩ độ" rules={[{ required: true }]}><InputNumber className="w-full" style={{ width: "100%" }} min={-90} max={90} precision={7} /></Form.Item></Col>
-                                <Col xs={24} sm={12} md={8} lg={8}><Form.Item name="longitude" label="Kinh độ" rules={[{ required: true }]}><InputNumber className="w-full" style={{ width: "100%" }} min={-180} max={180} precision={7} /></Form.Item></Col>
-                                <Col xs={24} md={8} lg={8}>
+                                <Col xs={24} sm={12} md={9} lg={9}><Form.Item name="latitude" label="Vĩ độ" rules={[{ required: true }]}><InputNumber className="!w-full font-mono" style={{ width: "100%" }} min={-90} max={90} precision={7} placeholder="VD: 10.0451620" /></Form.Item></Col>
+                                <Col xs={24} sm={12} md={9} lg={9}><Form.Item name="longitude" label="Kinh độ" rules={[{ required: true }]}><InputNumber className="!w-full font-mono" style={{ width: "100%" }} min={-180} max={180} precision={7} placeholder="VD: 105.7468540" /></Form.Item></Col>
+                                <Col xs={24} md={6} lg={6}>
                                     <Button
                                         className="w-full"
                                         icon={<LocateFixed size={16} />}
