@@ -59,15 +59,18 @@ export default function AuthLayout({
           {children}
 
           <aside className="relative hidden overflow-hidden border-l border-white/10 bg-[#580c16] lg:flex lg:w-[52%] lg:flex-col xl:w-[56%]">
-            <Image
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
               src="/images/cantho/cantho-banner.jpg"
               alt="Thành phố Cần Thơ - Cầu Cần Thơ và Bến Ninh Kiều"
-              fill
-              priority
-              className="object-cover object-center opacity-50"
+              className="absolute inset-0 h-full w-full object-cover object-center opacity-75"
             />
             <div
-              className="pointer-events-none absolute inset-0 bg-gradient-to-br from-[#580c16]/90 via-[#881337]/78 to-[#0f4c5c]/80"
+              className="pointer-events-none absolute inset-0"
+              style={{
+                background:
+                  "linear-gradient(155deg, rgba(102, 16, 26, 0.78) 0%, rgba(127, 29, 29, 0.56) 45%, rgba(15, 76, 92, 0.62) 100%)",
+              }}
               aria-hidden="true"
             />
 

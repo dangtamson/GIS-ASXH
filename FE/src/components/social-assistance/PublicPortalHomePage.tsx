@@ -33,7 +33,6 @@ import {
     UsersRound
 } from "lucide-react";
 import dynamic from "next/dynamic";
-import Image from "next/image";
 import Link from "next/link";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { PublicAssistanceLayout, PublicAssistanceToolbar } from "./SocialAssistanceLayout";
@@ -227,73 +226,109 @@ export default function PublicPortalHomePage({ slug }: { slug: string }) {
             <div className="space-y-7">
                 {loadError ? <Alert type="warning" showIcon message={loadError} className="!rounded-xl" /> : null}
 
-                {/* Can Tho City Hero Banner with MTTQ Emblem & Live KPIs */}
-                <section className="relative overflow-hidden rounded-3xl bg-[#580c16] text-white shadow-xl shadow-red-950/15">
-                    <Image
-                        src="/images/cantho/cantho-banner.jpg"
-                        alt="Thành phố Cần Thơ - Cầu Cần Thơ, Sông Hậu và Bến Ninh Kiều"
-                        fill
-                        priority
-                        sizes="(max-width: 1600px) 100vw, 1600px"
-                        className="object-cover object-center"
-                    />
-                    <div
-                        className="pointer-events-none absolute inset-0 bg-gradient-to-r from-[#580c16]/92 via-[#7f1d1d]/76 to-[#0f4c5c]/52"
-                        aria-hidden="true"
-                    />
-                    <div
-                        className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#3b0712]/80 via-transparent to-black/15"
-                        aria-hidden="true"
-                    />
+                {/* Can Tho City Hero Banner (Panoramic: Cau Can Tho, Song Hau & Ben Ninh Kieu) */}
+                <section aria-label="Banner Thành phố Cần Thơ" className="relative">
+                    <div className="relative min-h-[340px] overflow-hidden rounded-3xl bg-[#7f1d1d] text-white shadow-xl shadow-red-950/15 sm:min-h-[400px] lg:min-h-[450px]">
+                        {/* eslint-disable-next-line @next/next/no-img-element */}
+                        <img
+                            src="/images/cantho/cantho-banner.jpg"
+                            alt="Thành phố Cần Thơ - Cầu Cần Thơ, Sông Hậu và Bến Ninh Kiều"
+                            className="absolute inset-0 h-full w-full object-cover object-[60%_50%]"
+                        />
+                        {/* Directional left scrim only — keeps Cầu Cần Thơ, Sông Hậu & Bến Ninh Kiều bright and clear on the right */}
+                        <div
+                            className="pointer-events-none absolute inset-0"
+                            style={{
+                                background:
+                                    "linear-gradient(95deg, rgba(102, 16, 26, 0.86) 0%, rgba(127, 29, 29, 0.58) 36%, rgba(15, 76, 92, 0.14) 64%, rgba(0, 0, 0, 0.02) 100%)"
+                            }}
+                            aria-hidden="true"
+                        />
+                        <div
+                            className="pointer-events-none absolute inset-x-0 bottom-0 h-28 bg-gradient-to-t from-black/45 via-black/15 to-transparent"
+                            aria-hidden="true"
+                        />
 
-                    <div className="relative z-10 space-y-6 p-6 sm:p-8 lg:p-10">
-                        <div className="flex flex-wrap items-start justify-between gap-4">
-                            <div className="max-w-3xl space-y-3.5">
-                                <div className="inline-flex items-center gap-2.5 rounded-full bg-white/15 py-1.5 pl-1.5 pr-4 text-xs font-semibold tracking-wide text-amber-100 ring-1 ring-amber-300/45 backdrop-blur-md">
-                                    <Image
+                        <div className="relative z-10 flex min-h-[340px] flex-col justify-between p-6 pb-16 sm:min-h-[400px] sm:p-8 sm:pb-20 lg:min-h-[450px] lg:p-10 lg:pb-20">
+                            <div className="max-w-xl space-y-4">
+                                <div className="inline-flex items-center gap-2.5 rounded-full bg-black/30 py-1.5 pl-1.5 pr-4 text-xs font-semibold tracking-wide text-amber-100 ring-1 ring-amber-300/60 backdrop-blur-md">
+                                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                                    <img
                                         src="/images/logo/mttq-cantho-emblem.svg"
                                         alt="Ủy ban MTTQ Việt Nam TP. Cần Thơ"
                                         width={28}
                                         height={28}
                                         className="h-7 w-7 rounded-full"
                                     />
-                                    <span>ỦY BAN MẶT TRẬN TỔ QUỐC VIỆT NAM THÀNH PHỐ CẦN THƠ</span>
+                                    <span>ỦY BAN MẶT TRẬN TỔ QUỐC VIỆT NAM TP. CẦN THƠ</span>
                                 </div>
-                                <h1 className="text-2xl font-extrabold tracking-tight text-white drop-shadow-xs sm:text-3xl lg:text-4xl">
+                                <h1 className="text-2xl font-extrabold tracking-tight text-white drop-shadow-md sm:text-3xl lg:text-4xl">
                                     Bản đồ An sinh Xã hội số Thành phố Cần Thơ
                                 </h1>
-                                <p className="text-sm leading-6 text-amber-50/95 sm:text-base">
+                                <p className="text-sm leading-6 text-white/95 drop-shadow-xs sm:text-base">
                                     Công khai nhu cầu hỗ trợ hộ nghèo, cận nghèo, hộ khó khăn yếu thế và các chương trình vận động an sinh xã hội — kết nối trực tiếp người dân, doanh nghiệp và nhà hảo tâm trên địa bàn TP. Cần Thơ.
                                 </p>
                             </div>
-                        </div>
 
-                        <div aria-label="Tổng quan nhanh" className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-                            <HeroKpiCard
-                                icon={<UsersRound size={18} />}
-                                label="Hộ nghèo"
-                                value={(overview?.totals.poor ?? 0).toLocaleString("vi-VN")}
-                                detailHref="#ban-do-an-sinh"
-                            />
-                            <HeroKpiCard
-                                icon={<UsersRound size={18} />}
-                                label="Cận nghèo & yếu thế"
-                                value={((overview?.totals.nearPoor ?? 0) + (overview?.totals.vulnerable ?? 0)).toLocaleString("vi-VN")}
-                                detailHref="#ban-do-an-sinh"
-                            />
-                            <HeroKpiCard
-                                icon={<CheckCircle2 size={18} />}
-                                label="Số hộ đã được hỗ trợ"
-                                value={(overview?.totals.supportedCount ?? 0).toLocaleString("vi-VN")}
-                                detailHref="#ban-do-an-sinh"
-                            />
-                            <HeroKpiCard
-                                icon={<FolderHeart size={18} />}
-                                label="Chương trình đang vận động"
-                                value={(overview?.totals.activeProgramsCount ?? programs.length).toLocaleString("vi-VN")}
-                                detailHref={`${basePath}/chuong-trinh`}
-                            />
+                            <div className="mt-6 flex flex-wrap items-center justify-between gap-3">
+                                <div className="flex flex-wrap gap-2.5">
+                                    <Link
+                                        href={`${basePath}/chuong-trinh`}
+                                        className="inline-flex items-center gap-2 rounded-xl !bg-[#b91c1c] px-4 py-2.5 text-sm font-bold !text-white shadow-md shadow-red-950/30 ring-1 ring-amber-300/40 transition hover:!bg-[#991b1b]"
+                                    >
+                                        <HandHeart size={16} />
+                                        <span>Xem chương trình vận động</span>
+                                    </Link>
+                                    <Link
+                                        href={`${basePath}/phan-bo`}
+                                        className="inline-flex items-center gap-2 rounded-xl bg-white/90 px-4 py-2.5 text-sm font-bold !text-slate-900 shadow-md backdrop-blur-md transition hover:bg-white"
+                                    >
+                                        <FileText size={16} className="text-[#0f766e]" />
+                                        <span>Tra cứu công văn hỗ trợ</span>
+                                    </Link>
+                                </div>
+
+                                <span className="inline-flex items-center gap-1.5 rounded-full bg-black/40 px-3.5 py-1.5 text-xs font-medium text-amber-100 ring-1 ring-white/25 backdrop-blur-md">
+                                    <MapPinned size={13} className="text-amber-300" />
+                                    <span>TP. Cần Thơ · Cầu Cần Thơ · Bến Ninh Kiều · Sông Hậu</span>
+                                </span>
+                            </div>
                         </div>
+                    </div>
+
+                    {/* Floating KPI Strip below the panoramic photo so Cầu Cần Thơ & Bến Ninh Kiều stay 100% unobstructed */}
+                    <div
+                        aria-label="Tổng quan nhanh"
+                        className="relative z-20 mx-3 -mt-10 grid grid-cols-2 gap-3 sm:mx-6 lg:grid-cols-4"
+                    >
+                        <HeroKpiCard
+                            icon={<UsersRound size={18} />}
+                            accentClass="border-t-[#b91c1c] text-[#b91c1c] bg-red-50"
+                            label="Hộ nghèo"
+                            value={(overview?.totals.poor ?? 0).toLocaleString("vi-VN")}
+                            detailHref="#ban-do-an-sinh"
+                        />
+                        <HeroKpiCard
+                            icon={<UsersRound size={18} />}
+                            accentClass="border-t-amber-500 text-amber-700 bg-amber-50"
+                            label="Cận nghèo & yếu thế"
+                            value={((overview?.totals.nearPoor ?? 0) + (overview?.totals.vulnerable ?? 0)).toLocaleString("vi-VN")}
+                            detailHref="#ban-do-an-sinh"
+                        />
+                        <HeroKpiCard
+                            icon={<CheckCircle2 size={18} />}
+                            accentClass="border-t-[#0f766e] text-[#0f766e] bg-teal-50"
+                            label="Số hộ đã được hỗ trợ"
+                            value={(overview?.totals.supportedCount ?? 0).toLocaleString("vi-VN")}
+                            detailHref="#ban-do-an-sinh"
+                        />
+                        <HeroKpiCard
+                            icon={<FolderHeart size={18} />}
+                            accentClass="border-t-rose-600 text-rose-700 bg-rose-50"
+                            label="Chương trình đang vận động"
+                            value={(overview?.totals.activeProgramsCount ?? programs.length).toLocaleString("vi-VN")}
+                            detailHref={`${basePath}/chuong-trinh`}
+                        />
                     </div>
                 </section>
 
@@ -805,25 +840,28 @@ export default function PublicPortalHomePage({ slug }: { slug: string }) {
 
 function HeroKpiCard({
     icon,
+    accentClass,
     label,
     value,
     detailHref
 }: {
     icon: React.ReactNode;
+    accentClass: string;
     label: string;
     value: string;
     detailHref: string;
 }) {
+    const [borderTone, ...iconTones] = accentClass.split(" ");
     return (
-        <div className="flex flex-col justify-between rounded-2xl border border-white/20 bg-black/25 p-4 backdrop-blur-md transition hover:bg-black/35">
-            <div className="flex items-center justify-between gap-2 text-amber-100">
-                <span className="text-xs font-medium">{label}</span>
-                <span className="grid h-8 w-8 place-items-center rounded-lg bg-amber-400/20 text-amber-200">{icon}</span>
+        <div className={`flex flex-col justify-between rounded-2xl border border-stone-200/90 border-t-4 ${borderTone} bg-white/95 p-4 shadow-md shadow-stone-900/5 backdrop-blur-md transition hover:-translate-y-0.5 hover:shadow-lg`}>
+            <div className="flex items-center justify-between gap-2">
+                <span className="text-xs font-semibold text-slate-600">{label}</span>
+                <span className={`grid h-8 w-8 shrink-0 place-items-center rounded-lg ${iconTones.join(" ")}`}>{icon}</span>
             </div>
-            <p className="mt-2 text-2xl font-bold tabular-nums text-white sm:text-3xl">{value}</p>
+            <p className="mt-2 text-2xl font-extrabold tabular-nums text-slate-900 sm:text-3xl">{value}</p>
             <Link
                 href={detailHref}
-                className="mt-2 inline-flex items-center gap-1 text-xs font-semibold !text-amber-200 hover:!text-white hover:underline"
+                className="mt-2 inline-flex items-center gap-1 text-xs font-semibold !text-[#b91c1c] hover:underline"
             >
                 <span>Xem chi tiết</span>
                 <ArrowRight size={12} />
