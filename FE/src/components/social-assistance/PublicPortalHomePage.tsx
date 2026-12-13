@@ -58,7 +58,7 @@ const HERO_BANNER_SLIDES = [
         src: "/images/cantho/cantho-banner-3.jpg?v=2",
         alt: "Cầu đi bộ Bến Ninh Kiều và Cầu Cần Thơ lung linh bên Sông Hậu",
         caption: "Cầu đi bộ Bến Ninh Kiều · Cầu Cần Thơ · Sông Hậu",
-        objectPosition: "object-[58%_38%]"
+        objectPosition: "object-[50%_16%]"
     }
 ] as const;
 
@@ -155,7 +155,7 @@ export default function PublicPortalHomePage({ slug }: { slug: string }) {
                     <div
                         onMouseEnter={() => setHeroPaused(true)}
                         onMouseLeave={() => setHeroPaused(false)}
-                        className="relative min-h-[360px] overflow-hidden rounded-3xl bg-[#0c2d3e] text-white shadow-xl shadow-slate-900/12 sm:min-h-[410px] lg:min-h-[455px]"
+                        className="relative min-h-[380px] overflow-hidden rounded-3xl bg-[#0c2d3e] text-white shadow-xl shadow-slate-900/12 sm:min-h-[440px] lg:min-h-[500px]"
                     >
                         {HERO_BANNER_SLIDES.map((slide, index) => {
                             const isActive = index === activeSlideIndex;
@@ -167,7 +167,7 @@ export default function PublicPortalHomePage({ slug }: { slug: string }) {
                                     alt={slide.alt}
                                     aria-hidden={!isActive}
                                     className={`absolute inset-0 h-full w-full object-cover ${slide.objectPosition} transition-[opacity,transform] duration-[1400ms] ease-in-out will-change-[opacity,transform] ${
-                                        isActive ? "opacity-100 scale-100" : "opacity-0 scale-[1.04]"
+                                        isActive ? "opacity-100 scale-100" : "opacity-0 scale-[1.02]"
                                     }`}
                                 />
                             );
@@ -176,16 +176,16 @@ export default function PublicPortalHomePage({ slug }: { slug: string }) {
                             className="pointer-events-none absolute inset-0"
                             style={{
                                 background:
-                                    "linear-gradient(96deg, rgba(10, 35, 52, 0.88) 0%, rgba(13, 49, 68, 0.68) 38%, rgba(16, 68, 84, 0.22) 64%, rgba(16, 68, 84, 0.02) 100%)"
+                                    "linear-gradient(96deg, rgba(10, 35, 52, 0.80) 0%, rgba(13, 49, 68, 0.54) 32%, rgba(16, 68, 84, 0.14) 55%, rgba(16, 68, 84, 0.0) 78%)"
                             }}
                             aria-hidden="true"
                         />
                         <div
-                            className="pointer-events-none absolute inset-x-0 bottom-0 h-28 bg-gradient-to-t from-[#081f2e]/55 via-[#081f2e]/15 to-transparent"
+                            className="pointer-events-none absolute inset-x-0 bottom-0 h-24 bg-gradient-to-t from-[#081f2e]/45 via-[#081f2e]/10 to-transparent"
                             aria-hidden="true"
                         />
 
-                        <div className="relative z-10 flex min-h-[360px] flex-col justify-between p-6 pb-16 sm:min-h-[410px] sm:p-9 sm:pb-20 lg:min-h-[455px] lg:p-11 lg:pb-22">
+                        <div className="relative z-10 flex min-h-[380px] flex-col justify-between p-6 pb-16 sm:min-h-[440px] sm:p-9 sm:pb-20 lg:min-h-[500px] lg:p-11 lg:pb-22">
                             <div className="max-w-xl space-y-4">
                                 <div className="inline-flex items-center gap-2.5 rounded-full bg-[#081f2e]/55 py-1.5 pl-1.5 pr-4 text-xs font-semibold tracking-wide text-amber-100 ring-1 ring-amber-300/45 backdrop-blur-md">
                                     {/* eslint-disable-next-line @next/next/no-img-element */}
