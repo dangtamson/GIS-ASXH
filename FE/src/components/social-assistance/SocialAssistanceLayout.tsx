@@ -93,6 +93,7 @@ export function PublicAssistanceLayout({
     subtitle,
     badge,
     hidePageHeader = false,
+    viewportLocked = false,
     children
 }: {
     slug: string;
@@ -100,6 +101,7 @@ export function PublicAssistanceLayout({
     subtitle?: string;
     badge?: string;
     hidePageHeader?: boolean;
+    viewportLocked?: boolean;
     children: ReactNode;
 }) {
     const pathname = usePathname();
@@ -155,7 +157,9 @@ export function PublicAssistanceLayout({
         }}>
             <App>
                 <div
-                    className="relative flex min-h-screen flex-col bg-[#fdfaf7] font-sans text-slate-900 antialiased [letter-spacing:0] [&_.ant-input]:!text-base sm:[&_.ant-input]:!text-sm"
+                    className={`relative flex flex-col bg-[#fdfaf7] font-sans text-slate-900 antialiased [letter-spacing:0] [&_.ant-input]:!text-base sm:[&_.ant-input]:!text-sm ${
+                        viewportLocked ? "h-[100dvh] overflow-hidden" : "min-h-screen"
+                    }`}
                     style={{
                         fontFamily: "var(--font-plus-jakarta), sans-serif",
                         backgroundImage:
@@ -305,7 +309,13 @@ export function PublicAssistanceLayout({
                         </div>
                     </Drawer>
 
-                    <main className="mx-auto w-full min-w-0 max-w-[1600px] flex-1 px-3 pb-24 pt-4 sm:px-6 sm:pb-24 sm:pt-6 lg:px-8 lg:py-8">
+                    <main
+                        className={`mx-auto w-full min-w-0 max-w-[1600px] flex-1 ${
+                            viewportLocked
+                                ? "flex min-h-0 flex-col px-3 pt-2.5 pb-[78px] sm:px-5 sm:pt-3 sm:pb-[82px] lg:px-6 lg:py-3"
+                                : "px-3 pb-24 pt-4 sm:px-6 sm:pb-24 sm:pt-6 lg:px-8 lg:py-8"
+                        }`}
+                    >
                         {!hidePageHeader ? (
                             <div className="mb-4 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-orange-200/60 bg-white/95 px-4 py-3 shadow-xs backdrop-blur-sm sm:mb-6 sm:rounded-2xl sm:px-6 sm:py-4">
                                 <div className="min-w-0 space-y-1">

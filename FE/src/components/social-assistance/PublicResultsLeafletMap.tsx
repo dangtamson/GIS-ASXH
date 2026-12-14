@@ -745,7 +745,7 @@ export default function PublicResultsLeafletMap({
     );
 
     return (
-        <div className="relative w-full">
+        <div className={`relative w-full ${heightClassName.includes("h-full") ? "h-full" : ""}`}>
             <MapContainer
                 center={cityBounds ? cityBounds.getCenter() : [9.82, 105.75]}
                 zoom={10}

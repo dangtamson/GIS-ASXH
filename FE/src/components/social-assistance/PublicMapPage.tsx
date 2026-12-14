@@ -235,14 +235,15 @@ export default function PublicMapPage({ slug }: { slug: string }) {
             slug={slug}
             title="Bản đồ số An sinh Xã hội TP. Cần Thơ"
             hidePageHeader
+            viewportLocked
         >
-            <div className="min-w-0 space-y-4">
-                {error ? <Alert type="error" showIcon message={error} className="!rounded-xl" /> : null}
+            <div className="flex min-h-0 min-w-0 flex-1 flex-col gap-2.5">
+                {error ? <Alert type="error" showIcon message={error} className="shrink-0 !rounded-xl" /> : null}
 
                 {/* Single-Row Map Search & Collapsible Mobile Filter Bar */}
                 <section
                     aria-label="Bộ lọc bản đồ số TP. Cần Thơ"
-                    className="rounded-2xl border border-orange-200/70 bg-white px-3 py-2.5 shadow-xs"
+                    className="shrink-0 rounded-2xl border border-orange-200/70 bg-white px-3 py-2 shadow-xs"
                 >
                     <div className="flex flex-col lg:flex-row lg:flex-nowrap lg:items-center lg:gap-2">
                         {/* Always-visible search input + mobile expand button */}
@@ -365,78 +366,83 @@ export default function PublicMapPage({ slug }: { slug: string }) {
                     </div>
                 </section>
 
-                {/* Spacious Dedicated Full-City Map + Collapsible Side Panel */}
-                <Spin spinning={loading || overviewLoading}>
-                    <section className="overflow-hidden rounded-2xl border border-slate-200/90 bg-white shadow-sm">
-                        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-200/80 bg-slate-50/75 px-4 py-3 sm:px-5">
-                            <div className="flex min-w-0 items-center gap-2.5">
-                                <span className="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-orange-50 text-[#b93815] ring-1 ring-orange-200/80">
-                                    <MapPinned size={18} />
-                                </span>
-                                <div className="min-w-0">
-                                    <h1 className="truncate text-sm font-bold text-slate-900 sm:text-base">
-                                        Bản đồ số TP. Cần Thơ · {selectedWardSummary?.wardName ?? "Toàn Thành phố Cần Thơ"}
-                                    </h1>
-                                    <p className="hidden text-xs text-slate-500 sm:block">
-                                        Bật/tắt từng lớp đối tượng (Cầu, Nhà ở...) ngay góc trái bản đồ · Bấm từng xã/phường hoặc điểm ghim để xem chi tiết
-                                    </p>
-                                </div>
+                {/* Viewport-Fitted Full-City Map Card + Collapsible Side Panel */}
+                <section className="relative flex min-h-0 flex-1 flex-col overflow-hidden rounded-2xl border border-slate-200/90 bg-white shadow-sm">
+                    {loading || overviewLoading ? (
+                        <div className="pointer-events-none absolute inset-0 z-[500] flex items-center justify-center bg-white/45 backdrop-blur-[1px]">
+                            <Spin size="large" />
+                        </div>
+                    ) : null}
+
+                    <div className="flex shrink-0 flex-wrap items-center justify-between gap-2 border-b border-slate-200/80 bg-slate-50/75 px-4 py-2 sm:px-5">
+                        <div className="flex min-w-0 items-center gap-2.5">
+                            <span className="grid h-8 w-8 shrink-0 place-items-center rounded-xl bg-orange-50 text-[#b93815] ring-1 ring-orange-200/80">
+                                <MapPinned size={17} />
+                            </span>
+                            <div className="min-w-0">
+                                <h1 className="truncate text-sm font-bold text-slate-900 sm:text-base">
+                                    Bản đồ số TP. Cần Thơ · {selectedWardSummary?.wardName ?? "Toàn Thành phố Cần Thơ"}
+                                </h1>
+                                <p className="hidden text-xs text-slate-500 xl:block">
+                                    Bật/tắt từng lớp đối tượng (Cầu, Nhà ở...) ngay góc trái bản đồ · Bấm từng xã/phường hoặc điểm ghim để xem chi tiết
+                                </p>
                             </div>
-                            {wardCode ? (
-                                <Button size="small" onClick={() => setWardCode(undefined)}>
-                                    Xem toàn TP. Cần Thơ
-                                </Button>
-                            ) : null}
+                        </div>
+                        {wardCode ? (
+                            <Button size="small" onClick={() => setWardCode(undefined)}>
+                                Xem toàn TP. Cần Thơ
+                            </Button>
+                        ) : null}
+                    </div>
+
+                    <div
+                        className={`grid min-h-0 min-w-0 flex-1 ${
+                            panelOpen ? "lg:grid-cols-[minmax(0,1fr)_380px] xl:grid-cols-[minmax(0,1fr)_410px]" : "grid-cols-1"
+                        }`}
+                    >
+                        {/* Always pass FULL_CANTHO_BOUNDARIES so full Cần Thơ city map stays visible! */}
+                        <div className={`relative h-full min-h-0 min-w-0 ${panelOpen ? "lg:border-r lg:border-slate-200" : ""}`}>
+                            <ResultsMap
+                                features={FULL_CANTHO_BOUNDARIES}
+                                items={fullCityMapItems}
+                                targets={filteredTargets}
+                                focusedTargetId={focusedTargetId}
+                                highlightedWardCode={wardCode ?? null}
+                                publicSlug={slug}
+                                onFocusTarget={(target) => setFocusedTargetId(target.id)}
+                                onSelectWard={(clickedCode) => {
+                                    setWardCode((prev) => (prev === clickedCode ? undefined : clickedCode));
+                                    setSideTab("ward");
+                                    if (typeof window !== "undefined" && window.innerWidth < 1024) {
+                                        setMobileSheetOpen(true);
+                                    } else {
+                                        setPanelOpen(true);
+                                    }
+                                }}
+                                heightClassName="h-full w-full"
+                                fitPadding={PUBLIC_MAP_FIT_PADDING}
+                                boundsPadRatio={0.12}
+                                initialZoomOffset={0}
+                            />
+
+                            {/* Mobile Floating Button inside Map to open Bottom Sheet List */}
+                            <button
+                                type="button"
+                                onClick={() => setMobileSheetOpen(true)}
+                                className="absolute bottom-3.5 left-3 z-[450] inline-flex items-center gap-2 rounded-full border border-orange-200/90 !bg-white/95 px-4 py-2 text-xs font-bold text-[#7c1d12] shadow-lg shadow-slate-900/15 backdrop-blur-md transition focus:outline-none focus-visible:ring-2 focus-visible:ring-[#b93815] active:scale-95 lg:hidden"
+                                aria-label="Mở danh sách đối tượng hỗ trợ và tổng hợp địa bàn"
+                            >
+                                <List size={15} className="text-[#b93815]" />
+                                <span>Danh sách</span>
+                                <span className="inline-flex min-w-5 items-center justify-center rounded-full bg-[#b93815] px-1.5 py-0.5 text-[10.5px] font-extrabold leading-none text-white">
+                                    {filteredTargets.length}
+                                </span>
+                                <ChevronUp size={14} className="text-slate-500" />
+                            </button>
                         </div>
 
-                        <div
-                            className={`grid min-w-0 ${
-                                panelOpen ? "lg:grid-cols-[minmax(0,1fr)_380px] xl:grid-cols-[minmax(0,1fr)_410px]" : "grid-cols-1"
-                            }`}
-                        >
-                            {/* Always pass FULL_CANTHO_BOUNDARIES so full Cần Thơ city map stays visible! */}
-                            <div className={`relative min-w-0 ${panelOpen ? "lg:border-r lg:border-slate-200" : ""}`}>
-                                <ResultsMap
-                                    features={FULL_CANTHO_BOUNDARIES}
-                                    items={fullCityMapItems}
-                                    targets={filteredTargets}
-                                    focusedTargetId={focusedTargetId}
-                                    highlightedWardCode={wardCode ?? null}
-                                    publicSlug={slug}
-                                    onFocusTarget={(target) => setFocusedTargetId(target.id)}
-                                    onSelectWard={(clickedCode) => {
-                                        setWardCode((prev) => (prev === clickedCode ? undefined : clickedCode));
-                                        setSideTab("ward");
-                                        if (typeof window !== "undefined" && window.innerWidth < 1024) {
-                                            setMobileSheetOpen(true);
-                                        } else {
-                                            setPanelOpen(true);
-                                        }
-                                    }}
-                                    heightClassName="h-[calc(100dvh-310px)] min-h-[360px] lg:h-[calc(100vh-195px)] lg:min-h-[600px]"
-                                    fitPadding={PUBLIC_MAP_FIT_PADDING}
-                                    boundsPadRatio={0.12}
-                                    initialZoomOffset={0}
-                                />
-
-                                {/* Mobile Floating Button inside Map to open Bottom Sheet List */}
-                                <button
-                                    type="button"
-                                    onClick={() => setMobileSheetOpen(true)}
-                                    className="absolute bottom-3.5 left-3 z-[450] inline-flex items-center gap-2 rounded-full border border-orange-200/90 !bg-white/95 px-4 py-2 text-xs font-bold text-[#7c1d12] shadow-lg shadow-slate-900/15 backdrop-blur-md transition focus:outline-none focus-visible:ring-2 focus-visible:ring-[#b93815] active:scale-95 lg:hidden"
-                                    aria-label="Mở danh sách đối tượng hỗ trợ và tổng hợp địa bàn"
-                                >
-                                    <List size={15} className="text-[#b93815]" />
-                                    <span>Danh sách</span>
-                                    <span className="inline-flex min-w-5 items-center justify-center rounded-full bg-[#b93815] px-1.5 py-0.5 text-[10.5px] font-extrabold leading-none text-white">
-                                        {filteredTargets.length}
-                                    </span>
-                                    <ChevronUp size={14} className="text-slate-500" />
-                                </button>
-                            </div>
-
-                            {panelOpen ? (
-                                <aside className="hidden max-h-[calc(100vh-195px)] min-h-[600px] flex-col bg-slate-50/40 p-4 lg:flex">
+                        {panelOpen ? (
+                            <aside className="hidden h-full min-h-0 flex-col overflow-hidden bg-slate-50/40 p-3.5 lg:flex">
                                     <div className="mb-3">
                                         <Segmented
                                             block
@@ -450,7 +456,7 @@ export default function PublicMapPage({ slug }: { slug: string }) {
                                     </div>
 
                                     {sideTab === "targets" ? (
-                                        <div className="flex flex-1 flex-col overflow-hidden">
+                                        <div className="flex min-h-0 flex-1 flex-col overflow-hidden">
                                             {filteredTargets.length > 0 ? (
                                                 <div className="flex-1 space-y-2.5 overflow-y-auto pr-1">
                                                     {filteredTargets.map((target) => (
@@ -514,7 +520,7 @@ export default function PublicMapPage({ slug }: { slug: string }) {
                                             )}
                                         </div>
                                     ) : (
-                                        <div className="flex flex-1 flex-col justify-between overflow-y-auto pr-0.5">
+                                        <div className="flex min-h-0 flex-1 flex-col justify-between overflow-y-auto pr-0.5">
                                             <div className="space-y-4">
                                                 <div>
                                                     <p className="text-xs font-semibold uppercase tracking-wide text-[#b93815]">
@@ -619,7 +625,6 @@ export default function PublicMapPage({ slug }: { slug: string }) {
                             ) : null}
                         </div>
                     </section>
-                </Spin>
             </div>
 
             {/* Mobile Bottom Sheet for Target List & Ward Summary */}
