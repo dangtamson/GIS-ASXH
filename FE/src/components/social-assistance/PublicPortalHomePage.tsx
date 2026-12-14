@@ -42,10 +42,10 @@ type ListResponse<T> = { items: T[] };
 
 const HERO_BANNER_SLIDES = [
     {
-        src: "/images/cantho/cantho-banner.jpg?v=7",
-        alt: "Thành phố Cần Thơ - Cầu Cần Thơ, Sông Hậu và Bến Ninh Kiều",
+        src: "/images/cantho/cantho-banner.jpg?v=8",
+        alt: "Hoàng hôn Cầu Cần Thơ bắc qua Sông Hậu",
         caption: "Cầu Cần Thơ · Sông Hậu",
-        objectPosition: "object-[62%_48%]"
+        objectPosition: "object-[50%_42%]"
     },
     {
         src: "/images/cantho/cantho-banner-2.jpg?v=7",
