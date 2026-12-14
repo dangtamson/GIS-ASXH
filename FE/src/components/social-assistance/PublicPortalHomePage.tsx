@@ -87,44 +87,6 @@ export default function PublicPortalHomePage({ slug }: { slug: string }) {
     const [previewDispatchFile, setPreviewDispatchFile] = useState<PublicDispatchPreviewTarget | null>(null);
     const [detailTarget, setDetailTarget] = useState<SocialAssistanceProgramTarget | null>(null);
     const [fundModalOpen, setFundModalOpen] = useState(false);
-    const [slideState, setSlideState] = useState<{ active: number; previous: number | null }>({
-        active: 0,
-        previous: null
-    });
-    const [heroPaused, setHeroPaused] = useState(false);
-
-    const activeSlideIndex = slideState.active;
-    const previousSlideIndex = slideState.previous;
-
-    const goToSlide = useCallback((nextIndex: number) => {
-        setSlideState((current) =>
-            nextIndex === current.active
-                ? current
-                : { active: nextIndex, previous: current.active }
-        );
-    }, []);
-
-    useEffect(() => {
-        if (slideState.previous === null) return;
-        const cleanupTimer = window.setTimeout(() => {
-            setSlideState((current) => ({ active: current.active, previous: null }));
-        }, HERO_TRANSITION_MS + 80);
-        return () => window.clearTimeout(cleanupTimer);
-    }, [slideState.active, slideState.previous]);
-
-    useEffect(() => {
-        if (heroPaused) return;
-        if (typeof window !== "undefined" && window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
-            return;
-        }
-        const timer = window.setInterval(() => {
-            setSlideState((current) => ({
-                active: (current.active + 1) % HERO_BANNER_SLIDES.length,
-                previous: current.active
-            }));
-        }, 6500);
-        return () => window.clearInterval(timer);
-    }, [heroPaused]);
 
     const basePath = `/an-sinh/${encodeURIComponent(slug)}`;
 
@@ -215,130 +177,14 @@ export default function PublicPortalHomePage({ slug }: { slug: string }) {
             <div className="space-y-7">
                 {loadError ? <Alert type="warning" showIcon message={loadError} className="!rounded-xl" /> : null}
 
-                {/* Can Tho City Hero Banner (Smooth 3-Scene Crossfade + Mekong-Teal Scrim) */}
-                <section aria-label="Banner Thành phố Cần Thơ" className="relative">
-                    <div
-                        onMouseEnter={() => setHeroPaused(true)}
-                        onMouseLeave={() => setHeroPaused(false)}
-                        className="relative min-h-[380px] overflow-hidden rounded-3xl bg-[#3c140e] text-white shadow-xl shadow-orange-950/15 sm:min-h-[440px] lg:min-h-[500px]"
-                    >
-                        {HERO_BANNER_SLIDES.map((slide, index) => {
-                            const isActive = index === activeSlideIndex;
-                            const isPrevious = index === previousSlideIndex && !isActive;
-                            return (
-                                /* eslint-disable-next-line @next/next/no-img-element */
-                                <img
-                                    key={slide.src}
-                                    src={slide.src}
-                                    alt={slide.alt}
-                                    width={2240}
-                                    height={1260}
-                                    loading="eager"
-                                    decoding="async"
-                                    aria-hidden={!isActive}
-                                    className={`pointer-events-none absolute inset-0 h-full w-full select-none object-cover ${slide.objectPosition} will-change-[opacity] ${
-                                        isActive
-                                            ? "z-[2] opacity-100 transition-opacity duration-[1200ms] ease-in-out"
-                                            : isPrevious
-                                                ? "z-[1] opacity-100 transition-none"
-                                                : "z-0 opacity-0 transition-none"
-                                    }`}
-                                />
-                            );
-                        })}
-                        <div
-                            className="pointer-events-none absolute inset-0 z-[3]"
-                            style={{
-                                background:
-                                    "linear-gradient(96deg, rgba(52, 17, 11, 0.80) 0%, rgba(82, 26, 15, 0.52) 34%, rgba(124, 42, 18, 0.14) 56%, rgba(124, 42, 18, 0.0) 78%)"
-                            }}
-                            aria-hidden="true"
-                        />
-                        <div
-                            className="pointer-events-none absolute inset-x-0 bottom-0 z-[3] h-24 bg-gradient-to-t from-[#2d0f0a]/45 via-[#2d0f0a]/10 to-transparent"
-                            aria-hidden="true"
-                        />
-
-                        <div className="relative z-10 flex min-h-[380px] flex-col justify-between p-6 pb-16 sm:min-h-[440px] sm:p-9 sm:pb-20 lg:min-h-[500px] lg:p-11 lg:pb-22">
-                            <div className="max-w-xl space-y-4">
-                                <div className="inline-flex max-w-full items-center gap-1.5 rounded-full bg-[#36110b]/60 py-1 pl-1 pr-2.5 text-[9.5px] font-semibold tracking-normal text-amber-100 ring-1 ring-amber-300/45 backdrop-blur-md sm:gap-2.5 sm:py-1.5 sm:pl-1.5 sm:pr-4 sm:text-xs sm:tracking-wide">
-                                    {/* eslint-disable-next-line @next/next/no-img-element */}
-                                    <img
-                                        src="/images/logo/mttq-logo.png"
-                                        alt="Ủy ban MTTQ Việt Nam TP. Cần Thơ"
-                                        width={28}
-                                        height={28}
-                                        className="h-5 w-5 shrink-0 rounded-full object-contain sm:h-7 sm:w-7"
-                                    />
-                                    <span className="truncate whitespace-nowrap">
-                                        ỦY BAN MẶT TRẬN TỔ QUỐC VIỆT NAM TP. CẦN THƠ
-                                    </span>
-                                </div>
-                                <h1 className="text-2xl font-extrabold leading-tight tracking-tight text-white drop-shadow-sm sm:text-3xl lg:text-[2.35rem]">
-                                    <span className="block">Bản đồ An sinh Xã hội số</span>
-                                    <span className="mt-1 block text-amber-200">Thành phố Cần Thơ</span>
-                                </h1>
-                                <p className="max-w-lg text-sm leading-6 text-slate-100/95 sm:text-[15px]">
-                                    Công khai nhu cầu hỗ trợ hộ nghèo, cận nghèo, hộ khó khăn yếu thế và các chương trình vận động an sinh xã hội — kết nối trực tiếp người dân, doanh nghiệp và nhà hảo tâm.
-                                </p>
-                            </div>
-
-                            <div className="mt-6 flex flex-wrap items-center justify-between gap-3">
-                                <div className="flex flex-wrap items-center gap-3">
-                                    <Link
-                                        href={`${basePath}/ban-do`}
-                                        className="inline-flex items-center gap-2 rounded-xl !bg-[#c23b16] px-5 py-2.5 text-sm font-bold !text-white shadow-lg shadow-black/25 ring-1 ring-amber-300/50 transition hover:!bg-[#9e2e10]"
-                                    >
-                                        <MapPinned size={16} />
-                                        <span>Mở Bản đồ số TP. Cần Thơ</span>
-                                    </Link>
-                                    <Link
-                                        href={`${basePath}/chuong-trinh`}
-                                        className="inline-flex items-center gap-2 rounded-xl !bg-white/95 px-5 py-2.5 text-sm font-bold !text-[#7c1d12] shadow-lg shadow-black/20 ring-1 ring-white/80 transition hover:!bg-orange-50 hover:!text-[#b93815]"
-                                    >
-                                        <HandHeart size={16} className="text-[#c2410c]" />
-                                        <span>Chương trình vận động</span>
-                                    </Link>
-                                </div>
-
-                                <div className="flex flex-wrap items-center gap-2.5">
-                                    <span className="inline-flex max-w-full items-center gap-1.5 rounded-full bg-[#36110b]/60 px-3.5 py-1.5 text-xs font-medium text-amber-50/95 ring-1 ring-white/20 backdrop-blur-md">
-                                        <MapPinned size={13} className="shrink-0 text-amber-300" />
-                                        <span className="truncate">{HERO_BANNER_SLIDES[activeSlideIndex]?.caption}</span>
-                                    </span>
-                                    <div
-                                        role="tablist"
-                                        aria-label="Chọn hình nền TP. Cần Thơ"
-                                        className="inline-flex items-center gap-1.5 rounded-full bg-[#36110b]/60 px-2.5 py-1.5 ring-1 ring-white/20 backdrop-blur-md"
-                                    >
-                                        {HERO_BANNER_SLIDES.map((slide, index) => {
-                                            const isActive = index === activeSlideIndex;
-                                            return (
-                                                <button
-                                                    key={slide.src}
-                                                    type="button"
-                                                    role="tab"
-                                                    aria-selected={isActive}
-                                                    aria-label={slide.caption}
-                                                    onClick={() => goToSlide(index)}
-                                                    className={`h-2 rounded-full transition-all duration-500 ${
-                                                        isActive
-                                                            ? "w-6 bg-amber-300 shadow-xs"
-                                                            : "w-2 bg-white/45 hover:bg-white/80"
-                                                    }`}
-                                                />
-                                            );
-                                        })}
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
+                {/* Can Tho City Hero Banner (Isolated Slideshow + Rock-Solid Overlapping KPI Strip) */}
+                <section aria-label="Banner Thành phố Cần Thơ" className="relative isolate">
+                    <CanThoHeroBanner basePath={basePath} />
 
                     {/* Harmonious Elevated KPI Strip — Programs & Community Requests */}
                     <div
                         aria-label="Số liệu chương trình vận động và yêu cầu hỗ trợ cộng đồng"
-                        className="relative z-20 mx-3 -mt-10 grid grid-cols-2 gap-3.5 sm:mx-6 lg:grid-cols-4"
+                        className="relative z-20 mx-3 -mt-10 grid grid-cols-2 gap-3.5 isolate [transform:translateZ(0)] sm:mx-6 lg:grid-cols-4"
                     >
                         <HeroKpiCard
                             icon={<FolderHeart size={18} />}
@@ -923,6 +769,167 @@ export default function PublicPortalHomePage({ slug }: { slug: string }) {
     );
 }
 
+function CanThoHeroBanner({ basePath }: { basePath: string }) {
+    const [slideState, setSlideState] = useState<{ active: number; previous: number | null }>({
+        active: 0,
+        previous: null
+    });
+    const [heroPaused, setHeroPaused] = useState(false);
+
+    const activeSlideIndex = slideState.active;
+    const previousSlideIndex = slideState.previous;
+
+    const goToSlide = useCallback((nextIndex: number) => {
+        setSlideState((current) =>
+            nextIndex === current.active
+                ? current
+                : { active: nextIndex, previous: current.active }
+        );
+    }, []);
+
+    useEffect(() => {
+        if (slideState.previous === null) return;
+        const cleanupTimer = window.setTimeout(() => {
+            setSlideState((current) => ({ active: current.active, previous: null }));
+        }, HERO_TRANSITION_MS + 80);
+        return () => window.clearTimeout(cleanupTimer);
+    }, [slideState.active, slideState.previous]);
+
+    useEffect(() => {
+        if (heroPaused) return;
+        if (typeof window !== "undefined" && window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+            return;
+        }
+        const timer = window.setInterval(() => {
+            setSlideState((current) => ({
+                active: (current.active + 1) % HERO_BANNER_SLIDES.length,
+                previous: current.active
+            }));
+        }, 6500);
+        return () => window.clearInterval(timer);
+    }, [heroPaused]);
+
+    return (
+        <div
+            onMouseEnter={() => setHeroPaused(true)}
+            onMouseLeave={() => setHeroPaused(false)}
+            className="relative z-0 min-h-[380px] overflow-hidden rounded-3xl bg-[#3c140e] text-white shadow-xl shadow-orange-950/15 isolate [contain:paint] sm:min-h-[440px] lg:min-h-[500px]"
+        >
+            {HERO_BANNER_SLIDES.map((slide, index) => {
+                const isActive = index === activeSlideIndex;
+                const isPrevious = index === previousSlideIndex && !isActive;
+                return (
+                    /* eslint-disable-next-line @next/next/no-img-element */
+                    <img
+                        key={slide.src}
+                        src={slide.src}
+                        alt={slide.alt}
+                        width={2240}
+                        height={1260}
+                        loading="eager"
+                        decoding="async"
+                        aria-hidden={!isActive}
+                        className={`pointer-events-none absolute inset-0 h-full w-full select-none object-cover ${slide.objectPosition} [transform:translateZ(0)] ${
+                            isActive
+                                ? "z-[2] opacity-100 transition-opacity duration-[1200ms] ease-in-out"
+                                : isPrevious
+                                    ? "z-[1] opacity-100 transition-none"
+                                    : "z-0 opacity-0 transition-none"
+                        }`}
+                    />
+                );
+            })}
+            <div
+                className="pointer-events-none absolute inset-0 z-[3]"
+                style={{
+                    background:
+                        "linear-gradient(96deg, rgba(52, 17, 11, 0.80) 0%, rgba(82, 26, 15, 0.52) 34%, rgba(124, 42, 18, 0.14) 56%, rgba(124, 42, 18, 0.0) 78%)"
+                }}
+                aria-hidden="true"
+            />
+            <div
+                className="pointer-events-none absolute inset-x-0 bottom-0 z-[3] h-24 bg-gradient-to-t from-[#2d0f0a]/45 via-[#2d0f0a]/10 to-transparent"
+                aria-hidden="true"
+            />
+
+            <div className="relative z-10 flex min-h-[380px] flex-col justify-between p-6 pb-16 sm:min-h-[440px] sm:p-9 sm:pb-20 lg:min-h-[500px] lg:p-11 lg:pb-22">
+                <div className="max-w-xl space-y-4">
+                    <div className="inline-flex max-w-full items-center gap-1.5 rounded-full bg-[#36110b]/60 py-1 pl-1 pr-2.5 text-[9.5px] font-semibold tracking-normal text-amber-100 ring-1 ring-amber-300/45 backdrop-blur-md sm:gap-2.5 sm:py-1.5 sm:pl-1.5 sm:pr-4 sm:text-xs sm:tracking-wide">
+                        {/* eslint-disable-next-line @next/next/no-img-element */}
+                        <img
+                            src="/images/logo/mttq-logo.png"
+                            alt="Ủy ban MTTQ Việt Nam TP. Cần Thơ"
+                            width={28}
+                            height={28}
+                            className="h-5 w-5 shrink-0 rounded-full object-contain sm:h-7 sm:w-7"
+                        />
+                        <span className="truncate whitespace-nowrap">
+                            ỦY BAN MẶT TRẬN TỔ QUỐC VIỆT NAM TP. CẦN THƠ
+                        </span>
+                    </div>
+                    <h1 className="text-2xl font-extrabold leading-tight tracking-tight text-white drop-shadow-sm sm:text-3xl lg:text-[2.35rem]">
+                        <span className="block">Bản đồ An sinh Xã hội số</span>
+                        <span className="mt-1 block text-amber-200">Thành phố Cần Thơ</span>
+                    </h1>
+                    <p className="max-w-lg text-sm leading-6 text-slate-100/95 sm:text-[15px]">
+                        Công khai nhu cầu hỗ trợ hộ nghèo, cận nghèo, hộ khó khăn yếu thế và các chương trình vận động an sinh xã hội — kết nối trực tiếp người dân, doanh nghiệp và nhà hảo tâm.
+                    </p>
+                </div>
+
+                <div className="mt-6 flex flex-wrap items-center justify-between gap-3">
+                    <div className="flex flex-wrap items-center gap-3">
+                        <Link
+                            href={`${basePath}/ban-do`}
+                            className="inline-flex items-center gap-2 rounded-xl !bg-[#c23b16] px-5 py-2.5 text-sm font-bold !text-white shadow-lg shadow-black/25 ring-1 ring-amber-300/50 transition hover:!bg-[#9e2e10]"
+                        >
+                            <MapPinned size={16} />
+                            <span>Mở Bản đồ số TP. Cần Thơ</span>
+                        </Link>
+                        <Link
+                            href={`${basePath}/chuong-trinh`}
+                            className="inline-flex items-center gap-2 rounded-xl !bg-white/95 px-5 py-2.5 text-sm font-bold !text-[#7c1d12] shadow-lg shadow-black/20 ring-1 ring-white/80 transition hover:!bg-orange-50 hover:!text-[#b93815]"
+                        >
+                            <HandHeart size={16} className="text-[#c2410c]" />
+                            <span>Chương trình vận động</span>
+                        </Link>
+                    </div>
+
+                    <div className="flex flex-wrap items-center gap-2.5">
+                        <span className="inline-flex max-w-full items-center gap-1.5 rounded-full bg-[#36110b]/60 px-3.5 py-1.5 text-xs font-medium text-amber-50/95 ring-1 ring-white/20 backdrop-blur-md">
+                            <MapPinned size={13} className="shrink-0 text-amber-300" />
+                            <span className="truncate">{HERO_BANNER_SLIDES[activeSlideIndex]?.caption}</span>
+                        </span>
+                        <div
+                            role="tablist"
+                            aria-label="Chọn hình nền TP. Cần Thơ"
+                            className="inline-flex items-center gap-1.5 rounded-full bg-[#36110b]/60 px-2.5 py-1.5 ring-1 ring-white/20 backdrop-blur-md"
+                        >
+                            {HERO_BANNER_SLIDES.map((slide, index) => {
+                                const isActive = index === activeSlideIndex;
+                                return (
+                                    <button
+                                        key={slide.src}
+                                        type="button"
+                                        role="tab"
+                                        aria-selected={isActive}
+                                        aria-label={slide.caption}
+                                        onClick={() => goToSlide(index)}
+                                        className={`h-2 rounded-full transition-all duration-500 ${
+                                            isActive
+                                                ? "w-6 bg-amber-300 shadow-xs"
+                                                : "w-2 bg-white/45 hover:bg-white/80"
+                                        }`}
+                                    />
+                                );
+                            })}
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    );
+}
+
 function HeroKpiCard({
     icon,
     iconTone,
@@ -939,7 +946,7 @@ function HeroKpiCard({
     detailHref: string;
 }) {
     return (
-        <div className="flex flex-col justify-between rounded-2xl border border-slate-200/85 bg-white/95 p-4 shadow-md shadow-orange-950/5 backdrop-blur-md transition hover:-translate-y-0.5 hover:border-orange-200 hover:shadow-lg">
+        <div className="flex flex-col justify-between rounded-2xl border border-slate-200/90 bg-white p-4 shadow-md shadow-orange-950/10 transition-[transform,box-shadow,border-color] duration-200 hover:-translate-y-0.5 hover:border-orange-200 hover:shadow-lg">
             <div className="flex items-center justify-between gap-2">
                 <span className="text-xs font-semibold text-slate-600">{label}</span>
                 <span className={`grid h-8 w-8 shrink-0 place-items-center rounded-xl ${iconTone}`}>{icon}</span>
