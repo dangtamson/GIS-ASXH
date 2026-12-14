@@ -9,7 +9,12 @@ import {ActionButton, AppInput, AppSelect, AvatarUploadField, TitleSpace} from "
 import moment from 'moment-timezone';
 import {extractList} from "@/lib/data-utils";
 import {isSafeFeaturePath} from "@/lib/default-feature";
-import PoorFundQrUploadField, { type PendingPoorFundQrFile } from "@/components/social-assistance/PoorFundQrUploadField";
+import PoorFundAccountsEditor, {
+    buildPoorFundAccountsPayload,
+    createEmptyPoorFundAccount,
+    parsePoorFundAccountsFromGeneral,
+    type EditablePoorFundAccount
+} from "@/components/social-assistance/PoorFundAccountsEditor";
 
 type ConfigSection = Record<string, unknown>;
 
@@ -73,11 +78,7 @@ export default function CauHinhHeThongPage() {
     const [saving, setSaving] = useState(false);
     const [testingEmail, setTestingEmail] = useState(false);
     const [featureOptions, setFeatureOptions] = useState<Array<{ value: string; label: string }>>([]);
-    const [savedQrUrl, setSavedQrUrl] = useState("");
-    const [savedQrFileName, setSavedQrFileName] = useState("");
-    const [pendingQrFile, setPendingQrFile] = useState<PendingPoorFundQrFile | null>(null);
-    const [qrRemoved, setQrRemoved] = useState(false);
-    const [externalQrUrl, setExternalQrUrl] = useState("");
+    const [fundAccounts, setFundAccounts] = useState<EditablePoorFundAccount[]>([createEmptyPoorFundAccount()]);
 
     const [generalForm] = Form.useForm()
     const [ssoForm] = Form.useForm()
@@ -113,14 +114,7 @@ export default function CauHinhHeThongPage() {
             const openaiData = asSection(item.openaiConfig)
 
 
-            const poorFundData = asSection(generalData.poorFundAccount);
-            const isQrUploaded = Boolean(poorFundData.qrUploaded);
-            const resolvedQrUrl = String(poorFundData.qrImageUrl ?? "");
-            setSavedQrUrl(isQrUploaded ? resolvedQrUrl : "");
-            setSavedQrFileName(isQrUploaded ? String(poorFundData.qrFileName ?? "") : "");
-            setExternalQrUrl(isQrUploaded ? "" : resolvedQrUrl);
-            setPendingQrFile(null);
-            setQrRemoved(false);
+            setFundAccounts(parsePoorFundAccountsFromGeneral(generalData));
 
             generalForm.setFieldsValue(({
                 systemName: String(generalData.systemName ?? ""),
@@ -135,13 +129,6 @@ export default function CauHinhHeThongPage() {
                     ? generalData.defaultFeatureId
                     : undefined,
                 favicon: generalData.favicon || [],
-                poorFundAccount: {
-                    accountName: String(poorFundData.accountName ?? ""),
-                    bankName: String(poorFundData.bankName ?? ""),
-                    accountNumber: String(poorFundData.accountNumber ?? ""),
-                    transferNote: String(poorFundData.transferNote ?? ""),
-                    qrImageUrl: isQrUploaded ? "" : resolvedQrUrl,
-                },
             }))
 
             ssoForm.setFieldsValue(({
@@ -216,30 +203,21 @@ export default function CauHinhHeThongPage() {
                 readerForm.validateFields(),
                 openaiForm.validateFields()
             ]);
-            const trimmedExternalQr = externalQrUrl.trim();
+            const fundPayload = buildPoorFundAccountsPayload(fundAccounts);
             await api.put<SystemConfigResponse>(endpoints.admin.systemConfig, {
                 general: {
                     ...general,
                     favicon: undefined,
-                    poorFundAccount: {
-                        ...(general.poorFundAccount ?? {}),
-                        qrImageUrl: pendingQrFile ? "" : trimmedExternalQr,
-                    },
+                    poorFundAccount: fundPayload.poorFundAccount,
+                    poorFundAccounts: fundPayload.poorFundAccounts,
                 },
                 sso,
                 email,
                 smartReader,
                 openaiConfig,
                 favicon: general.favicon,
-                poorFundQr: pendingQrFile
-                    ? {
-                        fileName: pendingQrFile.fileName,
-                        fileContentBase64: pendingQrFile.fileContentBase64,
-                        mimeType: pendingQrFile.mimeType,
-                        fileSize: pendingQrFile.fileSize,
-                    }
-                    : undefined,
-                removePoorFundQr: qrRemoved || (!pendingQrFile && Boolean(trimmedExternalQr) && Boolean(savedQrUrl)),
+                poorFundAccountQrs: fundPayload.poorFundAccountQrs,
+                removedPoorFundAccountQrIds: fundPayload.removedPoorFundAccountQrIds,
             });
 
             notification.success({
@@ -410,56 +388,17 @@ export default function CauHinhHeThongPage() {
                         <Col span={24}>
                             <div className="mt-2 border-t border-gray-200 pt-4">
                                 <h3 className="text-base font-semibold text-gray-800">
-                                    Thông tin Quỹ &ldquo;Vì người nghèo&rdquo; (Hiển thị trên Cổng Công khai)
+                                    Thông tin Tài khoản ủng hộ / Quỹ &ldquo;Vì người nghèo&rdquo; (Hiển thị trên Cổng Công khai)
                                 </h3>
                                 <p className="mt-1 text-xs text-gray-500">
-                                    Hiển thị trong hộp thoại khi người dân hoặc doanh nghiệp bấm nút &ldquo;Ủng hộ quỹ Vì người nghèo&rdquo;.
+                                    Hỗ trợ nhiều tài khoản ngân hàng / kho bạc kèm mã QR riêng, hiển thị tại nút Ủng hộ Quỹ và trang Đăng ký ủng hộ.
                                 </p>
                             </div>
                         </Col>
-                        <Col md={24} lg={12} className={'w-full'}>
-                            <Form.Item label='Tên tài khoản thụ hưởng' name={['poorFundAccount', 'accountName']}>
-                                <AppInput placeholder='Ủy ban MTTQ Việt Nam TP. Cần Thơ - Quỹ Vì người nghèo' />
-                            </Form.Item>
-                        </Col>
-                        <Col md={24} lg={12} className={'w-full'}>
-                            <Form.Item label='Ngân hàng / Kho bạc' name={['poorFundAccount', 'bankName']}>
-                                <AppInput placeholder='VD: Vietcombank Chi nhánh Cần Thơ' />
-                            </Form.Item>
-                        </Col>
-                        <Col md={24} lg={12} className={'w-full'}>
-                            <Form.Item label='Số tài khoản' name={['poorFundAccount', 'accountNumber']}>
-                                <AppInput placeholder='Nhập số tài khoản chính thức' />
-                            </Form.Item>
-                        </Col>
-                        <Col md={24} lg={12} className={'w-full'}>
-                            <Form.Item label='Nội dung chuyển khoản gợi ý' name={['poorFundAccount', 'transferNote']}>
-                                <AppInput placeholder='Ung ho Quy Vi nguoi ngheo TP Can Tho' />
-                            </Form.Item>
-                        </Col>
-                        <Col md={24} lg={24} className={'w-full'}>
-                            <PoorFundQrUploadField
-                                savedQrUrl={savedQrUrl}
-                                savedQrFileName={savedQrFileName}
-                                pendingFile={pendingQrFile}
-                                removed={qrRemoved}
-                                externalUrl={externalQrUrl}
-                                onSelectFile={(file) => {
-                                    setPendingQrFile(file);
-                                    setQrRemoved(false);
-                                    setExternalQrUrl("");
-                                }}
-                                onRemove={() => {
-                                    setPendingQrFile(null);
-                                    setQrRemoved(true);
-                                    setExternalQrUrl("");
-                                }}
-                                onExternalUrlChange={(url) => {
-                                    setExternalQrUrl(url);
-                                    if (url.trim()) {
-                                        setPendingQrFile(null);
-                                    }
-                                }}
+                        <Col span={24} className={'w-full'}>
+                            <PoorFundAccountsEditor
+                                accounts={fundAccounts}
+                                onChange={setFundAccounts}
                             />
                         </Col>
                     </Row>

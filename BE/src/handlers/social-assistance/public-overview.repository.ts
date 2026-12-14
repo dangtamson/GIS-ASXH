@@ -37,6 +37,7 @@ const signPoorFundQrUrl = async (filePath: string): Promise<string | null> => {
 };
 
 export type PoorFundAccountConfig = {
+    id?: string;
     accountName: string;
     bankName: string;
     accountNumber: string;
@@ -88,6 +89,63 @@ export const resolvePoorFundAccountConfig = (
         transferNote: String(raw.transferNote ?? "").trim() || DEFAULT_POOR_FUND_ACCOUNT.transferNote,
         qrImageUrl: resolvedQr
     };
+};
+
+export const resolvePoorFundAccountsConfig = (
+    generalConfig: Record<string, unknown> | null | undefined,
+    signedQrByFileUuid: Map<string, string> = new Map(),
+    fallbackUploadedQrUrl?: string | null
+): PoorFundAccountConfig[] => {
+    const rawList =
+        generalConfig && Array.isArray(generalConfig.poorFundAccounts)
+            ? generalConfig.poorFundAccounts.filter(
+                  (entry): entry is Record<string, unknown> =>
+                      Boolean(entry && typeof entry === "object" && !Array.isArray(entry))
+              )
+            : [];
+
+    if (rawList.length > 0) {
+        const mapped = rawList
+            .map((raw, idx) => {
+                const fileUuid = String(raw.qrFileUuid ?? "").trim();
+                const signedByUuid = fileUuid ? signedQrByFileUuid.get(fileUuid) : undefined;
+                const externalQr = String(raw.qrImageUrl ?? "").trim();
+                const resolvedQr =
+                    signedByUuid ||
+                    (idx === 0 && Boolean(raw.qrUploaded) ? String(fallbackUploadedQrUrl ?? "").trim() : "") ||
+                    (externalQr.includes("/storage/v1/object/sign/") ? "" : externalQr);
+
+                const accountName = String(raw.accountName ?? "").trim();
+                const bankName = String(raw.bankName ?? "").trim();
+                const accountNumber = String(raw.accountNumber ?? "").trim();
+                const transferNote = String(raw.transferNote ?? "").trim();
+
+                if (!accountName && !bankName && !accountNumber && !transferNote && !resolvedQr) {
+                    return null;
+                }
+
+                return {
+                    id: String(raw.id ?? "").trim() || `account-${idx + 1}`,
+                    accountName: accountName || DEFAULT_POOR_FUND_ACCOUNT.accountName,
+                    bankName: bankName || DEFAULT_POOR_FUND_ACCOUNT.bankName,
+                    accountNumber: accountNumber || DEFAULT_POOR_FUND_ACCOUNT.accountNumber,
+                    transferNote: transferNote || DEFAULT_POOR_FUND_ACCOUNT.transferNote,
+                    qrImageUrl: resolvedQr
+                };
+            })
+            .filter((item): item is NonNullable<typeof item> => item !== null);
+
+        if (mapped.length > 0) {
+            return mapped;
+        }
+    }
+
+    return [
+        {
+            id: "primary",
+            ...resolvePoorFundAccountConfig(generalConfig, fallbackUploadedQrUrl)
+        }
+    ];
 };
 
 export const maskPublicBeneficiaryRows = (
@@ -158,8 +216,8 @@ export const getPublicPortalOverview = async (
         .from(systemConfigs)
         .where(eq(systemConfigs.workspaceId, portal.workspaceId))
         .limit(1);
-    const [latestQrFile] = await db
-        .select({ filePath: files.filePath })
+    const qrFileRows = await db
+        .select({ uuid: files.uuid, filePath: files.filePath })
         .from(files)
         .where(
             and(
@@ -168,13 +226,23 @@ export const getPublicPortalOverview = async (
                 isNull(files.deletedAt)
             )
         )
-        .orderBy(desc(files.createdAt))
-        .limit(1);
-    const signedQrUrl = latestQrFile ? await signPoorFundQrUrl(latestQrFile.filePath) : null;
-    const fundAccount = resolvePoorFundAccountConfig(
+        .orderBy(desc(files.createdAt));
+
+    const signedQrByFileUuid = new Map<string, string>();
+    await Promise.all(
+        qrFileRows.map(async (row) => {
+            const signed = await signPoorFundQrUrl(row.filePath);
+            if (signed) signedQrByFileUuid.set(row.uuid, signed);
+        })
+    );
+    const latestQrFile = qrFileRows[0];
+    const signedQrUrl = latestQrFile ? signedQrByFileUuid.get(latestQrFile.uuid) ?? null : null;
+    const fundAccounts = resolvePoorFundAccountsConfig(
         (configRow?.general as Record<string, unknown> | null | undefined) ?? null,
+        signedQrByFileUuid,
         signedQrUrl
     );
+    const fundAccount = fundAccounts[0] ?? resolvePoorFundAccountConfig(null);
 
     const activePrograms = await db
         .select({ id: socialAssistancePrograms.id })
@@ -414,6 +482,7 @@ export const getPublicPortalOverview = async (
         availableYears,
         wardSummaries: [...wardSummaryMap.values()].sort((a, b) => b.totalCount - a.totalCount),
         fundAccount,
+        fundAccounts,
         maskedHouseholds
     };
 };

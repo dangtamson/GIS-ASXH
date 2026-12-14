@@ -520,7 +520,11 @@ export default function PublicPledgePage({ slug }: { slug: string }) {
                             mobileSection === "form" ? "hidden lg:block" : "block"
                         }`}
                     >
-                        <PoorFundTransferCard fundAccount={overview?.fundAccount} variant="sidebar" />
+                        <PoorFundTransferCard
+                            fundAccount={overview?.fundAccount}
+                            fundAccounts={overview?.fundAccounts}
+                            variant="sidebar"
+                        />
                     </aside>
                 </div>
             </Spin>

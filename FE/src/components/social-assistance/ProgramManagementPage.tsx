@@ -67,7 +67,12 @@ import {
 } from "lucide-react";
 import dynamic from "next/dynamic";
 import { useCallback, useEffect, useMemo, useState } from "react";
-import PoorFundQrUploadField, { type PendingPoorFundQrFile } from "./PoorFundQrUploadField";
+import PoorFundAccountsEditor, {
+    buildPoorFundAccountsPayload,
+    createEmptyPoorFundAccount,
+    parsePoorFundAccountsFromGeneral,
+    type EditablePoorFundAccount
+} from "./PoorFundAccountsEditor";
 
 const AdminTargetsMap = dynamic(() => import("./PublicResultsLeafletMap"), { ssr: false });
 
@@ -114,14 +119,6 @@ type ProgramFormValues = Omit<SocialAssistanceProgram, "id" | "startDate" | "end
     publishNow?: boolean;
 };
 
-type PoorFundFormValues = {
-    accountName: string;
-    bankName: string;
-    accountNumber: string;
-    transferNote: string;
-    qrImageUrl: string;
-};
-
 type SystemConfigPayload = {
     item?: {
         general?: Record<string, unknown>;
@@ -134,7 +131,6 @@ type SystemConfigPayload = {
 
 export default function ProgramManagementPage() {
     const [form] = Form.useForm<ProgramFormValues>();
-    const [fundForm] = Form.useForm<PoorFundFormValues>();
     const { message } = App.useApp();
 
     const [activeTab, setActiveTab] = useState<"programs" | "map">("programs");
@@ -172,11 +168,7 @@ export default function ProgramManagementPage() {
     const [portalSaving, setPortalSaving] = useState(false);
     const [systemConfigSnapshot, setSystemConfigSnapshot] = useState<NonNullable<SystemConfigPayload["item"]> | null>(null);
     const [fundSaving, setFundSaving] = useState(false);
-    const [savedQrUrl, setSavedQrUrl] = useState("");
-    const [savedQrFileName, setSavedQrFileName] = useState("");
-    const [pendingQrFile, setPendingQrFile] = useState<PendingPoorFundQrFile | null>(null);
-    const [qrRemoved, setQrRemoved] = useState(false);
-    const [externalQrUrl, setExternalQrUrl] = useState("");
+    const [fundAccounts, setFundAccounts] = useState<EditablePoorFundAccount[]>([createEmptyPoorFundAccount()]);
 
     const visibleItems = items
         .filter((item) => {
@@ -277,63 +269,35 @@ export default function ProgramManagementPage() {
                 const item = sysRes.value.item;
                 setSystemConfigSnapshot(item);
                 const general = (item.general ?? {}) as Record<string, unknown>;
-                const poorFund = (general.poorFundAccount ?? {}) as Record<string, unknown>;
-                const isUploaded = Boolean(poorFund.qrUploaded);
-                const resolvedQrUrl = String(poorFund.qrImageUrl ?? "");
-                setSavedQrUrl(isUploaded ? resolvedQrUrl : "");
-                setSavedQrFileName(isUploaded ? String(poorFund.qrFileName ?? "") : "");
-                setExternalQrUrl(isUploaded ? "" : resolvedQrUrl);
-                setPendingQrFile(null);
-                setQrRemoved(false);
-                fundForm.setFieldsValue({
-                    accountName: String(poorFund.accountName ?? ""),
-                    bankName: String(poorFund.bankName ?? ""),
-                    accountNumber: String(poorFund.accountNumber ?? ""),
-                    transferNote: String(poorFund.transferNote ?? ""),
-                    qrImageUrl: isUploaded ? "" : resolvedQrUrl
-                });
+                setFundAccounts(parsePoorFundAccountsFromGeneral(general));
             }
         } finally {
             setPortalLoading(false);
         }
-    }, [fundForm]);
+    }, []);
 
     const savePoorFundConfig = async () => {
         try {
-            const values = await fundForm.validateFields();
             setFundSaving(true);
             const currentItem = systemConfigSnapshot ?? {};
             const currentGeneral = (currentItem.general ?? {}) as Record<string, unknown>;
-            const trimmedExternalQr = externalQrUrl.trim();
+            const fundPayload = buildPoorFundAccountsPayload(fundAccounts);
             await api.put(endpoints.admin.systemConfig, {
                 general: {
                     ...currentGeneral,
-                    poorFundAccount: {
-                        accountName: values.accountName?.trim() ?? "",
-                        bankName: values.bankName?.trim() ?? "",
-                        accountNumber: values.accountNumber?.trim() ?? "",
-                        transferNote: values.transferNote?.trim() ?? "",
-                        qrImageUrl: pendingQrFile ? "" : trimmedExternalQr
-                    }
+                    poorFundAccount: fundPayload.poorFundAccount,
+                    poorFundAccounts: fundPayload.poorFundAccounts
                 },
                 sso: currentItem.sso,
                 email: currentItem.email,
                 smartReader: currentItem.smartReader,
                 openaiConfig: currentItem.openaiConfig,
-                poorFundQr: pendingQrFile
-                    ? {
-                        fileName: pendingQrFile.fileName,
-                        fileContentBase64: pendingQrFile.fileContentBase64,
-                        mimeType: pendingQrFile.mimeType,
-                        fileSize: pendingQrFile.fileSize
-                    }
-                    : undefined,
-                removePoorFundQr: qrRemoved || (!pendingQrFile && Boolean(trimmedExternalQr) && Boolean(savedQrUrl))
+                poorFundAccountQrs: fundPayload.poorFundAccountQrs,
+                removedPoorFundAccountQrIds: fundPayload.removedPoorFundAccountQrIds
             });
-            message.success('Đã lưu thông tin Quỹ "Vì người nghèo".');
+            message.success('Đã lưu danh sách tài khoản Quỹ "Vì người nghèo".');
             await loadPortal();
         } catch (err) {
-            if (err instanceof Error && "errorFields" in err) return;
             message.error(err instanceof Error ? err.message : 'Không thể lưu thông tin Quỹ "Vì người nghèo".');
         } finally {
             setFundSaving(false);
@@ -1231,51 +1195,17 @@ export default function ProgramManagementPage() {
                                         <Alert
                                             type="info"
                                             showIcon
-                                            message='Thông tin hiển thị công khai tại nút Ủng hộ Quỹ "Vì người nghèo" và trang Đăng ký ủng hộ.'
+                                            message='Có thể cấu hình nhiều tài khoản ngân hàng / kho bạc kèm mã QR riêng cho từng tài khoản.'
                                             description="Đồng bộ trực tiếp với mục Hệ thống → Thông tin hệ thống."
                                         />
-                                        <Form form={fundForm} layout="vertical">
-                                            <Form.Item label="Tên đơn vị thụ hưởng" name="accountName">
-                                                <Input placeholder='VD: Ban Vận động Quỹ "Vì người nghèo" TP. Cần Thơ' />
-                                            </Form.Item>
-                                            <Form.Item label="Ngân hàng / Kho bạc" name="bankName">
-                                                <Input placeholder="VD: Ngân hàng TMCP Ngoại thương Việt Nam (Vietcombank) - CN Cần Thơ" />
-                                            </Form.Item>
-                                            <Form.Item label="Số tài khoản" name="accountNumber">
-                                                <Input placeholder="VD: 0111000123456" />
-                                            </Form.Item>
-                                            <Form.Item label="Nội dung chuyển khoản gợi ý" name="transferNote">
-                                                <Input placeholder="VD: Ung ho Quy Vi nguoi ngheo TP Can Tho" />
-                                            </Form.Item>
-                                            <div className="mb-4">
-                                                <PoorFundQrUploadField
-                                                    savedQrUrl={savedQrUrl}
-                                                    savedQrFileName={savedQrFileName}
-                                                    pendingFile={pendingQrFile}
-                                                    removed={qrRemoved}
-                                                    externalUrl={externalQrUrl}
-                                                    onSelectFile={(file) => {
-                                                        setPendingQrFile(file);
-                                                        setQrRemoved(false);
-                                                        setExternalQrUrl("");
-                                                    }}
-                                                    onRemove={() => {
-                                                        setPendingQrFile(null);
-                                                        setQrRemoved(true);
-                                                        setExternalQrUrl("");
-                                                    }}
-                                                    onExternalUrlChange={(url) => {
-                                                        setExternalQrUrl(url);
-                                                        if (url.trim()) {
-                                                            setPendingQrFile(null);
-                                                        }
-                                                    }}
-                                                />
-                                            </div>
-                                            <Button type="primary" block loading={fundSaving} onClick={() => void savePoorFundConfig()}>
-                                                Lưu thông tin Quỹ &ldquo;Vì người nghèo&rdquo;
-                                            </Button>
-                                        </Form>
+                                        <PoorFundAccountsEditor
+                                            accounts={fundAccounts}
+                                            onChange={setFundAccounts}
+                                            compact
+                                        />
+                                        <Button type="primary" block loading={fundSaving} onClick={() => void savePoorFundConfig()}>
+                                            Lưu danh sách tài khoản Quỹ &ldquo;Vì người nghèo&rdquo;
+                                        </Button>
                                     </div>
                                 )
                             }

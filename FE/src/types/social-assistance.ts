@@ -470,6 +470,7 @@ export type SocialAssistancePublicationItem = {
 };
 
 export type PublicPoorFundAccount = {
+    id?: string;
     accountName: string;
     bankName: string;
     accountNumber: string;
@@ -536,5 +537,6 @@ export type PublicPortalOverviewResponse = {
     availableYears: number[];
     wardSummaries: PublicWardOverviewSummary[];
     fundAccount: PublicPoorFundAccount;
+    fundAccounts?: PublicPoorFundAccount[];
     maskedHouseholds: PublicMaskedHousehold[];
 };

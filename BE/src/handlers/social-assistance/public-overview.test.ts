@@ -1,7 +1,8 @@
 import { describe, expect, it } from "vitest";
 import {
   maskPublicBeneficiaryRows,
-  resolvePoorFundAccountConfig
+  resolvePoorFundAccountConfig,
+  resolvePoorFundAccountsConfig
 } from "./public-overview.repository.ts";
 
 describe("Phase 5 public overview & PII masking helpers", () => {
@@ -59,5 +60,38 @@ describe("Phase 5 public overview & PII masking helpers", () => {
       "https://storage.example.com/signed-qr.png"
     );
     expect(uploadedOverride.qrImageUrl).toBe("https://storage.example.com/signed-qr.png");
+  });
+
+  it("resolves multiple poorFundAccounts with per-account signed QR URLs", () => {
+    const accounts = resolvePoorFundAccountsConfig(
+      {
+        poorFundAccounts: [
+          {
+            id: "acc-1",
+            accountName: "Quỹ Vì người nghèo TP. Cần Thơ",
+            bankName: "Vietcombank Cần Thơ",
+            accountNumber: "0111000123456",
+            transferNote: "Ung ho VCB",
+            qrFileUuid: "file-uuid-1",
+            qrUploaded: true
+          },
+          {
+            id: "acc-2",
+            accountName: "Quỹ Vì người nghèo TP. Cần Thơ",
+            bankName: "Agribank Cần Thơ",
+            accountNumber: "1800201009999",
+            transferNote: "Ung ho Agribank",
+            qrImageUrl: "https://img.vietqr.io/agribank.png"
+          }
+        ]
+      },
+      new Map([["file-uuid-1", "https://storage.example.com/vcb-qr.png"]])
+    );
+
+    expect(accounts).toHaveLength(2);
+    expect(accounts[0]?.bankName).toBe("Vietcombank Cần Thơ");
+    expect(accounts[0]?.qrImageUrl).toBe("https://storage.example.com/vcb-qr.png");
+    expect(accounts[1]?.bankName).toBe("Agribank Cần Thơ");
+    expect(accounts[1]?.qrImageUrl).toBe("https://img.vietqr.io/agribank.png");
   });
 });

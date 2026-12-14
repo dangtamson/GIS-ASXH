@@ -722,7 +722,13 @@ export default function PublicPortalHomePage({ slug }: { slug: string }) {
                         </div>
                     </div>
                 }
-                width={680}
+                width={
+                    (overview?.fundAccounts?.length ?? 1) >= 3
+                        ? 980
+                        : (overview?.fundAccounts?.length ?? 1) === 2
+                            ? 760
+                            : 460
+                }
                 styles={{
                     header: { marginBottom: 10 },
                     body: { paddingTop: 2, paddingBottom: 4 },
@@ -730,7 +736,11 @@ export default function PublicPortalHomePage({ slug }: { slug: string }) {
                 }}
             >
                 {fundModalOpen ? (
-                    <PoorFundTransferCard fundAccount={overview?.fundAccount} variant="modal" />
+                    <PoorFundTransferCard
+                        fundAccount={overview?.fundAccount}
+                        fundAccounts={overview?.fundAccounts}
+                        variant="modal"
+                    />
                 ) : null}
             </Modal>
 
