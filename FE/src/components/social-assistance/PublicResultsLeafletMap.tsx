@@ -40,6 +40,7 @@ type Props = {
     heightClassName?: string;
     showLayerControls?: boolean;
     defaultLayerPanelOpen?: boolean;
+    scrollWheelZoom?: boolean;
 };
 
 type LayerVisualMeta = {
@@ -525,7 +526,8 @@ export default function PublicResultsLeafletMap({
     measure = "recipients",
     heightClassName = "h-[62vh] min-h-[420px]",
     showLayerControls = true,
-    defaultLayerPanelOpen = false
+    defaultLayerPanelOpen = false,
+    scrollWheelZoom = true
 }: Props) {
     const [baseLayer, setBaseLayer] = useState<BaseLayerKey>("streets");
     const [showBoundaries, setShowBoundaries] = useState(true);
@@ -672,6 +674,7 @@ export default function PublicResultsLeafletMap({
                 maxZoom={21}
                 zoomControl={false}
                 attributionControl={false}
+                scrollWheelZoom={scrollWheelZoom}
                 className={`${heightClassName} w-full bg-slate-100 !overflow-clip [contain:paint]`}
             >
                 <TileLayer

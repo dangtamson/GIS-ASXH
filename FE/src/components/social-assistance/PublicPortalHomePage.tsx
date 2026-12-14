@@ -20,27 +20,26 @@ import dayjs from "dayjs";
 import {
     ArrowRight,
     Calendar,
-    CheckCircle2,
     Download,
     Eye,
     FileText,
-    FolderHeart,
     HandHeart,
     HeartHandshake,
     Landmark,
-    Layers,
     MapPin,
     MapPinned,
+    Maximize2,
     Paperclip,
     Star
 } from "lucide-react";
 import dynamic from "next/dynamic";
 import Link from "next/link";
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { PublicAssistanceLayout } from "./SocialAssistanceLayout";
 import type { PublicDispatchPreviewTarget } from "./PublicDispatchPdfPreviewModal";
 import type { SocialAssistanceProgramDocument } from "@/types/social-assistance";
 
+const HomeOverviewMap = dynamic(() => import("./HomeOverviewMap"), { ssr: false });
 const PoorFundTransferCard = dynamic(() => import("./PoorFundTransferCard"), { ssr: false });
 const PublicTargetDetailModal = dynamic(() => import("./PublicTargetDetailModal"), { ssr: false });
 const PublicDispatchPdfPreviewModal = dynamic(() => import("./PublicDispatchPdfPreviewModal"), { ssr: false });
@@ -170,125 +169,50 @@ export default function PublicPortalHomePage({ slug }: { slug: string }) {
         return { bridges, houses, requests, others, total: targets.length };
     }, [targets]);
 
-    const formatCompactVnd = (amount: number) => {
-        if (amount >= 1_000_000_000) {
-            return `${(amount / 1_000_000_000).toLocaleString("vi-VN", { maximumFractionDigits: 1 })} Tỷ đ`;
-        }
-        if (amount >= 1_000_000) {
-            return `${(amount / 1_000_000).toLocaleString("vi-VN", { maximumFractionDigits: 1 })} Tr đ`;
-        }
-        return `${amount.toLocaleString("vi-VN")} đ`;
-    };
+    const mapSectionRef = useRef<HTMLElement | null>(null);
+    const [mapReady, setMapReady] = useState(false);
 
-    const communityStats = overview?.communityStats;
-    const activeProgramsCount = communityStats?.activeProgramsCount ?? overview?.totals.activeProgramsCount ?? programs.length;
-    const programTargetsCount = communityStats?.programTargetsCount ?? (layerCounts.total - layerCounts.requests);
-    const totalRaisedAmount = communityStats?.totalRaisedAmount
-        ?? programs.reduce((sum, p) => sum + (p.totalRaisedAmount ?? p.confirmedPledgeAmount ?? 0), 0);
-    const confirmedPledgeCount = communityStats?.confirmedPledgeCount
-        ?? programs.reduce((sum, p) => sum + (p.confirmedPledgeCount ?? 0), 0);
-    const requestsTotal = communityStats?.requestsTotal ?? layerCounts.requests;
-    const requestsVerifiedCount = communityStats?.requestsVerifiedCount ?? 0;
-    const requestsInReviewCount = communityStats?.requestsInReviewCount ?? 0;
-    const requestsSupportedCount = communityStats?.requestsSupportedCount ?? 0;
-    const completedProgramTargetsCount = communityStats?.completedProgramTargetsCount ?? 0;
+    useEffect(() => {
+        if (mapReady) return;
+        const el = mapSectionRef.current;
+        if (!el || typeof IntersectionObserver === "undefined") {
+            const fallbackTimer = window.setTimeout(() => setMapReady(true), 600);
+            return () => window.clearTimeout(fallbackTimer);
+        }
+        const observer = new IntersectionObserver(
+            (entries) => {
+                if (entries.some((entry) => entry.isIntersecting)) {
+                    setMapReady(true);
+                    observer.disconnect();
+                }
+            },
+            { rootMargin: "220px" }
+        );
+        observer.observe(el);
+        const idleTimer = window.setTimeout(() => setMapReady(true), 1600);
+        return () => {
+            observer.disconnect();
+            window.clearTimeout(idleTimer);
+        };
+    }, [mapReady]);
 
     return (
         <PublicAssistanceLayout slug={slug} title="Bản đồ An sinh Xã hội số TP. Cần Thơ" hidePageHeader>
             <div className="space-y-7">
                 {loadError ? <Alert type="warning" showIcon message={loadError} className="!rounded-xl" /> : null}
 
-                {/* Can Tho City Hero Banner (Isolated Slideshow + Rock-Solid Overlapping KPI Strip) */}
-                <section aria-label="Banner Thành phố Cần Thơ" className="relative isolate">
+                {/* Can Tho City Hero Banner + Elevated 2-Way Support Action Cards */}
+                <section aria-label="Banner Thành phố Cần Thơ và Kết nối hỗ trợ hai chiều" className="relative isolate">
                     <CanThoHeroBanner basePath={basePath} />
 
-                    {/* Harmonious Elevated KPI Strip — Programs & Community Requests */}
+                    {/* 3 Elevated Action Cards (replacing old KPI cards directly below banner) */}
                     <div
-                        aria-label="Số liệu chương trình vận động và yêu cầu hỗ trợ cộng đồng"
-                        className="relative z-20 mx-3 -mt-10 grid grid-cols-2 gap-3.5 isolate [transform:translateZ(0)] sm:mx-6 lg:grid-cols-4"
+                        aria-label="Kết nối nguồn lực an sinh hai chiều"
+                        className="relative z-20 mx-3 -mt-10 grid grid-cols-1 gap-3.5 isolate [transform:translateZ(0)] sm:mx-6 md:grid-cols-3"
                     >
-                        <HeroKpiCard
-                            icon={<FolderHeart size={18} />}
-                            iconTone="bg-orange-50 text-[#b93815] ring-1 ring-orange-200/70"
-                            label="Chương trình đang vận động"
-                            value={activeProgramsCount.toLocaleString("vi-VN")}
-                            subtitle={
-                                programTargetsCount > 0
-                                    ? `${programTargetsCount.toLocaleString("vi-VN")} đối tượng đang kêu gọi`
-                                    : "Công khai trên toàn thành phố"
-                            }
-                            detailHref={`${basePath}/chuong-trinh`}
-                        />
-                        <HeroKpiCard
-                            icon={<HandHeart size={18} />}
-                            iconTone="bg-amber-50 text-amber-700 ring-1 ring-amber-200/70"
-                            label="Nguồn lực ủng hộ tiếp nhận"
-                            value={
-                                totalRaisedAmount > 0
-                                    ? formatCompactVnd(totalRaisedAmount)
-                                    : confirmedPledgeCount > 0
-                                        ? `${confirmedPledgeCount.toLocaleString("vi-VN")} lượt`
-                                        : "0 đ"
-                            }
-                            subtitle={
-                                confirmedPledgeCount > 0
-                                    ? `${confirmedPledgeCount.toLocaleString("vi-VN")} lượt nhà hảo tâm đồng hành`
-                                    : "Tiếp nhận tiền mặt & hiện vật"
-                            }
-                            detailHref={`${basePath}/chuong-trinh`}
-                        />
-                        <HeroKpiCard
-                            icon={<HeartHandshake size={18} />}
-                            iconTone="bg-rose-50 text-[#be123c] ring-1 ring-rose-200/70"
-                            label="Yêu cầu hỗ trợ cộng đồng"
-                            value={requestsTotal.toLocaleString("vi-VN")}
-                            subtitle={`${requestsVerifiedCount.toLocaleString("vi-VN")} đã xác minh · ${requestsInReviewCount.toLocaleString("vi-VN")} đang xác minh`}
-                            detailHref={`${basePath}/ban-do`}
-                        />
-                        <HeroKpiCard
-                            icon={<CheckCircle2 size={18} />}
-                            iconTone="bg-emerald-50 text-emerald-700 ring-1 ring-emerald-200/70"
-                            label="Yêu cầu đã được hỗ trợ"
-                            value={requestsSupportedCount.toLocaleString("vi-VN")}
-                            subtitle={
-                                completedProgramTargetsCount > 0
-                                    ? `${completedProgramTargetsCount.toLocaleString("vi-VN")} công trình đã hoàn thành`
-                                    : "Công khai kết quả trên Bản đồ số"
-                            }
-                            detailHref={`${basePath}/ban-do`}
-                        />
-                    </div>
-                </section>
-
-                {/* Prominent 2-Way Support Action Hub */}
-                <section
-                    aria-label="Kết nối hỗ trợ hai chiều"
-                    className="relative overflow-hidden rounded-3xl border border-orange-200/80 bg-gradient-to-br from-white via-[#fff9f5] to-[#fffbeb] p-6 shadow-md shadow-orange-950/5 sm:p-7"
-                >
-                    <div
-                        className="pointer-events-none absolute inset-x-0 top-0 h-1.5 bg-gradient-to-r from-[#991b1b] via-[#c2410c] to-[#d97706]"
-                        aria-hidden="true"
-                    />
-
-                    <div className="mb-5 flex flex-wrap items-end justify-between gap-3">
-                        <div className="space-y-1">
-                            <span className="inline-flex items-center gap-2 rounded-full bg-orange-50 px-3 py-1 text-[11px] font-bold uppercase tracking-wider text-[#b93815] ring-1 ring-orange-200/80">
-                                <span className="h-2 w-2 animate-pulse rounded-full bg-[#c2410c]" />
-                                Kết nối nguồn lực an sinh hai chiều
-                            </span>
-                            <h2 className="text-lg font-extrabold tracking-tight text-slate-900 sm:text-xl">
-                                Gửi đề nghị hỗ trợ hoặc đăng ký đồng hành cùng TP. Cần Thơ
-                            </h2>
-                            <p className="text-xs text-slate-600 sm:text-sm">
-                                Chọn nhanh thao tác phù hợp dành cho người dân cần trợ giúp hoặc doanh nghiệp, nhà hảo tâm muốn đóng góp.
-                            </p>
-                        </div>
-                    </div>
-
-                    <div className="grid gap-4 md:grid-cols-3">
                         <Link
                             href={`${basePath}/dang-ky?source=WEBSITE`}
-                            className="group relative flex flex-col justify-between overflow-hidden rounded-2xl border-2 border-rose-200/90 bg-white p-5 shadow-sm transition-all duration-200 hover:-translate-y-1 hover:border-[#b91c1c] hover:shadow-lg hover:shadow-rose-900/10"
+                            className="group relative flex flex-col justify-between overflow-hidden rounded-2xl border-2 border-rose-200/90 bg-white p-5 shadow-md shadow-orange-950/10 transition-[transform,box-shadow,border-color] duration-200 hover:-translate-y-1 hover:border-[#b91c1c] hover:shadow-lg hover:shadow-rose-900/15"
                         >
                             {/* eslint-disable-next-line @next/next/no-img-element */}
                             <img
@@ -327,7 +251,7 @@ export default function PublicPortalHomePage({ slug }: { slug: string }) {
 
                         <Link
                             href={`${basePath}/ung-ho`}
-                            className="group relative flex flex-col justify-between overflow-hidden rounded-2xl border-2 border-orange-200/90 bg-white p-5 shadow-sm transition-all duration-200 hover:-translate-y-1 hover:border-[#b93815] hover:shadow-lg hover:shadow-orange-900/10"
+                            className="group relative flex flex-col justify-between overflow-hidden rounded-2xl border-2 border-orange-200/90 bg-white p-5 shadow-md shadow-orange-950/10 transition-[transform,box-shadow,border-color] duration-200 hover:-translate-y-1 hover:border-[#b93815] hover:shadow-lg hover:shadow-orange-900/15"
                         >
                             {/* eslint-disable-next-line @next/next/no-img-element */}
                             <img
@@ -367,7 +291,7 @@ export default function PublicPortalHomePage({ slug }: { slug: string }) {
                         <button
                             type="button"
                             onClick={() => setFundModalOpen(true)}
-                            className="group relative flex flex-col justify-between overflow-hidden rounded-2xl border-2 border-amber-200/90 bg-white p-5 text-left shadow-sm transition-all duration-200 hover:-translate-y-1 hover:border-[#b45309] hover:shadow-lg hover:shadow-amber-900/10"
+                            className="group relative flex flex-col justify-between overflow-hidden rounded-2xl border-2 border-amber-200/90 bg-white p-5 text-left shadow-md shadow-orange-950/10 transition-[transform,box-shadow,border-color] duration-200 hover:-translate-y-1 hover:border-[#b45309] hover:shadow-lg hover:shadow-amber-900/15"
                         >
                             {/* eslint-disable-next-line @next/next/no-img-element */}
                             <img
@@ -406,71 +330,42 @@ export default function PublicPortalHomePage({ slug }: { slug: string }) {
                     </div>
                 </section>
 
-                {/* Dedicated Map Portal Highlight Banner */}
+                {/* Live Overview Map Section (replaces static GIS promo banner) */}
                 <section
-                    aria-label="Bản đồ số An sinh TP. Cần Thơ"
-                    className="relative overflow-hidden rounded-2xl border border-orange-300/30 bg-gradient-to-r from-[#57180f] via-[#8c2814] to-[#bd4418] px-6 py-6 text-white shadow-md sm:px-8 sm:py-7"
+                    ref={mapSectionRef}
+                    aria-label="Bản đồ tổng quan An sinh TP. Cần Thơ"
+                    className="overflow-hidden rounded-2xl border border-orange-200/80 bg-white shadow-sm"
                 >
-                    {/* Subtle GIS coordinate dot pattern */}
-                    <div
-                        aria-hidden="true"
-                        className="pointer-events-none absolute inset-0 opacity-20"
-                        style={{
-                            backgroundImage:
-                                "radial-gradient(rgba(253, 224, 71, 0.45) 1px, transparent 1px)",
-                            backgroundSize: "20px 20px"
-                        }}
-                    />
-
-                    {/* Atmospheric Can Tho City Boundary Watermark on Right */}
-                    {/* eslint-disable-next-line @next/next/no-img-element */}
-                    <img
-                        src="/images/cantho/cantho-map-outline.svg"
-                        alt=""
-                        aria-hidden="true"
-                        width={320}
-                        height={320}
-                        loading="lazy"
-                        decoding="async"
-                        className="pointer-events-none absolute -right-6 top-1/2 h-[270px] w-[270px] -translate-y-1/2 select-none object-contain opacity-85 sm:right-2 sm:h-[320px] sm:w-[320px] lg:right-10"
-                    />
-                    <div
-                        aria-hidden="true"
-                        className="pointer-events-none absolute inset-y-0 left-0 w-3/5 bg-gradient-to-r from-[#57180f] via-[#742012]/85 to-transparent"
-                    />
-
-                    <div className="relative z-10 flex flex-wrap items-center justify-between gap-5">
-                        <div className="max-w-xl space-y-2.5">
-                            <span className="inline-flex items-center gap-1.5 rounded-full bg-white/15 px-3 py-1 text-xs font-semibold text-amber-200 ring-1 ring-white/20 backdrop-blur-xs">
-                                <Layers size={13} />
-                                Nền tảng Bản đồ số GIS
-                            </span>
-                            <h2 className="text-xl font-extrabold tracking-tight text-white sm:text-2xl">
-                                Bản đồ số An sinh TP. Cần Thơ
-                            </h2>
-                            <p className="!m-0 text-sm text-orange-50/90">
-                                Trực quan hóa điểm cần hỗ trợ &amp; dữ liệu toàn thành phố theo địa bàn.
-                            </p>
-                            <div className="flex flex-wrap items-center gap-2 pt-0.5 text-xs font-semibold">
-                                <span className="inline-flex items-center gap-1.5 rounded-full bg-white/12 px-2.5 py-1 text-sky-100 ring-1 ring-white/15">
-                                    <span className="h-2 w-2 rounded-full bg-sky-300" />
+                    <div className="flex flex-wrap items-center justify-between gap-3 border-b border-orange-100 bg-gradient-to-r from-[#fff8f4] via-white to-[#fffbeb] px-4 py-3.5 sm:px-6">
+                        <div className="min-w-0 space-y-1">
+                            <div className="flex flex-wrap items-center gap-2">
+                                <span className="grid h-8 w-8 shrink-0 place-items-center rounded-xl bg-orange-50 text-[#b93815] ring-1 ring-orange-200/80">
+                                    <MapPinned size={17} />
+                                </span>
+                                <h2 className="!m-0 text-base font-extrabold tracking-tight text-slate-900 sm:text-lg">
+                                    Bản đồ tổng quan An sinh TP. Cần Thơ
+                                </h2>
+                            </div>
+                            <div className="flex flex-wrap items-center gap-1.5 text-xs font-semibold">
+                                <span className="inline-flex items-center gap-1.5 rounded-full bg-sky-50 px-2.5 py-0.5 text-sky-800 ring-1 ring-sky-200/80">
+                                    <span className="h-2 w-2 rounded-full bg-sky-500" />
                                     Cầu: {layerCounts.bridges}
                                 </span>
-                                <span className="inline-flex items-center gap-1.5 rounded-full bg-white/12 px-2.5 py-1 text-amber-100 ring-1 ring-white/15">
-                                    <span className="h-2 w-2 rounded-full bg-amber-300" />
+                                <span className="inline-flex items-center gap-1.5 rounded-full bg-amber-50 px-2.5 py-0.5 text-amber-800 ring-1 ring-amber-200/80">
+                                    <span className="h-2 w-2 rounded-full bg-amber-500" />
                                     Nhà ở: {layerCounts.houses}
                                 </span>
-                                <span className="inline-flex items-center gap-1.5 rounded-full bg-white/12 px-2.5 py-1 text-rose-100 ring-1 ring-white/15">
-                                    <span className="h-2 w-2 rounded-full bg-rose-300" />
+                                <span className="inline-flex items-center gap-1.5 rounded-full bg-rose-50 px-2.5 py-0.5 text-rose-800 ring-1 ring-rose-200/80">
+                                    <span className="h-2 w-2 rounded-full bg-rose-500" />
                                     Yêu cầu hỗ trợ: {layerCounts.requests}
                                 </span>
                                 {layerCounts.others > 0 ? (
-                                    <span className="inline-flex items-center gap-1.5 rounded-full bg-white/12 px-2.5 py-1 text-orange-100 ring-1 ring-white/15">
-                                        <span className="h-2 w-2 rounded-full bg-orange-300" />
+                                    <span className="inline-flex items-center gap-1.5 rounded-full bg-orange-50 px-2.5 py-0.5 text-orange-800 ring-1 ring-orange-200/80">
+                                        <span className="h-2 w-2 rounded-full bg-orange-500" />
                                         Khác: {layerCounts.others}
                                     </span>
                                 ) : null}
-                                <span className="inline-flex items-center gap-1.5 rounded-full bg-white/12 px-2.5 py-1 text-amber-50 ring-1 ring-white/15">
+                                <span className="inline-flex items-center rounded-full bg-slate-100 px-2.5 py-0.5 text-slate-600">
                                     103 xã, phường
                                 </span>
                             </div>
@@ -478,11 +373,35 @@ export default function PublicPortalHomePage({ slug }: { slug: string }) {
 
                         <Link
                             href={`${basePath}/ban-do`}
-                            className="inline-flex items-center gap-2.5 rounded-xl !bg-white px-5 py-3 text-sm font-extrabold !text-[#7c1d12] shadow-xl shadow-orange-950/25 ring-2 ring-white/30 transition hover:-translate-y-0.5 hover:!bg-amber-50"
+                            className="inline-flex shrink-0 items-center gap-2 rounded-xl !bg-[#b93815] px-4 py-2.5 text-sm font-bold !text-white shadow-xs transition hover:!bg-[#93290e]"
                         >
-                            <MapPinned size={18} className="text-[#c2410c]" />
-                            <span>Mở Bản đồ số</span>
-                            <ArrowRight size={16} />
+                            <Maximize2 size={15} />
+                            <span>Xem chi tiết bản đồ</span>
+                            <ArrowRight size={15} />
+                        </Link>
+                    </div>
+
+                    <div className="relative">
+                        {mapReady ? (
+                            <HomeOverviewMap
+                                slug={slug}
+                                targets={targets}
+                                wardSummaries={overview?.wardSummaries}
+                                heightClassName="h-[340px] sm:h-[400px] lg:h-[440px]"
+                            />
+                        ) : (
+                            <div className="flex h-[340px] w-full flex-col items-center justify-center gap-2 bg-slate-50 text-slate-500 sm:h-[400px] lg:h-[440px]">
+                                <Spin />
+                                <span className="text-xs font-medium">Đang tải bản đồ tổng quan TP. Cần Thơ...</span>
+                            </div>
+                        )}
+                        <Link
+                            href={`${basePath}/ban-do`}
+                            className="absolute bottom-3 left-3 z-[450] inline-flex items-center gap-1.5 rounded-xl border border-orange-200 bg-white/95 px-3.5 py-2 text-xs font-bold !text-[#93290e] shadow-md backdrop-blur-xs transition hover:bg-orange-50 hover:!text-[#b93815]"
+                        >
+                            <Maximize2 size={13} />
+                            <span>Mở bản đồ chi tiết &amp; bộ lọc</span>
+                            <ArrowRight size={13} />
                         </Link>
                     </div>
                 </section>
@@ -1016,55 +935,6 @@ function CanThoHeroBanner({ basePath }: { basePath: string }) {
                     </div>
                 </div>
             </div>
-        </div>
-    );
-}
-
-function HeroKpiCard({
-    icon,
-    iconTone,
-    label,
-    value,
-    subtitle,
-    detailHref
-}: {
-    icon: React.ReactNode;
-    iconTone: string;
-    label: string;
-    value: string;
-    subtitle?: string;
-    detailHref: string;
-}) {
-    return (
-        <div className="relative flex flex-col justify-between overflow-hidden rounded-2xl border border-slate-200/90 bg-white p-4 shadow-md shadow-orange-950/10 transition-[transform,box-shadow,border-color] duration-200 hover:-translate-y-0.5 hover:border-orange-200 hover:shadow-lg">
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img
-                src="/images/cantho/trong-dong.webp"
-                alt=""
-                aria-hidden="true"
-                width={224}
-                height={224}
-                loading="lazy"
-                decoding="async"
-                className="pointer-events-none absolute -bottom-14 -right-14 h-48 w-48 select-none object-contain opacity-[0.30] sm:-bottom-16 sm:-right-16 sm:h-56 sm:w-56"
-            />
-            <div className="relative z-10 flex items-center justify-between gap-2">
-                <span className="text-xs font-semibold text-slate-600">{label}</span>
-                <span className={`grid h-8 w-8 shrink-0 place-items-center rounded-xl ${iconTone}`}>{icon}</span>
-            </div>
-            <div className="relative z-10 mt-2">
-                <p className="!m-0 text-2xl font-extrabold tabular-nums text-slate-900 sm:text-3xl">{value}</p>
-                {subtitle ? (
-                    <p className="!mb-0 !mt-1 line-clamp-1 text-[11px] font-medium text-slate-500">{subtitle}</p>
-                ) : null}
-            </div>
-            <Link
-                href={detailHref}
-                className="relative z-10 mt-2.5 inline-flex items-center gap-1 text-xs font-semibold !text-[#b93815] hover:!text-[#93290e] hover:underline"
-            >
-                <span>Xem chi tiết</span>
-                <ArrowRight size={12} />
-            </Link>
         </div>
     );
 }
