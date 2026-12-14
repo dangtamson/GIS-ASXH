@@ -24,8 +24,10 @@ import {
     Newspaper,
     RotateCcw,
     Search,
+    SlidersHorizontal,
     Star,
-    Target
+    Target,
+    X
 } from "lucide-react";
 import Link from "next/link";
 import type { ReactNode } from "react";
@@ -55,6 +57,7 @@ export default function PublicProgramsPage({ slug }: Props) {
     const [selectedTargetType, setSelectedTargetType] = useState<string>();
     const [selectedWard, setSelectedWard] = useState<string>();
     const [viewMode, setViewMode] = useState<"cards" | "table">("cards");
+    const [mobileFiltersOpen, setMobileFiltersOpen] = useState(false);
     const [currentPage, setCurrentPage] = useState(1);
     const [pageSize, setPageSize] = useState(6);
     const listTopRef = useRef<HTMLDivElement | null>(null);
@@ -165,15 +168,56 @@ export default function PublicProgramsPage({ slug }: Props) {
         };
     }, [visiblePrograms, visibleTargets]);
 
+    const activeFilterCount =
+        Number(Boolean(categoryFilter)) +
+        Number(Boolean(selectedTargetType)) +
+        Number(Boolean(selectedWard));
+
     return (
         <PublicAssistanceLayout
             slug={slug}
             title="Chương trình vận động an sinh xã hội"
-            badge="Ủy ban MTTQ Việt Nam TP. Cần Thơ"
-            subtitle="Danh sách các chương trình vận động đang công khai — bấm vào từng chương trình để xem chi tiết đối tượng, văn bản hoặc đăng ký ủng hộ."
+            hidePageHeader
         >
-            <div className="space-y-6">
-                <section className="relative flex flex-wrap items-center justify-between gap-4 overflow-hidden rounded-2xl bg-gradient-to-r from-[#57180f] via-[#8c2814] to-[#bd4418] p-5 text-white shadow-md shadow-orange-950/15 sm:px-6">
+            <div className="space-y-3.5 sm:space-y-6">
+                {/* Mobile Ultra-Compact Header + Mini Stats (so programs appear immediately above the fold) */}
+                <section className="space-y-2.5 sm:hidden">
+                    <div className="flex items-center justify-between gap-2">
+                        <div className="min-w-0">
+                            <h1 className="!m-0 truncate text-lg font-extrabold tracking-tight text-slate-900">
+                                Chương trình vận động
+                            </h1>
+                            <p className="!m-0 text-[11px] font-medium text-slate-500">
+                                {visiblePrograms.length} chương trình · {liveFundraising.targetCount} đối tượng đang kêu gọi
+                            </p>
+                        </div>
+                        <Link
+                            href={`${basePath}/ung-ho`}
+                            className="inline-flex shrink-0 items-center gap-1.5 rounded-xl !bg-[#c81e1e] px-3 py-2 text-xs font-bold !text-white shadow-xs transition active:scale-[0.98]"
+                        >
+                            <HandCoins size={14} />
+                            <span>Ủng hộ ngay</span>
+                        </Link>
+                    </div>
+
+                    <div className="grid grid-cols-2 gap-2">
+                        <div className="flex items-center justify-between rounded-xl border border-orange-200/70 bg-white px-3 py-2 shadow-2xs">
+                            <span className="text-[11px] font-medium text-slate-500">Nhu cầu</span>
+                            <strong className="text-xs font-extrabold text-slate-900">
+                                {formatCurrency(liveFundraising.totalEstimatedBudget)}
+                            </strong>
+                        </div>
+                        <div className="flex items-center justify-between rounded-xl border border-emerald-200/70 bg-white px-3 py-2 shadow-2xs">
+                            <span className="text-[11px] font-medium text-slate-500">Đã vận động</span>
+                            <strong className="text-xs font-extrabold text-emerald-700">
+                                {formatCurrency(liveFundraising.totalRaisedAmount)}
+                            </strong>
+                        </div>
+                    </div>
+                </section>
+
+                {/* Desktop / Tablet Hero Banner */}
+                <section className="relative hidden flex-wrap items-center justify-between gap-4 overflow-hidden rounded-2xl bg-gradient-to-r from-[#57180f] via-[#8c2814] to-[#bd4418] p-5 text-white shadow-md shadow-orange-950/15 sm:flex sm:px-6">
                     {/* eslint-disable-next-line @next/next/no-img-element */}
                     <img
                         src="/images/cantho/trong-dong.webp"
@@ -189,10 +233,10 @@ export default function PublicProgramsPage({ slug }: Props) {
                         <p className="text-xs font-semibold uppercase tracking-wider text-amber-200">
                             Chung tay vì cộng đồng TP. Cần Thơ
                         </p>
-                        <h2 className="text-lg font-bold text-white sm:text-xl">
-                            Các chương trình vận động đang tiếp nhận ủng hộ
-                        </h2>
-                        <p className="text-sm text-slate-100/90">
+                        <h1 className="!m-0 text-lg font-bold text-white sm:text-xl">
+                            Chương trình vận động an sinh xã hội
+                        </h1>
+                        <p className="!m-0 text-sm text-slate-100/90">
                             Chọn chương trình để xem danh sách đối tượng cần hỗ trợ, văn bản chính thức hoặc chuyển sang trang đăng ký ủng hộ riêng.
                         </p>
                     </div>
@@ -214,7 +258,8 @@ export default function PublicProgramsPage({ slug }: Props) {
                     </div>
                 </section>
 
-                <section aria-label="Tổng quan chương trình" className="grid grid-cols-2 gap-3.5 lg:grid-cols-4">
+                {/* Desktop / Tablet 4 KPI Cards */}
+                <section aria-label="Tổng quan chương trình" className="hidden grid-cols-2 gap-3.5 sm:grid lg:grid-cols-4">
                     <ProgramMetric
                         icon={<FolderHeart size={18} />}
                         iconTone="bg-orange-50 text-[#b93815] ring-orange-200/70"
@@ -253,23 +298,35 @@ export default function PublicProgramsPage({ slug }: Props) {
                     />
                 </section>
 
-                {/* Clean 12-Col Filter Bar */}
-                <section aria-label="Lọc chương trình" className="rounded-2xl border border-slate-200/85 bg-white p-4 shadow-xs">
+                {/* Responsive Filter Bar (Single compact row on mobile, collapsible extra filters) */}
+                <section aria-label="Lọc chương trình" className="rounded-2xl border border-slate-200/85 bg-white p-3 shadow-xs sm:p-4">
                     <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2 lg:grid-cols-12">
-                        <div className="sm:col-span-2 lg:col-span-4">
+                        <div className="flex items-center gap-2 sm:col-span-2 lg:col-span-4">
                             <Input
                                 aria-label="Tìm chương trình"
                                 prefix={<Search size={15} className="text-slate-400" />}
                                 allowClear
-                                placeholder="Tìm chương trình, đối tượng cần hỗ trợ..."
+                                placeholder="Tìm chương trình, đối tượng..."
                                 value={search}
                                 onChange={(e) => {
                                     setSearch(e.target.value);
                                     setCurrentPage(1);
                                 }}
                             />
+                            <Button
+                                type={mobileFiltersOpen || activeFilterCount > 0 ? "primary" : "default"}
+                                ghost={activeFilterCount > 0 && !mobileFiltersOpen}
+                                icon={mobileFiltersOpen ? <X size={15} /> : <SlidersHorizontal size={15} />}
+                                onClick={() => setMobileFiltersOpen((prev) => !prev)}
+                                className="shrink-0 sm:!hidden"
+                                aria-expanded={mobileFiltersOpen}
+                                aria-label="Mở bộ lọc nâng cao"
+                            >
+                                Lọc{activeFilterCount > 0 ? ` (${activeFilterCount})` : ""}
+                            </Button>
                         </div>
-                        <div className="lg:col-span-3">
+
+                        <div className={`${mobileFiltersOpen ? "block" : "hidden"} sm:block lg:col-span-3`}>
                             <Select
                                 aria-label="Lĩnh vực hỗ trợ"
                                 allowClear
@@ -283,7 +340,7 @@ export default function PublicProgramsPage({ slug }: Props) {
                                 }}
                             />
                         </div>
-                        <div className="lg:col-span-2">
+                        <div className={`${mobileFiltersOpen ? "block" : "hidden"} sm:block lg:col-span-2`}>
                             <Select
                                 aria-label="Loại đối tượng hỗ trợ"
                                 allowClear
@@ -299,7 +356,7 @@ export default function PublicProgramsPage({ slug }: Props) {
                                 }}
                             />
                         </div>
-                        <div className="lg:col-span-3">
+                        <div className={`${mobileFiltersOpen ? "block" : "hidden"} sm:block lg:col-span-3`}>
                             <Select
                                 aria-label="Địa bàn xã/phường"
                                 allowClear
@@ -317,22 +374,29 @@ export default function PublicProgramsPage({ slug }: Props) {
                         </div>
                     </div>
 
-                    <div className="mt-3 flex flex-wrap items-center justify-between gap-2 border-t border-slate-100 pt-3">
+                    <div
+                        className={`${
+                            mobileFiltersOpen || activeFilterCount > 0 || Boolean(search) ? "mt-2.5 flex border-t border-slate-100 pt-2.5" : "hidden"
+                        } flex-wrap items-center justify-between gap-2 sm:mt-3 sm:flex sm:border-t sm:border-slate-100 sm:pt-3`}
+                    >
                         <span className="inline-flex items-center rounded-full bg-orange-50 px-3 py-1 text-xs font-semibold text-[#b93815] ring-1 ring-orange-200/70">
                             Hiển thị {visiblePrograms.length} / {programs.length} chương trình
                         </span>
                         <div className="flex items-center gap-2">
-                            <Segmented
-                                aria-label="Kiểu hiển thị"
-                                value={viewMode}
-                                options={[
-                                    { value: "cards", label: "Lưới thẻ" },
-                                    { value: "table", label: "Danh sách" }
-                                ]}
-                                onChange={(val) => setViewMode(val as "cards" | "table")}
-                            />
+                            <div className="hidden md:block">
+                                <Segmented
+                                    aria-label="Kiểu hiển thị"
+                                    value={viewMode}
+                                    options={[
+                                        { value: "cards", label: "Lưới thẻ" },
+                                        { value: "table", label: "Danh sách" }
+                                    ]}
+                                    onChange={(val) => setViewMode(val as "cards" | "table")}
+                                />
+                            </div>
                             <Button
-                                icon={<RotateCcw size={15} />}
+                                size="small"
+                                icon={<RotateCcw size={14} />}
                                 onClick={() => {
                                     setSearch("");
                                     setCategoryFilter(undefined);
