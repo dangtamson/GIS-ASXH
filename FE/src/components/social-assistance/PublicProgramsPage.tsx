@@ -8,7 +8,7 @@ import type {
     SocialAssistanceProgram,
     SocialAssistanceProgramTarget
 } from "@/types/social-assistance";
-import { Alert, Button, Empty, Input, Segmented, Select, Spin, Tag } from "antd";
+import { Alert, Button, Empty, Input, Pagination, Segmented, Select, Spin, Tag } from "antd";
 import type { FeatureCollection, Geometry } from "geojson";
 import dayjs from "dayjs";
 import {
@@ -26,7 +26,7 @@ import {
 } from "lucide-react";
 import Link from "next/link";
 import type { ReactNode } from "react";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { PublicAssistanceLayout } from "./SocialAssistanceLayout";
 
 type Props = { slug: string };
@@ -52,6 +52,9 @@ export default function PublicProgramsPage({ slug }: Props) {
     const [selectedTargetType, setSelectedTargetType] = useState<string>();
     const [selectedWard, setSelectedWard] = useState<string>();
     const [viewMode, setViewMode] = useState<"cards" | "table">("cards");
+    const [currentPage, setCurrentPage] = useState(1);
+    const [pageSize, setPageSize] = useState(6);
+    const listTopRef = useRef<HTMLDivElement | null>(null);
 
     const loading = loadedSlug !== slug;
     const basePath = `/an-sinh/${encodeURIComponent(slug)}`;
@@ -122,6 +125,13 @@ export default function PublicProgramsPage({ slug }: Props) {
         () => new Set(visiblePrograms.map((p) => p.id)),
         [visiblePrograms]
     );
+
+    const totalPages = Math.max(1, Math.ceil(visiblePrograms.length / pageSize));
+    const safeCurrentPage = Math.min(currentPage, totalPages);
+    const paginatedPrograms = useMemo(() => {
+        const start = (safeCurrentPage - 1) * pageSize;
+        return visiblePrograms.slice(start, start + pageSize);
+    }, [visiblePrograms, safeCurrentPage, pageSize]);
 
     const visibleTargets = useMemo(
         () => targets.filter((t) => visibleProgramIds.has(t.programId)),
@@ -237,7 +247,10 @@ export default function PublicProgramsPage({ slug }: Props) {
                                 allowClear
                                 placeholder="Tìm chương trình, đối tượng cần hỗ trợ..."
                                 value={search}
-                                onChange={(e) => setSearch(e.target.value)}
+                                onChange={(e) => {
+                                    setSearch(e.target.value);
+                                    setCurrentPage(1);
+                                }}
                             />
                         </div>
                         <div className="lg:col-span-3">
@@ -248,7 +261,10 @@ export default function PublicProgramsPage({ slug }: Props) {
                                 placeholder="Tất cả lĩnh vực"
                                 value={categoryFilter}
                                 options={categoryOptions}
-                                onChange={setCategoryFilter}
+                                onChange={(val) => {
+                                    setCategoryFilter(val);
+                                    setCurrentPage(1);
+                                }}
                             />
                         </div>
                         <div className="lg:col-span-2">
@@ -261,7 +277,10 @@ export default function PublicProgramsPage({ slug }: Props) {
                                 placeholder="Loại đối tượng"
                                 value={selectedTargetType}
                                 options={targetTypes.map((t) => ({ value: t, label: t }))}
-                                onChange={setSelectedTargetType}
+                                onChange={(val) => {
+                                    setSelectedTargetType(val);
+                                    setCurrentPage(1);
+                                }}
                             />
                         </div>
                         <div className="lg:col-span-3">
@@ -274,7 +293,10 @@ export default function PublicProgramsPage({ slug }: Props) {
                                 placeholder="Tất cả xã/phường"
                                 value={selectedWard}
                                 options={wardOptions}
-                                onChange={setSelectedWard}
+                                onChange={(val) => {
+                                    setSelectedWard(val);
+                                    setCurrentPage(1);
+                                }}
                             />
                         </div>
                     </div>
@@ -300,6 +322,7 @@ export default function PublicProgramsPage({ slug }: Props) {
                                     setCategoryFilter(undefined);
                                     setSelectedTargetType(undefined);
                                     setSelectedWard(undefined);
+                                    setCurrentPage(1);
                                 }}
                             >
                                 Đặt lại
@@ -308,22 +331,24 @@ export default function PublicProgramsPage({ slug }: Props) {
                     </div>
                 </section>
 
-                <Spin spinning={loading}>
-                    {programLoadError ? (
-                        <Alert
-                            type="error"
-                            showIcon
-                            message="Không thể tải danh sách chương trình"
-                            description={programLoadError}
-                            className="!rounded-xl"
-                        />
-                    ) : visiblePrograms.length === 0 ? (
-                        <div className="rounded-2xl border border-slate-200/80 bg-white py-14">
-                            <Empty description="Không có chương trình phù hợp với bộ lọc" />
-                        </div>
-                    ) : (
-                        <div className={viewMode === "cards" ? "grid gap-5 md:grid-cols-2 lg:grid-cols-3" : "space-y-4"}>
-                            {visiblePrograms.map((program) => {
+                <div ref={listTopRef} className="scroll-mt-24">
+                    <Spin spinning={loading}>
+                        {programLoadError ? (
+                            <Alert
+                                type="error"
+                                showIcon
+                                message="Không thể tải danh sách chương trình"
+                                description={programLoadError}
+                                className="!rounded-xl"
+                            />
+                        ) : visiblePrograms.length === 0 ? (
+                            <div className="rounded-2xl border border-slate-200/80 bg-white py-14">
+                                <Empty description="Không có chương trình phù hợp với bộ lọc" />
+                            </div>
+                        ) : (
+                            <div className="space-y-5">
+                                <div className={viewMode === "cards" ? "grid gap-5 md:grid-cols-2 lg:grid-cols-3" : "space-y-4"}>
+                                    {paginatedPrograms.map((program) => {
                                 const programTargets = targets.filter((t) => t.programId === program.id);
                                 const detailUrl = `${basePath}/chuong-trinh/${encodeURIComponent(program.id)}`;
                                 const pledgeUrl = `${basePath}/ung-ho?programId=${encodeURIComponent(program.id)}`;
@@ -417,11 +442,41 @@ export default function PublicProgramsPage({ slug }: Props) {
                                             </div>
                                         </div>
                                     </article>
-                                );
-                            })}
-                        </div>
-                    )}
-                </Spin>
+                                    );
+                                })}
+                                </div>
+
+                                <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-slate-200/85 bg-white px-4 py-3 shadow-xs">
+                                    <span className="text-xs font-medium text-slate-500">
+                                        Hiển thị{" "}
+                                        <strong className="text-slate-800">
+                                            {(safeCurrentPage - 1) * pageSize + 1}–
+                                            {Math.min(safeCurrentPage * pageSize, visiblePrograms.length)}
+                                        </strong>{" "}
+                                        trong tổng số <strong className="text-slate-800">{visiblePrograms.length}</strong> chương trình
+                                    </span>
+                                    <Pagination
+                                        current={safeCurrentPage}
+                                        pageSize={pageSize}
+                                        total={visiblePrograms.length}
+                                        showSizeChanger
+                                        pageSizeOptions={["6", "12", "18", "24"]}
+                                        responsive
+                                        onChange={(nextPage, nextSize) => {
+                                            if (nextSize !== pageSize) {
+                                                setPageSize(nextSize);
+                                                setCurrentPage(1);
+                                            } else {
+                                                setCurrentPage(nextPage);
+                                            }
+                                            listTopRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
+                                        }}
+                                    />
+                                </div>
+                            </div>
+                        )}
+                    </Spin>
+                </div>
             </div>
         </PublicAssistanceLayout>
     );

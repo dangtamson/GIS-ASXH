@@ -3,10 +3,10 @@
 import { endpoints } from "@/lib/endpoints";
 import { publicApiGet } from "@/lib/public-api";
 import type { SocialAssistanceDispatch, SocialAssistanceProgram } from "@/types/social-assistance";
-import { Alert, Button, Empty, Input, Select, Spin, Tag } from "antd";
+import { Alert, Button, Empty, Input, Pagination, Select, Spin, Tag } from "antd";
 import dayjs from "dayjs";
 import { Calendar, Download, Eye, FileText, Paperclip, RotateCcw, Search } from "lucide-react";
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import PublicDispatchPdfPreviewModal, {
     formatDispatchFileSize,
     isPreviewableDispatchFile,
@@ -26,6 +26,9 @@ export default function PublicAllocationPage({ slug }: { slug: string }) {
     const [programFilter, setProgramFilter] = useState<string>();
     const [openingFileId, setOpeningFileId] = useState<string | null>(null);
     const [previewTarget, setPreviewTarget] = useState<PublicDispatchPreviewTarget | null>(null);
+    const [currentPage, setCurrentPage] = useState(1);
+    const [pageSize, setPageSize] = useState(5);
+    const listTopRef = useRef<HTMLDivElement | null>(null);
 
     const loadData = useCallback(async () => {
         setLoading(true);
@@ -63,6 +66,13 @@ export default function PublicAllocationPage({ slug }: { slug: string }) {
         });
     }, [dispatches, programFilter, search]);
 
+    const totalPages = Math.max(1, Math.ceil(visibleDispatches.length / pageSize));
+    const safeCurrentPage = Math.min(currentPage, totalPages);
+    const paginatedDispatches = useMemo(() => {
+        const start = (safeCurrentPage - 1) * pageSize;
+        return visibleDispatches.slice(start, start + pageSize);
+    }, [visibleDispatches, safeCurrentPage, pageSize]);
+
     const openFile = async (dispatchId: string, fileId: string) => {
         setOpeningFileId(fileId);
         try {
@@ -99,7 +109,10 @@ export default function PublicAllocationPage({ slug }: { slug: string }) {
                         prefix={<Search size={15} className="text-slate-400" />}
                         placeholder="Nhập số công văn, tiêu đề hoặc nội dung..."
                         value={search}
-                        onChange={(event) => setSearch(event.target.value)}
+                        onChange={(event) => {
+                            setSearch(event.target.value);
+                            setCurrentPage(1);
+                        }}
                     />
                     <Select
                         aria-label="Chương trình vận động"
@@ -109,7 +122,10 @@ export default function PublicAllocationPage({ slug }: { slug: string }) {
                         placeholder="Tất cả chương trình vận động"
                         value={programFilter}
                         options={programs.map((program) => ({ value: program.id, label: program.title }))}
-                        onChange={setProgramFilter}
+                        onChange={(value) => {
+                            setProgramFilter(value);
+                            setCurrentPage(1);
+                        }}
                     />
                     {(search || programFilter) ? (
                         <Button
@@ -117,6 +133,7 @@ export default function PublicAllocationPage({ slug }: { slug: string }) {
                             onClick={() => {
                                 setSearch("");
                                 setProgramFilter(undefined);
+                                setCurrentPage(1);
                             }}
                         >
                             Đặt lại
@@ -127,10 +144,12 @@ export default function PublicAllocationPage({ slug }: { slug: string }) {
                     </span>
                 </PublicAssistanceToolbar>
 
-                <Spin spinning={loading}>
-                    {visibleDispatches.length > 0 ? (
-                        <div className="grid gap-4">
-                            {visibleDispatches.map((dispatch) => {
+                <div ref={listTopRef} className="scroll-mt-24">
+                    <Spin spinning={loading}>
+                        {visibleDispatches.length > 0 ? (
+                            <div className="space-y-5">
+                                <div className="grid gap-4">
+                                    {paginatedDispatches.map((dispatch) => {
                                 const firstPreviewableFile = dispatch.files?.find((file) => isPreviewableDispatchFile(file)) ?? null;
                                 return (
                                     <article
@@ -236,15 +255,45 @@ export default function PublicAllocationPage({ slug }: { slug: string }) {
                                             )}
                                         </div>
                                     </article>
-                                );
-                            })}
-                        </div>
-                    ) : (
-                        <div className="rounded-2xl border border-stone-200 bg-white py-14">
-                            <Empty description="Hiện chưa có công văn hỗ trợ công khai phù hợp" />
-                        </div>
-                    )}
-                </Spin>
+                                    );
+                                })}
+                                </div>
+
+                                <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-stone-200/90 bg-white px-4 py-3 shadow-xs">
+                                    <span className="text-xs font-medium text-slate-500">
+                                        Hiển thị{" "}
+                                        <strong className="text-slate-800">
+                                            {(safeCurrentPage - 1) * pageSize + 1}–
+                                            {Math.min(safeCurrentPage * pageSize, visibleDispatches.length)}
+                                        </strong>{" "}
+                                        trong tổng số <strong className="text-slate-800">{visibleDispatches.length}</strong> công văn
+                                    </span>
+                                    <Pagination
+                                        current={safeCurrentPage}
+                                        pageSize={pageSize}
+                                        total={visibleDispatches.length}
+                                        showSizeChanger
+                                        pageSizeOptions={["5", "10", "20", "50"]}
+                                        responsive
+                                        onChange={(nextPage, nextSize) => {
+                                            if (nextSize !== pageSize) {
+                                                setPageSize(nextSize);
+                                                setCurrentPage(1);
+                                            } else {
+                                                setCurrentPage(nextPage);
+                                            }
+                                            listTopRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
+                                        }}
+                                    />
+                                </div>
+                            </div>
+                        ) : (
+                            <div className="rounded-2xl border border-stone-200 bg-white py-14">
+                                <Empty description="Hiện chưa có công văn hỗ trợ công khai phù hợp" />
+                            </div>
+                        )}
+                    </Spin>
+                </div>
             </div>
 
             <PublicDispatchPdfPreviewModal

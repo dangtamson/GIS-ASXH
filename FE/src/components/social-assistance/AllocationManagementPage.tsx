@@ -426,7 +426,12 @@ export default function AllocationManagementPage() {
                     columns={columns}
                     dataSource={visibleDispatches}
                     loading={loading}
-                    pagination={{ pageSize: 20, hideOnSinglePage: true }}
+                    pagination={{
+                        defaultPageSize: 10,
+                        showSizeChanger: true,
+                        pageSizeOptions: ["5", "10", "20", "50"],
+                        showTotal: (total, range) => `${range[0]}–${range[1]} / ${total} công văn`
+                    }}
                     scroll={{ x: 1120 }}
                     locale={{ emptyText: <Empty description="Chưa có công văn hỗ trợ nào. Bấm 'Đăng công văn mới' để thêm." /> }}
                 />
