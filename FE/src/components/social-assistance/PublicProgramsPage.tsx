@@ -179,45 +179,9 @@ export default function PublicProgramsPage({ slug }: Props) {
             title="Chương trình vận động an sinh xã hội"
             hidePageHeader
         >
-            <div className="space-y-3.5 sm:space-y-6">
-                {/* Mobile Ultra-Compact Header + Mini Stats (so programs appear immediately above the fold) */}
-                <section className="space-y-2.5 sm:hidden">
-                    <div className="flex items-center justify-between gap-2">
-                        <div className="min-w-0">
-                            <h1 className="!m-0 truncate text-lg font-extrabold tracking-tight text-slate-900">
-                                Chương trình vận động
-                            </h1>
-                            <p className="!m-0 text-[11px] font-medium text-slate-500">
-                                {visiblePrograms.length} chương trình · {liveFundraising.targetCount} đối tượng đang kêu gọi
-                            </p>
-                        </div>
-                        <Link
-                            href={`${basePath}/ung-ho`}
-                            className="inline-flex shrink-0 items-center gap-1.5 rounded-xl !bg-[#c81e1e] px-3 py-2 text-xs font-bold !text-white shadow-xs transition active:scale-[0.98]"
-                        >
-                            <HandCoins size={14} />
-                            <span>Ủng hộ ngay</span>
-                        </Link>
-                    </div>
-
-                    <div className="grid grid-cols-2 gap-2">
-                        <div className="flex items-center justify-between rounded-xl border border-orange-200/70 bg-white px-3 py-2 shadow-2xs">
-                            <span className="text-[11px] font-medium text-slate-500">Nhu cầu</span>
-                            <strong className="text-xs font-extrabold text-slate-900">
-                                {formatCurrency(liveFundraising.totalEstimatedBudget)}
-                            </strong>
-                        </div>
-                        <div className="flex items-center justify-between rounded-xl border border-emerald-200/70 bg-white px-3 py-2 shadow-2xs">
-                            <span className="text-[11px] font-medium text-slate-500">Đã vận động</span>
-                            <strong className="text-xs font-extrabold text-emerald-700">
-                                {formatCurrency(liveFundraising.totalRaisedAmount)}
-                            </strong>
-                        </div>
-                    </div>
-                </section>
-
-                {/* Desktop / Tablet Hero Banner */}
-                <section className="relative hidden flex-wrap items-center justify-between gap-4 overflow-hidden rounded-2xl bg-gradient-to-r from-[#57180f] via-[#8c2814] to-[#bd4418] p-5 text-white shadow-md shadow-orange-950/15 sm:flex sm:px-6">
+            <div className="space-y-3 sm:space-y-6">
+                {/* Unified Bronze-Drum Banner Card (compact on mobile with inline stats, full on tablet/desktop) */}
+                <section className="relative overflow-hidden rounded-2xl bg-gradient-to-r from-[#57180f] via-[#8c2814] to-[#bd4418] px-4 py-3.5 text-white shadow-md shadow-orange-950/15 sm:px-6 sm:py-5">
                     {/* eslint-disable-next-line @next/next/no-img-element */}
                     <img
                         src="/images/cantho/trong-dong.webp"
@@ -227,34 +191,63 @@ export default function PublicProgramsPage({ slug }: Props) {
                         height={352}
                         loading="lazy"
                         decoding="async"
-                        className="pointer-events-none absolute -right-16 top-1/2 h-72 w-72 -translate-y-1/2 select-none object-contain opacity-[0.30] brightness-150 sm:-right-12 sm:h-88 sm:w-88"
+                        className="pointer-events-none absolute -right-10 top-1/2 h-44 w-44 -translate-y-1/2 select-none object-contain opacity-[0.28] brightness-150 sm:-right-12 sm:h-88 sm:w-88 sm:opacity-[0.30]"
                     />
-                    <div className="relative z-10 space-y-1">
-                        <p className="text-xs font-semibold uppercase tracking-wider text-amber-200">
-                            Chung tay vì cộng đồng TP. Cần Thơ
-                        </p>
-                        <h1 className="!m-0 text-lg font-bold text-white sm:text-xl">
-                            Chương trình vận động an sinh xã hội
-                        </h1>
-                        <p className="!m-0 text-sm text-slate-100/90">
-                            Chọn chương trình để xem danh sách đối tượng cần hỗ trợ, văn bản chính thức hoặc chuyển sang trang đăng ký ủng hộ riêng.
-                        </p>
-                    </div>
-                    <div className="relative z-10 flex flex-wrap gap-2.5">
-                        <Link
-                            href={`${basePath}/ban-do`}
-                            className="inline-flex items-center gap-2 rounded-xl bg-white/15 px-4 py-2.5 text-sm font-semibold !text-white ring-1 ring-white/25 backdrop-blur-xs transition hover:bg-white/25"
-                        >
-                            <MapPinned size={16} />
-                            <span>Xem trên Bản đồ số</span>
-                        </Link>
-                        <Link
-                            href={`${basePath}/ung-ho`}
-                            className="inline-flex items-center gap-2 rounded-xl !bg-white px-4 py-2.5 text-sm font-bold !text-[#7c1d12] shadow-md transition hover:!bg-amber-50"
-                        >
-                            <HandCoins size={16} className="text-[#c81e1e]" />
-                            <span>Đăng ký ủng hộ ngay</span>
-                        </Link>
+
+                    <div className="relative z-10 flex flex-col gap-2.5 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between sm:gap-4">
+                        <div className="flex items-center justify-between gap-2.5 sm:block sm:space-y-1">
+                            <div className="min-w-0">
+                                <p className="!m-0 text-[10px] font-semibold uppercase tracking-wider text-amber-200 sm:text-xs">
+                                    Chung tay vì cộng đồng TP. Cần Thơ
+                                </p>
+                                <h1 className="!m-0 mt-0.5 truncate text-base font-bold text-white sm:text-xl">
+                                    Chương trình vận động an sinh xã hội
+                                </h1>
+                                <p className="!m-0 mt-1 hidden text-sm text-slate-100/90 sm:block">
+                                    Chọn chương trình để xem danh sách đối tượng cần hỗ trợ, văn bản chính thức hoặc chuyển sang trang đăng ký ủng hộ riêng.
+                                </p>
+                            </div>
+                            <Link
+                                href={`${basePath}/ung-ho`}
+                                className="inline-flex shrink-0 items-center gap-1.5 rounded-xl !bg-white px-3 py-1.5 text-xs font-bold !text-[#7c1d12] shadow-sm transition active:scale-[0.98] sm:hidden"
+                            >
+                                <HandCoins size={14} className="text-[#c81e1e]" />
+                                <span>Ủng hộ</span>
+                            </Link>
+                        </div>
+
+                        {/* Mobile compact inline stats inside the card */}
+                        <div className="flex flex-wrap items-center gap-x-3 gap-y-1 border-t border-white/15 pt-2 text-[11px] text-amber-100/95 sm:hidden">
+                            <span>
+                                <strong className="font-bold text-white">{liveFundraising.programCount}</strong> chương trình
+                            </span>
+                            <span className="text-white/40">·</span>
+                            <span>
+                                <strong className="font-bold text-white">{liveFundraising.targetCount}</strong> đối tượng
+                            </span>
+                            <span className="text-white/40">·</span>
+                            <span>
+                                Đã vận động <strong className="font-bold text-amber-200">{formatCurrency(liveFundraising.totalRaisedAmount)}</strong>
+                            </span>
+                        </div>
+
+                        {/* Desktop / Tablet action buttons */}
+                        <div className="hidden flex-wrap gap-2.5 sm:flex">
+                            <Link
+                                href={`${basePath}/ban-do`}
+                                className="inline-flex items-center gap-2 rounded-xl bg-white/15 px-4 py-2.5 text-sm font-semibold !text-white ring-1 ring-white/25 backdrop-blur-xs transition hover:bg-white/25"
+                            >
+                                <MapPinned size={16} />
+                                <span>Xem trên Bản đồ số</span>
+                            </Link>
+                            <Link
+                                href={`${basePath}/ung-ho`}
+                                className="inline-flex items-center gap-2 rounded-xl !bg-white px-4 py-2.5 text-sm font-bold !text-[#7c1d12] shadow-md transition hover:!bg-amber-50"
+                            >
+                                <HandCoins size={16} className="text-[#c81e1e]" />
+                                <span>Đăng ký ủng hộ ngay</span>
+                            </Link>
+                        </div>
                     </div>
                 </section>
 
