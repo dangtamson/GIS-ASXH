@@ -455,10 +455,11 @@ export default function PublicPortalHomePage({ slug }: { slug: string }) {
                                         .map((program) => {
                                             const count = targets.filter((t) => t.programId === program.id).length;
                                             const featured = Boolean(program.isFeatured);
+                                            const detailUrl = `${basePath}/chuong-trinh/${encodeURIComponent(program.id)}`;
                                             return (
                                                 <article
                                                     key={program.id}
-                                                    className={`group flex flex-col overflow-hidden rounded-2xl border shadow-xs transition hover:-translate-y-0.5 hover:shadow-md ${
+                                                    className={`group relative flex cursor-pointer flex-col overflow-hidden rounded-2xl border shadow-xs transition hover:-translate-y-0.5 hover:shadow-md ${
                                                         featured
                                                             ? "border-amber-300/90 bg-gradient-to-b from-amber-50/40 via-white to-white ring-1 ring-amber-200/60 hover:border-amber-400"
                                                             : "border-orange-100/90 bg-[#fffdfb] hover:border-orange-300"
@@ -488,9 +489,14 @@ export default function PublicPortalHomePage({ slug }: { slug: string }) {
                                                                 {dayjs(program.startDate).format("DD/MM/YYYY")} – {dayjs(program.endDate).format("DD/MM/YYYY")}
                                                             </span>
                                                         </div>
-                                                        <h3 className="mt-3 line-clamp-2 text-base font-bold text-slate-900 group-hover:text-[#b93815]">
-                                                            {program.title}
-                                                        </h3>
+                                                        <Link
+                                                            href={detailUrl}
+                                                            className="mt-3 block after:absolute after:inset-0 focus:outline-none"
+                                                        >
+                                                            <h3 className="!m-0 line-clamp-2 text-base font-bold text-slate-900 transition-colors group-hover:text-[#b93815]">
+                                                                {program.title}
+                                                            </h3>
+                                                        </Link>
                                                         {count > 0 ? (
                                                             <div className="mt-2">
                                                                 <span className="inline-flex items-center gap-1 rounded-md bg-orange-50 px-2 py-0.5 text-xs font-semibold text-[#b93815]">
@@ -503,12 +509,12 @@ export default function PublicPortalHomePage({ slug }: { slug: string }) {
                                                             {program.publicDescription}
                                                         </p>
                                                         <div className="mt-4 flex items-center justify-between gap-2 border-t border-orange-100/80 pt-3.5">
-                                                            <Link href={`${basePath}/chuong-trinh/${encodeURIComponent(program.id)}`} className="text-sm font-semibold !text-[#b93815] hover:underline">
+                                                            <span className="text-sm font-semibold text-[#b93815] group-hover:underline">
                                                                 Xem chi tiết &amp; văn bản
-                                                            </Link>
+                                                            </span>
                                                             <Link
                                                                 href={`${basePath}/ung-ho?programId=${encodeURIComponent(program.id)}`}
-                                                                className="inline-flex items-center gap-1 rounded-lg bg-orange-50 px-3 py-1.5 text-xs font-bold !text-[#b93815] ring-1 ring-orange-200/80 hover:bg-orange-100"
+                                                                className="relative z-10 inline-flex items-center gap-1.5 rounded-xl !bg-[#c81e1e] px-3.5 py-2 text-xs font-bold !text-white shadow-sm shadow-red-900/20 transition hover:!bg-[#a61818] hover:shadow-md"
                                                             >
                                                                 <HandHeart size={14} />
                                                                 <span>Ủng hộ ngay</span>

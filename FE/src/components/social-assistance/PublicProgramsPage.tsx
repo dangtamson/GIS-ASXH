@@ -439,7 +439,7 @@ export default function PublicProgramsPage({ slug }: Props) {
                                         return (
                                             <article
                                                 key={program.id}
-                                                className={`group flex min-w-0 flex-col overflow-hidden rounded-2xl border shadow-xs transition-all duration-200 hover:-translate-y-0.5 hover:shadow-md ${
+                                                className={`group relative flex min-w-0 cursor-pointer flex-col overflow-hidden rounded-2xl border shadow-xs transition-all duration-200 hover:-translate-y-0.5 hover:shadow-md ${
                                                     featured
                                                         ? "border-amber-300/90 bg-gradient-to-b from-amber-50/40 via-white to-white ring-1 ring-amber-200/60 hover:border-amber-400"
                                                         : "border-slate-200/85 bg-white hover:border-orange-200"
@@ -470,7 +470,7 @@ export default function PublicProgramsPage({ slug }: Props) {
                                                         </span>
                                                     </div>
 
-                                            <Link href={detailUrl} className="mt-3 block">
+                                            <Link href={detailUrl} className="mt-3 block after:absolute after:inset-0 focus:outline-none">
                                                 <h3 className="text-base font-bold leading-snug text-slate-900 transition-colors group-hover:text-[#b93815]">
                                                     {program.title}
                                                 </h3>
@@ -549,7 +549,7 @@ export default function PublicProgramsPage({ slug }: Props) {
                                                 </Link>
                                                 <Link
                                                     href={pledgeUrl}
-                                                    className="inline-flex items-center gap-1.5 rounded-xl !bg-[#c81e1e] px-3.5 py-2 text-xs font-bold !text-white shadow-xs transition hover:!bg-[#a61818]"
+                                                    className="relative z-10 inline-flex items-center gap-1.5 rounded-xl !bg-[#c81e1e] px-3.5 py-2 text-xs font-bold !text-white shadow-sm shadow-red-900/20 transition hover:!bg-[#a61818] hover:shadow-md"
                                                 >
                                                     <HandCoins size={14} />
                                                     <span>Đăng ký ủng hộ</span>
