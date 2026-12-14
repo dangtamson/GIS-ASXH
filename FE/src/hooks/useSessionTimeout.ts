@@ -1,5 +1,6 @@
 import { useEffect, useRef } from "react";
 import { useRouter } from "next/navigation";
+import { isAuthenticated } from "@/lib/auth";
 
 interface SessionTimeoutConfig {
     idleTimeoutMinutes?: number;
@@ -26,6 +27,10 @@ export function useSessionTimeout(config: SessionTimeoutConfig = {}) {
     } = config;
 
     useEffect(() => {
+        if (!isAuthenticated()) {
+            return;
+        }
+
         // Get timeout from sessionStorage if available
         const storedIdleTimeout = sessionStorage.getItem("sessionTimeoutMinutes");
         const storedMaxTimeout = sessionStorage.getItem("sessionMaxTimeoutMinutes");
