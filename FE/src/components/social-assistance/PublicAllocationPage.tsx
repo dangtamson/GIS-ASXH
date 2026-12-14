@@ -6,6 +6,7 @@ import type { SocialAssistanceDispatch, SocialAssistanceProgram } from "@/types/
 import { Alert, Button, Empty, Input, Pagination, Select, Spin, Tag } from "antd";
 import dayjs from "dayjs";
 import { Calendar, Download, Eye, FileText, Paperclip, RotateCcw, Search } from "lucide-react";
+import Link from "next/link";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import PublicDispatchPdfPreviewModal, {
     formatDispatchFileSize,
@@ -29,6 +30,7 @@ export default function PublicAllocationPage({ slug }: { slug: string }) {
     const [currentPage, setCurrentPage] = useState(1);
     const [pageSize, setPageSize] = useState(5);
     const listTopRef = useRef<HTMLDivElement | null>(null);
+    const basePath = `/an-sinh/${encodeURIComponent(slug)}`;
 
     const loadData = useCallback(async () => {
         setLoading(true);
@@ -168,9 +170,19 @@ export default function PublicAllocationPage({ slug }: { slug: string }) {
                                                         Ban hành: {dayjs(dispatch.documentDate).format("DD/MM/YYYY")}
                                                     </span>
                                                     {dispatch.programTitle ? (
-                                                        <Tag color="cyan" className="!m-0">
-                                                            {dispatch.programTitle}
-                                                        </Tag>
+                                                        dispatch.programId ? (
+                                                            <Link
+                                                                href={`${basePath}/chuong-trinh/${encodeURIComponent(dispatch.programId)}`}
+                                                                title="Xem chi tiết chương trình vận động liên kết"
+                                                                className="inline-flex items-center rounded-md border border-cyan-200 bg-cyan-50 px-2 py-0.5 text-xs font-semibold !text-cyan-800 transition hover:border-cyan-400 hover:bg-cyan-100"
+                                                            >
+                                                                {dispatch.programTitle}
+                                                            </Link>
+                                                        ) : (
+                                                            <Tag color="cyan" className="!m-0">
+                                                                {dispatch.programTitle}
+                                                            </Tag>
+                                                        )
                                                     ) : null}
                                                 </div>
                                                 <h2 className="text-base font-bold text-slate-900 sm:text-lg">

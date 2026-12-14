@@ -626,7 +626,17 @@ export default function PublicPortalHomePage({ slug }: { slug: string }) {
                                                     {dayjs(dispatch.documentDate).format("DD/MM/YYYY")}
                                                 </span>
                                                 {dispatch.programTitle ? (
-                                                    <Tag color="cyan" className="!m-0 text-xs">{dispatch.programTitle}</Tag>
+                                                    dispatch.programId ? (
+                                                        <Link
+                                                            href={`${basePath}/chuong-trinh/${encodeURIComponent(dispatch.programId)}`}
+                                                            title="Xem chi tiết chương trình vận động liên kết"
+                                                            className="inline-flex items-center rounded-md border border-cyan-200 bg-cyan-50 px-2 py-0.5 text-xs font-semibold !text-cyan-800 transition hover:border-cyan-400 hover:bg-cyan-100"
+                                                        >
+                                                            {dispatch.programTitle}
+                                                        </Link>
+                                                    ) : (
+                                                        <Tag color="cyan" className="!m-0 text-xs">{dispatch.programTitle}</Tag>
+                                                    )
                                                 ) : null}
                                             </div>
                                             <h3 className="mt-2.5 line-clamp-2 text-base font-bold text-slate-900">{dispatch.title}</h3>

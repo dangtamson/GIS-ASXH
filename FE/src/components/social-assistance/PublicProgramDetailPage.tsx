@@ -12,6 +12,7 @@ import { getSocialAssistanceCategoryLabel } from "@/lib/social-assistance-utils"
 import type {
     PublicConfirmedPledge,
     PublicMaskedBeneficiary,
+    SocialAssistanceDispatch,
     SocialAssistanceProgram,
     SocialAssistanceProgramDocument,
     SocialAssistanceProgramTarget,
@@ -22,13 +23,16 @@ import type { FeatureCollection, Geometry } from "geojson";
 import dayjs from "dayjs";
 import {
     ArrowLeft,
+    ArrowRight,
     Banknote,
     Building2,
     Calendar,
     Download,
+    Eye,
     FileText,
     HandHeart,
     MapPin,
+    Paperclip,
     Star,
     Target,
     User,
@@ -37,9 +41,24 @@ import {
 import dynamic from "next/dynamic";
 import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
+import type { PublicDispatchPreviewTarget } from "./PublicDispatchPdfPreviewModal";
 import { PublicAssistanceLayout } from "./SocialAssistanceLayout";
 
 const PublicResultsMap = dynamic(() => import("./PublicResultsLeafletMap"), { ssr: false });
+const PublicDispatchPdfPreviewModal = dynamic(() => import("./PublicDispatchPdfPreviewModal"), { ssr: false });
+
+const isPreviewableDispatchFile = (file?: Pick<SocialAssistanceProgramDocument, "fileName" | "mimeType"> | null): boolean => {
+    if (!file) return false;
+    const mime = (file.mimeType ?? "").toLowerCase();
+    if (mime.includes("pdf") || mime.startsWith("image/")) return true;
+    return /\.(pdf|png|jpe?g|webp|gif)$/i.test(file.fileName);
+};
+
+const formatDispatchFileSize = (bytes?: number | null): string => {
+    if (!bytes || bytes <= 0) return "";
+    if (bytes >= 1024 * 1024) return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
+    return `${Math.max(1, Math.round(bytes / 1024))} KB`;
+};
 type WardProperties = { adcode?: number; name?: string; parent?: { adcode?: number } };
 const FULL_CANTHO_BOUNDARIES = canThoBoundaryGeoJson as FeatureCollection<Geometry, WardProperties>;
 
@@ -52,12 +71,15 @@ export default function PublicProgramDetailPage({
 }) {
     const [program, setProgram] = useState<SocialAssistanceProgram | null>(null);
     const [documents, setDocuments] = useState<SocialAssistanceProgramDocument[]>([]);
+    const [linkedDispatches, setLinkedDispatches] = useState<SocialAssistanceDispatch[]>([]);
     const [beneficiaries, setBeneficiaries] = useState<PublicMaskedBeneficiary[]>([]);
     const [targets, setTargets] = useState<SocialAssistanceProgramTarget[]>([]);
     const [mapItems, setMapItems] = useState<SocialAssistancePublicMapItem[]>([]);
     const [loadedKey, setLoadedKey] = useState<string | null>(null);
     const [error, setError] = useState<string | null>(null);
     const [focusedTargetId, setFocusedTargetId] = useState<string | null>(null);
+    const [openingDispatchFileId, setOpeningDispatchFileId] = useState<string | null>(null);
+    const [previewDispatchFile, setPreviewDispatchFile] = useState<PublicDispatchPreviewTarget | null>(null);
 
     const requestKey = `${slug}:${programId}`;
     const loading = loadedKey !== requestKey;
@@ -70,6 +92,9 @@ export default function PublicProgramDetailPage({
             publicApiGet<{ items?: SocialAssistanceProgramDocument[] }>(
                 endpoints.socialAssistance.publicProgramDocuments(slug, programId)
             ),
+            publicApiGet<{ items?: SocialAssistanceDispatch[] }>(
+                endpoints.socialAssistance.publicDispatches(slug, { programId })
+            ),
             publicApiGet<{ items?: PublicMaskedBeneficiary[] }>(
                 endpoints.socialAssistance.publicProgramBeneficiaries(slug, programId)
             ),
@@ -77,17 +102,23 @@ export default function PublicProgramDetailPage({
                 endpoints.socialAssistance.publicTargets(slug, { programId })
             ),
             publicApiGet<{ items?: SocialAssistancePublicMapItem[] }>(endpoints.socialAssistance.publicMap(slug))
-        ]).then(([programsRes, docsRes, benefRes, targetsRes, mapRes]) => {
+        ]).then(([programsRes, docsRes, dispatchesRes, benefRes, targetsRes, mapRes]) => {
             if (!active) return;
+            let matchedProgram: SocialAssistanceProgram | null = null;
             if (programsRes.status === "fulfilled") {
-                const matched = (programsRes.value.items ?? []).find((item) => item.id === programId) ?? null;
-                setProgram(matched);
+                matchedProgram = (programsRes.value.items ?? []).find((item) => item.id === programId) ?? null;
+                setProgram(matchedProgram);
                 setError(null);
             } else {
                 setProgram(null);
                 setError("Không thể tải thông tin chương trình vận động.");
             }
             setDocuments(docsRes.status === "fulfilled" ? (docsRes.value.items ?? []) : []);
+            if (dispatchesRes.status === "fulfilled") {
+                setLinkedDispatches(dispatchesRes.value.items ?? []);
+            } else {
+                setLinkedDispatches(matchedProgram?.linkedDispatches ?? []);
+            }
             setBeneficiaries(benefRes.status === "fulfilled" ? (benefRes.value.items ?? []) : []);
             setTargets(targetsRes.status === "fulfilled" ? (targetsRes.value.items ?? []) : []);
             setMapItems(
@@ -110,6 +141,22 @@ export default function PublicProgramDetailPage({
             }
         } catch {
             // ignore silently
+        }
+    };
+
+    const openDispatchFile = async (dispatchId: string, fileId: string) => {
+        setOpeningDispatchFileId(fileId);
+        try {
+            const response = await publicApiGet<{ downloadUrl?: string }>(
+                endpoints.socialAssistance.publicDispatchFileDownload(slug, dispatchId, fileId)
+            );
+            if (response.downloadUrl) {
+                window.open(response.downloadUrl, "_blank", "noopener,noreferrer");
+            }
+        } catch {
+            // ignore silently
+        } finally {
+            setOpeningDispatchFileId(null);
         }
     };
 
@@ -324,7 +371,7 @@ export default function PublicProgramDetailPage({
                                         },
                                         {
                                             key: "overview",
-                                            label: `Tiêu chí & Văn bản đính kèm (${documents.length})`,
+                                            label: `Tiêu chí & Công văn đính kèm (${linkedDispatches.length + documents.length})`,
                                             children: (
                                                 <div className="space-y-5 py-2">
                                                     <div className="rounded-xl border border-slate-200 bg-slate-50/70 p-4">
@@ -335,33 +382,167 @@ export default function PublicProgramDetailPage({
                                                     </div>
 
                                                     <div className="rounded-xl border border-slate-200 p-4">
-                                                        <div className="mb-3 flex items-center gap-2 text-sm font-bold text-slate-900">
-                                                            <FileText size={16} className="text-[#b93815]" />
-                                                            <span>Văn bản chính thức đính kèm (Thư ngỏ / Kế hoạch / Công văn)</span>
+                                                        <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+                                                            <div className="flex items-center gap-2 text-sm font-bold text-slate-900">
+                                                                <FileText size={16} className="text-[#b93815]" />
+                                                                <span>Công văn hỗ trợ liên kết ({linkedDispatches.length})</span>
+                                                            </div>
+                                                            <Link
+                                                                href={`${basePath}/phan-bo`}
+                                                                className="inline-flex items-center gap-1 text-xs font-semibold !text-[#b93815] hover:underline"
+                                                            >
+                                                                <span>Xem tất cả công văn</span>
+                                                                <ArrowRight size={13} />
+                                                            </Link>
                                                         </div>
-                                                        {documents.length > 0 ? (
-                                                            <div className="space-y-2">
-                                                                {documents.map((doc) => (
-                                                                    <div
-                                                                        key={doc.uuid}
-                                                                        className="flex items-center justify-between gap-3 rounded-lg border border-slate-100 bg-slate-50 px-3.5 py-2.5 text-sm"
-                                                                    >
-                                                                        <span className="truncate font-medium text-slate-800">{doc.fileName}</span>
-                                                                        <Button
-                                                                            size="small"
-                                                                            type="primary"
-                                                                            ghost
-                                                                            icon={<Download size={14} />}
-                                                                            onClick={() => void openPublicDocument(doc.uuid)}
+
+                                                        {linkedDispatches.length > 0 ? (
+                                                            <div className="space-y-3">
+                                                                {linkedDispatches.map((dispatch) => {
+                                                                    const firstPreviewable = dispatch.files?.find((file) =>
+                                                                        isPreviewableDispatchFile(file)
+                                                                    );
+                                                                    return (
+                                                                        <article
+                                                                            key={dispatch.id}
+                                                                            className="rounded-xl border border-orange-200/80 bg-orange-50/30 p-4"
                                                                         >
-                                                                            Xem / Tải
-                                                                        </Button>
-                                                                    </div>
-                                                                ))}
+                                                                            <div className="flex flex-col gap-2.5 sm:flex-row sm:items-start sm:justify-between">
+                                                                                <div className="min-w-0 flex-1 space-y-1.5">
+                                                                                    <div className="flex flex-wrap items-center gap-2">
+                                                                                        <span className="inline-flex items-center gap-1 rounded-md bg-orange-100/90 px-2.5 py-0.5 text-xs font-bold text-[#b93815] ring-1 ring-orange-200">
+                                                                                            <FileText size={12} />
+                                                                                            Số: {dispatch.documentNumber}
+                                                                                        </span>
+                                                                                        <span className="inline-flex items-center gap-1 text-xs text-slate-500">
+                                                                                            <Calendar size={12} />
+                                                                                            Ban hành: {dayjs(dispatch.documentDate).format("DD/MM/YYYY")}
+                                                                                        </span>
+                                                                                    </div>
+                                                                                    <h4 className="text-sm font-bold text-slate-900 sm:text-base">
+                                                                                        {dispatch.title}
+                                                                                    </h4>
+                                                                                    {dispatch.content ? (
+                                                                                        <p className="whitespace-pre-wrap text-xs leading-6 text-slate-600 sm:text-sm">
+                                                                                            {dispatch.content}
+                                                                                        </p>
+                                                                                    ) : null}
+                                                                                </div>
+                                                                                {firstPreviewable ? (
+                                                                                    <Button
+                                                                                        size="small"
+                                                                                        type="primary"
+                                                                                        icon={<Eye size={14} />}
+                                                                                        onClick={() =>
+                                                                                            setPreviewDispatchFile({
+                                                                                                dispatch,
+                                                                                                file: firstPreviewable
+                                                                                            })
+                                                                                        }
+                                                                                        className="shrink-0 self-start !rounded-lg !border-[#b93815] !bg-[#b93815] font-semibold hover:!bg-[#93290e]"
+                                                                                    >
+                                                                                        Xem trước PDF
+                                                                                    </Button>
+                                                                                ) : null}
+                                                                            </div>
+
+                                                                            {dispatch.files?.length ? (
+                                                                                <div className="mt-3 flex flex-wrap items-center gap-2 border-t border-orange-100 pt-3">
+                                                                                    <span className="inline-flex items-center gap-1 text-xs font-semibold text-slate-500">
+                                                                                        <Paperclip size={12} />
+                                                                                        Tệp văn bản:
+                                                                                    </span>
+                                                                                    {dispatch.files.map((file) => {
+                                                                                        const canPreview = isPreviewableDispatchFile(file);
+                                                                                        const sizeLabel = formatDispatchFileSize(file.fileSize);
+                                                                                        return (
+                                                                                            <div
+                                                                                                key={file.uuid}
+                                                                                                className="flex min-w-0 max-w-full flex-wrap items-center gap-1.5 rounded-lg border border-orange-200/70 bg-white px-2.5 py-1.5"
+                                                                                            >
+                                                                                                <span
+                                                                                                    className="max-w-[200px] truncate text-xs font-medium text-slate-800 sm:max-w-[280px]"
+                                                                                                    title={file.fileName}
+                                                                                                >
+                                                                                                    {file.fileName}
+                                                                                                </span>
+                                                                                                {sizeLabel ? (
+                                                                                                    <span className="text-[11px] text-slate-400">
+                                                                                                        ({sizeLabel})
+                                                                                                    </span>
+                                                                                                ) : null}
+                                                                                                <div className="flex items-center gap-1">
+                                                                                                    {canPreview ? (
+                                                                                                        <Button
+                                                                                                            size="small"
+                                                                                                            type="primary"
+                                                                                                            ghost
+                                                                                                            icon={<Eye size={12} />}
+                                                                                                            onClick={() =>
+                                                                                                                setPreviewDispatchFile({
+                                                                                                                    dispatch,
+                                                                                                                    file
+                                                                                                                })
+                                                                                                            }
+                                                                                                            className="!h-7 !rounded-md !border-[#b93815] !text-[#b93815]"
+                                                                                                        >
+                                                                                                            Xem
+                                                                                                        </Button>
+                                                                                                    ) : null}
+                                                                                                    <Button
+                                                                                                        size="small"
+                                                                                                        loading={openingDispatchFileId === file.uuid}
+                                                                                                        icon={<Download size={12} />}
+                                                                                                        onClick={() =>
+                                                                                                            void openDispatchFile(dispatch.id, file.uuid)
+                                                                                                        }
+                                                                                                        className="!h-7 !rounded-md"
+                                                                                                    >
+                                                                                                        Tải về
+                                                                                                    </Button>
+                                                                                                </div>
+                                                                                            </div>
+                                                                                        );
+                                                                                    })}
+                                                                                </div>
+                                                                            ) : null}
+                                                                        </article>
+                                                                    );
+                                                                })}
                                                             </div>
                                                         ) : (
-                                                            <p className="text-xs text-slate-500">Chưa có văn bản đính kèm cho chương trình này.</p>
+                                                            <p className="text-xs text-slate-500">
+                                                                Chưa có công văn hỗ trợ nào liên kết với chương trình này.
+                                                            </p>
                                                         )}
+
+                                                        {documents.length > 0 ? (
+                                                            <div className="mt-4 border-t border-slate-200 pt-4">
+                                                                <div className="mb-2.5 flex items-center gap-2 text-xs font-bold uppercase tracking-wide text-slate-600">
+                                                                    <Paperclip size={13} className="text-slate-500" />
+                                                                    <span>Văn bản đính kèm bổ sung ({documents.length})</span>
+                                                                </div>
+                                                                <div className="space-y-2">
+                                                                    {documents.map((doc) => (
+                                                                        <div
+                                                                            key={doc.uuid}
+                                                                            className="flex items-center justify-between gap-3 rounded-lg border border-slate-100 bg-slate-50 px-3.5 py-2.5 text-sm"
+                                                                        >
+                                                                            <span className="truncate font-medium text-slate-800">{doc.fileName}</span>
+                                                                            <Button
+                                                                                size="small"
+                                                                                type="primary"
+                                                                                ghost
+                                                                                icon={<Download size={14} />}
+                                                                                onClick={() => void openPublicDocument(doc.uuid)}
+                                                                            >
+                                                                                Xem / Tải
+                                                                            </Button>
+                                                                        </div>
+                                                                    ))}
+                                                                </div>
+                                                            </div>
+                                                        ) : null}
                                                     </div>
                                                 </div>
                                             )
@@ -540,6 +721,16 @@ export default function PublicProgramDetailPage({
                 </Spin>
             </div>
 
+            {previewDispatchFile ? (
+                <PublicDispatchPdfPreviewModal
+                    slug={slug}
+                    target={previewDispatchFile}
+                    onClose={() => setPreviewDispatchFile(null)}
+                    onSelectFile={(file) =>
+                        setPreviewDispatchFile((prev) => (prev ? { ...prev, file } : null))
+                    }
+                />
+            ) : null}
         </PublicAssistanceLayout>
     );
 }

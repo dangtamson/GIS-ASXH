@@ -11,6 +11,7 @@ import { SocialAssistancePage, SocialAssistanceToolbar } from "./SocialAssistanc
 import { LinkedReceivedPledgesList, LinkedReceivedPledgesSummaryCell } from "./LinkedReceivedPledgesPanel";
 import ProgramTargetManagerDrawer from "./ProgramTargetManagerDrawer";
 import type {
+    SocialAssistanceDispatch,
     SocialAssistanceProgram,
     SocialAssistanceProgramDocument,
     SocialAssistanceProgramStatus,
@@ -54,8 +55,10 @@ import {
     HandHeart,
     ImageIcon,
     Landmark,
+    Link2,
     MapPin,
     MapPinned,
+    Paperclip,
     Pencil,
     Plus,
     Radio,
@@ -136,6 +139,7 @@ export default function ProgramManagementPage() {
     const [activeTab, setActiveTab] = useState<"programs" | "map">("programs");
     const [items, setItems] = useState<SocialAssistanceProgram[]>([]);
     const [allTargets, setAllTargets] = useState<SocialAssistanceProgramTarget[]>([]);
+    const [allDispatches, setAllDispatches] = useState<SocialAssistanceDispatch[]>([]);
     const [editing, setEditing] = useState<SocialAssistanceProgram | null>(null);
     const [modalOpen, setModalOpen] = useState(false);
     const [loading, setLoading] = useState(true);
@@ -144,6 +148,7 @@ export default function ProgramManagementPage() {
     const [search, setSearch] = useState("");
     const [statusFilter, setStatusFilter] = useState<SocialAssistanceProgramStatus>();
     const [featuredFilter, setFeaturedFilter] = useState<"FEATURED" | "NORMAL">();
+    const [selectedDispatchIds, setSelectedDispatchIds] = useState<string[]>([]);
     const [docAttachments, setDocAttachments] = useState<AttachmentType[]>([]);
     const [existingDocs, setExistingDocs] = useState<SocialAssistanceProgramDocument[]>([]);
     const [loadingDocs, setLoadingDocs] = useState(false);
@@ -240,16 +245,47 @@ export default function ProgramManagementPage() {
         });
     }, [allTargets, mapProgramFilter, mapSearch, mapStatusFilter, mapTypeFilter, mapWardFilter]);
 
+    const selectedLinkedDispatches = useMemo(() => {
+        if (selectedDispatchIds.length === 0) return [];
+        const byId = new Map(allDispatches.map((d) => [d.id, d]));
+        return selectedDispatchIds
+            .map((id) => byId.get(id))
+            .filter((d): d is SocialAssistanceDispatch => Boolean(d));
+    }, [allDispatches, selectedDispatchIds]);
+
+    const dispatchSelectOptions = useMemo(
+        () =>
+            allDispatches.map((d) => {
+                const dateLabel = d.documentDate ? dayjs(d.documentDate).format("DD/MM/YYYY") : "";
+                const linkedOtherProgram =
+                    d.programId && d.programId !== editing?.id ? d.programTitle || "chương trình khác" : null;
+                return {
+                    value: d.id,
+                    label: `Số ${d.documentNumber} — ${d.title}`,
+                    searchText: `${d.documentNumber} ${d.title} ${dateLabel} ${d.programTitle ?? ""}`.toLocaleLowerCase("vi"),
+                    documentNumber: d.documentNumber,
+                    documentDate: dateLabel,
+                    title: d.title,
+                    status: d.status,
+                    fileCount: d.files?.length ?? 0,
+                    linkedOtherProgram
+                };
+            }),
+        [allDispatches, editing?.id]
+    );
+
     const loadProgramsAndTargets = useCallback(async () => {
         setLoading(true);
         setError(null);
         try {
-            const [programRes, targetRes] = await Promise.all([
+            const [programRes, targetRes, dispatchRes] = await Promise.all([
                 api.get<ProgramResponse>(endpoints.socialAssistance.programs),
-                api.get<{ items: SocialAssistanceProgramTarget[] }>(endpoints.socialAssistance.programTargets())
+                api.get<{ items: SocialAssistanceProgramTarget[] }>(endpoints.socialAssistance.programTargets()),
+                api.get<{ items: SocialAssistanceDispatch[] }>(endpoints.socialAssistance.dispatches())
             ]);
             setItems(programRes.items ?? []);
             setAllTargets(targetRes.items ?? []);
+            setAllDispatches(dispatchRes.items ?? []);
         } catch (loadError) {
             setError(loadError instanceof Error ? loadError.message : "Không thể tải chương trình vận động.");
         } finally {
@@ -325,6 +361,7 @@ export default function ProgramManagementPage() {
 
     const openCreate = () => {
         setEditing(null);
+        setSelectedDispatchIds([]);
         setDocAttachments([]);
         setExistingDocs([]);
         form.resetFields();
@@ -339,6 +376,10 @@ export default function ProgramManagementPage() {
 
     const openEdit = (program: SocialAssistanceProgram) => {
         setEditing(program);
+        const initialLinkedIds =
+            program.linkedDispatchIds ??
+            allDispatches.filter((d) => d.programId === program.id).map((d) => d.id);
+        setSelectedDispatchIds(initialLinkedIds);
         setDocAttachments([]);
         form.setFieldsValue({
             title: program.title,
@@ -385,6 +426,7 @@ export default function ProgramManagementPage() {
                 isFeatured: Boolean(isFeatured),
                 startDate: startDate.format("YYYY-MM-DD"),
                 endDate: endDate.format("YYYY-MM-DD"),
+                linkedDispatchIds: selectedDispatchIds,
                 ...(editing
                     ? {}
                     : { status: publishNow ? ("PUBLISHED" as const) : ("DRAFT" as const) })
@@ -393,24 +435,9 @@ export default function ProgramManagementPage() {
             if (editing) {
                 const response = await api.patch<ProgramItemResponse>(endpoints.socialAssistance.program(editing.id), payload);
                 savedProgramId = response.item.id;
-                setItems((current) =>
-                    current.map((item) =>
-                        item.id === response.item.id
-                            ? {
-                                ...response.item,
-                                targetCount: response.item.targetCount ?? item.targetCount,
-                                targetEstimatedBudget: response.item.targetEstimatedBudget ?? item.targetEstimatedBudget,
-                                linkedPledges: response.item.linkedPledges ?? item.linkedPledges,
-                                confirmedPledgeCount: response.item.confirmedPledgeCount ?? item.confirmedPledgeCount,
-                                confirmedPledgeAmount: response.item.confirmedPledgeAmount ?? item.confirmedPledgeAmount
-                            }
-                            : item
-                    )
-                );
             } else {
                 const response = await api.post<ProgramItemResponse>(endpoints.socialAssistance.programs, payload);
                 savedProgramId = response.item?.id;
-                await loadProgramsAndTargets();
             }
 
             if (savedProgramId && docAttachments.length > 0) {
@@ -429,6 +456,8 @@ export default function ProgramManagementPage() {
                     )
                 );
             }
+
+            await loadProgramsAndTargets();
 
             message.success(
                 editing
@@ -571,6 +600,23 @@ export default function ProgramManagementPage() {
                     </div>
                     {row.publicDescription ? (
                         <p className="!m-0 line-clamp-2 text-xs text-slate-500">{row.publicDescription}</p>
+                    ) : null}
+                    {(row.linkedDispatches?.length ?? 0) > 0 ? (
+                        <div className="flex flex-wrap items-center gap-1 pt-0.5">
+                            {row.linkedDispatches!.slice(0, 2).map((d) => (
+                                <Tooltip key={d.id} title={`Công văn số ${d.documentNumber}: ${d.title}`}>
+                                    <span className="inline-flex items-center gap-1 rounded-md bg-orange-50 px-1.5 py-0.5 text-[11px] font-semibold text-[#b93815] ring-1 ring-orange-200/80">
+                                        <FileText size={10} />
+                                        CV {d.documentNumber}
+                                    </span>
+                                </Tooltip>
+                            ))}
+                            {row.linkedDispatches!.length > 2 ? (
+                                <span className="text-[11px] font-medium text-slate-500">
+                                    +{row.linkedDispatches!.length - 2} công văn
+                                </span>
+                            ) : null}
+                        </div>
                     ) : null}
                 </div>
             )
@@ -1050,41 +1096,152 @@ export default function ProgramManagementPage() {
                     </div>
                 </Form>
 
-                <div className="mt-4 border-t border-slate-200 pt-4">
-                    <div className="mb-2 flex items-center gap-2 text-sm font-semibold text-slate-800">
-                        <FileText size={16} className="text-red-700" />
-                        <span>Văn bản đính kèm (Thư ngỏ / Kế hoạch / Công văn vận động)</span>
-                    </div>
-                    <p className="mb-3 text-xs text-slate-500">
-                        Hỗ trợ tải lên file PDF, Word, Excel hoặc ảnh scan để người dân và doanh nghiệp xem trực tiếp.
-                    </p>
-                    {editing && (loadingDocs || existingDocs.length > 0) ? (
-                        <div className="mb-3 space-y-2 rounded-lg border border-slate-200 bg-slate-50 p-3">
-                            <div className="text-xs font-medium text-slate-600">
-                                {loadingDocs ? "Đang tải danh sách văn bản..." : `Đã đính kèm (${existingDocs.length})`}
-                            </div>
-                            {existingDocs.map((doc) => (
-                                <div key={doc.uuid} className="flex items-center justify-between gap-2 rounded bg-white px-3 py-2 text-sm shadow-xs">
-                                    <span className="truncate font-medium text-slate-800">{doc.fileName}</span>
-                                    <Space size={4}>
-                                        <Button size="small" icon={<Download size={14} />} onClick={() => void downloadDoc(doc)}>
-                                            Xem / Tải
-                                        </Button>
-                                        <Popconfirm title="Xóa văn bản này?" okText="Xóa" cancelText="Hủy" onConfirm={() => void deleteDoc(doc)}>
-                                            <Button size="small" danger icon={<Trash2 size={14} />} />
-                                        </Popconfirm>
-                                    </Space>
-                                </div>
-                            ))}
+                <div className="mt-4 space-y-4 border-t border-slate-200 pt-4">
+                    <div className="space-y-2.5">
+                        <div className="flex items-center gap-2 text-sm font-semibold text-slate-800">
+                            <Link2 size={16} className="text-[#b93815]" />
+                            <span>Liên kết Công văn hỗ trợ đã ban hành</span>
                         </div>
-                    ) : null}
-                    <UploadAttachmentsField
-                        value={docAttachments}
-                        onChange={(next) => setDocAttachments(next.slice(0, 5))}
-                        visibleExtensions={PROGRAM_DOC_EXTENSIONS}
-                        readOnly={saving}
-                        multiple
-                    />
+                        <p className="!m-0 text-xs text-slate-500">
+                            Chọn một hoặc nhiều công văn từ mục <strong>Công văn hỗ trợ</strong> để liên kết 2 chiều với chương trình này. Tệp PDF/văn bản của công văn sẽ tự động hiển thị tại trang chi tiết chương trình công khai.
+                        </p>
+                        <Select
+                            mode="multiple"
+                            allowClear
+                            showSearch
+                            className="w-full"
+                            placeholder="Tìm và chọn công văn hỗ trợ theo số hiệu hoặc tiêu đề..."
+                            value={selectedDispatchIds}
+                            onChange={(ids) => setSelectedDispatchIds(ids)}
+                            optionFilterProp="searchText"
+                            options={dispatchSelectOptions}
+                            optionRender={(option) => {
+                                const data = option.data;
+                                return (
+                                    <div className="space-y-0.5 py-0.5">
+                                        <div className="flex flex-wrap items-center gap-1.5">
+                                            <span className="font-semibold text-[#b93815]">Số {data.documentNumber}</span>
+                                            {data.documentDate ? (
+                                                <span className="text-[11px] text-slate-400">({data.documentDate})</span>
+                                            ) : null}
+                                            {data.status === "DRAFT" ? (
+                                                <Tag className="!m-0 !text-[10px]">Bản nháp</Tag>
+                                            ) : null}
+                                            {data.fileCount > 0 ? (
+                                                <span className="inline-flex items-center gap-0.5 text-[11px] text-slate-500">
+                                                    <Paperclip size={10} />
+                                                    {data.fileCount} tệp
+                                                </span>
+                                            ) : null}
+                                        </div>
+                                        <div className="truncate text-xs text-slate-700">{data.title}</div>
+                                        {data.linkedOtherProgram ? (
+                                            <div className="text-[11px] text-amber-700">
+                                                Đang gắn với: {data.linkedOtherProgram} (chọn sẽ chuyển sang chương trình này)
+                                            </div>
+                                        ) : null}
+                                    </div>
+                                );
+                            }}
+                        />
+
+                        {selectedLinkedDispatches.length > 0 ? (
+                            <div className="space-y-2 rounded-lg border border-orange-200/80 bg-orange-50/40 p-3">
+                                <div className="text-xs font-semibold text-[#9a2810]">
+                                    Công văn đang liên kết ({selectedLinkedDispatches.length})
+                                </div>
+                                {selectedLinkedDispatches.map((dispatch) => (
+                                    <div
+                                        key={dispatch.id}
+                                        className="rounded-lg border border-orange-100 bg-white p-2.5 shadow-2xs"
+                                    >
+                                        <div className="flex items-start justify-between gap-2">
+                                            <div className="min-w-0 flex-1 space-y-1">
+                                                <div className="flex flex-wrap items-center gap-1.5">
+                                                    <Tag color="volcano" className="!m-0 !text-[11px] font-semibold">
+                                                        Số: {dispatch.documentNumber}
+                                                    </Tag>
+                                                    <span className="text-[11px] text-slate-500">
+                                                        {dayjs(dispatch.documentDate).format("DD/MM/YYYY")}
+                                                    </span>
+                                                    <Tag color={dispatch.status === "PUBLISHED" ? "green" : "default"} className="!m-0 !text-[10px]">
+                                                        {dispatch.status === "PUBLISHED" ? "Đang công khai" : "Bản nháp"}
+                                                    </Tag>
+                                                </div>
+                                                <div className="text-xs font-semibold text-slate-800">{dispatch.title}</div>
+                                            </div>
+                                            <Button
+                                                size="small"
+                                                type="text"
+                                                danger
+                                                icon={<X size={13} />}
+                                                onClick={() =>
+                                                    setSelectedDispatchIds((prev) => prev.filter((id) => id !== dispatch.id))
+                                                }
+                                                title="Bỏ liên kết công văn"
+                                            />
+                                        </div>
+                                        {(dispatch.files?.length ?? 0) > 0 ? (
+                                            <div className="mt-2 flex flex-wrap gap-1.5 border-t border-slate-100 pt-2">
+                                                {dispatch.files.map((file) => (
+                                                    <Button
+                                                        key={file.uuid}
+                                                        size="small"
+                                                        icon={<Download size={12} />}
+                                                        onClick={() => void downloadDoc(file)}
+                                                        className="!max-w-full"
+                                                    >
+                                                        <span className="max-w-[220px] truncate">{file.fileName}</span>
+                                                    </Button>
+                                                ))}
+                                            </div>
+                                        ) : (
+                                            <div className="mt-1.5 text-[11px] text-slate-400">
+                                                Công văn này chưa có tệp đính kèm.
+                                            </div>
+                                        )}
+                                    </div>
+                                ))}
+                            </div>
+                        ) : null}
+                    </div>
+
+                    <div className="border-t border-slate-100 pt-3">
+                        <div className="mb-1.5 flex items-center gap-2 text-sm font-semibold text-slate-800">
+                            <FileText size={16} className="text-red-700" />
+                            <span>Văn bản đính kèm bổ sung riêng cho chương trình (tùy chọn)</span>
+                        </div>
+                        <p className="mb-3 text-xs text-slate-500">
+                            Tải thêm Thư ngỏ, Kế hoạch hoặc tài liệu riêng ngoài danh sách Công văn hỗ trợ (PDF, Word, Excel, ảnh scan).
+                        </p>
+                        {editing && (loadingDocs || existingDocs.length > 0) ? (
+                            <div className="mb-3 space-y-2 rounded-lg border border-slate-200 bg-slate-50 p-3">
+                                <div className="text-xs font-medium text-slate-600">
+                                    {loadingDocs ? "Đang tải danh sách văn bản..." : `Tệp đính kèm riêng (${existingDocs.length})`}
+                                </div>
+                                {existingDocs.map((doc) => (
+                                    <div key={doc.uuid} className="flex items-center justify-between gap-2 rounded bg-white px-3 py-2 text-sm shadow-xs">
+                                        <span className="truncate font-medium text-slate-800">{doc.fileName}</span>
+                                        <Space size={4}>
+                                            <Button size="small" icon={<Download size={14} />} onClick={() => void downloadDoc(doc)}>
+                                                Xem / Tải
+                                            </Button>
+                                            <Popconfirm title="Xóa văn bản này?" okText="Xóa" cancelText="Hủy" onConfirm={() => void deleteDoc(doc)}>
+                                                <Button size="small" danger icon={<Trash2 size={14} />} />
+                                            </Popconfirm>
+                                        </Space>
+                                    </div>
+                                ))}
+                            </div>
+                        ) : null}
+                        <UploadAttachmentsField
+                            value={docAttachments}
+                            onChange={(next) => setDocAttachments(next.slice(0, 5))}
+                            visibleExtensions={PROGRAM_DOC_EXTENSIONS}
+                            readOnly={saving}
+                            multiple
+                        />
+                    </div>
                 </div>
             </Modal>
 

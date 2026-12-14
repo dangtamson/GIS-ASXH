@@ -24,7 +24,8 @@ const programBaseSchema = z.object({
     startDate: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
     endDate: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
     status: z.enum(SOCIAL_ASSISTANCE_PROGRAM_STATUSES),
-    isFeatured: z.boolean()
+    isFeatured: z.boolean(),
+    linkedDispatchIds: z.array(z.uuid()).max(50).optional()
 });
 
 export const socialAssistanceProgramCreateSchema = programBaseSchema

@@ -66,6 +66,46 @@ describe("social assistance program schema", () => {
         }).success).toBe(false);
     });
 
+    it("accepts linkedDispatchIds on create and update without wiping on partial updates", () => {
+        const dispatchId = "11111111-1111-4111-8111-111111111111";
+        const created = socialAssistanceProgramCreateSchema.safeParse({
+            title: "Chuong trinh lien ket cong van",
+            publicDescription: "Mo ta cong khai",
+            category: "HOUSING",
+            eligibilitySummary: "Ho ngheo",
+            startDate: "2026-11-01",
+            endDate: "2026-12-31",
+            status: "PUBLISHED",
+            linkedDispatchIds: [dispatchId]
+        });
+        expect(created.success).toBe(true);
+        if (created.success) {
+            expect(created.data.linkedDispatchIds).toEqual([dispatchId]);
+        }
+
+        const updatedLinks = socialAssistanceProgramUpdateSchema.safeParse({
+            linkedDispatchIds: [dispatchId]
+        });
+        expect(updatedLinks.success).toBe(true);
+        if (updatedLinks.success) {
+            expect(updatedLinks.data).toEqual({ linkedDispatchIds: [dispatchId] });
+        }
+
+        const partialUpdateWithoutLinks = socialAssistanceProgramUpdateSchema.safeParse({
+            isFeatured: true
+        });
+        expect(partialUpdateWithoutLinks.success).toBe(true);
+        if (partialUpdateWithoutLinks.success) {
+            expect("linkedDispatchIds" in partialUpdateWithoutLinks.data).toBe(false);
+        }
+
+        expect(
+            socialAssistanceProgramUpdateSchema.safeParse({
+                linkedDispatchIds: ["not-a-uuid"]
+            }).success
+        ).toBe(false);
+    });
+
     it("accepts an optional lifecycle status filter", () => {
         expect(socialAssistanceProgramListQuerySchema.safeParse({ status: "PUBLISHED" }).success).toBe(true);
         expect(socialAssistanceProgramListQuerySchema.safeParse({ status: "UNKNOWN" }).success).toBe(false);

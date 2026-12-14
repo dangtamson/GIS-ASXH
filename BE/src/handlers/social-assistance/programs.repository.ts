@@ -1,27 +1,194 @@
-import { and, asc, desc, eq, inArray, isNull } from "drizzle-orm";
+import { and, asc, desc, eq, inArray, isNull, notInArray } from "drizzle-orm";
 import { db } from "@/services/db/drizzle.ts";
 import {
     files,
+    socialAssistanceDispatches,
     socialAssistancePledges,
     socialAssistancePrograms,
     socialAssistanceProgramTargets
 } from "@/schema.ts";
+import { SOCIAL_ASSISTANCE_DISPATCH_FILE_ENTITY_TYPE } from "./dispatches.schemas.ts";
 import { getPublicPortalBySlug } from "./requests.repository.ts";
 import type {
     SocialAssistanceProgramCreateInput,
     SocialAssistanceProgramUpdateInput
 } from "./programs.schemas.ts";
 
+const syncProgramLinkedDispatches = async (
+    workspaceId: string,
+    programId: string,
+    actorId: string,
+    dispatchIds: string[]
+): Promise<void> => {
+    const uniqueIds = [...new Set(dispatchIds)];
+
+    if (uniqueIds.length === 0) {
+        await db
+            .update(socialAssistanceDispatches)
+            .set({ programId: null, updatedBy: actorId, updatedAt: new Date() })
+            .where(
+                and(
+                    eq(socialAssistanceDispatches.workspaceId, workspaceId),
+                    eq(socialAssistanceDispatches.programId, programId)
+                )
+            );
+        return;
+    }
+
+    await db
+        .update(socialAssistanceDispatches)
+        .set({ programId: null, updatedBy: actorId, updatedAt: new Date() })
+        .where(
+            and(
+                eq(socialAssistanceDispatches.workspaceId, workspaceId),
+                eq(socialAssistanceDispatches.programId, programId),
+                notInArray(socialAssistanceDispatches.id, uniqueIds)
+            )
+        );
+
+    await db
+        .update(socialAssistanceDispatches)
+        .set({ programId, updatedBy: actorId, updatedAt: new Date() })
+        .where(
+            and(
+                eq(socialAssistanceDispatches.workspaceId, workspaceId),
+                inArray(socialAssistanceDispatches.id, uniqueIds)
+            )
+        );
+};
+
+type LinkedDispatchSummary = {
+    id: string;
+    programId: string | null;
+    programTitle: string | null;
+    documentNumber: string;
+    documentDate: string;
+    title: string;
+    content: string;
+    status: string;
+    createdAt: Date | null;
+    updatedAt: Date | null;
+    files: Array<{
+        uuid: string;
+        fileName: string;
+        fileSize: number | null;
+        mimeType: string | null;
+        createdAt: Date | null;
+    }>;
+};
+
+const loadLinkedDispatchesByProgram = async (
+    workspaceId: string,
+    programIds: string[],
+    publishedOnly: boolean
+): Promise<Map<string, LinkedDispatchSummary[]>> => {
+    const map = new Map<string, LinkedDispatchSummary[]>();
+    if (programIds.length === 0) return map;
+
+    const conditions = [
+        eq(socialAssistanceDispatches.workspaceId, workspaceId),
+        inArray(socialAssistanceDispatches.programId, programIds)
+    ];
+    if (publishedOnly) {
+        conditions.push(eq(socialAssistanceDispatches.status, "PUBLISHED"));
+    }
+
+    const dispatchRows = await db
+        .select({
+            id: socialAssistanceDispatches.id,
+            programId: socialAssistanceDispatches.programId,
+            programTitle: socialAssistancePrograms.title,
+            documentNumber: socialAssistanceDispatches.documentNumber,
+            documentDate: socialAssistanceDispatches.documentDate,
+            title: socialAssistanceDispatches.title,
+            content: socialAssistanceDispatches.content,
+            status: socialAssistanceDispatches.status,
+            createdAt: socialAssistanceDispatches.createdAt,
+            updatedAt: socialAssistanceDispatches.updatedAt
+        })
+        .from(socialAssistanceDispatches)
+        .leftJoin(
+            socialAssistancePrograms,
+            and(
+                eq(socialAssistancePrograms.id, socialAssistanceDispatches.programId),
+                eq(socialAssistancePrograms.workspaceId, socialAssistanceDispatches.workspaceId)
+            )
+        )
+        .where(and(...conditions))
+        .orderBy(desc(socialAssistanceDispatches.documentDate), desc(socialAssistanceDispatches.createdAt));
+
+    if (dispatchRows.length === 0) return map;
+
+    const dispatchIds = dispatchRows.map((row) => row.id);
+    const attachedFiles = await db
+        .select({
+            uuid: files.uuid,
+            entityId: files.entityId,
+            fileName: files.fileName,
+            fileSize: files.fileSize,
+            mimeType: files.mimeType,
+            createdAt: files.createdAt
+        })
+        .from(files)
+        .where(
+            and(
+                eq(files.entityType, SOCIAL_ASSISTANCE_DISPATCH_FILE_ENTITY_TYPE),
+                inArray(files.entityId, dispatchIds),
+                isNull(files.deletedAt)
+            )
+        )
+        .orderBy(desc(files.createdAt));
+
+    const filesByDispatch = new Map<string, LinkedDispatchSummary["files"]>();
+    for (const file of attachedFiles) {
+        if (!file.entityId) continue;
+        const list = filesByDispatch.get(file.entityId) ?? [];
+        list.push({
+            uuid: file.uuid,
+            fileName: file.fileName,
+            fileSize: file.fileSize,
+            mimeType: file.mimeType,
+            createdAt: file.createdAt
+        });
+        filesByDispatch.set(file.entityId, list);
+    }
+
+    for (const row of dispatchRows) {
+        if (!row.programId) continue;
+        const list = map.get(row.programId) ?? [];
+        list.push({
+            ...row,
+            files: filesByDispatch.get(row.id) ?? []
+        });
+        map.set(row.programId, list);
+    }
+
+    return map;
+};
+
 export const createSocialAssistanceProgram = async (
     workspaceId: string,
     actorId: string,
     payload: SocialAssistanceProgramCreateInput
 ) => {
+    const { linkedDispatchIds, ...programFields } = payload;
     const [created] = await db
         .insert(socialAssistancePrograms)
-        .values({ workspaceId, ...payload, createdBy: actorId, updatedBy: actorId })
+        .values({ workspaceId, ...programFields, createdBy: actorId, updatedBy: actorId })
         .returning();
-    return created ?? null;
+    if (!created) return null;
+
+    if (linkedDispatchIds !== undefined) {
+        await syncProgramLinkedDispatches(workspaceId, created.id, actorId, linkedDispatchIds);
+    }
+
+    const linkedMap = await loadLinkedDispatchesByProgram(workspaceId, [created.id], false);
+    const linkedDispatches = linkedMap.get(created.id) ?? [];
+    return {
+        ...created,
+        linkedDispatchIds: linkedDispatches.map((d) => d.id),
+        linkedDispatches
+    };
 };
 
 export const listSocialAssistancePrograms = async (workspaceId: string, status?: string) => {
@@ -38,7 +205,7 @@ export const listSocialAssistancePrograms = async (workspaceId: string, status?:
     if (programs.length === 0) return [];
 
     const programIds = programs.map((p) => p.id);
-    const [targetRows, pledgeRows] = await Promise.all([
+    const [targetRows, pledgeRows, linkedDispatchesByProgram] = await Promise.all([
         db
             .select({
                 programId: socialAssistanceProgramTargets.programId,
@@ -76,7 +243,8 @@ export const listSocialAssistancePrograms = async (workspaceId: string, status?:
                     inArray(socialAssistancePledges.status, ["RECEIVED", "RECONCILED"])
                 )
             )
-            .orderBy(desc(socialAssistancePledges.reviewedAt), desc(socialAssistancePledges.createdAt))
+            .orderBy(desc(socialAssistancePledges.reviewedAt), desc(socialAssistancePledges.createdAt)),
+        loadLinkedDispatchesByProgram(workspaceId, programIds, false)
     ]);
 
     const targetsByProgram = new Map<string, { count: number; estimatedBudget: number }>();
@@ -123,6 +291,7 @@ export const listSocialAssistancePrograms = async (workspaceId: string, status?:
     return programs.map((program) => {
         const targetAgg = targetsByProgram.get(program.id) ?? { count: 0, estimatedBudget: 0 };
         const linkedPledges = pledgesByProgram.get(program.id) ?? [];
+        const linkedDispatches = linkedDispatchesByProgram.get(program.id) ?? [];
         const confirmedPledgeAmount = linkedPledges.reduce((sum, item) => sum + (item.amount ?? 0), 0);
         return {
             ...program,
@@ -131,7 +300,9 @@ export const listSocialAssistancePrograms = async (workspaceId: string, status?:
             confirmedPledgeCount: linkedPledges.length,
             confirmedPledgeAmount,
             totalRaisedAmount: confirmedPledgeAmount,
-            linkedPledges
+            linkedPledges,
+            linkedDispatchIds: linkedDispatches.map((d) => d.id),
+            linkedDispatches
         };
     });
 };
@@ -142,12 +313,34 @@ export const updateSocialAssistanceProgram = async (
     actorId: string,
     payload: SocialAssistanceProgramUpdateInput
 ) => {
-    const [updated] = await db
-        .update(socialAssistancePrograms)
-        .set({ ...payload, updatedBy: actorId, updatedAt: new Date() })
-        .where(and(eq(socialAssistancePrograms.id, id), eq(socialAssistancePrograms.workspaceId, workspaceId)))
-        .returning();
-    return updated ?? null;
+    const { linkedDispatchIds, ...programFields } = payload;
+
+    const [updated] =
+        Object.keys(programFields).length > 0
+            ? await db
+                  .update(socialAssistancePrograms)
+                  .set({ ...programFields, updatedBy: actorId, updatedAt: new Date() })
+                  .where(and(eq(socialAssistancePrograms.id, id), eq(socialAssistancePrograms.workspaceId, workspaceId)))
+                  .returning()
+            : await db
+                  .select()
+                  .from(socialAssistancePrograms)
+                  .where(and(eq(socialAssistancePrograms.id, id), eq(socialAssistancePrograms.workspaceId, workspaceId)))
+                  .limit(1);
+
+    if (!updated) return null;
+
+    if (linkedDispatchIds !== undefined) {
+        await syncProgramLinkedDispatches(workspaceId, id, actorId, linkedDispatchIds);
+    }
+
+    const linkedMap = await loadLinkedDispatchesByProgram(workspaceId, [id], false);
+    const linkedDispatches = linkedMap.get(id) ?? [];
+    return {
+        ...updated,
+        linkedDispatchIds: linkedDispatches.map((d) => d.id),
+        linkedDispatches
+    };
 };
 
 const toSafeMoney = (value: unknown): number => {
@@ -179,7 +372,7 @@ export const listPublicSocialAssistancePrograms = async (slug: string) => {
 
     const programIds = programs.map((p) => p.id);
 
-    const [targetRows, pledgeRows] = await Promise.all([
+    const [targetRows, pledgeRows, linkedDispatchesByProgram] = await Promise.all([
         db
             .select({
                 programId: socialAssistanceProgramTargets.programId,
@@ -215,7 +408,8 @@ export const listPublicSocialAssistancePrograms = async (slug: string) => {
                     inArray(socialAssistancePledges.status, ["RECEIVED", "RECONCILED"])
                 )
             )
-            .orderBy(desc(socialAssistancePledges.reviewedAt), desc(socialAssistancePledges.createdAt))
+            .orderBy(desc(socialAssistancePledges.reviewedAt), desc(socialAssistancePledges.createdAt)),
+        loadLinkedDispatchesByProgram(portal.workspaceId, programIds, true)
     ]);
 
     const targetsByProgram = new Map<string, { count: number; estimatedBudget: number }>();
@@ -265,6 +459,7 @@ export const listPublicSocialAssistancePrograms = async (slug: string) => {
     return programs.map((program) => {
         const targetAgg = targetsByProgram.get(program.id) ?? { count: 0, estimatedBudget: 0 };
         const pledgeAgg = pledgesByProgram.get(program.id) ?? { count: 0, amount: 0, items: [] };
+        const linkedDispatches = linkedDispatchesByProgram.get(program.id) ?? [];
         return {
             ...program,
             targetCount: targetAgg.count,
@@ -273,7 +468,9 @@ export const listPublicSocialAssistancePrograms = async (slug: string) => {
             confirmedPledgeCount: pledgeAgg.count,
             confirmedPledgeAmount: pledgeAgg.amount,
             totalRaisedAmount: pledgeAgg.amount,
-            confirmedPledges: pledgeAgg.items
+            confirmedPledges: pledgeAgg.items,
+            linkedDispatchIds: linkedDispatches.map((d) => d.id),
+            linkedDispatches
         };
     });
 };

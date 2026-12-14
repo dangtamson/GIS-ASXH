@@ -291,6 +291,8 @@ export type SocialAssistanceProgram = {
     totalRaisedAmount?: number;
     confirmedPledges?: PublicConfirmedPledge[];
     linkedPledges?: LinkedReceivedPledge[];
+    linkedDispatchIds?: string[];
+    linkedDispatches?: SocialAssistanceDispatch[];
 };
 
 export type SocialAssistanceProgramDocument = {
