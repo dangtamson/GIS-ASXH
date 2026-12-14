@@ -212,7 +212,7 @@ export default function PublicPortalHomePage({ slug }: { slug: string }) {
                     >
                         <Link
                             href={`${basePath}/dang-ky?source=WEBSITE`}
-                            className="group relative flex flex-col justify-between overflow-hidden rounded-2xl border-2 border-rose-200/90 bg-white p-5 shadow-md shadow-orange-950/10 transition-[transform,box-shadow,border-color] duration-200 hover:-translate-y-1 hover:border-[#b91c1c] hover:shadow-lg hover:shadow-rose-900/15"
+                            className="group relative flex flex-col justify-between overflow-hidden rounded-2xl border-2 border-rose-200/90 !bg-white p-5 shadow-md shadow-orange-950/10 transition-[transform,box-shadow,border-color] duration-200 hover:-translate-y-1 hover:border-[#b91c1c] hover:shadow-lg hover:shadow-rose-900/15"
                         >
                             {/* eslint-disable-next-line @next/next/no-img-element */}
                             <img
@@ -251,7 +251,7 @@ export default function PublicPortalHomePage({ slug }: { slug: string }) {
 
                         <Link
                             href={`${basePath}/ung-ho`}
-                            className="group relative flex flex-col justify-between overflow-hidden rounded-2xl border-2 border-orange-200/90 bg-white p-5 shadow-md shadow-orange-950/10 transition-[transform,box-shadow,border-color] duration-200 hover:-translate-y-1 hover:border-[#b93815] hover:shadow-lg hover:shadow-orange-900/15"
+                            className="group relative flex flex-col justify-between overflow-hidden rounded-2xl border-2 border-orange-200/90 !bg-white p-5 shadow-md shadow-orange-950/10 transition-[transform,box-shadow,border-color] duration-200 hover:-translate-y-1 hover:border-[#b93815] hover:shadow-lg hover:shadow-orange-900/15"
                         >
                             {/* eslint-disable-next-line @next/next/no-img-element */}
                             <img
@@ -291,7 +291,7 @@ export default function PublicPortalHomePage({ slug }: { slug: string }) {
                         <button
                             type="button"
                             onClick={() => setFundModalOpen(true)}
-                            className="group relative flex flex-col justify-between overflow-hidden rounded-2xl border-2 border-amber-200/90 bg-white p-5 text-left shadow-md shadow-orange-950/10 transition-[transform,box-shadow,border-color] duration-200 hover:-translate-y-1 hover:border-[#b45309] hover:shadow-lg hover:shadow-amber-900/15"
+                            className="group relative flex flex-col justify-between overflow-hidden rounded-2xl border-2 border-amber-200/90 !bg-white p-5 text-left shadow-md shadow-orange-950/10 transition-[transform,box-shadow,border-color] duration-200 hover:-translate-y-1 hover:border-[#b45309] hover:shadow-lg hover:shadow-amber-900/15"
                         >
                             {/* eslint-disable-next-line @next/next/no-img-element */}
                             <img
@@ -397,7 +397,7 @@ export default function PublicPortalHomePage({ slug }: { slug: string }) {
                         )}
                         <Link
                             href={`${basePath}/ban-do`}
-                            className="absolute bottom-3 left-3 z-[450] inline-flex items-center gap-1.5 rounded-xl border border-orange-200 bg-white/95 px-3.5 py-2 text-xs font-bold !text-[#93290e] shadow-md backdrop-blur-xs transition hover:bg-orange-50 hover:!text-[#b93815]"
+                            className="absolute bottom-3 left-3 z-[450] inline-flex items-center gap-1.5 rounded-xl border border-orange-200 !bg-white/95 px-3.5 py-2 text-xs font-bold !text-[#93290e] shadow-md backdrop-blur-xs transition hover:!bg-orange-50 hover:!text-[#b93815]"
                         >
                             <Maximize2 size={13} />
                             <span>Mở bản đồ chi tiết &amp; bộ lọc</span>
