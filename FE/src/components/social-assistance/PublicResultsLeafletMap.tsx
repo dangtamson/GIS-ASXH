@@ -41,6 +41,9 @@ type Props = {
     showLayerControls?: boolean;
     defaultLayerPanelOpen?: boolean;
     scrollWheelZoom?: boolean;
+    fitPadding?: [number, number];
+    boundsPadRatio?: number;
+    initialZoomOffset?: number;
 };
 
 type LayerVisualMeta = {
@@ -149,21 +152,30 @@ function LayerBadgeIcon({ iconKind, color }: { iconKind: LayerVisualMeta["iconKi
     );
 }
 
-const CITY_FIT_PADDING: [number, number] = [10, 10];
+const DEFAULT_CITY_FIT_PADDING: [number, number] = [10, 10];
 
-const computeLockedCityBounds = (bounds: L.LatLngBounds): L.LatLngBounds => bounds.pad(0.05);
+const computeLockedCityBounds = (bounds: L.LatLngBounds, padRatio = 0.05): L.LatLngBounds =>
+    bounds.pad(padRatio);
 
-const computeCityMinZoom = (map: L.Map, bounds: L.LatLngBounds): number => {
-    const rawZoom = map.getBoundsZoom(bounds, false, L.point(CITY_FIT_PADDING[0] * 2, CITY_FIT_PADDING[1] * 2));
+const computeCityMinZoom = (
+    map: L.Map,
+    bounds: L.LatLngBounds,
+    fitPadding: [number, number],
+    zoomOffset = 0
+): number => {
+    const rawZoom = map.getBoundsZoom(bounds, false, L.point(fitPadding[0] * 2, fitPadding[1] * 2));
     if (!Number.isFinite(rawZoom)) return 9;
     // Snap cleanly to 0.25 zoom steps so the entire Can Tho boundary fits snugly without zooming out too far
-    return Math.max(8, Math.floor(rawZoom * 4) / 4);
+    const snapped = Math.floor((rawZoom + zoomOffset) * 4) / 4;
+    return Math.max(8, snapped);
 };
 
 function FitMapContent({
     data,
     cityBounds,
     lockedCityBounds,
+    fitPadding,
+    initialZoomOffset,
     targets,
     highlightedWardCode,
     hasFocusedTarget,
@@ -172,6 +184,8 @@ function FitMapContent({
     data: FeatureCollection<Geometry, WardProperties>;
     cityBounds: L.LatLngBounds | null;
     lockedCityBounds: L.LatLngBounds | null;
+    fitPadding: [number, number];
+    initialZoomOffset: number;
     targets: SocialAssistanceProgramTarget[];
     highlightedWardCode?: string | null;
     hasFocusedTarget?: boolean;
@@ -179,9 +193,14 @@ function FitMapContent({
 }) {
     const map = useMap();
 
+    const fitPadX = fitPadding[0];
+    const fitPadY = fitPadding[1];
+
     useEffect(() => {
+        const paddingTuple: [number, number] = [fitPadX, fitPadY];
+        let fittedMinZoom: number | null = null;
         if (cityBounds && cityBounds.isValid() && lockedCityBounds && lockedCityBounds.isValid()) {
-            const fittedMinZoom = computeCityMinZoom(map, cityBounds);
+            fittedMinZoom = computeCityMinZoom(map, cityBounds, paddingTuple, initialZoomOffset);
             map.setMaxBounds(lockedCityBounds);
             map.setMinZoom(fittedMinZoom);
         }
@@ -217,21 +236,31 @@ function FitMapContent({
         }
 
         if (cityBounds && cityBounds.isValid()) {
-            map.fitBounds(cityBounds, { padding: CITY_FIT_PADDING, animate: false });
+            if (initialZoomOffset !== 0 && fittedMinZoom !== null) {
+                map.setView(cityBounds.getCenter(), fittedMinZoom, { animate: false });
+            } else {
+                map.fitBounds(cityBounds, { padding: paddingTuple, animate: false });
+            }
         }
-    }, [cityBounds, data, fitTrigger, hasFocusedTarget, highlightedWardCode, lockedCityBounds, map, targets]);
+    }, [cityBounds, data, fitPadX, fitPadY, fitTrigger, hasFocusedTarget, highlightedWardCode, initialZoomOffset, lockedCityBounds, map, targets]);
 
     return null;
 }
 
 function MapResizeObserver({
     cityBounds,
-    lockedCityBounds
+    lockedCityBounds,
+    fitPadding,
+    initialZoomOffset
 }: {
     cityBounds: L.LatLngBounds | null;
     lockedCityBounds: L.LatLngBounds | null;
+    fitPadding: [number, number];
+    initialZoomOffset: number;
 }) {
     const map = useMap();
+    const fitPadX = fitPadding[0];
+    const fitPadY = fitPadding[1];
     useEffect(() => {
         const container = map.getContainer();
         if (!container) return;
@@ -241,11 +270,11 @@ function MapResizeObserver({
             rafId = window.requestAnimationFrame(() => {
                 map.invalidateSize({ animate: false });
                 if (cityBounds && cityBounds.isValid() && lockedCityBounds && lockedCityBounds.isValid()) {
-                    const fittedMinZoom = computeCityMinZoom(map, cityBounds);
+                    const fittedMinZoom = computeCityMinZoom(map, cityBounds, [fitPadX, fitPadY], initialZoomOffset);
                     map.setMaxBounds(lockedCityBounds);
                     map.setMinZoom(fittedMinZoom);
                     if (map.getZoom() < fittedMinZoom) {
-                        map.fitBounds(cityBounds, { padding: CITY_FIT_PADDING, animate: false });
+                        map.setView(cityBounds.getCenter(), fittedMinZoom, { animate: false });
                     }
                 }
             });
@@ -256,7 +285,7 @@ function MapResizeObserver({
             observer.disconnect();
             if (rafId !== null) window.cancelAnimationFrame(rafId);
         };
-    }, [cityBounds, lockedCityBounds, map]);
+    }, [cityBounds, fitPadX, fitPadY, initialZoomOffset, lockedCityBounds, map]);
     return null;
 }
 
@@ -560,7 +589,10 @@ export default function PublicResultsLeafletMap({
     heightClassName = "h-[62vh] min-h-[420px]",
     showLayerControls = true,
     defaultLayerPanelOpen = false,
-    scrollWheelZoom = true
+    scrollWheelZoom = true,
+    fitPadding = DEFAULT_CITY_FIT_PADDING,
+    boundsPadRatio = 0.05,
+    initialZoomOffset = 0
 }: Props) {
     const [baseLayer, setBaseLayer] = useState<BaseLayerKey>("streets");
     const [showBoundaries, setShowBoundaries] = useState(true);
@@ -699,8 +731,8 @@ export default function PublicResultsLeafletMap({
     }, [features]);
 
     const lockedCityBounds = useMemo(
-        () => (cityBounds ? computeLockedCityBounds(cityBounds) : null),
-        [cityBounds]
+        () => (cityBounds ? computeLockedCityBounds(cityBounds, boundsPadRatio) : null),
+        [boundsPadRatio, cityBounds]
     );
 
     const maxMeasureValue = Math.max(
@@ -732,11 +764,18 @@ export default function PublicResultsLeafletMap({
                     attribution="Map data &copy; Google"
                 />
                 <ZoomControl position="bottomright" />
-                <MapResizeObserver cityBounds={cityBounds} lockedCityBounds={lockedCityBounds} />
+                <MapResizeObserver
+                    cityBounds={cityBounds}
+                    lockedCityBounds={lockedCityBounds}
+                    fitPadding={fitPadding}
+                    initialZoomOffset={initialZoomOffset}
+                />
                 <FitMapContent
                     data={features}
                     cityBounds={cityBounds}
                     lockedCityBounds={lockedCityBounds}
+                    fitPadding={fitPadding}
+                    initialZoomOffset={initialZoomOffset}
                     targets={visibleGeoTargets}
                     highlightedWardCode={highlightedWardCode}
                     hasFocusedTarget={Boolean(
