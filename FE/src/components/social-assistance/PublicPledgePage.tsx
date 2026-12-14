@@ -9,8 +9,8 @@ import type {
     SocialAssistanceProgram,
     SocialAssistanceProgramTarget
 } from "@/types/social-assistance";
-import { Alert, Button, Checkbox, Form, Input, InputNumber, Radio, Result, Select, Spin, Tag, Typography } from "antd";
-import { ArrowLeft, HandHeart, MapPin, Send } from "lucide-react";
+import { Alert, Button, Checkbox, Form, Input, InputNumber, Result, Select, Spin, Tag, Typography } from "antd";
+import { ArrowLeft, FolderHeart, HandHeart, HeartHandshake, Landmark, MapPin, Send } from "lucide-react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { useEffect, useMemo, useRef, useState } from "react";
@@ -41,6 +41,7 @@ export default function PublicPledgePage({ slug }: { slug: string }) {
     const selectedRequestId = Form.useWatch("requestId", form);
 
     const [targetMode, setTargetMode] = useState<"program" | "request">(initialRequestId ? "request" : "program");
+    const [mobileSection, setMobileSection] = useState<"form" | "fund">("form");
     const [programs, setPrograms] = useState<SocialAssistanceProgram[]>([]);
     const [verifiedRequests, setVerifiedRequests] = useState<SocialAssistanceProgramTarget[]>([]);
     const [overview, setOverview] = useState<PublicPortalOverviewResponse | null>(null);
@@ -152,12 +153,13 @@ export default function PublicPledgePage({ slug }: { slug: string }) {
                                         {pledgeReference}
                                     </Typography.Text>
                                 </div>
-                                <div className="flex flex-wrap justify-center gap-3">
-                                    <Link href={`${basePath}/chuong-trinh`}>
-                                        <Button icon={<ArrowLeft size={15} />}>Xem chương trình vận động</Button>
+                                <div className="flex flex-col justify-center gap-2.5 sm:flex-row sm:flex-wrap sm:gap-3">
+                                    <Link href={`${basePath}/chuong-trinh`} className="w-full sm:w-auto">
+                                        <Button block icon={<ArrowLeft size={15} />}>Xem chương trình vận động</Button>
                                     </Link>
                                     <Button
                                         type="primary"
+                                        className="w-full sm:w-auto"
                                         onClick={() => {
                                             setPledgeReference(null);
                                             idempotencyKey.current = createSocialAssistanceIdempotencyKey();
@@ -182,24 +184,58 @@ export default function PublicPledgePage({ slug }: { slug: string }) {
             subtitle="Cá nhân, doanh nghiệp, nhà hảo tâm đăng ký ủng hộ theo chương trình vận động hoặc chuyển khoản trực tiếp vào Quỹ Vì người nghèo."
         >
             <Spin spinning={loading}>
-                <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1.45fr)_minmax(320px,.9fr)]">
+                {/* Mobile-only quick tab switcher so donors can jump directly between Form and Bank QR without scrolling */}
+                <div className="mb-4 grid grid-cols-2 gap-1.5 rounded-xl bg-orange-50/90 p-1 ring-1 ring-orange-200/70 lg:hidden">
+                    <button
+                        type="button"
+                        onClick={() => setMobileSection("form")}
+                        className={`inline-flex min-h-10 items-center justify-center gap-1.5 rounded-lg px-2.5 py-2 text-xs font-bold transition-all ${
+                            mobileSection === "form"
+                                ? "bg-white text-[#b93815] shadow-xs ring-1 ring-orange-200/80"
+                                : "text-slate-600"
+                        }`}
+                    >
+                        <HandHeart size={15} className="shrink-0" />
+                        <span>Đăng ký ủng hộ</span>
+                    </button>
+                    <button
+                        type="button"
+                        onClick={() => setMobileSection("fund")}
+                        className={`inline-flex min-h-10 items-center justify-center gap-1.5 rounded-lg px-2.5 py-2 text-xs font-bold transition-all ${
+                            mobileSection === "fund"
+                                ? "bg-white text-[#b93815] shadow-xs ring-1 ring-orange-200/80"
+                                : "text-slate-600"
+                        }`}
+                    >
+                        <Landmark size={15} className="shrink-0" />
+                        <span>STK &amp; QR Quỹ</span>
+                    </button>
+                </div>
+
+                <div className="grid min-w-0 items-start gap-5 lg:grid-cols-[minmax(0,1.45fr)_minmax(320px,.9fr)] lg:gap-6">
                     {/* Left Column: Dedicated Pledge Registration Form */}
-                    <section className="overflow-hidden rounded-2xl border border-slate-200/90 bg-white shadow-xs">
-                        <div className="flex items-center gap-3 border-b border-slate-200/80 bg-slate-50/70 px-5 py-4 sm:px-6">
-                            <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-[#c81e1e] text-white shadow-xs">
-                                <HandHeart size={20} />
+                    <section
+                        className={`min-w-0 overflow-hidden rounded-2xl border border-orange-200/70 bg-white shadow-xs ${
+                            mobileSection === "fund" ? "hidden lg:block" : "block"
+                        }`}
+                    >
+                        <div className="flex items-center gap-3 border-b border-orange-100 bg-orange-50/40 px-4 py-3.5 sm:px-6 sm:py-4">
+                            <span className="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-gradient-to-br from-[#b93815] to-[#d9531e] text-white shadow-xs sm:h-10 sm:w-10">
+                                <HandHeart size={19} />
                             </span>
-                            <div>
-                                <h2 className="text-base font-bold text-slate-900">Biểu mẫu đăng ký ủng hộ trực tuyến</h2>
-                                <p className="text-xs text-slate-500">
-                                    Hỗ trợ đăng ký đóng góp tiền mặt hoặc hiện vật đồng hành cùng các chương trình đang vận động
+                            <div className="min-w-0">
+                                <h2 className="text-sm font-bold text-slate-900 sm:text-base">
+                                    Biểu mẫu đăng ký ủng hộ trực tuyến
+                                </h2>
+                                <p className="!m-0 text-xs text-slate-500">
+                                    Đóng góp tiền mặt hoặc hiện vật đồng hành cùng chương trình &amp; hoàn cảnh khó khăn
                                 </p>
                             </div>
                         </div>
 
-                        <div className="p-5 sm:p-6">
+                        <div className="p-4 sm:p-6">
                             {pledgeError ? (
-                                <Alert type="error" showIcon message={pledgeError} className="!mb-5 !rounded-xl" />
+                                <Alert type="error" showIcon message={pledgeError} className="!mb-4 !rounded-xl" />
                             ) : null}
 
                             <Form
@@ -214,21 +250,72 @@ export default function PublicPledgePage({ slug }: { slug: string }) {
                                 onValuesChange={handleValuesChange}
                             >
                                 <div className="mb-4">
-                                    <p className="!mb-2 text-sm font-medium text-slate-800">Mục tiêu ủng hộ</p>
-                                    <Radio.Group
-                                        value={targetMode}
-                                        onChange={(e) => {
-                                            const next = e.target.value as "program" | "request";
-                                            setTargetMode(next);
-                                            setPledgeError(null);
-                                        }}
-                                        optionType="button"
-                                        buttonStyle="solid"
-                                        options={[
-                                            { label: `Theo Chương trình vận động (${programs.length})`, value: "program" },
-                                            { label: `Trực tiếp Trường hợp đã xác minh (${verifiedRequests.length})`, value: "request" }
-                                        ]}
-                                    />
+                                    <p className="!mb-2 text-sm font-semibold text-slate-800">Mục tiêu ủng hộ</p>
+                                    <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
+                                        <button
+                                            type="button"
+                                            onClick={() => {
+                                                setTargetMode("program");
+                                                setPledgeError(null);
+                                            }}
+                                            className={`flex items-center justify-between gap-2 rounded-xl border px-3.5 py-2.5 text-left transition-all ${
+                                                targetMode === "program"
+                                                    ? "border-[#b93815] bg-orange-50/75 text-[#7c1d12] shadow-2xs ring-1 ring-[#b93815]/25"
+                                                    : "border-slate-200 bg-white text-slate-700 hover:border-orange-200 hover:bg-orange-50/30"
+                                            }`}
+                                        >
+                                            <span className="flex min-w-0 items-center gap-2">
+                                                <FolderHeart
+                                                    size={16}
+                                                    className={targetMode === "program" ? "shrink-0 text-[#b93815]" : "shrink-0 text-slate-400"}
+                                                />
+                                                <span className="truncate text-xs font-bold sm:text-sm">
+                                                    Chương trình vận động
+                                                </span>
+                                            </span>
+                                            <span
+                                                className={`inline-flex h-5 min-w-5 shrink-0 items-center justify-center rounded-full px-1.5 text-[11px] font-bold ${
+                                                    targetMode === "program"
+                                                        ? "bg-[#b93815] text-white"
+                                                        : "bg-slate-100 text-slate-600"
+                                                }`}
+                                            >
+                                                {programs.length}
+                                            </span>
+                                        </button>
+
+                                        <button
+                                            type="button"
+                                            onClick={() => {
+                                                setTargetMode("request");
+                                                setPledgeError(null);
+                                            }}
+                                            className={`flex items-center justify-between gap-2 rounded-xl border px-3.5 py-2.5 text-left transition-all ${
+                                                targetMode === "request"
+                                                    ? "border-[#b93815] bg-orange-50/75 text-[#7c1d12] shadow-2xs ring-1 ring-[#b93815]/25"
+                                                    : "border-slate-200 bg-white text-slate-700 hover:border-orange-200 hover:bg-orange-50/30"
+                                            }`}
+                                        >
+                                            <span className="flex min-w-0 items-center gap-2">
+                                                <HeartHandshake
+                                                    size={16}
+                                                    className={targetMode === "request" ? "shrink-0 text-[#b93815]" : "shrink-0 text-slate-400"}
+                                                />
+                                                <span className="truncate text-xs font-bold sm:text-sm">
+                                                    Trường hợp đã xác minh
+                                                </span>
+                                            </span>
+                                            <span
+                                                className={`inline-flex h-5 min-w-5 shrink-0 items-center justify-center rounded-full px-1.5 text-[11px] font-bold ${
+                                                    targetMode === "request"
+                                                        ? "bg-[#b93815] text-white"
+                                                        : "bg-slate-100 text-slate-600"
+                                                }`}
+                                            >
+                                                {verifiedRequests.length}
+                                            </span>
+                                        </button>
+                                    </div>
                                 </div>
 
                                 {targetMode === "program" ? (
@@ -289,7 +376,7 @@ export default function PublicPledgePage({ slug }: { slug: string }) {
                                     </div>
                                 )}
 
-                                <div className="grid gap-4 sm:grid-cols-2">
+                                <div className="grid gap-x-4 sm:grid-cols-2">
                                     <Form.Item
                                         label="Hình thức nhà tài trợ"
                                         name="donorType"
@@ -311,7 +398,7 @@ export default function PublicPledgePage({ slug }: { slug: string }) {
                                     </Form.Item>
                                 </div>
 
-                                <div className="grid gap-4 sm:grid-cols-2">
+                                <div className="grid gap-x-4 sm:grid-cols-2">
                                     <Form.Item
                                         label="Số điện thoại liên hệ"
                                         name="contactPhone"
@@ -320,14 +407,14 @@ export default function PublicPledgePage({ slug }: { slug: string }) {
                                             { pattern: /^\+?[0-9][0-9\s().-]{7,19}$/, message: "Số điện thoại chưa đúng định dạng" }
                                         ]}
                                     >
-                                        <Input maxLength={20} placeholder="VD: 0909 123 456" />
+                                        <Input inputMode="tel" maxLength={20} placeholder="VD: 0909 123 456" />
                                     </Form.Item>
                                     <Form.Item
                                         label="Email (không bắt buộc)"
                                         name="contactEmail"
                                         rules={[{ type: "email", message: "Email chưa đúng định dạng" }]}
                                     >
-                                        <Input maxLength={255} placeholder="email@donvi.vn" />
+                                        <Input type="email" inputMode="email" maxLength={255} placeholder="email@donvi.vn" />
                                     </Form.Item>
                                 </div>
 
@@ -335,7 +422,7 @@ export default function PublicPledgePage({ slug }: { slug: string }) {
                                     <Input maxLength={500} placeholder="Số nhà, đường, phường/xã, TP. Cần Thơ..." />
                                 </Form.Item>
 
-                                <div className="grid gap-4 sm:grid-cols-2">
+                                <div className="grid gap-x-4 sm:grid-cols-2">
                                     <Form.Item
                                         label="Hình thức ủng hộ"
                                         name="pledgeType"
@@ -371,13 +458,14 @@ export default function PublicPledgePage({ slug }: { slug: string }) {
                                             ]}
                                         >
                                             <InputNumber<number>
-                                                className="!w-full"
+                                                className="!w-full font-mono"
                                                 style={{ width: "100%" }}
+                                                inputMode="numeric"
                                                 min={1000}
                                                 step={100000}
                                                 formatter={(value) => (value == null ? "" : `${value}`.replace(/\B(?=(\d{3})+(?!\d))/g, ","))}
                                                 parser={(value) => Number((value ?? "").replace(/[^\d]/g, "")) || 0}
-                                                addonAfter="đ"
+                                                suffix="đ"
                                                 placeholder="VD: 5,000,000"
                                             />
                                         </Form.Item>
@@ -405,7 +493,9 @@ export default function PublicPledgePage({ slug }: { slug: string }) {
                                     ]}
                                 >
                                     <Checkbox>
-                                        Tôi xác nhận thông tin trên là chính xác và đồng ý để Ủy ban MTTQ Việt Nam TP. Cần Thơ liên hệ phối hợp tiếp nhận ủng hộ.
+                                        <span className="text-xs leading-5 text-slate-700 sm:text-sm">
+                                            Tôi xác nhận thông tin trên là chính xác và đồng ý để Ủy ban MTTQ Việt Nam TP. Cần Thơ liên hệ phối hợp tiếp nhận ủng hộ.
+                                        </span>
                                     </Checkbox>
                                 </Form.Item>
 
@@ -416,7 +506,7 @@ export default function PublicPledgePage({ slug }: { slug: string }) {
                                     loading={submitting}
                                     disabled={targetMode === "program" ? programs.length === 0 : verifiedRequests.length === 0}
                                     onClick={() => void submitPledge()}
-                                    className="!h-11 !px-6"
+                                    className="!h-12 w-full !px-6 sm:w-auto"
                                 >
                                     Gửi đăng ký ủng hộ
                                 </Button>
@@ -425,7 +515,11 @@ export default function PublicPledgePage({ slug }: { slug: string }) {
                     </section>
 
                     {/* Right Column: Official Poor Fund Bank & QR Info */}
-                    <aside className="space-y-4 lg:sticky lg:top-24">
+                    <aside
+                        className={`min-w-0 space-y-4 lg:sticky lg:top-24 ${
+                            mobileSection === "form" ? "hidden lg:block" : "block"
+                        }`}
+                    >
                         <PoorFundTransferCard fundAccount={overview?.fundAccount} variant="sidebar" />
                     </aside>
                 </div>
