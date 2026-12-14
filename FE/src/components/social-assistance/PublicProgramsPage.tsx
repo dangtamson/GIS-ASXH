@@ -171,8 +171,19 @@ export default function PublicProgramsPage({ slug }: Props) {
             subtitle="Danh sách các chương trình vận động đang công khai — bấm vào từng chương trình để xem chi tiết đối tượng, văn bản hoặc đăng ký ủng hộ."
         >
             <div className="space-y-6">
-                <section className="flex flex-wrap items-center justify-between gap-4 rounded-2xl bg-gradient-to-r from-[#57180f] via-[#8c2814] to-[#bd4418] p-5 text-white shadow-md shadow-orange-950/15 sm:px-6">
-                    <div className="space-y-1">
+                <section className="relative flex flex-wrap items-center justify-between gap-4 overflow-hidden rounded-2xl bg-gradient-to-r from-[#57180f] via-[#8c2814] to-[#bd4418] p-5 text-white shadow-md shadow-orange-950/15 sm:px-6">
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img
+                        src="/images/cantho/trong-dong.webp"
+                        alt=""
+                        aria-hidden="true"
+                        width={256}
+                        height={256}
+                        loading="lazy"
+                        decoding="async"
+                        className="pointer-events-none absolute -right-12 top-1/2 h-56 w-56 -translate-y-1/2 select-none object-contain opacity-[0.24] brightness-150 sm:-right-8 sm:h-64 sm:w-64"
+                    />
+                    <div className="relative z-10 space-y-1">
                         <p className="text-xs font-semibold uppercase tracking-wider text-amber-200">
                             Chung tay vì cộng đồng TP. Cần Thơ
                         </p>
@@ -183,10 +194,10 @@ export default function PublicProgramsPage({ slug }: Props) {
                             Chọn chương trình để xem danh sách đối tượng cần hỗ trợ, văn bản chính thức hoặc chuyển sang trang đăng ký ủng hộ riêng.
                         </p>
                     </div>
-                    <div className="flex flex-wrap gap-2.5">
+                    <div className="relative z-10 flex flex-wrap gap-2.5">
                         <Link
                             href={`${basePath}/ban-do`}
-                            className="inline-flex items-center gap-2 rounded-xl bg-white/15 px-4 py-2.5 text-sm font-semibold !text-white ring-1 ring-white/25 transition hover:bg-white/25"
+                            className="inline-flex items-center gap-2 rounded-xl bg-white/15 px-4 py-2.5 text-sm font-semibold !text-white ring-1 ring-white/25 backdrop-blur-xs transition hover:bg-white/25"
                         >
                             <MapPinned size={16} />
                             <span>Xem trên Bản đồ số</span>

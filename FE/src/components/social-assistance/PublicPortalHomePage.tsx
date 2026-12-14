@@ -1003,12 +1003,23 @@ function HeroKpiCard({
     detailHref: string;
 }) {
     return (
-        <div className="flex flex-col justify-between rounded-2xl border border-slate-200/90 bg-white p-4 shadow-md shadow-orange-950/10 transition-[transform,box-shadow,border-color] duration-200 hover:-translate-y-0.5 hover:border-orange-200 hover:shadow-lg">
-            <div className="flex items-center justify-between gap-2">
+        <div className="relative flex flex-col justify-between overflow-hidden rounded-2xl border border-slate-200/90 bg-white p-4 shadow-md shadow-orange-950/10 transition-[transform,box-shadow,border-color] duration-200 hover:-translate-y-0.5 hover:border-orange-200 hover:shadow-lg">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+                src="/images/cantho/trong-dong.webp"
+                alt=""
+                aria-hidden="true"
+                width={144}
+                height={144}
+                loading="lazy"
+                decoding="async"
+                className="pointer-events-none absolute -bottom-10 -right-10 h-32 w-32 select-none object-contain opacity-[0.18] sm:-bottom-11 sm:-right-11 sm:h-36 sm:w-36"
+            />
+            <div className="relative z-10 flex items-center justify-between gap-2">
                 <span className="text-xs font-semibold text-slate-600">{label}</span>
                 <span className={`grid h-8 w-8 shrink-0 place-items-center rounded-xl ${iconTone}`}>{icon}</span>
             </div>
-            <div className="mt-2">
+            <div className="relative z-10 mt-2">
                 <p className="!m-0 text-2xl font-extrabold tabular-nums text-slate-900 sm:text-3xl">{value}</p>
                 {subtitle ? (
                     <p className="!mb-0 !mt-1 line-clamp-1 text-[11px] font-medium text-slate-500">{subtitle}</p>
@@ -1016,7 +1027,7 @@ function HeroKpiCard({
             </div>
             <Link
                 href={detailHref}
-                className="mt-2.5 inline-flex items-center gap-1 text-xs font-semibold !text-[#b93815] hover:!text-[#93290e] hover:underline"
+                className="relative z-10 mt-2.5 inline-flex items-center gap-1 text-xs font-semibold !text-[#b93815] hover:!text-[#93290e] hover:underline"
             >
                 <span>Xem chi tiết</span>
                 <ArrowRight size={12} />
