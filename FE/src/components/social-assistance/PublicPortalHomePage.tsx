@@ -416,35 +416,35 @@ export default function PublicPortalHomePage({ slug }: { slug: string }) {
                     </div>
                 </section>
 
-                {/* 4 Visually Distinct Homepage Sections */}
+                {/* 4 Visually Distinct Full-Width Sections (no outer box-in-box borders) */}
                 <Spin spinning={loading}>
-                    <div className="space-y-6 sm:space-y-7">
+                    <div className="space-y-6 sm:space-y-8">
                         {/* 1. Chương trình vận động đang triển khai — Identity: MTTQ Red-Orange */}
                         <section
                             id="muc-chuong-trinh"
                             aria-label="Chương trình vận động đang triển khai"
-                            className="scroll-mt-24 space-y-4 rounded-2xl border border-orange-200/80 bg-white p-4 shadow-xs sm:p-6"
+                            className="scroll-mt-24 space-y-3.5"
                         >
-                            <div className="flex flex-wrap items-center justify-between gap-3 border-b border-orange-100 pb-4">
-                                <div className="flex items-start gap-3">
-                                    <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-gradient-to-br from-[#b93815] to-[#d97706] text-white shadow-sm shadow-orange-900/15 sm:h-11 sm:w-11">
-                                        <FolderHeart size={20} />
+                            <div className="flex flex-wrap items-center justify-between gap-2.5 border-l-4 border-[#b93815] pl-3">
+                                <div className="flex items-center gap-2.5">
+                                    <span className="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-gradient-to-br from-[#b93815] to-[#d97706] text-white shadow-xs">
+                                        <FolderHeart size={18} />
                                     </span>
                                     <div>
-                                        <h2 className="!m-0 text-lg font-extrabold text-slate-900 sm:text-xl">
+                                        <h2 className="!m-0 text-base font-extrabold text-slate-900 sm:text-xl">
                                             Chương trình vận động đang triển khai
                                         </h2>
-                                        <p className="!m-0 mt-0.5 text-xs text-slate-500 sm:text-sm">
+                                        <p className="!m-0 hidden text-xs text-slate-500 sm:block sm:text-sm">
                                             Các nhu cầu hỗ trợ và chương trình vận động công khai — xem chi tiết và đăng ký ủng hộ ngay.
                                         </p>
                                     </div>
                                 </div>
                                 <Link
                                     href={`${basePath}/chuong-trinh`}
-                                    className="inline-flex items-center gap-1.5 rounded-xl !bg-orange-50 px-3.5 py-2 text-xs font-bold !text-[#b93815] ring-1 ring-orange-200/80 transition hover:!bg-orange-100 sm:text-sm"
+                                    className="inline-flex items-center gap-1 rounded-xl !bg-orange-50 px-3 py-1.5 text-xs font-bold !text-[#b93815] transition hover:!bg-orange-100 sm:px-3.5 sm:py-2 sm:text-sm"
                                 >
                                     <span>Xem tất cả ({programs.length})</span>
-                                    <ArrowRight size={15} />
+                                    <ArrowRight size={14} />
                                 </Link>
                             </div>
                             {programs.length > 0 ? (
@@ -526,33 +526,33 @@ export default function PublicPortalHomePage({ slug }: { slug: string }) {
                             )}
                         </section>
 
-                        {/* 2. Đối tượng cần hỗ trợ nổi bật — Identity: Soft Rose Band */}
+                        {/* 2. Đối tượng cần hỗ trợ nổi bật — Identity: Rose Accent */}
                         {targets.length > 0 ? (
                             <section
                                 id="muc-doi-tuong"
                                 aria-label="Đối tượng cần hỗ trợ nổi bật"
-                                className="scroll-mt-24 space-y-4 rounded-2xl border border-rose-200/85 bg-gradient-to-br from-rose-50/75 via-white to-orange-50/35 p-4 shadow-xs sm:p-6"
+                                className="scroll-mt-24 space-y-3.5 border-t border-stone-200/75 pt-5 sm:pt-7"
                             >
-                                <div className="flex flex-wrap items-center justify-between gap-3 border-b border-rose-200/70 pb-4">
-                                    <div className="flex items-start gap-3">
-                                        <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-gradient-to-br from-[#be123c] to-[#e11d48] text-white shadow-sm shadow-rose-900/15 sm:h-11 sm:w-11">
-                                            <MapPin size={20} />
+                                <div className="flex flex-wrap items-center justify-between gap-2.5 border-l-4 border-[#be123c] pl-3">
+                                    <div className="flex items-center gap-2.5">
+                                        <span className="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-gradient-to-br from-[#be123c] to-[#e11d48] text-white shadow-xs">
+                                            <MapPin size={18} />
                                         </span>
-                                    <div>
-                                        <h2 className="!m-0 text-lg font-extrabold text-slate-900 sm:text-xl">
-                                            Đối tượng cần hỗ trợ nổi bật
-                                        </h2>
-                                        <p className="!m-0 mt-0.5 text-xs text-slate-600 sm:text-sm">
-                                            Các công trình cầu dân sinh, nhà ở, điểm cần trợ giúp cụ thể kèm hình ảnh và tọa độ trên bản đồ.
-                                        </p>
-                                    </div>
+                                        <div>
+                                            <h2 className="!m-0 text-base font-extrabold text-slate-900 sm:text-xl">
+                                                Đối tượng cần hỗ trợ nổi bật
+                                            </h2>
+                                            <p className="!m-0 hidden text-xs text-slate-500 sm:block sm:text-sm">
+                                                Các công trình cầu dân sinh, nhà ở, điểm cần trợ giúp cụ thể kèm hình ảnh và tọa độ trên bản đồ.
+                                            </p>
+                                        </div>
                                     </div>
                                     <Link
                                         href={`${basePath}/ban-do`}
-                                        className="inline-flex items-center gap-1.5 rounded-xl !bg-white px-3.5 py-2 text-xs font-bold !text-[#be123c] ring-1 ring-rose-200 transition hover:!bg-rose-50 sm:text-sm"
+                                        className="inline-flex items-center gap-1 rounded-xl !bg-rose-50 px-3 py-1.5 text-xs font-bold !text-[#be123c] transition hover:!bg-rose-100 sm:px-3.5 sm:py-2 sm:text-sm"
                                     >
                                         <span>Xem trên bản đồ ({targets.length})</span>
-                                        <ArrowRight size={15} />
+                                        <ArrowRight size={14} />
                                     </Link>
                                 </div>
                                 <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
@@ -631,32 +631,32 @@ export default function PublicPortalHomePage({ slug }: { slug: string }) {
                             </section>
                         ) : null}
 
-                        {/* 3. Tin tức & Hình ảnh triển khai — Identity: Warm Amber Editorial Band */}
+                        {/* 3. Tin tức & Hình ảnh triển khai — Identity: Amber Gold Accent */}
                         <section
                             id="muc-tin-tuc"
                             aria-label="Tin tức và hình ảnh triển khai chương trình"
-                            className="scroll-mt-24 space-y-4 rounded-2xl border border-amber-200/90 bg-gradient-to-br from-amber-50/75 via-[#fffdf8] to-white p-4 shadow-xs sm:p-6"
+                            className="scroll-mt-24 space-y-3.5 border-t border-stone-200/75 pt-5 sm:pt-7"
                         >
-                            <div className="flex flex-wrap items-center justify-between gap-3 border-b border-amber-200/70 pb-4">
-                                <div className="flex items-start gap-3">
-                                    <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-gradient-to-br from-[#b45309] to-[#d97706] text-white shadow-sm shadow-amber-900/15 sm:h-11 sm:w-11">
-                                        <Newspaper size={20} />
+                            <div className="flex flex-wrap items-center justify-between gap-2.5 border-l-4 border-[#b45309] pl-3">
+                                <div className="flex items-center gap-2.5">
+                                    <span className="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-gradient-to-br from-[#b45309] to-[#d97706] text-white shadow-xs">
+                                        <Newspaper size={18} />
                                     </span>
                                     <div>
-                                        <h2 className="!m-0 text-lg font-extrabold text-slate-900 sm:text-xl">
+                                        <h2 className="!m-0 text-base font-extrabold text-slate-900 sm:text-xl">
                                             Tin tức &amp; Hình ảnh triển khai
                                         </h2>
-                                        <p className="!m-0 mt-0.5 text-xs text-slate-600 sm:text-sm">
+                                        <p className="!m-0 hidden text-xs text-slate-500 sm:block sm:text-sm">
                                             Cập nhật tiến độ thi công, lễ khởi công, trao tặng hỗ trợ và hình ảnh thực tế tại cơ sở.
                                         </p>
                                     </div>
                                 </div>
                                 <Link
                                     href={`${basePath}/tin-tuc`}
-                                    className="inline-flex items-center gap-1.5 rounded-xl !bg-white px-3.5 py-2 text-xs font-bold !text-[#b45309] ring-1 ring-amber-300/80 transition hover:!bg-amber-50 sm:text-sm"
+                                    className="inline-flex items-center gap-1 rounded-xl !bg-amber-50 px-3 py-1.5 text-xs font-bold !text-[#b45309] transition hover:!bg-amber-100 sm:px-3.5 sm:py-2 sm:text-sm"
                                 >
                                     <span>Xem tất cả tin tức ({programNews.length})</span>
-                                    <ArrowRight size={15} />
+                                    <ArrowRight size={14} />
                                 </Link>
                             </div>
 
@@ -763,32 +763,32 @@ export default function PublicPortalHomePage({ slug }: { slug: string }) {
                             )}
                         </section>
 
-                        {/* 4. Công văn hỗ trợ công khai — Identity: Official Slate-Teal Ledger Band */}
+                        {/* 4. Công văn hỗ trợ công khai — Identity: Official Teal Accent */}
                         <section
                             id="muc-cong-van"
                             aria-label="Công văn hỗ trợ công khai"
-                            className="scroll-mt-24 space-y-4 rounded-2xl border border-teal-200/85 bg-gradient-to-br from-teal-50/55 via-white to-slate-50/80 p-4 shadow-xs sm:p-6"
+                            className="scroll-mt-24 space-y-3.5 border-t border-stone-200/75 pt-5 sm:pt-7"
                         >
-                            <div className="flex flex-wrap items-center justify-between gap-3 border-b border-teal-200/70 pb-4">
-                                <div className="flex items-start gap-3">
-                                    <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-gradient-to-br from-[#0f766e] to-[#0d9488] text-white shadow-sm shadow-teal-900/15 sm:h-11 sm:w-11">
-                                        <FileText size={20} />
+                            <div className="flex flex-wrap items-center justify-between gap-2.5 border-l-4 border-[#0f766e] pl-3">
+                                <div className="flex items-center gap-2.5">
+                                    <span className="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-gradient-to-br from-[#0f766e] to-[#0d9488] text-white shadow-xs">
+                                        <FileText size={18} />
                                     </span>
                                     <div>
-                                        <h2 className="!m-0 text-lg font-extrabold text-slate-900 sm:text-xl">
+                                        <h2 className="!m-0 text-base font-extrabold text-slate-900 sm:text-xl">
                                             Công văn hỗ trợ công khai
                                         </h2>
-                                        <p className="!m-0 mt-0.5 text-xs text-slate-600 sm:text-sm">
+                                        <p className="!m-0 hidden text-xs text-slate-500 sm:block sm:text-sm">
                                             Văn bản triển khai, thông báo phân bổ hỗ trợ và tệp PDF đính kèm có đóng dấu chính thức.
                                         </p>
                                     </div>
                                 </div>
                                 <Link
                                     href={`${basePath}/phan-bo`}
-                                    className="inline-flex items-center gap-1.5 rounded-xl !bg-white px-3.5 py-2 text-xs font-bold !text-[#0f766e] ring-1 ring-teal-300/80 transition hover:!bg-teal-50 sm:text-sm"
+                                    className="inline-flex items-center gap-1 rounded-xl !bg-teal-50 px-3 py-1.5 text-xs font-bold !text-[#0f766e] transition hover:!bg-teal-100 sm:px-3.5 sm:py-2 sm:text-sm"
                                 >
                                     <span>Xem tất cả công văn ({dispatches.length})</span>
-                                    <ArrowRight size={15} />
+                                    <ArrowRight size={14} />
                                 </Link>
                             </div>
                             {dispatches.length > 0 ? (
