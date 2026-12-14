@@ -39,8 +39,19 @@ describe("social assistance program schema", () => {
             expect(created.data.isFeatured).toBe(true);
         }
 
-        const updated = socialAssistanceProgramUpdateSchema.safeParse({ isFeatured: true });
-        expect(updated.success).toBe(true);
+        const updatedFeatured = socialAssistanceProgramUpdateSchema.safeParse({ isFeatured: true });
+        expect(updatedFeatured.success).toBe(true);
+        if (updatedFeatured.success) {
+            expect(updatedFeatured.data).toEqual({ isFeatured: true });
+            expect("status" in updatedFeatured.data).toBe(false);
+        }
+
+        const updatedStatus = socialAssistanceProgramUpdateSchema.safeParse({ status: "PUBLISHED" });
+        expect(updatedStatus.success).toBe(true);
+        if (updatedStatus.success) {
+            expect(updatedStatus.data).toEqual({ status: "PUBLISHED" });
+            expect("isFeatured" in updatedStatus.data).toBe(false);
+        }
     });
 
     it("rejects an end date before the start date", () => {

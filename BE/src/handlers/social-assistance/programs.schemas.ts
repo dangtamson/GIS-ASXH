@@ -23,11 +23,15 @@ const programBaseSchema = z.object({
     eligibilitySummary: z.string().trim().min(1).max(2000),
     startDate: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
     endDate: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
-    status: z.enum(SOCIAL_ASSISTANCE_PROGRAM_STATUSES).default("DRAFT"),
-    isFeatured: z.boolean().default(false)
+    status: z.enum(SOCIAL_ASSISTANCE_PROGRAM_STATUSES),
+    isFeatured: z.boolean()
 });
 
 export const socialAssistanceProgramCreateSchema = programBaseSchema
+    .extend({
+        status: z.enum(SOCIAL_ASSISTANCE_PROGRAM_STATUSES).default("DRAFT"),
+        isFeatured: z.boolean().default(false)
+    })
     .strict()
     .refine((value) => value.endDate >= value.startDate, {
         message: "End date must not be before start date",
