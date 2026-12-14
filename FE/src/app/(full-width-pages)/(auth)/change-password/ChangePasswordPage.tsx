@@ -192,7 +192,8 @@ async function reAuthenticateWithNewPassword(password: string): Promise<void> {
 export default function ChangePasswordPage() {
     const router = useRouter();
     const searchParams = useSearchParams();
-    const redirectTo = searchParams.get("redirect") || "/";
+    const rawRedirect = searchParams.get("redirect") || "";
+    const redirectTo = rawRedirect && rawRedirect !== "/" ? rawRedirect : "/quan-tri";
     const forceChange = searchParams.get("force") === "true";
     const redirectTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 

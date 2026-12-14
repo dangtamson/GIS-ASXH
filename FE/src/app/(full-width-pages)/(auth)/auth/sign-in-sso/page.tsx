@@ -54,7 +54,7 @@ function SignInSsoContent() {
                 }
 
                 if (!cancelled) {
-                    router.replace("/");
+                    router.replace("/quan-tri");
                 }
             } catch (err) {
                 if (cancelled) {

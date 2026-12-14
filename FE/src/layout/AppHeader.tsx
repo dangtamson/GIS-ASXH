@@ -98,7 +98,7 @@ const AppHeader: React.FC = () => {
             {/* Cross Icon */}
           </button>
 
-          <Link href="/" className="flex items-center gap-2 lg:hidden">
+          <Link href="/quan-tri" className="flex items-center gap-2 lg:hidden">
             <Image
               width={32}
               height={32}

@@ -45,8 +45,8 @@ export default function SignInForm() {
   const [error, setError] = useState<string | null>(null);
   const redirectAfterLogin = (() => {
     const redirectValue = searchParams.get("redirect") || "";
-    if (!redirectValue.startsWith("/") || redirectValue.startsWith("//")) {
-      return "/";
+    if (!redirectValue.startsWith("/") || redirectValue.startsWith("//") || redirectValue === "/") {
+      return "/quan-tri";
     }
     return redirectValue;
   })();
