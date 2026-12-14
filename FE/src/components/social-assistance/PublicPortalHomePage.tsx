@@ -25,6 +25,7 @@ import {
     Download,
     Eye,
     FileText,
+    FolderHeart,
     HandHeart,
     HeartHandshake,
     Landmark,
@@ -415,20 +416,88 @@ export default function PublicPortalHomePage({ slug }: { slug: string }) {
                     </div>
                 </section>
 
-                {/* Chương trình vận động đang triển khai */}
+                {/* Quick Section Navigator + 4 Visually Distinct Homepage Sections */}
                 <Spin spinning={loading}>
-                    <div className="space-y-7">
-                        <section aria-label="Chương trình vận động đang triển khai" className="space-y-4">
-                            <div className="flex flex-wrap items-center justify-between gap-3">
-                                <div>
-                                    <h2 className="text-lg font-bold text-slate-900 sm:text-xl">Chương trình vận động đang triển khai</h2>
-                                    <p className="text-sm text-slate-500">
-                                        Các nhu cầu hỗ trợ và chương trình vận động công khai — người dân, doanh nghiệp có thể xem chi tiết và đăng ký ủng hộ ngay.
-                                    </p>
+                    <div className="space-y-6 sm:space-y-7">
+                        {/* Quick Jump Strip: helps visitors scan & jump between the 4 distinct modules immediately */}
+                        <nav
+                            aria-label="Điều hướng nhanh các mục nội dung"
+                            className="flex items-center gap-2 overflow-x-auto pb-0.5 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+                        >
+                            <a
+                                href="#muc-chuong-trinh"
+                                className="inline-flex shrink-0 items-center gap-2 rounded-xl border border-orange-200/90 !bg-white px-3.5 py-2 text-xs font-bold !text-[#9a2810] shadow-2xs transition hover:border-[#b93815] hover:!bg-orange-50 sm:text-sm"
+                            >
+                                <span className="h-2.5 w-2.5 rounded-full bg-[#b93815]" />
+                                <FolderHeart size={15} className="text-[#b93815]" />
+                                <span>Chương trình</span>
+                                <span className="rounded-full bg-orange-100 px-2 py-0.5 text-[11px] font-extrabold text-[#9a2810]">
+                                    {programs.length}
+                                </span>
+                            </a>
+                            {targets.length > 0 ? (
+                                <a
+                                    href="#muc-doi-tuong"
+                                    className="inline-flex shrink-0 items-center gap-2 rounded-xl border border-rose-200/90 !bg-white px-3.5 py-2 text-xs font-bold !text-[#9f1239] shadow-2xs transition hover:border-[#be123c] hover:!bg-rose-50 sm:text-sm"
+                                >
+                                    <span className="h-2.5 w-2.5 rounded-full bg-[#be123c]" />
+                                    <MapPin size={15} className="text-[#be123c]" />
+                                    <span>Đối tượng hỗ trợ</span>
+                                    <span className="rounded-full bg-rose-100 px-2 py-0.5 text-[11px] font-extrabold text-[#9f1239]">
+                                        {targets.length}
+                                    </span>
+                                </a>
+                            ) : null}
+                            <a
+                                href="#muc-tin-tuc"
+                                className="inline-flex shrink-0 items-center gap-2 rounded-xl border border-amber-200/90 !bg-white px-3.5 py-2 text-xs font-bold !text-[#92400e] shadow-2xs transition hover:border-[#b45309] hover:!bg-amber-50 sm:text-sm"
+                            >
+                                <span className="h-2.5 w-2.5 rounded-full bg-[#b45309]" />
+                                <Newspaper size={15} className="text-[#b45309]" />
+                                <span>Tin tức</span>
+                                <span className="rounded-full bg-amber-100 px-2 py-0.5 text-[11px] font-extrabold text-[#92400e]">
+                                    {programNews.length}
+                                </span>
+                            </a>
+                            <a
+                                href="#muc-cong-van"
+                                className="inline-flex shrink-0 items-center gap-2 rounded-xl border border-teal-200/90 !bg-white px-3.5 py-2 text-xs font-bold !text-[#115e59] shadow-2xs transition hover:border-[#0f766e] hover:!bg-teal-50 sm:text-sm"
+                            >
+                                <span className="h-2.5 w-2.5 rounded-full bg-[#0f766e]" />
+                                <FileText size={15} className="text-[#0f766e]" />
+                                <span>Công văn hỗ trợ</span>
+                                <span className="rounded-full bg-teal-100 px-2 py-0.5 text-[11px] font-extrabold text-[#115e59]">
+                                    {dispatches.length}
+                                </span>
+                            </a>
+                        </nav>
+
+                        {/* 1. Chương trình vận động đang triển khai — Identity: MTTQ Red-Orange */}
+                        <section
+                            id="muc-chuong-trinh"
+                            aria-label="Chương trình vận động đang triển khai"
+                            className="scroll-mt-24 space-y-4 rounded-2xl border border-orange-200/80 bg-white p-4 shadow-xs sm:p-6"
+                        >
+                            <div className="flex flex-wrap items-center justify-between gap-3 border-b border-orange-100 pb-4">
+                                <div className="flex items-start gap-3">
+                                    <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-gradient-to-br from-[#b93815] to-[#d97706] text-white shadow-sm shadow-orange-900/15 sm:h-11 sm:w-11">
+                                        <FolderHeart size={20} />
+                                    </span>
+                                    <div>
+                                        <span className="inline-block text-[10.5px] font-bold uppercase tracking-wider text-[#b93815]">
+                                            01 · Chiến dịch &amp; Chương trình vận động
+                                        </span>
+                                        <h2 className="!m-0 text-lg font-extrabold text-slate-900 sm:text-xl">
+                                            Chương trình vận động đang triển khai
+                                        </h2>
+                                        <p className="!m-0 mt-0.5 text-xs text-slate-500 sm:text-sm">
+                                            Các nhu cầu hỗ trợ và chương trình vận động công khai — xem chi tiết và đăng ký ủng hộ ngay.
+                                        </p>
+                                    </div>
                                 </div>
                                 <Link
                                     href={`${basePath}/chuong-trinh`}
-                                    className="inline-flex items-center gap-1.5 rounded-xl bg-orange-50 px-3.5 py-2 text-sm font-semibold !text-[#b93815] ring-1 ring-orange-200/80 hover:bg-orange-100"
+                                    className="inline-flex items-center gap-1.5 rounded-xl !bg-orange-50 px-3.5 py-2 text-xs font-bold !text-[#b93815] ring-1 ring-orange-200/80 transition hover:!bg-orange-100 sm:text-sm"
                                 >
                                     <span>Xem tất cả ({programs.length})</span>
                                     <ArrowRight size={15} />
@@ -448,7 +517,7 @@ export default function PublicPortalHomePage({ slug }: { slug: string }) {
                                                     className={`group flex flex-col overflow-hidden rounded-2xl border shadow-xs transition hover:-translate-y-0.5 hover:shadow-md ${
                                                         featured
                                                             ? "border-amber-300/90 bg-gradient-to-b from-amber-50/40 via-white to-white ring-1 ring-amber-200/60 hover:border-amber-400"
-                                                            : "border-slate-200/85 bg-white hover:border-orange-200"
+                                                            : "border-orange-100/90 bg-[#fffdfb] hover:border-orange-300"
                                                     }`}
                                                 >
                                                     <div
@@ -475,57 +544,71 @@ export default function PublicPortalHomePage({ slug }: { slug: string }) {
                                                                 {dayjs(program.startDate).format("DD/MM/YYYY")} – {dayjs(program.endDate).format("DD/MM/YYYY")}
                                                             </span>
                                                         </div>
-                                                    <h3 className="mt-3 line-clamp-2 text-base font-bold text-slate-900 group-hover:text-[#b93815]">
-                                                        {program.title}
-                                                    </h3>
-                                                    {count > 0 ? (
-                                                        <div className="mt-2">
-                                                            <span className="inline-flex items-center gap-1 rounded-md bg-orange-50 px-2 py-0.5 text-xs font-semibold text-[#b93815]">
-                                                                <MapPin size={12} />
-                                                                {count} đối tượng cần hỗ trợ trên bản đồ
-                                                            </span>
+                                                        <h3 className="mt-3 line-clamp-2 text-base font-bold text-slate-900 group-hover:text-[#b93815]">
+                                                            {program.title}
+                                                        </h3>
+                                                        {count > 0 ? (
+                                                            <div className="mt-2">
+                                                                <span className="inline-flex items-center gap-1 rounded-md bg-orange-50 px-2 py-0.5 text-xs font-semibold text-[#b93815]">
+                                                                    <MapPin size={12} />
+                                                                    {count} đối tượng cần hỗ trợ trên bản đồ
+                                                                </span>
+                                                            </div>
+                                                        ) : null}
+                                                        <p className="mt-2 line-clamp-3 flex-1 text-sm leading-6 text-slate-600">
+                                                            {program.publicDescription}
+                                                        </p>
+                                                        <div className="mt-4 flex items-center justify-between gap-2 border-t border-orange-100/80 pt-3.5">
+                                                            <Link href={`${basePath}/chuong-trinh/${encodeURIComponent(program.id)}`} className="text-sm font-semibold !text-[#b93815] hover:underline">
+                                                                Xem chi tiết &amp; văn bản
+                                                            </Link>
+                                                            <Link
+                                                                href={`${basePath}/ung-ho?programId=${encodeURIComponent(program.id)}`}
+                                                                className="inline-flex items-center gap-1 rounded-lg bg-orange-50 px-3 py-1.5 text-xs font-bold !text-[#b93815] ring-1 ring-orange-200/80 hover:bg-orange-100"
+                                                            >
+                                                                <HandHeart size={14} />
+                                                                <span>Ủng hộ ngay</span>
+                                                            </Link>
                                                         </div>
-                                                    ) : null}
-                                                    <p className="mt-2 line-clamp-3 flex-1 text-sm leading-6 text-slate-600">
-                                                        {program.publicDescription}
-                                                    </p>
-                                                    <div className="mt-4 flex items-center justify-between gap-2 border-t border-slate-100 pt-3.5">
-                                                        <Link href={`${basePath}/chuong-trinh/${encodeURIComponent(program.id)}`} className="text-sm font-semibold !text-[#b93815] hover:underline">
-                                                            Xem chi tiết &amp; văn bản
-                                                        </Link>
-                                                        <Link
-                                                            href={`${basePath}/ung-ho?programId=${encodeURIComponent(program.id)}`}
-                                                            className="inline-flex items-center gap-1 rounded-lg bg-orange-50 px-3 py-1.5 text-xs font-bold !text-[#b93815] ring-1 ring-orange-200/80 hover:bg-orange-100"
-                                                        >
-                                                            <HandHeart size={14} />
-                                                            <span>Ủng hộ ngay</span>
-                                                        </Link>
                                                     </div>
-                                                </div>
-                                            </article>
-                                        );
-                                    })}
+                                                </article>
+                                            );
+                                        })}
                                 </div>
                             ) : (
-                                <div className="rounded-2xl border border-slate-200 bg-white py-10">
+                                <div className="rounded-xl border border-slate-200 bg-slate-50/40 py-10">
                                     <Empty description="Chưa có chương trình vận động đang công khai" />
                                 </div>
                             )}
                         </section>
 
-                        {/* Đối tượng cần hỗ trợ nổi bật (nếu có dữ liệu) */}
+                        {/* 2. Đối tượng cần hỗ trợ nổi bật — Identity: Soft Rose Band */}
                         {targets.length > 0 ? (
-                            <section aria-label="Đối tượng cần hỗ trợ nổi bật" className="space-y-4">
-                                <div className="flex flex-wrap items-center justify-between gap-3">
-                                    <div>
-                                        <h2 className="text-lg font-bold text-slate-900 sm:text-xl">Đối tượng cần hỗ trợ nổi bật</h2>
-                                        <p className="text-sm text-slate-500">
-                                            Các công trình cầu dân sinh, nhà ở, điểm cần trợ giúp cụ thể kèm hình ảnh và tọa độ.
-                                        </p>
+                            <section
+                                id="muc-doi-tuong"
+                                aria-label="Đối tượng cần hỗ trợ nổi bật"
+                                className="scroll-mt-24 space-y-4 rounded-2xl border border-rose-200/85 bg-gradient-to-br from-rose-50/75 via-white to-orange-50/35 p-4 shadow-xs sm:p-6"
+                            >
+                                <div className="flex flex-wrap items-center justify-between gap-3 border-b border-rose-200/70 pb-4">
+                                    <div className="flex items-start gap-3">
+                                        <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-gradient-to-br from-[#be123c] to-[#e11d48] text-white shadow-sm shadow-rose-900/15 sm:h-11 sm:w-11">
+                                            <MapPin size={20} />
+                                        </span>
+                                        <div>
+                                            <span className="inline-block text-[10.5px] font-bold uppercase tracking-wider text-[#be123c]">
+                                                02 · Điểm &amp; Hoàn cảnh cần trợ giúp trực tiếp
+                                            </span>
+                                            <h2 className="!m-0 text-lg font-extrabold text-slate-900 sm:text-xl">
+                                                Đối tượng cần hỗ trợ nổi bật
+                                            </h2>
+                                            <p className="!m-0 mt-0.5 text-xs text-slate-600 sm:text-sm">
+                                                Các công trình cầu dân sinh, nhà ở, điểm cần trợ giúp cụ thể kèm hình ảnh và tọa độ trên bản đồ.
+                                            </p>
+                                        </div>
                                     </div>
                                     <Link
                                         href={`${basePath}/ban-do`}
-                                        className="inline-flex items-center gap-1.5 rounded-xl bg-orange-50 px-3.5 py-2 text-sm font-semibold !text-[#b93815] ring-1 ring-orange-200/80 hover:bg-orange-100"
+                                        className="inline-flex items-center gap-1.5 rounded-xl !bg-white px-3.5 py-2 text-xs font-bold !text-[#be123c] ring-1 ring-rose-200 transition hover:!bg-rose-50 sm:text-sm"
                                     >
                                         <span>Xem trên bản đồ ({targets.length})</span>
                                         <ArrowRight size={15} />
@@ -549,19 +632,24 @@ export default function PublicPortalHomePage({ slug }: { slug: string }) {
                                             <article
                                                 key={target.id}
                                                 onClick={() => setDetailTarget(target)}
-                                                className="group flex cursor-pointer flex-col overflow-hidden rounded-2xl border border-slate-200/85 bg-white shadow-xs transition hover:-translate-y-0.5 hover:border-orange-200 hover:shadow-md"
+                                                className="group flex cursor-pointer flex-col overflow-hidden rounded-2xl border border-rose-100/90 bg-white shadow-xs transition hover:-translate-y-0.5 hover:border-rose-300 hover:shadow-md"
                                             >
-                                                {/* eslint-disable-next-line @next/next/no-img-element */}
-                                                <img
-                                                    src={resolveTargetCoverImage(target)}
-                                                    alt={target.name}
-                                                    loading="lazy"
-                                                    decoding="async"
-                                                    className="h-40 w-full object-cover"
-                                                />
+                                                <div className="relative h-40 w-full overflow-hidden">
+                                                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                                                    <img
+                                                        src={resolveTargetCoverImage(target)}
+                                                        alt={target.name}
+                                                        loading="lazy"
+                                                        decoding="async"
+                                                        className="h-full w-full object-cover transition duration-300 group-hover:scale-[1.03]"
+                                                    />
+                                                    <span className="absolute left-2.5 top-2.5 inline-flex items-center gap-1 rounded-full bg-rose-700/90 px-2.5 py-0.5 text-[10.5px] font-bold text-white backdrop-blur-xs">
+                                                        <MapPin size={10} />
+                                                        {target.targetType}
+                                                    </span>
+                                                </div>
                                                 <div className="flex flex-1 flex-col p-4">
                                                     <div className="flex flex-wrap gap-1.5">
-                                                        <Tag color="volcano" className="!m-0 text-[11px] !text-[#9a280a]">{target.targetType}</Tag>
                                                         <Tag
                                                             color={TARGET_STATUS_COLORS[target.status]}
                                                             className={`!m-0 text-[11px] ${TARGET_STATUS_COLORS[target.status] === "green" ? "!text-[#166534]" : ""}`}
@@ -569,11 +657,11 @@ export default function PublicPortalHomePage({ slug }: { slug: string }) {
                                                             {statusText}
                                                         </Tag>
                                                     </div>
-                                                    <h3 className="mt-2 line-clamp-2 text-sm font-bold text-slate-900 group-hover:text-[#b93815]">
+                                                    <h3 className="mt-2 line-clamp-2 text-sm font-bold text-slate-900 group-hover:text-[#be123c]">
                                                         {target.name}
                                                     </h3>
                                                     <p className="mt-1 line-clamp-1 text-xs text-slate-500">
-                                                        <MapPin size={11} className="mr-1 inline text-[#c2410c]" />
+                                                        <MapPin size={11} className="mr-1 inline text-[#be123c]" />
                                                         {locationLine}
                                                     </p>
                                                     <div className="mt-auto flex items-center justify-between gap-2 pt-3">
@@ -581,13 +669,13 @@ export default function PublicPortalHomePage({ slug }: { slug: string }) {
                                                             <Link
                                                                 href={`${basePath}/ung-ho?requestId=${encodeURIComponent(rawReqId)}`}
                                                                 onClick={(e) => e.stopPropagation()}
-                                                                className="inline-flex w-full items-center justify-center gap-1.5 rounded-lg !bg-[#b93815] px-3 py-1.5 text-xs font-bold !text-white transition hover:!bg-[#93290e]"
+                                                                className="inline-flex w-full items-center justify-center gap-1.5 rounded-lg !bg-[#be123c] px-3 py-1.5 text-xs font-bold !text-white transition hover:!bg-[#9f1239]"
                                                             >
                                                                 <HandHeart size={13} />
                                                                 <span>Chung tay hỗ trợ</span>
                                                             </Link>
                                                         ) : (
-                                                            <span className="text-xs font-bold text-[#b93815]">
+                                                            <span className="text-xs font-bold text-[#be123c]">
                                                                 {target.estimatedBudget
                                                                     ? `${target.estimatedBudget.toLocaleString("vi-VN")} đ`
                                                                     : target.quantityLabel || "Xem chi tiết →"}
@@ -602,20 +690,32 @@ export default function PublicPortalHomePage({ slug }: { slug: string }) {
                             </section>
                         ) : null}
 
-                        {/* Tin tức & Hình ảnh triển khai chương trình */}
-                        <section aria-label="Tin tức và hình ảnh triển khai chương trình" className="space-y-4">
-                            <div className="flex flex-wrap items-center justify-between gap-3">
-                                <div>
-                                    <h2 className="text-lg font-bold text-slate-900 sm:text-xl">
-                                        Tin tức &amp; Hình ảnh triển khai
-                                    </h2>
-                                    <p className="text-sm text-slate-500">
-                                        Cập nhật hoạt động thực tế, tiến độ thi công, lễ khởi công và trao tặng hỗ trợ từ các chương trình vận động.
-                                    </p>
+                        {/* 3. Tin tức & Hình ảnh triển khai — Identity: Warm Amber Editorial Band */}
+                        <section
+                            id="muc-tin-tuc"
+                            aria-label="Tin tức và hình ảnh triển khai chương trình"
+                            className="scroll-mt-24 space-y-4 rounded-2xl border border-amber-200/90 bg-gradient-to-br from-amber-50/75 via-[#fffdf8] to-white p-4 shadow-xs sm:p-6"
+                        >
+                            <div className="flex flex-wrap items-center justify-between gap-3 border-b border-amber-200/70 pb-4">
+                                <div className="flex items-start gap-3">
+                                    <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-gradient-to-br from-[#b45309] to-[#d97706] text-white shadow-sm shadow-amber-900/15 sm:h-11 sm:w-11">
+                                        <Newspaper size={20} />
+                                    </span>
+                                    <div>
+                                        <span className="inline-block text-[10.5px] font-bold uppercase tracking-wider text-[#b45309]">
+                                            03 · Hoạt động &amp; Hình ảnh thực tế
+                                        </span>
+                                        <h2 className="!m-0 text-lg font-extrabold text-slate-900 sm:text-xl">
+                                            Tin tức &amp; Hình ảnh triển khai
+                                        </h2>
+                                        <p className="!m-0 mt-0.5 text-xs text-slate-600 sm:text-sm">
+                                            Cập nhật tiến độ thi công, lễ khởi công, trao tặng hỗ trợ và hình ảnh thực tế tại cơ sở.
+                                        </p>
+                                    </div>
                                 </div>
                                 <Link
                                     href={`${basePath}/tin-tuc`}
-                                    className="inline-flex items-center gap-1.5 rounded-xl bg-orange-50 px-3.5 py-2 text-sm font-semibold !text-[#b93815] ring-1 ring-orange-200/80 hover:bg-orange-100"
+                                    className="inline-flex items-center gap-1.5 rounded-xl !bg-white px-3.5 py-2 text-xs font-bold !text-[#b45309] ring-1 ring-amber-300/80 transition hover:!bg-amber-50 sm:text-sm"
                                 >
                                     <span>Xem tất cả tin tức ({programNews.length})</span>
                                     <ArrowRight size={15} />
@@ -630,11 +730,11 @@ export default function PublicPortalHomePage({ slug }: { slug: string }) {
                                         return (
                                             <article
                                                 key={news.id}
-                                                className="group flex flex-col overflow-hidden rounded-2xl border border-slate-200/90 bg-white shadow-xs transition hover:-translate-y-0.5 hover:border-orange-200 hover:shadow-md"
+                                                className="group flex flex-col overflow-hidden rounded-2xl border border-amber-200/70 bg-white shadow-xs transition hover:-translate-y-0.5 hover:border-amber-400 hover:shadow-md"
                                             >
                                                 <Link
                                                     href={detailUrl}
-                                                    className="relative block h-44 w-full overflow-hidden bg-gradient-to-br from-orange-50 via-amber-50 to-rose-50"
+                                                    className="relative block h-44 w-full overflow-hidden bg-gradient-to-br from-amber-50 via-orange-50 to-yellow-50"
                                                 >
                                                     {news.coverImageUrl ? (
                                                         // eslint-disable-next-line @next/next/no-img-element
@@ -646,16 +746,16 @@ export default function PublicPortalHomePage({ slug }: { slug: string }) {
                                                             className="h-full w-full object-cover transition duration-300 group-hover:scale-[1.03]"
                                                         />
                                                     ) : (
-                                                        <div className="flex h-full w-full flex-col items-center justify-center gap-1.5 text-orange-300">
+                                                        <div className="flex h-full w-full flex-col items-center justify-center gap-1.5 text-amber-400">
                                                             <Newspaper size={34} />
-                                                            <span className="text-xs font-medium text-orange-700/70">
+                                                            <span className="text-xs font-medium text-amber-800/70">
                                                                 Tin triển khai chương trình
                                                             </span>
                                                         </div>
                                                     )}
                                                     <div className="absolute left-3 top-3 flex flex-wrap items-center gap-1.5">
                                                         {news.isPinned ? (
-                                                            <span className="inline-flex items-center gap-1 rounded-full bg-gradient-to-r from-[#b93815] to-[#d97706] px-2.5 py-0.5 text-[11px] font-bold text-white shadow-xs">
+                                                            <span className="inline-flex items-center gap-1 rounded-full bg-gradient-to-r from-[#b45309] to-[#d97706] px-2.5 py-0.5 text-[11px] font-bold text-white shadow-xs">
                                                                 <Pin size={10} />
                                                                 Nổi bật
                                                             </span>
@@ -671,20 +771,20 @@ export default function PublicPortalHomePage({ slug }: { slug: string }) {
 
                                                 <div className="flex flex-1 flex-col p-4">
                                                     <div className="flex flex-wrap items-center gap-2 text-xs text-slate-500">
-                                                        <span className="inline-flex items-center gap-1 font-semibold text-[#b93815]">
+                                                        <span className="inline-flex items-center gap-1 font-semibold text-[#b45309]">
                                                             <Calendar size={12} />
                                                             {dayjs(news.publishedDate).format("DD/MM/YYYY")}
                                                         </span>
                                                         {news.locationText ? (
                                                             <span className="line-clamp-1 inline-flex items-center gap-1">
-                                                                <MapPin size={12} className="shrink-0 text-red-600" />
+                                                                <MapPin size={12} className="shrink-0 text-amber-700" />
                                                                 {news.locationText}
                                                             </span>
                                                         ) : null}
                                                     </div>
 
                                                     <Link href={detailUrl} className="mt-2 block">
-                                                        <h3 className="m-0 line-clamp-2 text-base font-bold leading-snug text-slate-900 transition-colors group-hover:text-[#b93815]">
+                                                        <h3 className="m-0 line-clamp-2 text-base font-bold leading-snug text-slate-900 transition-colors group-hover:text-[#b45309]">
                                                             {news.title}
                                                         </h3>
                                                     </Link>
@@ -693,11 +793,11 @@ export default function PublicPortalHomePage({ slug }: { slug: string }) {
                                                         {news.summary || news.content}
                                                     </p>
 
-                                                    <div className="mt-3 flex items-center justify-between gap-2 border-t border-slate-100 pt-3">
+                                                    <div className="mt-3 flex items-center justify-between gap-2 border-t border-amber-100 pt-3">
                                                         {news.programTitle ? (
                                                             <Link
                                                                 href={`${basePath}/chuong-trinh/${encodeURIComponent(news.programId)}`}
-                                                                className="max-w-[70%] truncate rounded-md bg-cyan-50 px-2 py-0.5 text-[11px] font-semibold !text-cyan-800 ring-1 ring-cyan-200/80 hover:bg-cyan-100"
+                                                                className="max-w-[70%] truncate rounded-md bg-amber-50 px-2 py-0.5 text-[11px] font-semibold !text-[#92400e] ring-1 ring-amber-200/80 hover:bg-amber-100"
                                                                 title={news.programTitle}
                                                             >
                                                                 {news.programTitle}
@@ -707,9 +807,9 @@ export default function PublicPortalHomePage({ slug }: { slug: string }) {
                                                         )}
                                                         <Link
                                                             href={detailUrl}
-                                                            className="inline-flex shrink-0 items-center gap-1 text-xs font-bold !text-[#b93815] hover:!text-[#93290e]"
+                                                            className="inline-flex shrink-0 items-center gap-1 text-xs font-bold !text-[#b45309] hover:!text-[#92400e]"
                                                         >
-                                                            <span>Xem chi tiết</span>
+                                                            <span>Đọc chi tiết</span>
                                                             <ArrowRight size={13} />
                                                         </Link>
                                                     </div>
@@ -719,24 +819,38 @@ export default function PublicPortalHomePage({ slug }: { slug: string }) {
                                     })}
                                 </div>
                             ) : (
-                                <div className="rounded-2xl border border-slate-200 bg-white py-8">
+                                <div className="rounded-xl border border-amber-100 bg-white py-8">
                                     <Empty description="Chưa có tin tức & hình ảnh triển khai nào được công khai" />
                                 </div>
                             )}
                         </section>
 
-                        {/* Công văn hỗ trợ công khai mới nhất */}
-                        <section aria-label="Công văn hỗ trợ công khai" className="space-y-4">
-                            <div className="flex flex-wrap items-center justify-between gap-3">
-                                <div>
-                                    <h2 className="text-lg font-bold text-slate-900 sm:text-xl">Công văn hỗ trợ công khai</h2>
-                                    <p className="text-sm text-slate-500">
-                                        Văn bản triển khai, thông báo hỗ trợ và tệp đính kèm chính thức để người dân, doanh nghiệp tra cứu minh bạch.
-                                    </p>
+                        {/* 4. Công văn hỗ trợ công khai — Identity: Official Slate-Teal Ledger Band */}
+                        <section
+                            id="muc-cong-van"
+                            aria-label="Công văn hỗ trợ công khai"
+                            className="scroll-mt-24 space-y-4 rounded-2xl border border-teal-200/85 bg-gradient-to-br from-teal-50/55 via-white to-slate-50/80 p-4 shadow-xs sm:p-6"
+                        >
+                            <div className="flex flex-wrap items-center justify-between gap-3 border-b border-teal-200/70 pb-4">
+                                <div className="flex items-start gap-3">
+                                    <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-gradient-to-br from-[#0f766e] to-[#0d9488] text-white shadow-sm shadow-teal-900/15 sm:h-11 sm:w-11">
+                                        <FileText size={20} />
+                                    </span>
+                                    <div>
+                                        <span className="inline-block text-[10.5px] font-bold uppercase tracking-wider text-[#0f766e]">
+                                            04 · Văn bản chính thức &amp; Minh bạch
+                                        </span>
+                                        <h2 className="!m-0 text-lg font-extrabold text-slate-900 sm:text-xl">
+                                            Công văn hỗ trợ công khai
+                                        </h2>
+                                        <p className="!m-0 mt-0.5 text-xs text-slate-600 sm:text-sm">
+                                            Văn bản triển khai, thông báo phân bổ hỗ trợ và tệp PDF đính kèm có đóng dấu chính thức.
+                                        </p>
+                                    </div>
                                 </div>
                                 <Link
                                     href={`${basePath}/phan-bo`}
-                                    className="inline-flex items-center gap-1.5 rounded-xl bg-orange-50 px-3.5 py-2 text-sm font-semibold !text-[#b93815] ring-1 ring-orange-200/80 hover:bg-orange-100"
+                                    className="inline-flex items-center gap-1.5 rounded-xl !bg-white px-3.5 py-2 text-xs font-bold !text-[#0f766e] ring-1 ring-teal-300/80 transition hover:!bg-teal-50 sm:text-sm"
                                 >
                                     <span>Xem tất cả công văn ({dispatches.length})</span>
                                     <ArrowRight size={15} />
@@ -747,10 +861,10 @@ export default function PublicPortalHomePage({ slug }: { slug: string }) {
                                     {dispatches.slice(0, 4).map((dispatch) => (
                                         <article
                                             key={dispatch.id}
-                                            className="flex flex-col rounded-2xl border border-slate-200/90 bg-white p-5 shadow-xs transition hover:border-orange-200 hover:shadow-md"
+                                            className="flex flex-col rounded-2xl border border-teal-200/75 border-l-4 border-l-[#0f766e] bg-white p-5 shadow-xs transition hover:border-teal-300 hover:shadow-md"
                                         >
                                             <div className="flex flex-wrap items-center gap-2">
-                                                <span className="inline-flex items-center gap-1 rounded-md bg-rose-50 px-2.5 py-0.5 text-xs font-bold text-[#b91c1c] ring-1 ring-rose-200/70">
+                                                <span className="inline-flex items-center gap-1 rounded-md bg-teal-50 px-2.5 py-0.5 text-xs font-bold text-[#0f766e] ring-1 ring-teal-200/80">
                                                     <FileText size={12} />
                                                     Số: {dispatch.documentNumber}
                                                 </span>
@@ -762,18 +876,18 @@ export default function PublicPortalHomePage({ slug }: { slug: string }) {
                                                         <Link
                                                             href={`${basePath}/chuong-trinh/${encodeURIComponent(dispatch.programId)}`}
                                                             title="Xem chi tiết chương trình vận động liên kết"
-                                                            className="inline-flex items-center rounded-md border border-cyan-200 bg-cyan-50 px-2 py-0.5 text-xs font-semibold !text-cyan-800 transition hover:border-cyan-400 hover:bg-cyan-100"
+                                                            className="inline-flex items-center rounded-md border border-orange-200 bg-orange-50 px-2 py-0.5 text-xs font-semibold !text-[#9a2810] transition hover:border-orange-300 hover:bg-orange-100"
                                                         >
                                                             {dispatch.programTitle}
                                                         </Link>
                                                     ) : (
-                                                        <Tag color="cyan" className="!m-0 text-xs">{dispatch.programTitle}</Tag>
+                                                        <Tag color="orange" className="!m-0 text-xs">{dispatch.programTitle}</Tag>
                                                     )
                                                 ) : null}
                                             </div>
                                             <h3 className="mt-2.5 line-clamp-2 text-base font-bold text-slate-900">{dispatch.title}</h3>
                                             <p className="mt-1.5 line-clamp-2 flex-1 text-sm text-slate-600">{dispatch.content}</p>
-                                            <div className="mt-3.5 flex flex-wrap items-center gap-2 border-t border-slate-100 pt-3">
+                                            <div className="mt-3.5 flex flex-wrap items-center gap-2 border-t border-teal-100/80 pt-3">
                                                 {dispatch.files?.length ? (
                                                     dispatch.files.slice(0, 2).map((file) => {
                                                         const canPreview = isPreviewableDispatchFile(file);
@@ -781,7 +895,7 @@ export default function PublicPortalHomePage({ slug }: { slug: string }) {
                                                         return (
                                                             <div
                                                                 key={file.uuid}
-                                                                className="flex min-w-0 max-w-full flex-wrap items-center gap-1.5 rounded-xl border border-orange-100 bg-orange-50/50 px-2.5 py-1.5"
+                                                                className="flex min-w-0 max-w-full flex-wrap items-center gap-1.5 rounded-xl border border-teal-100 bg-teal-50/50 px-2.5 py-1.5"
                                                             >
                                                                 <span
                                                                     className="max-w-[170px] truncate text-xs font-medium text-slate-700 sm:max-w-[200px]"
@@ -803,7 +917,7 @@ export default function PublicPortalHomePage({ slug }: { slug: string }) {
                                                                             onClick={() =>
                                                                                 setPreviewDispatchFile({ dispatch, file })
                                                                             }
-                                                                            className="!h-7 !rounded-lg !border-[#b93815] !bg-[#b93815] !px-2.5 !text-xs hover:!bg-[#93290e]"
+                                                                            className="!h-7 !rounded-lg !border-[#0f766e] !bg-[#0f766e] !px-2.5 !text-xs hover:!bg-[#115e59]"
                                                                         >
                                                                             Xem trước
                                                                         </Button>
@@ -815,7 +929,7 @@ export default function PublicPortalHomePage({ slug }: { slug: string }) {
                                                                         onClick={() => void openDispatchFile(dispatch.id, file.uuid)}
                                                                         aria-label={`Tải ${file.fileName}`}
                                                                         title="Tải xuống"
-                                                                        className="!h-7 !rounded-lg !border-orange-200 !text-[#93290e] hover:!border-[#b93815] hover:!text-[#b93815]"
+                                                                        className="!h-7 !rounded-lg !border-teal-200 !text-[#0f766e] hover:!border-[#0f766e] hover:!text-[#115e59]"
                                                                     >
                                                                         {canPreview ? "" : "Tải về"}
                                                                     </Button>
@@ -834,7 +948,7 @@ export default function PublicPortalHomePage({ slug }: { slug: string }) {
                                     ))}
                                 </div>
                             ) : (
-                                <div className="rounded-2xl border border-slate-200 bg-white py-8">
+                                <div className="rounded-xl border border-teal-100 bg-white py-8">
                                     <Empty description="Chưa có công văn hỗ trợ nào được công khai" />
                                 </div>
                             )}
