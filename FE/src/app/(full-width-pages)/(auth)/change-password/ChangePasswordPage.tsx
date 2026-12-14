@@ -320,7 +320,7 @@ export default function ChangePasswordPage() {
             ) {
                 setError("Đổi mật khẩu thành công nhưng không thể đăng nhập lại tự động. Vui lòng đăng nhập lại.");
                 redirectTimeoutRef.current = setTimeout(() => {
-                    router.push("/signin");
+                    window.location.replace("/signin");
                 }, 1500);
             } else if (err instanceof Error && errorMessage) {
                 setError(errorMessage);

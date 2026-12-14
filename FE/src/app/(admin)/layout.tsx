@@ -28,10 +28,10 @@ export default function AdminLayout({
 
   React.useEffect(() => {
     if (!isAuthenticated()) {
-      const nextPath = `${window.location.pathname || "/"}${window.location.search || ""}`;
-      router.replace(`/signin?redirect=${encodeURIComponent(nextPath)}`);
+      const nextPath = `${window.location.pathname || "/quan-tri"}${window.location.search || ""}`;
+      window.location.replace(`/signin?redirect=${encodeURIComponent(nextPath)}`);
     }
-  }, [router]);
+  }, []);
 
   React.useEffect(() => {
     if (typeof window === "undefined") return;

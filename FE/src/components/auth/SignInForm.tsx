@@ -160,11 +160,12 @@ export default function SignInForm() {
 
       // Check if password change is required
       if (data.securityFlags?.passwordChangeRequired === true) {
-        router.push(`/change-password?force=true&redirect=${encodeURIComponent(redirectAfterLogin)}`);
+        window.location.assign(`/change-password?force=true&redirect=${encodeURIComponent(redirectAfterLogin)}`);
         return;
       }
 
-      router.push(redirectAfterLogin);
+      // Full page navigation across auth boundary guarantees clean layout, sidebar, and session hooks
+      window.location.assign(redirectAfterLogin);
     } catch (err) {
       if (err instanceof ApiError && (err.status === 400 || err.status === 401 || err.status === 403)) {
         setError("Tài khoản hoặc mật khẩu không chính xác.");

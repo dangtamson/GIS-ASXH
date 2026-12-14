@@ -1,7 +1,7 @@
 "use client";
 
 import { api } from "@/lib/api";
-import { getAccount, getWorkspaceId } from "@/lib/auth";
+import { getAccount, getWorkspaceId, isAuthenticated } from "@/lib/auth";
 import {
     getCurrentRoleId,
     normalizeAdminFeatures,
@@ -11,7 +11,6 @@ import { selectDefaultFeaturePath } from "@/lib/default-feature";
 import { extractList } from "@/lib/data-utils";
 import { endpoints } from "@/lib/endpoints";
 import { Spin } from "antd";
-import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 
 type SystemConfigResponse = {
@@ -23,7 +22,6 @@ type SystemConfigResponse = {
 };
 
 export default function DefaultFeatureRootPage() {
-    const router = useRouter();
     const [resolving, setResolving] = useState(true);
     const [showFallback, setShowFallback] = useState(false);
 
@@ -31,6 +29,10 @@ export default function DefaultFeatureRootPage() {
         let cancelled = false;
 
         const resolveDefaultPage = async () => {
+            if (!isAuthenticated()) {
+                window.location.replace("/signin");
+                return;
+            }
             try {
                 const account = getAccount();
                 const workspaceId = getWorkspaceId();
@@ -56,17 +58,16 @@ export default function DefaultFeatureRootPage() {
 
                 if (cancelled) return;
                 if (target) {
-                    router.replace(target);
+                    // Use full navigation so target admin route & layout hydrate cleanly without stuck RSC transitions
+                    window.location.replace(target);
                     return;
                 }
 
                 setShowFallback(true);
+                setResolving(false);
             } catch {
                 if (!cancelled) {
                     setShowFallback(true);
-                }
-            } finally {
-                if (!cancelled) {
                     setResolving(false);
                 }
             }
@@ -77,7 +78,7 @@ export default function DefaultFeatureRootPage() {
         return () => {
             cancelled = true;
         };
-    }, [router]);
+    }, []);
 
     if (resolving && !showFallback) {
         return (

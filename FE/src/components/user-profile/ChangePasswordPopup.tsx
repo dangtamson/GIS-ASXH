@@ -8,6 +8,7 @@ import { ActionButton, ActionModal, AppInput } from "@/components/controller";
 import Label from "@/components/form/Label";
 import { api, ApiError } from "@/lib/api";
 import { clearSession } from "@/lib/auth";
+import { useSystemConfigStore } from "@/context/systemConfigStore";
 import { endpoints } from "@/lib/endpoints";
 
 type ChangePasswordPopupProps = {
@@ -267,7 +268,8 @@ export default function ChangePasswordPopup({
 
             redirectTimeoutRef.current = setTimeout(() => {
                 clearSession();
-                router.replace("/signin");
+                useSystemConfigStore.getState().clear();
+                window.location.replace("/signin");
             }, 2000);
         } catch (err) {
             const errorMessage = resolveChangePasswordErrorMessage(err);

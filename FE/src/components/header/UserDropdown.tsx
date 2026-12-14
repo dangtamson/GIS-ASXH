@@ -2,6 +2,7 @@
 import { useRouter } from "next/navigation";
 import React, { useEffect, useState } from "react";
 import { Account, clearSession, getAccount, getWorkspaceId, setActiveWorkspaceContext } from "@/lib/auth";
+import { useSystemConfigStore } from "@/context/systemConfigStore";
 import { Dropdown } from "../ui/dropdown/Dropdown";
 import { DropdownItem } from "../ui/dropdown/DropdownItem";
 import ChangePasswordPopup from "../user-profile/ChangePasswordPopup";
@@ -62,8 +63,9 @@ export default function UserDropdown({
 
   const handleLogout = () => {
     clearSession();
+    useSystemConfigStore.getState().clear();
     setIsOpen(false);
-    router.replace("/signin");
+    window.location.replace("/signin");
   };
 
   const handleToggleWorkspaceSwitcher = () => {

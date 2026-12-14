@@ -74,7 +74,7 @@ export default function SignUpForm() {
       } catch {
         setSession(accessToken, sessionAccount, workspaceId);
       }
-      router.push("/quan-tri");
+      window.location.assign("/quan-tri");
     } catch (err) {
       if (err instanceof ApiError) {
         setError(err.message);

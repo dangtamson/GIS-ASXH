@@ -61,8 +61,8 @@ export function useSessionTimeout(config: SessionTimeoutConfig = {}) {
             const nextPath = `${window.location.pathname}${window.location.search}`;
             const redirectParam = encodeURIComponent(nextPath || "/");
 
-            // Redirect to login
-            router.push(`/signin?reason=${reason}&redirect=${redirectParam}`);
+            // Full navigation to cleanly exit admin layout and reset state
+            window.location.replace(`/signin?reason=${reason}&redirect=${redirectParam}`);
         };
 
         // Set up event listeners for user activity
