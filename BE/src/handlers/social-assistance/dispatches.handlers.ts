@@ -202,8 +202,31 @@ export const downloadPublicSocialAssistanceDispatchFileHandler = asyncHandler(as
         return;
     }
 
-    const expiresIn = 300;
     const supabaseAdmin = getSupabaseAdmin();
+
+    if (String(req.query.inline ?? "") === "1") {
+        const { data: fileBlob, error: downloadError } = await supabaseAdmin.storage
+            .from(bucket)
+            .download(storagePath);
+        if (downloadError || !fileBlob) {
+            sendError(res, HttpErrors.InternalError(downloadError?.message || "Unable to stream document"));
+            return;
+        }
+        const buffer = Buffer.from(await fileBlob.arrayBuffer());
+        const asciiFileName = item.fileName.replace(/[^\x20-\x7E]/g, "_").replace(/"/g, "");
+        res.setHeader("Content-Type", item.mimeType || "application/pdf");
+        res.setHeader(
+            "Content-Disposition",
+            `inline; filename="${asciiFileName}"; filename*=UTF-8''${encodeURIComponent(item.fileName)}`
+        );
+        res.setHeader("Content-Length", String(buffer.length));
+        res.setHeader("Cache-Control", "private, max-age=300");
+        res.setHeader("Cross-Origin-Resource-Policy", "cross-origin");
+        res.status(HttpStatusCode.OK).send(buffer);
+        return;
+    }
+
+    const expiresIn = 300;
     const { data, error } = await supabaseAdmin.storage.from(bucket).createSignedUrl(storagePath, expiresIn);
     if (error || !data?.signedUrl) {
         sendError(res, HttpErrors.InternalError(error?.message || "Unable to create document URL"));
