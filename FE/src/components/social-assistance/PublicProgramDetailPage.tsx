@@ -151,7 +151,7 @@ export default function PublicProgramDetailPage({
                     />
                     <Link
                         href={`${basePath}/chuong-trinh`}
-                        className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3.5 py-2 text-xs font-semibold !text-slate-700 transition hover:border-teal-200 hover:!text-[#0f5c6e]"
+                        className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3.5 py-2 text-xs font-semibold !text-slate-700 transition hover:border-orange-200 hover:!text-[#b93815]"
                     >
                         <ArrowLeft size={14} />
                         <span>Danh sách chương trình</span>
@@ -178,7 +178,7 @@ export default function PublicProgramDetailPage({
                         <div className="space-y-6">
                             {/* Program Hero Summary Card */}
                             <section className="overflow-hidden rounded-2xl border border-slate-200/90 bg-white shadow-xs">
-                                <div className="h-1.5 w-full bg-gradient-to-r from-[#0c3547] via-[#0f766e] to-[#d97706]" aria-hidden="true" />
+                                <div className="h-1.5 w-full bg-gradient-to-r from-[#991b1b] via-[#c2410c] to-[#d97706]" aria-hidden="true" />
                                 <div className="p-6 sm:p-7">
                                     <div className="flex flex-wrap items-start justify-between gap-4">
                                         <div className="max-w-3xl space-y-3">
@@ -216,7 +216,7 @@ export default function PublicProgramDetailPage({
                                     <div className="mt-5 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
                                         <div className="rounded-xl border border-slate-200/80 bg-slate-50/70 p-3.5">
                                             <span className="text-xs text-slate-500">Đối tượng cần hỗ trợ</span>
-                                            <p className="mt-1 text-lg font-extrabold text-[#0f5c6e]">{targets.length} điểm / đối tượng</p>
+                                            <p className="mt-1 text-lg font-extrabold text-[#b93815]">{targets.length} điểm / đối tượng</p>
                                         </div>
                                         <div className="rounded-xl border border-slate-200/80 bg-slate-50/70 p-3.5">
                                             <span className="text-xs text-slate-500">Tổng nhu cầu kinh phí</span>
@@ -226,7 +226,7 @@ export default function PublicProgramDetailPage({
                                         </div>
                                         <div className="rounded-xl border border-slate-200/80 bg-slate-50/70 p-3.5">
                                             <span className="text-xs text-slate-500">Kinh phí đã vận động / tiếp nhận</span>
-                                            <p className="mt-1 text-lg font-extrabold text-teal-700">
+                                            <p className="mt-1 text-lg font-extrabold text-emerald-700">
                                                 {totalRaisedAmount.toLocaleString("vi-VN")} đ
                                             </p>
                                         </div>
@@ -268,9 +268,9 @@ export default function PublicProgramDetailPage({
                                                                     <article
                                                                         key={target.id}
                                                                         onClick={() => setFocusedTargetId(target.id)}
-                                                                        className={`flex cursor-pointer flex-col overflow-hidden rounded-xl border bg-white transition hover:border-teal-300 hover:shadow-sm ${
+                                                                        className={`flex cursor-pointer flex-col overflow-hidden rounded-xl border bg-white transition hover:border-orange-300 hover:shadow-sm ${
                                                                             focusedTargetId === target.id
-                                                                                ? "border-[#0f5c6e] ring-1 ring-teal-200"
+                                                                                ? "border-[#b93815] ring-1 ring-orange-200"
                                                                                 : "border-slate-200"
                                                                         }`}
                                                                     >
@@ -300,7 +300,7 @@ export default function PublicProgramDetailPage({
                                                                                         ? `${target.estimatedBudget.toLocaleString("vi-VN")} đ`
                                                                                         : target.quantityLabel || ""}
                                                                                 </span>
-                                                                                <span className="text-xs font-semibold text-[#0f5c6e]">
+                                                                                <span className="text-xs font-semibold text-[#b93815]">
                                                                                     Xem trên bản đồ ↑
                                                                                 </span>
                                                                             </div>
@@ -329,7 +329,7 @@ export default function PublicProgramDetailPage({
 
                                                     <div className="rounded-xl border border-slate-200 p-4">
                                                         <div className="mb-3 flex items-center gap-2 text-sm font-bold text-slate-900">
-                                                            <FileText size={16} className="text-[#0f5c6e]" />
+                                                            <FileText size={16} className="text-[#b93815]" />
                                                             <span>Văn bản chính thức đính kèm (Thư ngỏ / Kế hoạch / Công văn)</span>
                                                         </div>
                                                         {documents.length > 0 ? (
@@ -404,9 +404,9 @@ export default function PublicProgramDetailPage({
                                                         <div className="rounded-xl border border-slate-200 bg-slate-50/70 p-4">
                                                             <div className="flex items-center justify-between text-xs font-semibold text-slate-500">
                                                                 <span>Ủng hộ đã tiếp nhận</span>
-                                                                <Banknote size={16} className="text-teal-700" />
+                                                                <Banknote size={16} className="text-emerald-700" />
                                                             </div>
-                                                            <p className="mt-2 text-2xl font-bold text-teal-700">
+                                                            <p className="mt-2 text-2xl font-bold text-emerald-700">
                                                                 {totalRaisedAmount.toLocaleString("vi-VN")} đ
                                                             </p>
                                                             {fundraisingPercent !== null ? (
@@ -431,9 +431,9 @@ export default function PublicProgramDetailPage({
                                                         <div className="rounded-xl border border-slate-200 bg-slate-50/70 p-4">
                                                             <div className="flex items-center justify-between text-xs font-semibold text-slate-500">
                                                                 <span>Đơn vị / Cá nhân đã ủng hộ</span>
-                                                                <UsersRound size={16} className="text-[#0f5c6e]" />
+                                                                <UsersRound size={16} className="text-[#b93815]" />
                                                             </div>
-                                                            <p className="mt-2 text-2xl font-bold text-[#0f5c6e]">
+                                                            <p className="mt-2 text-2xl font-bold text-[#b93815]">
                                                                 {confirmedPledges.length.toLocaleString("vi-VN")} lượt
                                                             </p>
                                                         </div>

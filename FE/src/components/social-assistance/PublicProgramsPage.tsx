@@ -158,7 +158,7 @@ export default function PublicProgramsPage({ slug }: Props) {
             subtitle="Danh sách các chương trình vận động đang công khai — bấm vào từng chương trình để xem chi tiết đối tượng, văn bản hoặc đăng ký ủng hộ."
         >
             <div className="space-y-6">
-                <section className="flex flex-wrap items-center justify-between gap-4 rounded-2xl bg-gradient-to-r from-[#0c3547] via-[#0f5c6e] to-[#0f766e] p-5 text-white shadow-md shadow-slate-900/10 sm:px-6">
+                <section className="flex flex-wrap items-center justify-between gap-4 rounded-2xl bg-gradient-to-r from-[#57180f] via-[#8c2814] to-[#bd4418] p-5 text-white shadow-md shadow-orange-950/15 sm:px-6">
                     <div className="space-y-1">
                         <p className="text-xs font-semibold uppercase tracking-wider text-amber-200">
                             Chung tay vì cộng đồng TP. Cần Thơ
@@ -180,7 +180,7 @@ export default function PublicProgramsPage({ slug }: Props) {
                         </Link>
                         <Link
                             href={`${basePath}/ung-ho`}
-                            className="inline-flex items-center gap-2 rounded-xl !bg-white px-4 py-2.5 text-sm font-bold !text-[#0c3547] shadow-md transition hover:!bg-amber-50"
+                            className="inline-flex items-center gap-2 rounded-xl !bg-white px-4 py-2.5 text-sm font-bold !text-[#7c1d12] shadow-md transition hover:!bg-amber-50"
                         >
                             <HandCoins size={16} className="text-[#c81e1e]" />
                             <span>Đăng ký ủng hộ ngay</span>
@@ -191,11 +191,11 @@ export default function PublicProgramsPage({ slug }: Props) {
                 <section aria-label="Tổng quan chương trình" className="grid grid-cols-2 gap-3.5 lg:grid-cols-4">
                     <ProgramMetric
                         icon={<FolderHeart size={18} />}
-                        iconTone="bg-teal-50 text-[#0f5c6e] ring-teal-100"
+                        iconTone="bg-orange-50 text-[#b93815] ring-orange-200/70"
                         label="Chương trình đang vận động"
                         value={liveFundraising.programCount.toLocaleString("vi-VN")}
                         detail="Đang tiếp nhận ủng hộ"
-                        tone="text-[#0f5c6e]"
+                        tone="text-[#b93815]"
                     />
                     <ProgramMetric
                         icon={<MapPin size={18} />}
@@ -280,7 +280,7 @@ export default function PublicProgramsPage({ slug }: Props) {
                     </div>
 
                     <div className="mt-3 flex flex-wrap items-center justify-between gap-2 border-t border-slate-100 pt-3">
-                        <span className="inline-flex items-center rounded-full bg-teal-50 px-3 py-1 text-xs font-semibold text-[#0f5c6e] ring-1 ring-teal-100">
+                        <span className="inline-flex items-center rounded-full bg-orange-50 px-3 py-1 text-xs font-semibold text-[#b93815] ring-1 ring-orange-200/70">
                             Hiển thị {visiblePrograms.length} / {programs.length} chương trình
                         </span>
                         <div className="flex items-center gap-2">
@@ -330,9 +330,9 @@ export default function PublicProgramsPage({ slug }: Props) {
                                 return (
                                     <article
                                         key={program.id}
-                                        className="group flex min-w-0 flex-col overflow-hidden rounded-2xl border border-slate-200/85 bg-white shadow-xs transition-all duration-200 hover:-translate-y-0.5 hover:border-teal-200 hover:shadow-md"
+                                        className="group flex min-w-0 flex-col overflow-hidden rounded-2xl border border-slate-200/85 bg-white shadow-xs transition-all duration-200 hover:-translate-y-0.5 hover:border-orange-200 hover:shadow-md"
                                     >
-                                        <div className="h-1 w-full bg-gradient-to-r from-[#0c3547] via-[#0f766e] to-[#d97706]" aria-hidden="true" />
+                                        <div className="h-1 w-full bg-gradient-to-r from-[#991b1b] via-[#c2410c] to-[#d97706]" aria-hidden="true" />
                                         <div className="flex flex-1 flex-col p-5">
                                             <div className="flex flex-wrap items-center justify-between gap-2">
                                                 <Tag color="cyan" className="!m-0 !rounded-full !font-semibold">
@@ -345,7 +345,7 @@ export default function PublicProgramsPage({ slug }: Props) {
                                             </div>
 
                                             <Link href={detailUrl} className="mt-3 block">
-                                                <h3 className="text-base font-bold leading-snug text-slate-900 transition-colors group-hover:text-[#0f5c6e]">
+                                                <h3 className="text-base font-bold leading-snug text-slate-900 transition-colors group-hover:text-[#b93815]">
                                                     {program.title}
                                                 </h3>
                                             </Link>
@@ -364,11 +364,11 @@ export default function PublicProgramsPage({ slug }: Props) {
                                             </p>
 
                                             {(program.targetEstimatedBudget ?? 0) > 0 || (program.confirmedPledgeAmount ?? 0) > 0 ? (
-                                                <div className="mt-3 rounded-xl border border-teal-100 bg-teal-50/40 px-3 py-2 text-xs">
+                                                <div className="mt-3 rounded-xl border border-orange-100 bg-orange-50/40 px-3 py-2 text-xs">
                                                     <div className="flex items-center justify-between gap-2">
                                                         <span className="text-slate-600">
                                                             Đã tiếp nhận:{" "}
-                                                            <strong className="text-[#0f766e]">
+                                                            <strong className="text-emerald-700">
                                                                 {formatCurrency(program.confirmedPledgeAmount ?? 0)}
                                                             </strong>
                                                         </span>
@@ -401,7 +401,7 @@ export default function PublicProgramsPage({ slug }: Props) {
                                             <div className="mt-4 flex flex-wrap items-center justify-between gap-2 border-t border-slate-100 pt-4">
                                                 <Link
                                                     href={detailUrl}
-                                                    className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2 text-xs font-semibold !text-slate-800 transition hover:border-teal-200 hover:bg-teal-50 hover:!text-[#0f5c6e]"
+                                                    className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2 text-xs font-semibold !text-slate-800 transition hover:border-orange-200 hover:bg-orange-50 hover:!text-[#b93815]"
                                                 >
                                                     <Eye size={14} />
                                                     <span>Xem chi tiết</span>

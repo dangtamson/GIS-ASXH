@@ -212,7 +212,7 @@ export default function PublicPortalHomePage({ slug }: { slug: string }) {
                     <div
                         onMouseEnter={() => setHeroPaused(true)}
                         onMouseLeave={() => setHeroPaused(false)}
-                        className="relative min-h-[380px] overflow-hidden rounded-3xl bg-[#0c2d3e] text-white shadow-xl shadow-slate-900/12 sm:min-h-[440px] lg:min-h-[500px]"
+                        className="relative min-h-[380px] overflow-hidden rounded-3xl bg-[#3c140e] text-white shadow-xl shadow-orange-950/15 sm:min-h-[440px] lg:min-h-[500px]"
                     >
                         {HERO_BANNER_SLIDES.map((slide, index) => {
                             const isActive = index === activeSlideIndex;
@@ -242,18 +242,18 @@ export default function PublicPortalHomePage({ slug }: { slug: string }) {
                             className="pointer-events-none absolute inset-0 z-[3]"
                             style={{
                                 background:
-                                    "linear-gradient(96deg, rgba(10, 35, 52, 0.80) 0%, rgba(13, 49, 68, 0.54) 32%, rgba(16, 68, 84, 0.14) 55%, rgba(16, 68, 84, 0.0) 78%)"
+                                    "linear-gradient(96deg, rgba(52, 17, 11, 0.80) 0%, rgba(82, 26, 15, 0.52) 34%, rgba(124, 42, 18, 0.14) 56%, rgba(124, 42, 18, 0.0) 78%)"
                             }}
                             aria-hidden="true"
                         />
                         <div
-                            className="pointer-events-none absolute inset-x-0 bottom-0 z-[3] h-24 bg-gradient-to-t from-[#081f2e]/45 via-[#081f2e]/10 to-transparent"
+                            className="pointer-events-none absolute inset-x-0 bottom-0 z-[3] h-24 bg-gradient-to-t from-[#2d0f0a]/45 via-[#2d0f0a]/10 to-transparent"
                             aria-hidden="true"
                         />
 
                         <div className="relative z-10 flex min-h-[380px] flex-col justify-between p-6 pb-16 sm:min-h-[440px] sm:p-9 sm:pb-20 lg:min-h-[500px] lg:p-11 lg:pb-22">
                             <div className="max-w-xl space-y-4">
-                                <div className="inline-flex items-center gap-2.5 rounded-full bg-[#081f2e]/55 py-1.5 pl-1.5 pr-4 text-xs font-semibold tracking-wide text-amber-100 ring-1 ring-amber-300/45 backdrop-blur-md">
+                                <div className="inline-flex items-center gap-2.5 rounded-full bg-[#36110b]/60 py-1.5 pl-1.5 pr-4 text-xs font-semibold tracking-wide text-amber-100 ring-1 ring-amber-300/45 backdrop-blur-md">
                                     {/* eslint-disable-next-line @next/next/no-img-element */}
                                     <img
                                         src="/images/logo/mttq-logo.png"
@@ -277,29 +277,29 @@ export default function PublicPortalHomePage({ slug }: { slug: string }) {
                                 <div className="flex flex-wrap items-center gap-3">
                                     <Link
                                         href={`${basePath}/ban-do`}
-                                        className="inline-flex items-center gap-2 rounded-xl !bg-[#c81e1e] px-5 py-2.5 text-sm font-bold !text-white shadow-lg shadow-black/25 ring-1 ring-amber-300/45 transition hover:!bg-[#a61818]"
+                                        className="inline-flex items-center gap-2 rounded-xl !bg-[#c23b16] px-5 py-2.5 text-sm font-bold !text-white shadow-lg shadow-black/25 ring-1 ring-amber-300/50 transition hover:!bg-[#9e2e10]"
                                     >
                                         <MapPinned size={16} />
                                         <span>Mở Bản đồ số TP. Cần Thơ</span>
                                     </Link>
                                     <Link
                                         href={`${basePath}/chuong-trinh`}
-                                        className="inline-flex items-center gap-2 rounded-xl !bg-white/95 px-5 py-2.5 text-sm font-bold !text-[#0c3547] shadow-lg shadow-black/20 ring-1 ring-white/80 transition hover:!bg-white hover:!text-[#0f766e]"
+                                        className="inline-flex items-center gap-2 rounded-xl !bg-white/95 px-5 py-2.5 text-sm font-bold !text-[#7c1d12] shadow-lg shadow-black/20 ring-1 ring-white/80 transition hover:!bg-orange-50 hover:!text-[#b93815]"
                                     >
-                                        <HandHeart size={16} className="text-[#0f766e]" />
+                                        <HandHeart size={16} className="text-[#c2410c]" />
                                         <span>Chương trình vận động</span>
                                     </Link>
                                 </div>
 
                                 <div className="flex flex-wrap items-center gap-2.5">
-                                    <span className="inline-flex max-w-full items-center gap-1.5 rounded-full bg-[#081f2e]/55 px-3.5 py-1.5 text-xs font-medium text-amber-50/95 ring-1 ring-white/20 backdrop-blur-md">
+                                    <span className="inline-flex max-w-full items-center gap-1.5 rounded-full bg-[#36110b]/60 px-3.5 py-1.5 text-xs font-medium text-amber-50/95 ring-1 ring-white/20 backdrop-blur-md">
                                         <MapPinned size={13} className="shrink-0 text-amber-300" />
                                         <span className="truncate">{HERO_BANNER_SLIDES[activeSlideIndex]?.caption}</span>
                                     </span>
                                     <div
                                         role="tablist"
                                         aria-label="Chọn hình nền TP. Cần Thơ"
-                                        className="inline-flex items-center gap-1.5 rounded-full bg-[#081f2e]/55 px-2.5 py-1.5 ring-1 ring-white/20 backdrop-blur-md"
+                                        className="inline-flex items-center gap-1.5 rounded-full bg-[#36110b]/60 px-2.5 py-1.5 ring-1 ring-white/20 backdrop-blur-md"
                                     >
                                         {HERO_BANNER_SLIDES.map((slide, index) => {
                                             const isActive = index === activeSlideIndex;
@@ -332,7 +332,7 @@ export default function PublicPortalHomePage({ slug }: { slug: string }) {
                     >
                         <HeroKpiCard
                             icon={<FolderHeart size={18} />}
-                            iconTone="bg-sky-50 text-[#0369a1] ring-1 ring-sky-100"
+                            iconTone="bg-orange-50 text-[#b93815] ring-1 ring-orange-200/70"
                             label="Chương trình đang vận động"
                             value={activeProgramsCount.toLocaleString("vi-VN")}
                             subtitle={
@@ -344,7 +344,7 @@ export default function PublicPortalHomePage({ slug }: { slug: string }) {
                         />
                         <HeroKpiCard
                             icon={<HandHeart size={18} />}
-                            iconTone="bg-amber-50 text-amber-700 ring-1 ring-amber-100"
+                            iconTone="bg-amber-50 text-amber-700 ring-1 ring-amber-200/70"
                             label="Nguồn lực ủng hộ tiếp nhận"
                             value={
                                 totalRaisedAmount > 0
@@ -362,7 +362,7 @@ export default function PublicPortalHomePage({ slug }: { slug: string }) {
                         />
                         <HeroKpiCard
                             icon={<HeartHandshake size={18} />}
-                            iconTone="bg-rose-50 text-[#b91c1c] ring-1 ring-rose-100"
+                            iconTone="bg-rose-50 text-[#be123c] ring-1 ring-rose-200/70"
                             label="Yêu cầu hỗ trợ cộng đồng"
                             value={requestsTotal.toLocaleString("vi-VN")}
                             subtitle={`${requestsVerifiedCount.toLocaleString("vi-VN")} đã xác minh · ${requestsInReviewCount.toLocaleString("vi-VN")} đang xác minh`}
@@ -370,7 +370,7 @@ export default function PublicPortalHomePage({ slug }: { slug: string }) {
                         />
                         <HeroKpiCard
                             icon={<CheckCircle2 size={18} />}
-                            iconTone="bg-teal-50 text-[#0f766e] ring-1 ring-teal-100"
+                            iconTone="bg-emerald-50 text-emerald-700 ring-1 ring-emerald-200/70"
                             label="Yêu cầu đã được hỗ trợ"
                             value={requestsSupportedCount.toLocaleString("vi-VN")}
                             subtitle={
@@ -386,17 +386,17 @@ export default function PublicPortalHomePage({ slug }: { slug: string }) {
                 {/* Prominent 2-Way Support Action Hub */}
                 <section
                     aria-label="Kết nối hỗ trợ hai chiều"
-                    className="relative overflow-hidden rounded-3xl border border-teal-200/80 bg-gradient-to-br from-white via-[#f4faf9] to-[#fff9f0] p-6 shadow-md shadow-slate-900/6 sm:p-7"
+                    className="relative overflow-hidden rounded-3xl border border-orange-200/80 bg-gradient-to-br from-white via-[#fff9f5] to-[#fffbeb] p-6 shadow-md shadow-orange-950/5 sm:p-7"
                 >
                     <div
-                        className="pointer-events-none absolute inset-x-0 top-0 h-1.5 bg-gradient-to-r from-[#c81e1e] via-[#d97706] to-[#0f766e]"
+                        className="pointer-events-none absolute inset-x-0 top-0 h-1.5 bg-gradient-to-r from-[#991b1b] via-[#c2410c] to-[#d97706]"
                         aria-hidden="true"
                     />
 
                     <div className="mb-5 flex flex-wrap items-end justify-between gap-3">
                         <div className="space-y-1">
-                            <span className="inline-flex items-center gap-2 rounded-full bg-rose-50 px-3 py-1 text-[11px] font-bold uppercase tracking-wider text-[#b91c1c] ring-1 ring-rose-200/80">
-                                <span className="h-2 w-2 animate-pulse rounded-full bg-[#dc2626]" />
+                            <span className="inline-flex items-center gap-2 rounded-full bg-orange-50 px-3 py-1 text-[11px] font-bold uppercase tracking-wider text-[#b93815] ring-1 ring-orange-200/80">
+                                <span className="h-2 w-2 animate-pulse rounded-full bg-[#c2410c]" />
                                 Kết nối nguồn lực an sinh hai chiều
                             </span>
                             <h2 className="text-lg font-extrabold tracking-tight text-slate-900 sm:text-xl">
@@ -411,11 +411,11 @@ export default function PublicPortalHomePage({ slug }: { slug: string }) {
                     <div className="grid gap-4 md:grid-cols-3">
                         <Link
                             href={`${basePath}/dang-ky?source=WEBSITE`}
-                            className="group relative flex flex-col justify-between overflow-hidden rounded-2xl border-2 border-rose-200/90 bg-white p-5 shadow-sm transition-all duration-200 hover:-translate-y-1 hover:border-[#c81e1e] hover:shadow-lg hover:shadow-rose-900/10"
+                            className="group relative flex flex-col justify-between overflow-hidden rounded-2xl border-2 border-rose-200/90 bg-white p-5 shadow-sm transition-all duration-200 hover:-translate-y-1 hover:border-[#b91c1c] hover:shadow-lg hover:shadow-rose-900/10"
                         >
                             <div className="space-y-3">
                                 <div className="flex items-center justify-between gap-2">
-                                    <span className="grid h-12 w-12 shrink-0 place-items-center rounded-2xl bg-gradient-to-br from-[#dc2626] to-[#991b1b] text-white shadow-md shadow-red-900/20">
+                                    <span className="grid h-12 w-12 shrink-0 place-items-center rounded-2xl bg-gradient-to-br from-[#c81e1e] to-[#991b1b] text-white shadow-md shadow-red-900/20">
                                         <HeartHandshake size={23} />
                                     </span>
                                     <span className="rounded-full bg-rose-50 px-2.5 py-1 text-[11px] font-bold text-[#b91c1c] ring-1 ring-rose-200/80">
@@ -431,7 +431,7 @@ export default function PublicPortalHomePage({ slug }: { slug: string }) {
                                     </p>
                                 </div>
                             </div>
-                            <div className="mt-4 inline-flex w-full items-center justify-center gap-2 rounded-xl bg-[#c81e1e] px-4 py-2.5 text-sm font-bold text-white shadow-xs transition group-hover:bg-[#a61818]">
+                            <div className="mt-4 inline-flex w-full items-center justify-center gap-2 rounded-xl bg-[#b91c1c] px-4 py-2.5 text-sm font-bold text-white shadow-xs transition group-hover:bg-[#991b1b]">
                                 <span>Gửi đề nghị hỗ trợ</span>
                                 <ArrowRight size={16} className="transition group-hover:translate-x-0.5" />
                             </div>
@@ -439,19 +439,19 @@ export default function PublicPortalHomePage({ slug }: { slug: string }) {
 
                         <Link
                             href={`${basePath}/ung-ho`}
-                            className="group relative flex flex-col justify-between overflow-hidden rounded-2xl border-2 border-sky-200/90 bg-white p-5 shadow-sm transition-all duration-200 hover:-translate-y-1 hover:border-[#0f5c6e] hover:shadow-lg hover:shadow-sky-900/10"
+                            className="group relative flex flex-col justify-between overflow-hidden rounded-2xl border-2 border-orange-200/90 bg-white p-5 shadow-sm transition-all duration-200 hover:-translate-y-1 hover:border-[#b93815] hover:shadow-lg hover:shadow-orange-900/10"
                         >
                             <div className="space-y-3">
                                 <div className="flex items-center justify-between gap-2">
-                                    <span className="grid h-12 w-12 shrink-0 place-items-center rounded-2xl bg-gradient-to-br from-[#0e5a74] to-[#0c3547] text-white shadow-md shadow-sky-900/20">
+                                    <span className="grid h-12 w-12 shrink-0 place-items-center rounded-2xl bg-gradient-to-br from-[#c2410c] to-[#9a2810] text-white shadow-md shadow-orange-900/20">
                                         <HandHeart size={23} />
                                     </span>
-                                    <span className="rounded-full bg-sky-50 px-2.5 py-1 text-[11px] font-bold text-[#0e5a74] ring-1 ring-sky-200/80">
+                                    <span className="rounded-full bg-orange-50 px-2.5 py-1 text-[11px] font-bold text-[#b93815] ring-1 ring-orange-200/80">
                                         Doanh nghiệp &amp; MTQ
                                     </span>
                                 </div>
                                 <div>
-                                    <strong className="block text-base font-extrabold text-slate-900 group-hover:text-[#0f5c6e]">
+                                    <strong className="block text-base font-extrabold text-slate-900 group-hover:text-[#b93815]">
                                         Đăng ký ủng hộ chương trình
                                     </strong>
                                     <p className="mt-1 text-xs leading-5 text-slate-600">
@@ -459,7 +459,7 @@ export default function PublicPortalHomePage({ slug }: { slug: string }) {
                                     </p>
                                 </div>
                             </div>
-                            <div className="mt-4 inline-flex w-full items-center justify-center gap-2 rounded-xl bg-[#0f5c6e] px-4 py-2.5 text-sm font-bold text-white shadow-xs transition group-hover:bg-[#0c4756]">
+                            <div className="mt-4 inline-flex w-full items-center justify-center gap-2 rounded-xl bg-[#b93815] px-4 py-2.5 text-sm font-bold text-white shadow-xs transition group-hover:bg-[#93290e]">
                                 <span>Đăng ký ủng hộ ngay</span>
                                 <ArrowRight size={16} className="transition group-hover:translate-x-0.5" />
                             </div>
@@ -468,19 +468,19 @@ export default function PublicPortalHomePage({ slug }: { slug: string }) {
                         <button
                             type="button"
                             onClick={() => setFundModalOpen(true)}
-                            className="group relative flex flex-col justify-between overflow-hidden rounded-2xl border-2 border-teal-200/90 bg-white p-5 text-left shadow-sm transition-all duration-200 hover:-translate-y-1 hover:border-[#0f766e] hover:shadow-lg hover:shadow-teal-900/10"
+                            className="group relative flex flex-col justify-between overflow-hidden rounded-2xl border-2 border-amber-200/90 bg-white p-5 text-left shadow-sm transition-all duration-200 hover:-translate-y-1 hover:border-[#b45309] hover:shadow-lg hover:shadow-amber-900/10"
                         >
                             <div className="space-y-3">
                                 <div className="flex items-center justify-between gap-2">
-                                    <span className="grid h-12 w-12 shrink-0 place-items-center rounded-2xl bg-gradient-to-br from-[#0f766e] to-[#115e59] text-white shadow-md shadow-teal-900/20">
+                                    <span className="grid h-12 w-12 shrink-0 place-items-center rounded-2xl bg-gradient-to-br from-[#c96a12] to-[#92400e] text-white shadow-md shadow-amber-900/20">
                                         <Landmark size={23} />
                                     </span>
-                                    <span className="rounded-full bg-teal-50 px-2.5 py-1 text-[11px] font-bold text-[#0f766e] ring-1 ring-teal-200/80">
+                                    <span className="rounded-full bg-amber-50 px-2.5 py-1 text-[11px] font-bold text-amber-800 ring-1 ring-amber-200/80">
                                         Chuyển khoản trực tiếp
                                     </span>
                                 </div>
                                 <div>
-                                    <strong className="block text-base font-extrabold text-slate-900 group-hover:text-[#0f766e]">
+                                    <strong className="block text-base font-extrabold text-slate-900 group-hover:text-[#b45309]">
                                         Ủng hộ Quỹ &ldquo;Vì người nghèo&rdquo;
                                     </strong>
                                     <p className="mt-1 text-xs leading-5 text-slate-600">
@@ -488,7 +488,7 @@ export default function PublicPortalHomePage({ slug }: { slug: string }) {
                                     </p>
                                 </div>
                             </div>
-                            <div className="mt-4 inline-flex w-full items-center justify-center gap-2 rounded-xl bg-[#0f766e] px-4 py-2.5 text-sm font-bold text-white shadow-xs transition group-hover:bg-[#0d625b]">
+                            <div className="mt-4 inline-flex w-full items-center justify-center gap-2 rounded-xl bg-[#b45309] px-4 py-2.5 text-sm font-bold text-white shadow-xs transition group-hover:bg-[#92400e]">
                                 <span>Xem STK &amp; Mã QR</span>
                                 <ArrowRight size={16} className="transition group-hover:translate-x-0.5" />
                             </div>
@@ -499,7 +499,7 @@ export default function PublicPortalHomePage({ slug }: { slug: string }) {
                 {/* Dedicated Map Portal Highlight Banner */}
                 <section
                     aria-label="Bản đồ số An sinh TP. Cần Thơ"
-                    className="relative overflow-hidden rounded-2xl border border-teal-300/30 bg-gradient-to-r from-[#092938] via-[#0e4e60] to-[#0f766e] px-6 py-6 text-white shadow-md sm:px-8 sm:py-7"
+                    className="relative overflow-hidden rounded-2xl border border-orange-300/30 bg-gradient-to-r from-[#57180f] via-[#8c2814] to-[#bd4418] px-6 py-6 text-white shadow-md sm:px-8 sm:py-7"
                 >
                     {/* Subtle GIS coordinate dot pattern */}
                     <div
@@ -507,7 +507,7 @@ export default function PublicPortalHomePage({ slug }: { slug: string }) {
                         className="pointer-events-none absolute inset-0 opacity-20"
                         style={{
                             backgroundImage:
-                                "radial-gradient(rgba(153, 246, 228, 0.45) 1px, transparent 1px)",
+                                "radial-gradient(rgba(253, 224, 71, 0.45) 1px, transparent 1px)",
                             backgroundSize: "20px 20px"
                         }}
                     />
@@ -522,7 +522,7 @@ export default function PublicPortalHomePage({ slug }: { slug: string }) {
                     />
                     <div
                         aria-hidden="true"
-                        className="pointer-events-none absolute inset-y-0 left-0 w-3/5 bg-gradient-to-r from-[#092938] via-[#0b3a4d]/85 to-transparent"
+                        className="pointer-events-none absolute inset-y-0 left-0 w-3/5 bg-gradient-to-r from-[#57180f] via-[#742012]/85 to-transparent"
                     />
 
                     <div className="relative z-10 flex flex-wrap items-center justify-between gap-5">
@@ -534,7 +534,7 @@ export default function PublicPortalHomePage({ slug }: { slug: string }) {
                             <h2 className="text-xl font-extrabold tracking-tight text-white sm:text-2xl">
                                 Bản đồ số An sinh TP. Cần Thơ
                             </h2>
-                            <p className="!m-0 text-sm text-teal-50/90">
+                            <p className="!m-0 text-sm text-orange-50/90">
                                 Trực quan hóa điểm cần hỗ trợ &amp; dữ liệu toàn thành phố theo địa bàn.
                             </p>
                             <div className="flex flex-wrap items-center gap-2 pt-0.5 text-xs font-semibold">
@@ -547,16 +547,16 @@ export default function PublicPortalHomePage({ slug }: { slug: string }) {
                                     Nhà ở: {layerCounts.houses}
                                 </span>
                                 <span className="inline-flex items-center gap-1.5 rounded-full bg-white/12 px-2.5 py-1 text-rose-100 ring-1 ring-white/15">
-                                    <span className="h-2 w-2 rounded-full bg-rose-400" />
+                                    <span className="h-2 w-2 rounded-full bg-rose-300" />
                                     Yêu cầu hỗ trợ: {layerCounts.requests}
                                 </span>
                                 {layerCounts.others > 0 ? (
-                                    <span className="inline-flex items-center gap-1.5 rounded-full bg-white/12 px-2.5 py-1 text-teal-100 ring-1 ring-white/15">
-                                        <span className="h-2 w-2 rounded-full bg-teal-300" />
+                                    <span className="inline-flex items-center gap-1.5 rounded-full bg-white/12 px-2.5 py-1 text-orange-100 ring-1 ring-white/15">
+                                        <span className="h-2 w-2 rounded-full bg-orange-300" />
                                         Khác: {layerCounts.others}
                                     </span>
                                 ) : null}
-                                <span className="inline-flex items-center gap-1.5 rounded-full bg-white/12 px-2.5 py-1 text-teal-50 ring-1 ring-white/15">
+                                <span className="inline-flex items-center gap-1.5 rounded-full bg-white/12 px-2.5 py-1 text-amber-50 ring-1 ring-white/15">
                                     103 xã, phường
                                 </span>
                             </div>
@@ -564,9 +564,9 @@ export default function PublicPortalHomePage({ slug }: { slug: string }) {
 
                         <Link
                             href={`${basePath}/ban-do`}
-                            className="inline-flex items-center gap-2.5 rounded-xl !bg-white px-5 py-3 text-sm font-extrabold !text-[#0c3547] shadow-xl shadow-slate-950/25 ring-2 ring-white/30 transition hover:-translate-y-0.5 hover:!bg-amber-50"
+                            className="inline-flex items-center gap-2.5 rounded-xl !bg-white px-5 py-3 text-sm font-extrabold !text-[#7c1d12] shadow-xl shadow-orange-950/25 ring-2 ring-white/30 transition hover:-translate-y-0.5 hover:!bg-amber-50"
                         >
-                            <MapPinned size={18} className="text-[#c81e1e]" />
+                            <MapPinned size={18} className="text-[#c2410c]" />
                             <span>Mở Bản đồ số</span>
                             <ArrowRight size={16} />
                         </Link>
@@ -586,7 +586,7 @@ export default function PublicPortalHomePage({ slug }: { slug: string }) {
                                 </div>
                                 <Link
                                     href={`${basePath}/chuong-trinh`}
-                                    className="inline-flex items-center gap-1.5 rounded-xl bg-teal-50 px-3.5 py-2 text-sm font-semibold !text-[#0f5c6e] ring-1 ring-teal-200/70 hover:bg-teal-100"
+                                    className="inline-flex items-center gap-1.5 rounded-xl bg-orange-50 px-3.5 py-2 text-sm font-semibold !text-[#b93815] ring-1 ring-orange-200/80 hover:bg-orange-100"
                                 >
                                     <span>Xem tất cả ({programs.length})</span>
                                     <ArrowRight size={15} />
@@ -599,12 +599,12 @@ export default function PublicPortalHomePage({ slug }: { slug: string }) {
                                         return (
                                             <article
                                                 key={program.id}
-                                                className="group flex flex-col overflow-hidden rounded-2xl border border-slate-200/85 bg-white shadow-xs transition hover:-translate-y-0.5 hover:border-teal-200 hover:shadow-md"
+                                                className="group flex flex-col overflow-hidden rounded-2xl border border-slate-200/85 bg-white shadow-xs transition hover:-translate-y-0.5 hover:border-orange-200 hover:shadow-md"
                                             >
-                                                <div className="h-1 w-full bg-gradient-to-r from-[#0c3547] via-[#0f766e] to-[#d97706]" aria-hidden="true" />
+                                                <div className="h-1 w-full bg-gradient-to-r from-[#991b1b] via-[#c2410c] to-[#d97706]" aria-hidden="true" />
                                                 <div className="flex flex-1 flex-col p-5">
                                                     <div className="flex flex-wrap items-center justify-between gap-2">
-                                                        <Tag color="cyan" className="!m-0 !rounded-full !font-semibold">
+                                                        <Tag color="volcano" className="!m-0 !rounded-full !font-semibold">
                                                             {getSocialAssistanceCategoryLabel(program.category)}
                                                         </Tag>
                                                         <span className="inline-flex items-center gap-1 text-xs font-medium text-slate-500">
@@ -612,12 +612,12 @@ export default function PublicPortalHomePage({ slug }: { slug: string }) {
                                                             {dayjs(program.startDate).format("DD/MM/YYYY")} – {dayjs(program.endDate).format("DD/MM/YYYY")}
                                                         </span>
                                                     </div>
-                                                    <h3 className="mt-3 line-clamp-2 text-base font-bold text-slate-900 group-hover:text-[#0f5c6e]">
+                                                    <h3 className="mt-3 line-clamp-2 text-base font-bold text-slate-900 group-hover:text-[#b93815]">
                                                         {program.title}
                                                     </h3>
                                                     {count > 0 ? (
                                                         <div className="mt-2">
-                                                            <span className="inline-flex items-center gap-1 rounded-md bg-rose-50 px-2 py-0.5 text-xs font-semibold text-[#b91c1c]">
+                                                            <span className="inline-flex items-center gap-1 rounded-md bg-orange-50 px-2 py-0.5 text-xs font-semibold text-[#b93815]">
                                                                 <MapPin size={12} />
                                                                 {count} đối tượng cần hỗ trợ trên bản đồ
                                                             </span>
@@ -627,12 +627,12 @@ export default function PublicPortalHomePage({ slug }: { slug: string }) {
                                                         {program.publicDescription}
                                                     </p>
                                                     <div className="mt-4 flex items-center justify-between gap-2 border-t border-slate-100 pt-3.5">
-                                                        <Link href={`${basePath}/chuong-trinh/${encodeURIComponent(program.id)}`} className="text-sm font-semibold !text-[#0f5c6e] hover:underline">
+                                                        <Link href={`${basePath}/chuong-trinh/${encodeURIComponent(program.id)}`} className="text-sm font-semibold !text-[#b93815] hover:underline">
                                                             Xem chi tiết &amp; văn bản
                                                         </Link>
                                                         <Link
                                                             href={`${basePath}/ung-ho?programId=${encodeURIComponent(program.id)}`}
-                                                            className="inline-flex items-center gap-1 rounded-lg bg-rose-50 px-3 py-1.5 text-xs font-bold !text-[#b91c1c] ring-1 ring-rose-200/80 hover:bg-rose-100"
+                                                            className="inline-flex items-center gap-1 rounded-lg bg-orange-50 px-3 py-1.5 text-xs font-bold !text-[#b93815] ring-1 ring-orange-200/80 hover:bg-orange-100"
                                                         >
                                                             <HandHeart size={14} />
                                                             <span>Ủng hộ ngay</span>
@@ -662,7 +662,7 @@ export default function PublicPortalHomePage({ slug }: { slug: string }) {
                                     </div>
                                     <Link
                                         href={`${basePath}/ban-do`}
-                                        className="inline-flex items-center gap-1.5 rounded-xl bg-teal-50 px-3.5 py-2 text-sm font-semibold !text-[#0f5c6e] ring-1 ring-teal-200/70 hover:bg-teal-100"
+                                        className="inline-flex items-center gap-1.5 rounded-xl bg-orange-50 px-3.5 py-2 text-sm font-semibold !text-[#b93815] ring-1 ring-orange-200/80 hover:bg-orange-100"
                                     >
                                         <span>Xem trên bản đồ ({targets.length})</span>
                                         <ArrowRight size={15} />
@@ -686,7 +686,7 @@ export default function PublicPortalHomePage({ slug }: { slug: string }) {
                                             <article
                                                 key={target.id}
                                                 onClick={() => setDetailTarget(target)}
-                                                className="group flex cursor-pointer flex-col overflow-hidden rounded-2xl border border-slate-200/85 bg-white shadow-xs transition hover:-translate-y-0.5 hover:border-teal-200 hover:shadow-md"
+                                                className="group flex cursor-pointer flex-col overflow-hidden rounded-2xl border border-slate-200/85 bg-white shadow-xs transition hover:-translate-y-0.5 hover:border-orange-200 hover:shadow-md"
                                             >
                                                 {/* eslint-disable-next-line @next/next/no-img-element */}
                                                 <img
@@ -696,16 +696,16 @@ export default function PublicPortalHomePage({ slug }: { slug: string }) {
                                                 />
                                                 <div className="flex flex-1 flex-col p-4">
                                                     <div className="flex flex-wrap gap-1.5">
-                                                        <Tag color="cyan" className="!m-0 text-[11px]">{target.targetType}</Tag>
+                                                        <Tag color="volcano" className="!m-0 text-[11px]">{target.targetType}</Tag>
                                                         <Tag color={TARGET_STATUS_COLORS[target.status]} className="!m-0 text-[11px]">
                                                             {statusText}
                                                         </Tag>
                                                     </div>
-                                                    <h3 className="mt-2 line-clamp-2 text-sm font-bold text-slate-900 group-hover:text-[#0f5c6e]">
+                                                    <h3 className="mt-2 line-clamp-2 text-sm font-bold text-slate-900 group-hover:text-[#b93815]">
                                                         {target.name}
                                                     </h3>
                                                     <p className="mt-1 line-clamp-1 text-xs text-slate-500">
-                                                        <MapPin size={11} className="mr-1 inline text-red-600" />
+                                                        <MapPin size={11} className="mr-1 inline text-[#c2410c]" />
                                                         {locationLine}
                                                     </p>
                                                     <div className="mt-auto flex items-center justify-between gap-2 pt-3">
@@ -713,13 +713,13 @@ export default function PublicPortalHomePage({ slug }: { slug: string }) {
                                                             <Link
                                                                 href={`${basePath}/ung-ho?requestId=${encodeURIComponent(rawReqId)}`}
                                                                 onClick={(e) => e.stopPropagation()}
-                                                                className="inline-flex w-full items-center justify-center gap-1.5 rounded-lg !bg-[#c81e1e] px-3 py-1.5 text-xs font-bold !text-white transition hover:!bg-[#a61818]"
+                                                                className="inline-flex w-full items-center justify-center gap-1.5 rounded-lg !bg-[#b93815] px-3 py-1.5 text-xs font-bold !text-white transition hover:!bg-[#93290e]"
                                                             >
                                                                 <HandHeart size={13} />
                                                                 <span>Chung tay hỗ trợ</span>
                                                             </Link>
                                                         ) : (
-                                                            <span className="text-xs font-bold text-[#b91c1c]">
+                                                            <span className="text-xs font-bold text-[#b93815]">
                                                                 {target.estimatedBudget
                                                                     ? `${target.estimatedBudget.toLocaleString("vi-VN")} đ`
                                                                     : target.quantityLabel || "Xem chi tiết →"}
@@ -745,7 +745,7 @@ export default function PublicPortalHomePage({ slug }: { slug: string }) {
                                 </div>
                                 <Link
                                     href={`${basePath}/phan-bo`}
-                                    className="inline-flex items-center gap-1.5 rounded-xl bg-teal-50 px-3.5 py-2 text-sm font-semibold !text-[#0f766e] ring-1 ring-teal-200/80 hover:bg-teal-100"
+                                    className="inline-flex items-center gap-1.5 rounded-xl bg-orange-50 px-3.5 py-2 text-sm font-semibold !text-[#b93815] ring-1 ring-orange-200/80 hover:bg-orange-100"
                                 >
                                     <span>Xem tất cả công văn ({dispatches.length})</span>
                                     <ArrowRight size={15} />
@@ -756,7 +756,7 @@ export default function PublicPortalHomePage({ slug }: { slug: string }) {
                                     {dispatches.slice(0, 4).map((dispatch) => (
                                         <article
                                             key={dispatch.id}
-                                            className="flex flex-col rounded-2xl border border-slate-200/90 bg-white p-5 shadow-xs transition hover:border-teal-200 hover:shadow-md"
+                                            className="flex flex-col rounded-2xl border border-slate-200/90 bg-white p-5 shadow-xs transition hover:border-orange-200 hover:shadow-md"
                                         >
                                             <div className="flex flex-wrap items-center gap-2">
                                                 <span className="inline-flex items-center gap-1 rounded-md bg-rose-50 px-2.5 py-0.5 text-xs font-bold text-[#b91c1c] ring-1 ring-rose-200/70">
@@ -864,7 +864,7 @@ function HeroKpiCard({
     detailHref: string;
 }) {
     return (
-        <div className="flex flex-col justify-between rounded-2xl border border-slate-200/85 bg-white/95 p-4 shadow-md shadow-slate-900/5 backdrop-blur-md transition hover:-translate-y-0.5 hover:border-teal-200 hover:shadow-lg">
+        <div className="flex flex-col justify-between rounded-2xl border border-slate-200/85 bg-white/95 p-4 shadow-md shadow-orange-950/5 backdrop-blur-md transition hover:-translate-y-0.5 hover:border-orange-200 hover:shadow-lg">
             <div className="flex items-center justify-between gap-2">
                 <span className="text-xs font-semibold text-slate-600">{label}</span>
                 <span className={`grid h-8 w-8 shrink-0 place-items-center rounded-xl ${iconTone}`}>{icon}</span>
@@ -877,7 +877,7 @@ function HeroKpiCard({
             </div>
             <Link
                 href={detailHref}
-                className="mt-2.5 inline-flex items-center gap-1 text-xs font-semibold !text-[#0f5c6e] hover:!text-[#0f766e] hover:underline"
+                className="mt-2.5 inline-flex items-center gap-1 text-xs font-semibold !text-[#b93815] hover:!text-[#93290e] hover:underline"
             >
                 <span>Xem chi tiết</span>
                 <ArrowRight size={12} />

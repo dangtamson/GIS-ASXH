@@ -40,7 +40,7 @@ function CopyChip({ value, label = "Sao chép" }: { value: string; label?: strin
             className={`inline-flex shrink-0 items-center gap-1 rounded-lg border px-2.5 py-1 text-xs font-semibold transition ${
                 copied
                     ? "border-emerald-200 bg-emerald-50 text-emerald-700"
-                    : "border-teal-200/90 bg-white text-[#0f5c6e] hover:border-[#0f5c6e] hover:bg-teal-50"
+                    : "border-orange-200/90 bg-white text-[#b93815] hover:border-[#b93815] hover:bg-orange-50"
             }`}
         >
             {copied ? <Check size={13} /> : <Copy size={13} />}
@@ -77,7 +77,7 @@ export default function PoorFundTransferCard({ fundAccount, variant = "modal" }:
         <>
             <div className="overflow-hidden rounded-2xl border border-slate-200/90 bg-white shadow-sm">
                 {/* Official Bank-Slip Top Header */}
-                <div className="relative bg-gradient-to-r from-[#0c3547] via-[#0f5c6e] to-[#0f766e] px-5 py-3.5 text-white">
+                <div className="relative bg-gradient-to-r from-[#6e1c11] via-[#9e2b15] to-[#c84b18] px-5 py-3.5 text-white">
                     <div className="flex items-center justify-between gap-3">
                         <div className="flex min-w-0 items-center gap-3">
                             <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-white p-1 shadow-xs ring-2 ring-amber-300/60">
@@ -112,8 +112,8 @@ export default function PoorFundTransferCard({ fundAccount, variant = "modal" }:
                     }`}
                 >
                     {/* QR Column */}
-                    <div className="flex flex-col items-center justify-center rounded-xl border border-teal-100 bg-gradient-to-b from-teal-50/50 to-slate-50/70 p-3.5 text-center">
-                        <span className="mb-2 inline-flex items-center gap-1.5 rounded-full bg-white px-2.5 py-0.5 text-[11px] font-bold uppercase tracking-wide text-[#0f5c6e] shadow-2xs ring-1 ring-teal-200/70">
+                    <div className="flex flex-col items-center justify-center rounded-xl border border-orange-100 bg-gradient-to-b from-orange-50/50 to-amber-50/40 p-3.5 text-center">
+                        <span className="mb-2 inline-flex items-center gap-1.5 rounded-full bg-white px-2.5 py-0.5 text-[11px] font-bold uppercase tracking-wide text-[#b93815] shadow-2xs ring-1 ring-orange-200/80">
                             <QrCode size={12} />
                             <span>Mã QR chuyển khoản</span>
                         </span>
@@ -123,13 +123,13 @@ export default function PoorFundTransferCard({ fundAccount, variant = "modal" }:
                                 type="button"
                                 title="Bấm để phóng to mã QR"
                                 onClick={() => setQrZoomOpen(true)}
-                                className="group relative flex h-44 w-44 items-center justify-center overflow-hidden rounded-xl border-2 border-[#0f5c6e]/20 bg-white p-2 shadow-xs transition hover:border-[#0f5c6e]"
+                                className="group relative flex h-44 w-44 items-center justify-center overflow-hidden rounded-xl border-2 border-[#b93815]/20 bg-white p-2 shadow-xs transition hover:border-[#b93815]"
                             >
                                 {/* Corner brackets */}
-                                <span className="pointer-events-none absolute left-1.5 top-1.5 h-3 w-3 rounded-tl border-l-2 border-t-2 border-[#0f5c6e]" />
-                                <span className="pointer-events-none absolute right-1.5 top-1.5 h-3 w-3 rounded-tr border-r-2 border-t-2 border-[#0f5c6e]" />
-                                <span className="pointer-events-none absolute bottom-1.5 left-1.5 h-3 w-3 rounded-bl border-b-2 border-l-2 border-[#0f5c6e]" />
-                                <span className="pointer-events-none absolute bottom-1.5 right-1.5 h-3 w-3 rounded-br border-b-2 border-r-2 border-[#0f5c6e]" />
+                                <span className="pointer-events-none absolute left-1.5 top-1.5 h-3 w-3 rounded-tl border-l-2 border-t-2 border-[#b93815]" />
+                                <span className="pointer-events-none absolute right-1.5 top-1.5 h-3 w-3 rounded-tr border-r-2 border-t-2 border-[#b93815]" />
+                                <span className="pointer-events-none absolute bottom-1.5 left-1.5 h-3 w-3 rounded-bl border-b-2 border-l-2 border-[#b93815]" />
+                                <span className="pointer-events-none absolute bottom-1.5 right-1.5 h-3 w-3 rounded-br border-b-2 border-r-2 border-[#b93815]" />
                                 {/* eslint-disable-next-line @next/next/no-img-element */}
                                 <img
                                     src={qrImageUrl}
@@ -164,7 +164,7 @@ export default function PoorFundTransferCard({ fundAccount, variant = "modal" }:
                         {/* Bank Name */}
                         <div className="rounded-xl border border-slate-200/80 bg-slate-50/70 px-3.5 py-2.5">
                             <div className="flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wide text-slate-500">
-                                <Building2 size={12} className="text-[#0f5c6e]" />
+                                <Building2 size={12} className="text-[#b93815]" />
                                 <span>Ngân hàng / Kho bạc</span>
                             </div>
                             <p className="!mb-0 !mt-0.5 text-sm font-bold leading-snug text-slate-900">
@@ -183,13 +183,13 @@ export default function PoorFundTransferCard({ fundAccount, variant = "modal" }:
                         </div>
 
                         {/* Account Number (Primary Highlight) */}
-                        <div className="rounded-xl border border-teal-200/90 bg-teal-50/55 px-3.5 py-2.5">
+                        <div className="rounded-xl border border-orange-200/90 bg-orange-50/60 px-3.5 py-2.5">
                             <div className="flex items-center justify-between gap-2">
                                 <div className="min-w-0">
-                                    <p className="!m-0 text-[11px] font-semibold uppercase tracking-wide text-[#0f5c6e]">
+                                    <p className="!m-0 text-[11px] font-semibold uppercase tracking-wide text-[#b93815]">
                                         Số tài khoản
                                     </p>
-                                    <p className="!mb-0 !mt-0.5 break-all font-mono text-base font-extrabold tracking-wide text-[#0c3547]">
+                                    <p className="!mb-0 !mt-0.5 break-all font-mono text-base font-extrabold tracking-wide text-[#7c1d12]">
                                         {accountNumber}
                                     </p>
                                 </div>
@@ -217,7 +217,7 @@ export default function PoorFundTransferCard({ fundAccount, variant = "modal" }:
                 {/* Subtle Bottom Assurance Bar */}
                 <div className="flex items-center justify-between gap-2 border-t border-slate-100 bg-slate-50/80 px-4 py-2 text-[11px] text-slate-500 sm:px-5">
                     <span>Mọi đóng góp được tiếp nhận công khai, minh bạch theo quy định.</span>
-                    <span className="hidden font-semibold text-[#0f5c6e] sm:inline">An sinh số TP. Cần Thơ</span>
+                    <span className="hidden font-semibold text-[#b93815] sm:inline">An sinh số TP. Cần Thơ</span>
                 </div>
             </div>
 
@@ -252,7 +252,7 @@ export default function PoorFundTransferCard({ fundAccount, variant = "modal" }:
                             alt='Mã QR Quỹ "Vì người nghèo" TP. Cần Thơ'
                             className="max-h-[70vh] w-auto rounded-xl border border-slate-200 object-contain"
                         />
-                        <p className="!m-0 text-center font-mono text-xs font-semibold text-[#0f5c6e]">
+                        <p className="!m-0 text-center font-mono text-xs font-semibold text-[#b93815]">
                             STK: {accountNumber}
                         </p>
                     </div>

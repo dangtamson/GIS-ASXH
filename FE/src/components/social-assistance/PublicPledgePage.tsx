@@ -139,16 +139,16 @@ export default function PublicPledgePage({ slug }: { slug: string }) {
     if (pledgeReference) {
         return (
             <PublicAssistanceLayout slug={slug} title="Đăng ký ủng hộ thành công" badge="Tiếp nhận thành công">
-                <section className="mx-auto max-w-2xl rounded-2xl border border-teal-200/80 bg-white p-6 shadow-sm sm:p-10">
+                <section className="mx-auto max-w-2xl rounded-2xl border border-orange-200/80 bg-white p-6 shadow-sm sm:p-10">
                     <Result
                         status="success"
                         title="Đã tiếp nhận đăng ký ủng hộ"
                         subTitle="Cảm ơn tấm lòng của Quý đơn vị / cá nhân! Cán bộ Ủy ban MTTQ Việt Nam TP. Cần Thơ sẽ liên hệ xác nhận và phối hợp tiếp nhận trong thời gian sớm nhất."
                         extra={
                             <div className="space-y-4">
-                                <div className="inline-flex flex-col items-center gap-1 rounded-xl border border-teal-200 bg-teal-50/70 px-5 py-3">
-                                    <span className="text-xs font-medium text-teal-800">Mã tham chiếu đăng ký</span>
-                                    <Typography.Text copyable className="break-all font-mono text-base font-bold text-teal-950">
+                                <div className="inline-flex flex-col items-center gap-1 rounded-xl border border-orange-200 bg-orange-50/70 px-5 py-3">
+                                    <span className="text-xs font-medium text-[#9a2810]">Mã tham chiếu đăng ký</span>
+                                    <Typography.Text copyable className="break-all font-mono text-base font-bold text-[#7c1d12]">
                                         {pledgeReference}
                                     </Typography.Text>
                                 </div>

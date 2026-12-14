@@ -210,7 +210,7 @@ export default function PublicTargetDetailModal({
                                             type="button"
                                             onClick={() => setActivePhotoIndex(index)}
                                             className={`h-9 w-14 shrink-0 overflow-hidden rounded-md border-2 transition ${
-                                                index === safeIndex ? "border-[#0f5c6e]" : "border-transparent opacity-70 hover:opacity-100"
+                                                index === safeIndex ? "border-[#b93815]" : "border-transparent opacity-70 hover:opacity-100"
                                             }`}
                                         >
                                             {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -228,7 +228,7 @@ export default function PublicTargetDetailModal({
                                 <span className="text-[10px] font-semibold uppercase tracking-wide text-slate-500">
                                     Thuộc chương trình vận động
                                 </span>
-                                <p className="mt-0.5 text-[13px] font-bold leading-snug text-[#0f5c6e]">
+                                <p className="mt-0.5 text-[13px] font-bold leading-snug text-[#b93815]">
                                     {target.programTitle}
                                 </p>
                             </div>
@@ -257,7 +257,7 @@ export default function PublicTargetDetailModal({
                     </div>
 
                     {target.estimatedBudget != null && target.estimatedBudget > 0 ? (
-                        <div className="rounded-xl border border-teal-100 bg-teal-50/40 px-3 py-2 text-xs">
+                        <div className="rounded-xl border border-orange-100 bg-orange-50/50 px-3 py-2 text-xs">
                             <span className="text-slate-600">
                                 Kinh phí dự kiến:{" "}
                                 <strong className="text-[#b91c1c]">

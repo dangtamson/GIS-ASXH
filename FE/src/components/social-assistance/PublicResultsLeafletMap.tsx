@@ -378,7 +378,7 @@ function TargetPopupBody({
 
                 <div className="min-w-0 flex-1 space-y-1">
                     <div className="flex flex-wrap items-center gap-1">
-                        <span className="rounded-full bg-teal-50 px-2 py-0.5 text-[10px] font-semibold text-[#0f5c6e] ring-1 ring-teal-200/80">
+                        <span className="rounded-full bg-orange-50 px-2 py-0.5 text-[10px] font-semibold text-[#b93815] ring-1 ring-orange-200/80">
                             {target.targetType}
                         </span>
                         <span
@@ -400,12 +400,12 @@ function TargetPopupBody({
                         programDetailUrl ? (
                             <a
                                 href={programDetailUrl}
-                                className="block truncate text-[11px] font-medium text-[#0f5c6e] hover:underline"
+                                className="block truncate text-[11px] font-medium text-[#b93815] hover:underline"
                             >
                                 {target.programTitle}
                             </a>
                         ) : (
-                            <p className="!m-0 truncate text-[11px] font-medium text-[#0f5c6e]">
+                            <p className="!m-0 truncate text-[11px] font-medium text-[#b93815]">
                                 {target.programTitle}
                             </p>
                         )
@@ -487,7 +487,7 @@ function TargetPopupBody({
                     <button
                         type="button"
                         onClick={() => onSelectTarget(target)}
-                        className="rounded-lg bg-[#0f5c6e] px-3 py-1.5 text-xs font-semibold text-white hover:bg-[#0c4756]"
+                        className="rounded-lg bg-[#b93815] px-3 py-1.5 text-xs font-semibold text-white hover:bg-[#93290e]"
                     >
                         {selectActionLabel || "Chỉnh sửa"}
                     </button>
@@ -499,7 +499,7 @@ function TargetPopupBody({
                         href={mapsUrl}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="inline-flex items-center gap-1 rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-1.5 text-xs font-semibold !text-[#0f5c6e] hover:border-teal-200 hover:bg-teal-50"
+                        className="inline-flex items-center gap-1 rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-1.5 text-xs font-semibold !text-[#b93815] hover:border-orange-200 hover:bg-orange-50"
                     >
                         <Navigation size={12} />
                         <span>Chỉ đường</span>
@@ -709,16 +709,16 @@ export default function PublicResultsLeafletMap({
                             const total = wardTotals.get(`${provinceCode}:${wardCode}`);
                             const ratio = total ? getPublicSocialAssistanceMapMeasureValue(total, measure) / maxMeasureValue : 0;
                             const fillColor = isHighlighted
-                                ? "#0f766e"
+                                ? "#b93815"
                                 : !total
                                     ? "#cbd5e1"
                                     : ratio > 0.66
-                                        ? "#0f5c6e"
+                                        ? "#b93815"
                                         : ratio > 0.33
-                                            ? "#0d9488"
-                                            : "#99f6e4";
+                                            ? "#ea580c"
+                                            : "#fed7aa";
                             return {
-                                color: isHighlighted ? "#b91c1c" : "#0f4c5c",
+                                color: isHighlighted ? "#991b1b" : "#9a3412",
                                 weight: isHighlighted ? 2.8 : 1.25,
                                 opacity: isHighlighted ? 1 : 0.78,
                                 fillColor,
@@ -744,7 +744,7 @@ export default function PublicResultsLeafletMap({
                                 `<div style="font-weight:700;font-size:13px;color:#0f172a;margin-bottom:6px;padding-bottom:5px;border-bottom:1px solid #e2e8f0;">${wardName}</div>` +
                                 `<div style="display:flex;justify-content:space-between;gap:12px;font-size:12px;color:#475569;margin-bottom:3px;"><span>Điểm cần hỗ trợ</span><strong style="color:#dc2626;">${wardTargetCount} điểm</strong></div>` +
                                 (total
-                                    ? `<div style="display:flex;justify-content:space-between;gap:12px;font-size:12px;color:#475569;"><span>Hộ / lượt ghi nhận</span><strong style="color:#0f5c6e;">${total.recipientCount.toLocaleString("vi-VN")}</strong></div>`
+                                    ? `<div style="display:flex;justify-content:space-between;gap:12px;font-size:12px;color:#475569;"><span>Hộ / lượt ghi nhận</span><strong style="color:#b93815;">${total.recipientCount.toLocaleString("vi-VN")}</strong></div>`
                                     : "") +
                                 `</div>`
                             );
@@ -803,7 +803,7 @@ export default function PublicResultsLeafletMap({
                                 onClick={() => toggleLayerKey(layer.key)}
                                 className={`pointer-events-auto inline-flex items-center gap-1.5 rounded-xl border px-2.5 py-1.5 text-xs font-semibold shadow-sm backdrop-blur-md transition ${
                                     isActive
-                                        ? "border-slate-200 bg-white/95 text-slate-800 hover:border-teal-300"
+                                        ? "border-slate-200 bg-white/95 text-slate-800 hover:border-orange-300"
                                         : "border-slate-200/70 bg-white/60 text-slate-400 line-through opacity-75 hover:opacity-100"
                                 }`}
                             >
@@ -831,7 +831,7 @@ export default function PublicResultsLeafletMap({
                                 type="button"
                                 title="Thu phóng vừa tất cả điểm đối tượng"
                                 onClick={() => setFitTrigger((v) => v + 1)}
-                                className="inline-flex h-9 items-center gap-1.5 rounded-xl border border-slate-200/90 bg-white/95 px-3 text-xs font-semibold text-slate-700 shadow-md backdrop-blur-md transition hover:border-teal-300 hover:text-[#0f5c6e]"
+                                className="inline-flex h-9 items-center gap-1.5 rounded-xl border border-slate-200/90 bg-white/95 px-3 text-xs font-semibold text-slate-700 shadow-md backdrop-blur-md transition hover:border-orange-300 hover:text-[#b93815]"
                             >
                                 <Maximize2 size={14} />
                                 <span className="hidden sm:inline">Vừa khung ({visibleGeoTargets.length})</span>
@@ -859,7 +859,7 @@ export default function PublicResultsLeafletMap({
                                             onClick={() => setBaseLayer(key)}
                                             className={`rounded-lg px-2 py-1.5 font-semibold transition ${
                                                 baseLayer === key
-                                                    ? "bg-[#0f5c6e] text-white"
+                                                    ? "bg-[#b93815] text-white"
                                                     : "bg-slate-100 text-slate-700 hover:bg-slate-200"
                                             }`}
                                         >
@@ -873,7 +873,7 @@ export default function PublicResultsLeafletMap({
                                 <div className="flex items-center justify-between">
                                     <p className="font-semibold text-slate-700">Lớp đối tượng hỗ trợ</p>
                                     <div className="flex gap-2 text-[11px]">
-                                        <button type="button" onClick={() => setAllLayersVisible(true)} className="font-semibold text-[#0f5c6e] hover:underline">
+                                        <button type="button" onClick={() => setAllLayersVisible(true)} className="font-semibold text-[#b93815] hover:underline">
                                             Tất cả
                                         </button>
                                         <button type="button" onClick={() => setAllLayersVisible(false)} className="text-slate-500 hover:underline">

@@ -326,7 +326,7 @@ export default function PublicMapPage({ slug }: { slug: string }) {
                     <section className="overflow-hidden rounded-2xl border border-slate-200/90 bg-white shadow-sm">
                         <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-200/80 bg-slate-50/75 px-4 py-3 sm:px-5">
                             <div className="flex min-w-0 items-center gap-2.5">
-                                <span className="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-teal-50 text-[#0f5c6e] ring-1 ring-teal-100">
+                                <span className="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-orange-50 text-[#b93815] ring-1 ring-orange-200/80">
                                     <MapPinned size={18} />
                                 </span>
                                 <div className="min-w-0">
@@ -391,9 +391,9 @@ export default function PublicMapPage({ slug }: { slug: string }) {
                                                         <article
                                                             key={target.id}
                                                             onClick={() => setFocusedTargetId(target.id)}
-                                                            className={`cursor-pointer rounded-xl border bg-white p-3 transition hover:border-teal-300 hover:shadow-xs ${
+                                                            className={`cursor-pointer rounded-xl border bg-white p-3 transition hover:border-orange-300 hover:shadow-xs ${
                                                                 focusedTargetId === target.id
-                                                                    ? "border-[#0f5c6e] ring-1 ring-teal-200"
+                                                                    ? "border-[#b93815] ring-1 ring-orange-200"
                                                                     : "border-slate-200"
                                                             }`}
                                                         >
@@ -432,7 +432,7 @@ export default function PublicMapPage({ slug }: { slug: string }) {
                                                                                 ? `${target.estimatedBudget.toLocaleString("vi-VN")} đ`
                                                                                 : target.quantityLabel || ""}
                                                                         </span>
-                                                                        <span className="text-xs font-semibold text-[#0f5c6e]">
+                                                                        <span className="text-xs font-semibold text-[#b93815]">
                                                                             Xem trên bản đồ →
                                                                         </span>
                                                                     </div>
@@ -451,7 +451,7 @@ export default function PublicMapPage({ slug }: { slug: string }) {
                                         <div className="flex flex-1 flex-col justify-between overflow-y-auto pr-0.5">
                                             <div className="space-y-4">
                                                 <div>
-                                                    <p className="text-xs font-semibold uppercase tracking-wide text-[#0f5c6e]">
+                                                    <p className="text-xs font-semibold uppercase tracking-wide text-[#b93815]">
                                                         Tổng hợp địa bàn TP. Cần Thơ
                                                     </p>
                                                     <h3 className="mt-1 text-lg font-bold text-slate-900">
@@ -484,9 +484,9 @@ export default function PublicMapPage({ slug }: { slug: string }) {
                                                 </div>
 
                                                 <div className="grid grid-cols-2 gap-2.5">
-                                                    <div className="rounded-xl border border-teal-100 bg-white p-3.5 shadow-xs">
+                                                    <div className="rounded-xl border border-emerald-100 bg-white p-3.5 shadow-xs">
                                                         <p className="text-xs text-slate-500">Đã hỗ trợ</p>
-                                                        <p className="mt-1 text-xl font-bold text-teal-700">
+                                                        <p className="mt-1 text-xl font-bold text-emerald-700">
                                                             {(selectedWardSummary?.supportedCount ?? 0).toLocaleString("vi-VN")} hộ
                                                         </p>
                                                     </div>
@@ -501,7 +501,7 @@ export default function PublicMapPage({ slug }: { slug: string }) {
                                                 <div className="rounded-xl border border-slate-200 bg-white p-3.5 shadow-xs">
                                                     <div className="flex items-center justify-between gap-2">
                                                         <span className="text-xs font-medium text-slate-600">Chương trình đang vận động</span>
-                                                        <Tag color="cyan" className="!m-0 font-semibold">
+                                                        <Tag color="volcano" className="!m-0 font-semibold">
                                                             {(selectedWardSummary?.activeProgramsCount ?? programs.length).toLocaleString("vi-VN")} chương trình
                                                         </Tag>
                                                     </div>
@@ -573,9 +573,9 @@ export default function PublicMapPage({ slug }: { slug: string }) {
                             <p className="text-xs text-amber-700">Cận nghèo</p>
                             <p className="mt-1 text-lg font-bold text-amber-800">{(selectedWardSummary?.nearPoorCount ?? 0).toLocaleString("vi-VN")}</p>
                         </div>
-                        <div className="rounded-lg bg-teal-50 p-3">
-                            <p className="text-xs text-teal-700">Đã hỗ trợ</p>
-                            <p className="mt-1 text-lg font-bold text-teal-800">{(selectedWardSummary?.supportedCount ?? 0).toLocaleString("vi-VN")}</p>
+                        <div className="rounded-lg bg-emerald-50 p-3">
+                            <p className="text-xs text-emerald-700">Đã hỗ trợ</p>
+                            <p className="mt-1 text-lg font-bold text-emerald-800">{(selectedWardSummary?.supportedCount ?? 0).toLocaleString("vi-VN")}</p>
                         </div>
                         <div className="rounded-lg bg-slate-100 p-3">
                             <p className="text-xs text-slate-600">Chưa hỗ trợ</p>
@@ -602,12 +602,12 @@ export default function PublicMapPage({ slug }: { slug: string }) {
                         ]}
                     />
 
-                    <div className="flex items-center justify-between rounded-lg border border-teal-100 bg-teal-50/50 px-4 py-3 text-sm">
+                    <div className="flex items-center justify-between rounded-lg border border-orange-200/70 bg-orange-50/50 px-4 py-3 text-sm">
                         <span className="flex items-center gap-2 font-medium text-slate-700">
-                            <Banknote size={16} className="text-[#0f5c6e]" />
+                            <Banknote size={16} className="text-[#b93815]" />
                             Tổng kinh phí hỗ trợ đã ghi nhận:
                         </span>
-                        <strong className="text-[#0f5c6e]">
+                        <strong className="text-[#b93815]">
                             {(overview?.totals.totalSupportAmount ?? 0).toLocaleString("vi-VN")} đ
                         </strong>
                     </div>

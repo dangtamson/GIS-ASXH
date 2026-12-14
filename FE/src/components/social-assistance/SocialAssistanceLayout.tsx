@@ -71,7 +71,7 @@ export function PublicAssistanceToolbar({ children, title = "Bộ lọc", subtit
         <section aria-label={title} className="min-w-0 rounded-2xl border border-slate-200/80 bg-white/95 p-4 shadow-xs backdrop-blur-sm sm:p-5">
             <div className="mb-3.5 flex flex-wrap items-center justify-between gap-2">
                 <div className="flex items-center gap-2.5">
-                    <span className="grid h-8 w-8 shrink-0 place-items-center rounded-xl bg-teal-50 text-[#0f5c6e] ring-1 ring-teal-100">
+                    <span className="grid h-8 w-8 shrink-0 place-items-center rounded-xl bg-orange-50 text-[#b93815] ring-1 ring-orange-200/80">
                         <SlidersHorizontal size={15} />
                     </span>
                     <div>
@@ -117,9 +117,9 @@ export function PublicAssistanceLayout({
     return (
         <ConfigProvider locale={viVN} theme={{
             token: {
-                colorPrimary: "#0f5c6e",
-                colorLink: "#0f5c6e",
-                colorLinkHover: "#0c4756",
+                colorPrimary: "#b93815",
+                colorLink: "#b93815",
+                colorLinkHover: "#93290e",
                 colorBgBase: "#ffffff",
                 colorTextBase: "#0f172a",
                 colorBorder: "#cbd5e1",
@@ -130,15 +130,15 @@ export function PublicAssistanceLayout({
             components: {
                 Form: { itemMarginBottom: 20 },
                 Table: {
-                    headerBg: "#f8fafc",
+                    headerBg: "#faf7f5",
                     headerColor: "#334155",
-                    borderColor: "#e2e8f0",
-                    rowHoverBg: "#f0fdfa"
+                    borderColor: "#e7e0da",
+                    rowHoverBg: "#fff7ed"
                 },
                 Segmented: {
-                    trackBg: "#f1f5f9",
+                    trackBg: "#f5f0ec",
                     itemSelectedBg: "#ffffff",
-                    itemSelectedColor: "#0f5c6e"
+                    itemSelectedColor: "#b93815"
                 },
                 Button: {
                     borderRadius: 10,
@@ -148,19 +148,19 @@ export function PublicAssistanceLayout({
         }}>
             <App>
                 <div
-                    className="relative flex min-h-screen flex-col bg-[#f8fafb] font-sans text-slate-900 antialiased [letter-spacing:0] [&_.ant-input]:!text-base sm:[&_.ant-input]:!text-sm"
+                    className="relative flex min-h-screen flex-col bg-[#fdfaf7] font-sans text-slate-900 antialiased [letter-spacing:0] [&_.ant-input]:!text-base sm:[&_.ant-input]:!text-sm"
                     style={{
                         fontFamily: "var(--font-plus-jakarta), sans-serif",
                         backgroundImage:
-                            "radial-gradient(circle at 12% 0%, rgba(15, 92, 110, 0.06), transparent 36%), radial-gradient(circle at 88% 0%, rgba(217, 119, 6, 0.05), transparent 32%)"
+                            "radial-gradient(circle at 12% 0%, rgba(185, 56, 21, 0.055), transparent 38%), radial-gradient(circle at 88% 0%, rgba(217, 119, 6, 0.055), transparent 34%)"
                     }}
                 >
-                    <header className="sticky top-0 z-40 border-b border-slate-200/80 bg-white/95 shadow-xs shadow-slate-200/40 backdrop-blur-xl">
-                        {/* Refined Cần Thơ Mekong-Teal & MTTQ Crimson-Gold accent line */}
-                        <div className="h-1 w-full bg-gradient-to-r from-[#b91c1c] via-[#d97706] to-[#0f766e]" aria-hidden="true" />
+                    <header className="sticky top-0 z-40 border-b border-orange-200/60 bg-white/95 shadow-xs shadow-orange-950/5 backdrop-blur-xl">
+                        {/* Refined MTTQ Crimson · Red-Orange · Gold accent line */}
+                        <div className="h-1 w-full bg-gradient-to-r from-[#991b1b] via-[#c2410c] to-[#d97706]" aria-hidden="true" />
                         <div className="mx-auto flex max-w-[1600px] flex-nowrap items-center justify-between gap-2 px-3 py-2 sm:gap-4 sm:px-6 sm:py-2.5 lg:px-8 lg:py-3">
                             <Link href={basePath} className="group flex min-w-0 flex-1 items-center gap-2.5 !text-slate-900 sm:gap-3 lg:flex-initial">
-                                <span className="relative grid h-9 w-9 shrink-0 place-items-center rounded-full bg-amber-50/70 p-0.5 shadow-xs ring-1 ring-amber-300/80 transition-transform duration-200 group-hover:scale-[1.04] sm:h-10 sm:w-10 lg:h-11 lg:w-11">
+                                <span className="relative grid h-9 w-9 shrink-0 place-items-center rounded-full bg-amber-50/80 p-0.5 shadow-xs ring-1 ring-amber-300/80 transition-transform duration-200 group-hover:scale-[1.04] sm:h-10 sm:w-10 lg:h-11 lg:w-11">
                                     <Image
                                         src="/images/logo/mttq-logo.png"
                                         alt="Biểu tượng Ủy ban MTTQ Việt Nam TP. Cần Thơ"
@@ -172,10 +172,10 @@ export function PublicAssistanceLayout({
                                     />
                                 </span>
                                 <span className="min-w-0">
-                                    <strong className="block truncate text-[13px] font-bold uppercase leading-tight tracking-tight text-[#0c3547] sm:text-sm lg:text-base">
+                                    <strong className="block truncate text-[13px] font-bold uppercase leading-tight tracking-tight text-[#7c1d12] sm:text-sm lg:text-base">
                                         Bản đồ An sinh Xã hội số
                                     </strong>
-                                    <span className="block truncate text-[11px] font-semibold leading-tight text-[#b91c1c] sm:text-xs">
+                                    <span className="block truncate text-[11px] font-semibold leading-tight text-[#c2410c] sm:text-xs">
                                         <span className="sm:hidden">Ủy ban MTTQ TP. Cần Thơ</span>
                                         <span className="hidden sm:inline">Ủy ban Mặt trận Tổ quốc Việt Nam TP. Cần Thơ</span>
                                     </span>
@@ -183,7 +183,7 @@ export function PublicAssistanceLayout({
                             </Link>
 
                             {/* Desktop Navigation */}
-                            <nav aria-label="Điều hướng an sinh" className="hidden shrink-0 items-center gap-1 rounded-xl bg-slate-100/90 p-1 lg:flex">
+                            <nav aria-label="Điều hướng an sinh" className="hidden shrink-0 items-center gap-1 rounded-xl bg-orange-50/80 p-1 ring-1 ring-orange-200/50 lg:flex">
                                 {links.map(({ href, label }) => {
                                     const isActive = isRouteActive(href);
                                     return (
@@ -193,8 +193,8 @@ export function PublicAssistanceLayout({
                                             aria-current={isActive ? "page" : undefined}
                                             className={`inline-flex min-h-9 items-center justify-center whitespace-nowrap rounded-lg px-3.5 py-1.5 text-center text-sm font-semibold transition-all duration-150 xl:px-4 ${
                                                 isActive
-                                                    ? "!bg-white !text-[#0f5c6e] shadow-xs ring-1 ring-slate-200/80"
-                                                    : "!text-slate-600 hover:!bg-white/75 hover:!text-[#0f5c6e]"
+                                                    ? "!bg-white !text-[#b93815] shadow-xs ring-1 ring-orange-200/80"
+                                                    : "!text-slate-600 hover:!bg-white/80 hover:!text-[#b93815]"
                                             }`}
                                         >
                                             {label}
@@ -207,7 +207,7 @@ export function PublicAssistanceLayout({
                             <div className="hidden shrink-0 items-center justify-end lg:flex">
                                 <Link
                                     href="/signin"
-                                    className="inline-flex min-h-10 items-center justify-center gap-2 whitespace-nowrap rounded-xl !bg-gradient-to-r !from-[#0c3547] !to-[#0f6b75] px-4 text-center text-sm font-semibold !text-white shadow-sm shadow-slate-900/15 transition-all duration-150 hover:!from-[#092735] hover:!to-[#0c565e] hover:shadow-md xl:px-5"
+                                    className="inline-flex min-h-10 items-center justify-center gap-2 whitespace-nowrap rounded-xl !bg-gradient-to-r !from-[#9a2810] !to-[#c84b18] px-4 text-center text-sm font-semibold !text-white shadow-sm shadow-orange-950/15 transition-all duration-150 hover:!from-[#7c1f0c] hover:!to-[#a63b10] hover:shadow-md xl:px-5"
                                 >
                                     <LogIn size={15} />
                                     <span>Đăng nhập</span>
@@ -221,7 +221,7 @@ export function PublicAssistanceLayout({
                                     aria-label={mobileMenuOpen ? "Đóng menu điều hướng" : "Mở menu điều hướng"}
                                     aria-expanded={mobileMenuOpen}
                                     onClick={() => setMobileMenuOpen((prev) => !prev)}
-                                    className="inline-flex h-9 w-9 items-center justify-center rounded-xl border border-slate-200 bg-slate-50 text-slate-700 transition-colors hover:border-teal-300 hover:bg-teal-50 hover:text-[#0f5c6e]"
+                                    className="inline-flex h-9 w-9 items-center justify-center rounded-xl border border-orange-200/80 bg-orange-50/70 text-[#9a2810] transition-colors hover:border-[#b93815] hover:bg-orange-100/70 hover:text-[#7c1d12]"
                                 >
                                     {mobileMenuOpen ? <X size={19} /> : <Menu size={19} />}
                                 </button>
@@ -247,10 +247,10 @@ export function PublicAssistanceLayout({
                                     className="h-7 w-7 shrink-0 object-contain"
                                 />
                                 <div className="min-w-0">
-                                    <p className="!m-0 truncate text-xs font-bold uppercase text-[#0c3547]">
+                                    <p className="!m-0 truncate text-xs font-bold uppercase text-[#7c1d12]">
                                         Bản đồ An sinh số
                                     </p>
-                                    <p className="!m-0 truncate text-[11px] font-semibold text-[#b91c1c]">
+                                    <p className="!m-0 truncate text-[11px] font-semibold text-[#c2410c]">
                                         MTTQ TP. Cần Thơ
                                     </p>
                                 </div>
@@ -264,7 +264,7 @@ export function PublicAssistanceLayout({
                             <Link
                                 href="/signin"
                                 onClick={() => setMobileMenuOpen(false)}
-                                className="inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-xl !bg-gradient-to-r !from-[#0c3547] !to-[#0f6b75] px-4 text-sm font-semibold !text-white shadow-xs transition hover:!from-[#092735] hover:!to-[#0c565e]"
+                                className="inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-xl !bg-gradient-to-r !from-[#9a2810] !to-[#c84b18] px-4 text-sm font-semibold !text-white shadow-xs transition hover:!from-[#7c1f0c] hover:!to-[#a63b10]"
                             >
                                 <LogIn size={16} />
                                 <span>Đăng nhập cán bộ</span>
@@ -287,11 +287,11 @@ export function PublicAssistanceLayout({
                                                 onClick={() => setMobileMenuOpen(false)}
                                                 className={`flex min-h-11 items-center gap-3 rounded-xl px-3.5 py-2.5 text-sm font-semibold transition-colors ${
                                                     isActive
-                                                        ? "!bg-teal-50 !text-[#0f5c6e] ring-1 ring-teal-200/80"
-                                                        : "!text-slate-700 hover:!bg-slate-100 hover:!text-[#0f5c6e]"
+                                                        ? "!bg-orange-50 !text-[#b93815] ring-1 ring-orange-200/80"
+                                                        : "!text-slate-700 hover:!bg-orange-50/60 hover:!text-[#b93815]"
                                                 }`}
                                             >
-                                                <NavIcon size={17} className={isActive ? "text-[#0f766e]" : "text-slate-400"} />
+                                                <NavIcon size={17} className={isActive ? "text-[#c2410c]" : "text-slate-400"} />
                                                 <span>{label}</span>
                                             </Link>
                                         );
@@ -315,7 +315,7 @@ export function PublicAssistanceLayout({
                                     <Link
                                         href={`${basePath}/ung-ho`}
                                         onClick={() => setMobileMenuOpen(false)}
-                                        className="flex min-h-11 items-center gap-3 rounded-xl border border-teal-200/90 !bg-teal-50/70 px-3.5 py-2.5 text-sm font-semibold !text-[#0f5c6e] transition hover:!bg-teal-50"
+                                        className="flex min-h-11 items-center gap-3 rounded-xl border border-orange-200/90 !bg-orange-50/70 px-3.5 py-2.5 text-sm font-semibold !text-[#b93815] transition hover:!bg-orange-50"
                                     >
                                         <HandHeart size={17} className="shrink-0" />
                                         <span>Đăng ký ủng hộ trực tuyến</span>
@@ -327,10 +327,10 @@ export function PublicAssistanceLayout({
 
                     <main className="mx-auto w-full min-w-0 max-w-[1600px] flex-1 px-3 py-4 sm:px-6 sm:py-6 lg:px-8 lg:py-8">
                         {!hidePageHeader ? (
-                            <div className="mb-4 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-slate-200/80 bg-white/95 px-4 py-3 shadow-xs backdrop-blur-sm sm:mb-6 sm:rounded-2xl sm:px-6 sm:py-4">
+                            <div className="mb-4 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-orange-200/60 bg-white/95 px-4 py-3 shadow-xs backdrop-blur-sm sm:mb-6 sm:rounded-2xl sm:px-6 sm:py-4">
                                 <div className="min-w-0 space-y-1">
                                     {badge ? (
-                                        <span className="inline-flex items-center gap-1.5 rounded-full bg-teal-50 px-2.5 py-0.5 text-[11px] font-semibold uppercase tracking-wide text-[#0f5c6e] ring-1 ring-teal-100">
+                                        <span className="inline-flex items-center gap-1.5 rounded-full bg-orange-50 px-2.5 py-0.5 text-[11px] font-semibold uppercase tracking-wide text-[#b93815] ring-1 ring-orange-200/70">
                                             <Sparkles size={12} />
                                             {badge}
                                         </span>
@@ -338,7 +338,7 @@ export function PublicAssistanceLayout({
                                     <div className="flex min-w-0 items-center gap-2">
                                         <h1 className="min-w-0 text-lg font-bold tracking-tight text-slate-900 sm:text-2xl">{title}</h1>
                                         {pathname === basePath ? (
-                                            <span className="inline-flex items-center gap-1 rounded-full bg-teal-50 px-2.5 py-0.5 text-xs font-semibold text-teal-800 ring-1 ring-teal-200/80">
+                                            <span className="inline-flex items-center gap-1 rounded-full bg-orange-50 px-2.5 py-0.5 text-xs font-semibold text-[#9a2810] ring-1 ring-orange-200/80">
                                                 <ShieldCheck size={14} aria-label="Dữ liệu tổng hợp công khai" />
                                                 <span className="hidden sm:inline">Công khai minh bạch</span>
                                             </span>
@@ -349,7 +349,7 @@ export function PublicAssistanceLayout({
                                 {pathname !== basePath ? (
                                     <Link
                                         href={basePath}
-                                        className="inline-flex min-h-9 items-center gap-1.5 rounded-xl border border-slate-200 !bg-slate-50 px-3 text-xs font-semibold !text-slate-700 transition-colors hover:border-teal-200 hover:!bg-teal-50 hover:!text-[#0f5c6e] sm:min-h-10 sm:gap-2 sm:px-3.5 sm:text-sm"
+                                        className="inline-flex min-h-9 items-center gap-1.5 rounded-xl border border-orange-200/80 !bg-orange-50/50 px-3 text-xs font-semibold !text-[#9a2810] transition-colors hover:border-[#b93815] hover:!bg-orange-50 hover:!text-[#b93815] sm:min-h-10 sm:gap-2 sm:px-3.5 sm:text-sm"
                                     >
                                         <ArrowLeft size={15} />
                                         <span>Về trang chủ</span>
