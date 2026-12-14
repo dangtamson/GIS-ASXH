@@ -1,18 +1,22 @@
 "use client";
 
+import { useRouter } from "next/navigation";
 import React, {useCallback, useEffect, useMemo, useState} from "react";
 import {
     fetchMyNotifications,
     formatNotificationRelativeTime,
+    getNotificationHref,
     getNotificationMessage,
     getNotificationTitle,
     markAllMyNotificationsRead,
+    markMyNotificationRead,
     type NotificationItem
 } from "@/lib/notifications";
 
 type ReadFilter = "all" | "unread" | "read";
 
 export default function NotificationsPage() {
+    const router = useRouter();
     const [items, setItems] = useState<NotificationItem[]>([]);
     const [loading, setLoading] = useState(false);
     const [errorMessage, setErrorMessage] = useState<string | null>(null);
@@ -84,6 +88,30 @@ export default function NotificationsPage() {
         }
     };
 
+    const handleOpenNotification = async (item: NotificationItem) => {
+        const href = getNotificationHref(item);
+        if (item.isRead === false) {
+            try {
+                await markMyNotificationRead({
+                    userNotificationId: item.userNotificationId,
+                    notificationId: item.uuid
+                });
+                setItems((prev) =>
+                    prev.map((entry) =>
+                        (entry.userNotificationId || entry.uuid) === (item.userNotificationId || item.uuid)
+                            ? { ...entry, isRead: true }
+                            : entry
+                    )
+                );
+            } catch {
+                // Keep navigation working even if mark-read fails transiently
+            }
+        }
+        if (href) {
+            router.push(href);
+        }
+    };
+
     return (
         <section className="rounded-2xl border border-gray-200 bg-white p-4 shadow-sm sm:p-5">
             <div className="mb-4 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
@@ -148,23 +176,50 @@ export default function NotificationsPage() {
             )}
 
             {!loading && !errorMessage && items.length > 0 && (
-                <div className="space-y-2">
-                    {items.map((item) => (
-                        <article
-                            key={item.userNotificationId || item.uuid}
-                            className={`rounded-xl border p-4 ${item.isRead === false ? "border-red-200 bg-red-50/40" : "border-gray-200 bg-white"
+                <div className="space-y-2.5">
+                    {items.map((item) => {
+                        const href = getNotificationHref(item);
+                        return (
+                            <article
+                                key={item.userNotificationId || item.uuid}
+                                onClick={href ? () => void handleOpenNotification(item) : undefined}
+                                className={`rounded-xl border p-4 transition ${
+                                    href ? "cursor-pointer hover:border-orange-300 hover:shadow-xs" : ""
+                                } ${
+                                    item.isRead === false ? "border-red-200 bg-red-50/40" : "border-gray-200 bg-white"
                                 }`}
-                        >
-                            <div className="mb-1 flex items-start gap-2">
-                                <h2 className="text-sm font-semibold text-gray-800 sm:text-base">{getNotificationTitle(item)}</h2>
-                                {item.isRead === false && <span className="mt-2 h-2 w-2 rounded-full bg-red-500" />}
-                            </div>
-                            <p className="text-sm text-gray-600">{getNotificationMessage(item)}</p>
-                            <p className="mt-2 text-xs text-gray-400">
-                                {formatNotificationRelativeTime(item.created_at || item.deliveredAt)}
-                            </p>
-                        </article>
-                    ))}
+                            >
+                                <div className="flex flex-wrap items-start justify-between gap-3">
+                                    <div className="min-w-0 flex-1">
+                                        <div className="mb-1 flex items-center gap-2">
+                                            <h2 className="text-sm font-semibold text-gray-800 sm:text-base">
+                                                {getNotificationTitle(item)}
+                                            </h2>
+                                            {item.isRead === false && (
+                                                <span className="h-2 w-2 shrink-0 rounded-full bg-red-500" />
+                                            )}
+                                        </div>
+                                        <p className="text-sm text-gray-600">{getNotificationMessage(item)}</p>
+                                        <p className="mt-2 text-xs text-gray-400">
+                                            {formatNotificationRelativeTime(item.created_at || item.deliveredAt)}
+                                        </p>
+                                    </div>
+                                    {href ? (
+                                        <button
+                                            type="button"
+                                            onClick={(e) => {
+                                                e.stopPropagation();
+                                                void handleOpenNotification(item);
+                                            }}
+                                            className="shrink-0 rounded-lg bg-[#b93815] px-3 py-1.5 text-xs font-semibold text-white transition hover:bg-[#93290e]"
+                                        >
+                                            Xem chi tiết →
+                                        </button>
+                                    ) : null}
+                                </div>
+                            </article>
+                        );
+                    })}
                 </div>
             )}
 

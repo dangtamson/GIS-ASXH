@@ -1,5 +1,10 @@
 import RequestQueuePage from "@/components/social-assistance/RequestQueuePage";
+import { Suspense } from "react";
 
 export default function Page() {
-    return <RequestQueuePage />;
+    return (
+        <Suspense fallback={null}>
+            <RequestQueuePage />
+        </Suspense>
+    );
 }

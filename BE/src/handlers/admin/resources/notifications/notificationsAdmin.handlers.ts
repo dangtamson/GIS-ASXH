@@ -3,7 +3,7 @@ import { asyncHandler } from "@/helpers/request.ts";
 import { apiResponse } from "@/helpers/response.ts";
 import { userNotifications } from "@/schema.ts";
 import { db } from "@/services/db/drizzle.ts";
-import { and, eq } from "drizzle-orm";
+import { and, eq, isNull, or } from "drizzle-orm";
 import type { Request, Response } from "express";
 import { z } from "zod";
 
@@ -45,7 +45,7 @@ export const markUserNotificationsReadAdmin = asyncHandler(
     try {
       const { userNotificationId, notificationId } = parsed.data;
       const conditions = [
-        eq(userNotifications.workspaceId, workspaceId),
+        or(eq(userNotifications.workspaceId, workspaceId), isNull(userNotifications.workspaceId)),
         eq(userNotifications.userId, userId),
         eq(userNotifications.isRead, false)
       ];

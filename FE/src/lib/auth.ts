@@ -763,6 +763,8 @@ export function clearSession(): void {
 
     sessionStorage?.removeItem(WORKSPACE_ID_KEY);
     localStorage?.removeItem(WORKSPACE_ID_KEY);
+
+    sessionStorage?.removeItem("sa_ward_assignment_alert_dismissed_sig");
 }
 
 export function isAuthenticated(): boolean {

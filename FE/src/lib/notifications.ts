@@ -52,10 +52,19 @@ function toQuery(params: Record<string, string | number | boolean | undefined>):
     return asString ? `?${asString}` : "";
 }
 
+export const NOTIFICATIONS_UPDATED_EVENT = "agy:notifications-updated";
+
+export function emitNotificationsUpdated(): void {
+    if (typeof window !== "undefined") {
+        window.dispatchEvent(new CustomEvent(NOTIFICATIONS_UPDATED_EVENT));
+    }
+}
+
 export async function fetchMyNotifications(params?: {
     page?: number;
     limit?: number;
     isRead?: boolean;
+    type?: string;
 }): Promise<NotificationListResult> {
     const page = params?.page ?? 1;
     const limit = params?.limit ?? 10;
@@ -66,7 +75,8 @@ export async function fetchMyNotifications(params?: {
         limit,
         sortBy: "created_at",
         sortOrder: "desc",
-        isRead: params?.isRead
+        isRead: params?.isRead,
+        type: params?.type
     });
 
     const raw = await api.get<NotificationListResponse>(`${endpoints.admin.notifications}${query}`);
@@ -85,6 +95,7 @@ export async function fetchMyNotifications(params?: {
 
 export async function markAllMyNotificationsRead(): Promise<number> {
     const payload = await api.post<{ markedRead?: number }>(endpoints.admin.notificationMarkRead);
+    emitNotificationsUpdated();
     return Number(payload?.markedRead ?? 0);
 }
 
@@ -100,6 +111,7 @@ export async function markMyNotificationRead(input: {
         }
     );
 
+    emitNotificationsUpdated();
     return Number(payload?.markedRead ?? 0);
 }
 

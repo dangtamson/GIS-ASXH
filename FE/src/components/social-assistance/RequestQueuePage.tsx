@@ -48,7 +48,8 @@ import {
     ShieldCheck,
     X
 } from "lucide-react";
-import { useCallback, useEffect, useState } from "react";
+import { useRouter, useSearchParams } from "next/navigation";
+import { useCallback, useEffect, useRef, useState } from "react";
 
 const STATUS_OPTIONS: Array<{ value: SocialAssistanceRequestStatus | ""; label: string }> = [
     { value: "", label: "Tất cả trạng thái" },
@@ -104,6 +105,10 @@ const isVisibleOnPublicMap = (status: SocialAssistanceRequestStatus) =>
     status === "IN_REVIEW" || status === "VERIFIED" || status === "SUPPORTED";
 
 export default function RequestQueuePage() {
+    const router = useRouter();
+    const searchParams = useSearchParams();
+    const deepLinkedRequestId = searchParams.get("requestId")?.trim() || null;
+    const lastOpenedDeepLinkRef = useRef<string | null>(null);
     const { message } = App.useApp();
     const [assignForm] = Form.useForm<AssignFormValues>();
     const [items, setItems] = useState<SocialAssistanceRequest[]>([]);
@@ -163,7 +168,7 @@ export default function RequestQueuePage() {
         void loadWards();
     }, []);
 
-    const openRequest = async (requestId: string) => {
+    const openRequest = useCallback(async (requestId: string) => {
         setDetailLoading(true);
         setPotentialDuplicates([]);
         try {
@@ -187,6 +192,24 @@ export default function RequestQueuePage() {
             message.error(loadError instanceof Error ? loadError.message : "Không thể tải hồ sơ.");
         } finally {
             setDetailLoading(false);
+        }
+    }, [message]);
+
+    useEffect(() => {
+        if (!deepLinkedRequestId) {
+            lastOpenedDeepLinkRef.current = null;
+            return;
+        }
+        if (lastOpenedDeepLinkRef.current === deepLinkedRequestId) return;
+        lastOpenedDeepLinkRef.current = deepLinkedRequestId;
+        void openRequest(deepLinkedRequestId);
+    }, [deepLinkedRequestId, openRequest]);
+
+    const closeDetailDrawer = () => {
+        setSelected(null);
+        if (deepLinkedRequestId) {
+            lastOpenedDeepLinkRef.current = null;
+            router.replace("/an-sinh/tiep-nhan", { scroll: false });
         }
     };
 
@@ -497,7 +520,7 @@ export default function RequestQueuePage() {
                     )
                 }
                 open={Boolean(selected) || detailLoading}
-                onClose={() => setSelected(null)}
+                onClose={closeDetailDrawer}
                 zIndex={1050}
                 size="min(620px, calc(100vw - 24px))"
                 loading={detailLoading}
@@ -520,7 +543,7 @@ export default function RequestQueuePage() {
                                 Từ chối hồ sơ
                             </Button>
                             <div className="flex flex-wrap gap-2">
-                                <Button onClick={() => setSelected(null)}>Đóng</Button>
+                                <Button onClick={closeDetailDrawer}>Đóng</Button>
                                 <Button
                                     type="primary"
                                     icon={nextStatus === "SUPPORTED" ? <CheckCircle2 size={15} /> : <ShieldCheck size={15} />}

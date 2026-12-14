@@ -307,7 +307,16 @@ export const createPublicRequest = async (
         .onConflictDoNothing({
             target: [socialAssistanceRequests.portalId, socialAssistanceRequests.idempotencyKeyHash]
         })
-        .returning({ id: socialAssistanceRequests.id, receiptCode: socialAssistanceRequests.receiptCode });
+        .returning({
+            id: socialAssistanceRequests.id,
+            receiptCode: socialAssistanceRequests.receiptCode,
+            contactName: socialAssistanceRequests.contactName,
+            phone: socialAssistanceRequests.phone,
+            needCategory: socialAssistanceRequests.needCategory,
+            needDescription: socialAssistanceRequests.needDescription,
+            address: socialAssistanceRequests.address,
+            wardCode: socialAssistanceRequests.wardCode
+        });
 
     if (created) {
         const photos = (input.evidencePhotos ?? []).slice(0, 3);
@@ -328,6 +337,13 @@ export const createPublicRequest = async (
                 }
             }
         }
+        await notifyWardAccountsForAssignedRequest({
+            workspaceId: portal.workspaceId,
+            request: created,
+            assignedWardCode: input.wardCode,
+            assignmentType: "SURVEY",
+            assignmentNote: "Tự động phân công theo địa bàn xã/phường người dân đăng ký"
+        });
         return { receiptCode: created.receiptCode };
     }
 
@@ -522,6 +538,101 @@ export const resolveWardNameMap = async (wardCodes: Array<string | null | undefi
     }
 };
 
+const notifyWardAccountsForAssignedRequest = async (params: {
+    workspaceId: string;
+    request: {
+        id: string;
+        receiptCode: string;
+        contactName: string;
+        phone: string;
+        needCategory: string;
+        needDescription?: string | null;
+        address?: string | null;
+    };
+    assignedWardCode: string;
+    assignedOrganizationId?: string | null;
+    assignmentType: "SURVEY" | "SUPPORT";
+    assignmentNote?: string | null;
+}): Promise<void> => {
+    const { workspaceId, request, assignedWardCode, assignedOrganizationId, assignmentType, assignmentNote } = params;
+    try {
+        const targetOrgRows = assignedOrganizationId
+            ? [{ uuid: assignedOrganizationId }]
+            : await db
+                .select({ uuid: organizations.uuid })
+                .from(organizations)
+                .where(
+                    and(
+                        eq(organizations.workspaceId, workspaceId),
+                        eq(organizations.wardCode, assignedWardCode)
+                    )
+                );
+
+        const targetOrgIds = (targetOrgRows ?? []).map((row) => row.uuid);
+        if (targetOrgIds.length === 0) return;
+
+        const [memberRows, wardNameMap] = await Promise.all([
+            db
+                .select({ accountId: workspaceMemberships.accountId })
+                .from(workspaceMemberships)
+                .where(
+                    and(
+                        eq(workspaceMemberships.workspaceId, workspaceId),
+                        inArray(workspaceMemberships.organizationId, targetOrgIds),
+                        eq(workspaceMemberships.status, true)
+                    )
+                ),
+            resolveWardNameMap([assignedWardCode])
+        ]);
+
+        const recipientIds = [...new Set((memberRows ?? []).map((m) => m.accountId).filter(Boolean))];
+        if (recipientIds.length === 0) return;
+
+        const assignedWardName = wardNameMap.get(assignedWardCode) ?? null;
+        const actionLabel = assignmentType === "SURVEY" ? "khảo sát xác minh" : "trực tiếp hỗ trợ";
+        const [notificationRow] = await db
+            .insert(notifications)
+            .values({
+                workspaceId,
+                title: `Phân công ${actionLabel} yêu cầu hỗ trợ`,
+                message: `Hồ sơ ${request.receiptCode} từ ${request.contactName} (${request.phone})${assignedWardName ? ` tại ${assignedWardName}` : ""} đã được phân công ${actionLabel}.${assignmentNote ? ` Ghi chú: ${assignmentNote}` : ""}`,
+                type: "SOCIAL_ASSISTANCE_ASSIGNMENT",
+                status: "ACTIVE",
+                metadata: {
+                    requestId: request.id,
+                    receiptCode: request.receiptCode,
+                    contactName: request.contactName,
+                    phone: request.phone,
+                    needCategory: request.needCategory,
+                    needDescription: request.needDescription ?? null,
+                    address: request.address ?? null,
+                    assignedWardCode,
+                    assignedWardName,
+                    assignmentType,
+                    assignmentNote: assignmentNote ?? null,
+                    href: `/an-sinh/tiep-nhan?requestId=${encodeURIComponent(request.id)}`
+                }
+            })
+            .returning({ uuid: notifications.uuid });
+
+        if (notificationRow?.uuid) {
+            await db
+                .insert(userNotifications)
+                .values(
+                    recipientIds.map((userId) => ({
+                        workspaceId,
+                        notificationId: notificationRow.uuid,
+                        userId,
+                        isRead: false
+                    }))
+                )
+                .onConflictDoNothing();
+        }
+    } catch {
+        // Notification dispatch should not fail request creation or assignment.
+    }
+};
+
 export const assignSocialAssistanceRequest = async (
     id: string,
     workspaceId: string,
@@ -550,68 +661,14 @@ export const assignSocialAssistanceRequest = async (
 
     if (!updated) return null;
 
-    // Best-effort in-app notification to ward/organization accounts
-    try {
-        const targetOrgRows = payload.assignedOrganizationId
-            ? [{ uuid: payload.assignedOrganizationId }]
-            : await db
-                .select({ uuid: organizations.uuid })
-                .from(organizations)
-                .where(
-                    and(
-                        eq(organizations.workspaceId, workspaceId),
-                        eq(organizations.wardCode, payload.assignedWardCode)
-                    )
-                );
-
-        const targetOrgIds = (targetOrgRows ?? []).map((row) => row.uuid);
-        if (targetOrgIds.length > 0) {
-            const memberRows = await db
-                .select({ accountId: workspaceMemberships.accountId })
-                .from(workspaceMemberships)
-                .where(
-                    and(
-                        eq(workspaceMemberships.workspaceId, workspaceId),
-                        inArray(workspaceMemberships.organizationId, targetOrgIds),
-                        eq(workspaceMemberships.status, true)
-                    )
-                );
-
-            const recipientIds = [...new Set((memberRows ?? []).map((m) => m.accountId).filter(Boolean))];
-            if (recipientIds.length > 0) {
-                const actionLabel = payload.assignmentType === "SURVEY" ? "khảo sát xác minh" : "trực tiếp hỗ trợ";
-                const [notificationRow] = await db
-                    .insert(notifications)
-                    .values({
-                        workspaceId,
-                        title: `Phân công ${actionLabel} yêu cầu ${updated.receiptCode}`,
-                        message: `Yêu cầu hỗ trợ từ ${updated.contactName} (${updated.phone}) đã được phân công ${actionLabel}.${payload.assignmentNote ? ` Ghi chú: ${payload.assignmentNote}` : ""}`,
-                        type: "SOCIAL_ASSISTANCE_ASSIGNMENT",
-                        status: "ACTIVE",
-                        metadata: {
-                            requestId: updated.id,
-                            receiptCode: updated.receiptCode,
-                            assignedWardCode: payload.assignedWardCode,
-                            assignmentType: payload.assignmentType,
-                            href: "/an-sinh/tiep-nhan"
-                        }
-                    })
-                    .returning({ uuid: notifications.uuid });
-
-                if (notificationRow?.uuid) {
-                    await db.insert(userNotifications).values(
-                        recipientIds.map((userId) => ({
-                            notificationId: notificationRow.uuid,
-                            userId,
-                            isRead: false
-                        }))
-                    );
-                }
-            }
-        }
-    } catch {
-        // Notification dispatch should not fail the assignment mutation.
-    }
+    await notifyWardAccountsForAssignedRequest({
+        workspaceId,
+        request: updated,
+        assignedWardCode: payload.assignedWardCode,
+        assignedOrganizationId: payload.assignedOrganizationId ?? null,
+        assignmentType: payload.assignmentType,
+        assignmentNote: payload.assignmentNote ?? null
+    });
 
     return updated;
 };

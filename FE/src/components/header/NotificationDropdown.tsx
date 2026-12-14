@@ -11,6 +11,7 @@ import {
   getNotificationTitle,
   markMyNotificationRead,
   markAllMyNotificationsRead,
+  NOTIFICATIONS_UPDATED_EVENT,
   type NotificationItem
 } from "@/lib/notifications";
 import { Dropdown } from "../ui/dropdown/Dropdown";
@@ -123,20 +124,43 @@ export default function NotificationDropdown({
 
   useEffect(() => {
     void refreshUnreadCount();
-  }, [refreshUnreadCount]);
+
+    const handleSync = () => {
+      void refreshUnreadCount();
+      if (isOpen) {
+        void loadDropdownItems();
+      }
+    };
+    const handleFocus = () => {
+      void refreshUnreadCount();
+    };
+
+    window.addEventListener(NOTIFICATIONS_UPDATED_EVENT, handleSync);
+    window.addEventListener("focus", handleFocus);
+    const intervalId = window.setInterval(() => {
+      void refreshUnreadCount();
+    }, 60_000);
+
+    return () => {
+      window.removeEventListener(NOTIFICATIONS_UPDATED_EVENT, handleSync);
+      window.removeEventListener("focus", handleFocus);
+      window.clearInterval(intervalId);
+    };
+  }, [isOpen, loadDropdownItems, refreshUnreadCount]);
 
   return (
     <div className="relative">
       <button
+        type="button"
+        aria-label={unreadCount > 0 ? `Thông báo (${unreadCount} chưa đọc)` : "Thông báo"}
         className={`relative dropdown-toggle flex h-11 w-11 items-center justify-center rounded-full text-white transition-colors ${triggerClassName}`}
         onClick={handleClick}
       >
-        <span
-          className={`absolute right-0 top-0.5 z-10 h-2 w-2 rounded-full bg-orange-400 ${unreadCount > 0 ? "flex" : "hidden"
-            }`}
-        >
-          <span className="absolute inline-flex w-full h-full bg-orange-400 rounded-full opacity-75 animate-ping"></span>
-        </span>
+        {unreadCount > 0 ? (
+          <span className="absolute -right-0.5 -top-0.5 z-10 inline-flex min-w-[20px] items-center justify-center rounded-full bg-amber-400 px-1.5 py-0.5 text-[10px] font-extrabold leading-none text-red-950 shadow-sm ring-2 ring-red-700">
+            {unreadCount > 99 ? "99+" : unreadCount}
+          </span>
+        ) : null}
         <svg
           className="fill-current"
           width="25"
@@ -224,19 +248,22 @@ export default function NotificationDropdown({
                     className={`flex flex-col gap-1 rounded-lg border-b border-gray-100 p-3 px-4.5 py-3 text-left hover:bg-gray-100 dark:border-gray-800 dark:hover:bg-white/5 ${item.isRead === false ? "bg-red-50/50 dark:bg-red-900/15" : ""
                       }`}
                   >
-                    <span className="flex items-start justify-between gap-3">
-                      <span className="line-clamp-1 text-theme-sm font-medium text-gray-800 dark:text-white/90">
+                    <span className="flex items-start justify-between gap-2">
+                      <span className="line-clamp-1 text-theme-sm font-semibold text-gray-800 dark:text-white/90">
                         {getNotificationTitle(item)}
                       </span>
                       {item.isRead === false && (
-                        <span className="mt-1 inline-block h-2 w-2 rounded-full bg-red-500" />
+                        <span className="mt-1.5 inline-block h-2 w-2 shrink-0 rounded-full bg-red-500" />
                       )}
                     </span>
                     <span className="line-clamp-2 text-theme-sm text-gray-500 dark:text-gray-400">
                       {getNotificationMessage(item)}
                     </span>
-                    <span className="text-theme-xs text-gray-400 dark:text-gray-500">
-                      {formatNotificationRelativeTime(item.created_at || item.deliveredAt)}
+                    <span className="flex items-center justify-between gap-2 text-theme-xs text-gray-400 dark:text-gray-500">
+                      <span>{formatNotificationRelativeTime(item.created_at || item.deliveredAt)}</span>
+                      {href ? (
+                        <span className="font-semibold text-[#b93815]">Xem chi tiết →</span>
+                      ) : null}
                     </span>
                   </DropdownItem>
                 </li>

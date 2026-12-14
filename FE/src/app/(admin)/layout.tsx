@@ -14,6 +14,10 @@ import { Menu, X } from "lucide-react";
 const AppSidebar = dynamic(() => import("@/layout/AppSidebar"), {
   ssr: false
 });
+const WardAssignmentAlertModal = dynamic(
+  () => import("@/components/social-assistance/WardAssignmentAlertModal"),
+  { ssr: false }
+);
 
 export default function AdminLayout({
   children,
@@ -94,6 +98,7 @@ export default function AdminLayout({
 
         {/* Content */}
         <App style={{ width: '100%' }}>
+          <WardAssignmentAlertModal />
           <div
             className={`flex-1 transition-all duration-300 ease-in-out ${mainContentMargin}`}
           >
