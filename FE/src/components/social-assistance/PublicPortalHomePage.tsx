@@ -290,12 +290,23 @@ export default function PublicPortalHomePage({ slug }: { slug: string }) {
                             href={`${basePath}/dang-ky?source=WEBSITE`}
                             className="group relative flex flex-col justify-between overflow-hidden rounded-2xl border-2 border-rose-200/90 bg-white p-5 shadow-sm transition-all duration-200 hover:-translate-y-1 hover:border-[#b91c1c] hover:shadow-lg hover:shadow-rose-900/10"
                         >
-                            <div className="space-y-3">
+                            {/* eslint-disable-next-line @next/next/no-img-element */}
+                            <img
+                                src="/images/cantho/trong-dong.webp"
+                                alt=""
+                                aria-hidden="true"
+                                width={208}
+                                height={208}
+                                loading="lazy"
+                                decoding="async"
+                                className="pointer-events-none absolute -right-14 -top-14 h-48 w-48 select-none object-contain opacity-[0.26] sm:-right-16 sm:-top-16 sm:h-52 sm:w-52"
+                            />
+                            <div className="relative z-10 space-y-3">
                                 <div className="flex items-center justify-between gap-2">
                                     <span className="grid h-12 w-12 shrink-0 place-items-center rounded-2xl bg-gradient-to-br from-[#c81e1e] to-[#991b1b] text-white shadow-md shadow-red-900/20">
                                         <HeartHandshake size={23} />
                                     </span>
-                                    <span className="rounded-full bg-rose-50 px-2.5 py-1 text-[11px] font-bold text-[#b91c1c] ring-1 ring-rose-200/80">
+                                    <span className="rounded-full bg-rose-50/95 px-2.5 py-1 text-[11px] font-bold text-[#b91c1c] ring-1 ring-rose-200/80">
                                         Dành cho người dân
                                     </span>
                                 </div>
@@ -308,7 +319,7 @@ export default function PublicPortalHomePage({ slug }: { slug: string }) {
                                     </p>
                                 </div>
                             </div>
-                            <div className="mt-4 inline-flex w-full items-center justify-center gap-2 rounded-xl bg-[#b91c1c] px-4 py-2.5 text-sm font-bold text-white shadow-xs transition group-hover:bg-[#991b1b]">
+                            <div className="relative z-10 mt-4 inline-flex w-full items-center justify-center gap-2 rounded-xl bg-[#b91c1c] px-4 py-2.5 text-sm font-bold text-white shadow-xs transition group-hover:bg-[#991b1b]">
                                 <span>Gửi đề nghị hỗ trợ</span>
                                 <ArrowRight size={16} className="transition group-hover:translate-x-0.5" />
                             </div>
@@ -318,12 +329,23 @@ export default function PublicPortalHomePage({ slug }: { slug: string }) {
                             href={`${basePath}/ung-ho`}
                             className="group relative flex flex-col justify-between overflow-hidden rounded-2xl border-2 border-orange-200/90 bg-white p-5 shadow-sm transition-all duration-200 hover:-translate-y-1 hover:border-[#b93815] hover:shadow-lg hover:shadow-orange-900/10"
                         >
-                            <div className="space-y-3">
+                            {/* eslint-disable-next-line @next/next/no-img-element */}
+                            <img
+                                src="/images/cantho/trong-dong.webp"
+                                alt=""
+                                aria-hidden="true"
+                                width={208}
+                                height={208}
+                                loading="lazy"
+                                decoding="async"
+                                className="pointer-events-none absolute -right-14 -top-14 h-48 w-48 select-none object-contain opacity-[0.26] sm:-right-16 sm:-top-16 sm:h-52 sm:w-52"
+                            />
+                            <div className="relative z-10 space-y-3">
                                 <div className="flex items-center justify-between gap-2">
                                     <span className="grid h-12 w-12 shrink-0 place-items-center rounded-2xl bg-gradient-to-br from-[#c2410c] to-[#9a2810] text-white shadow-md shadow-orange-900/20">
                                         <HandHeart size={23} />
                                     </span>
-                                    <span className="rounded-full bg-orange-50 px-2.5 py-1 text-[11px] font-bold text-[#b93815] ring-1 ring-orange-200/80">
+                                    <span className="rounded-full bg-orange-50/95 px-2.5 py-1 text-[11px] font-bold text-[#b93815] ring-1 ring-orange-200/80">
                                         Doanh nghiệp &amp; MTQ
                                     </span>
                                 </div>
@@ -336,7 +358,7 @@ export default function PublicPortalHomePage({ slug }: { slug: string }) {
                                     </p>
                                 </div>
                             </div>
-                            <div className="mt-4 inline-flex w-full items-center justify-center gap-2 rounded-xl bg-[#b93815] px-4 py-2.5 text-sm font-bold text-white shadow-xs transition group-hover:bg-[#93290e]">
+                            <div className="relative z-10 mt-4 inline-flex w-full items-center justify-center gap-2 rounded-xl bg-[#b93815] px-4 py-2.5 text-sm font-bold text-white shadow-xs transition group-hover:bg-[#93290e]">
                                 <span>Đăng ký ủng hộ ngay</span>
                                 <ArrowRight size={16} className="transition group-hover:translate-x-0.5" />
                             </div>
@@ -347,12 +369,23 @@ export default function PublicPortalHomePage({ slug }: { slug: string }) {
                             onClick={() => setFundModalOpen(true)}
                             className="group relative flex flex-col justify-between overflow-hidden rounded-2xl border-2 border-amber-200/90 bg-white p-5 text-left shadow-sm transition-all duration-200 hover:-translate-y-1 hover:border-[#b45309] hover:shadow-lg hover:shadow-amber-900/10"
                         >
-                            <div className="space-y-3">
+                            {/* eslint-disable-next-line @next/next/no-img-element */}
+                            <img
+                                src="/images/cantho/trong-dong.webp"
+                                alt=""
+                                aria-hidden="true"
+                                width={208}
+                                height={208}
+                                loading="lazy"
+                                decoding="async"
+                                className="pointer-events-none absolute -right-14 -top-14 h-48 w-48 select-none object-contain opacity-[0.26] sm:-right-16 sm:-top-16 sm:h-52 sm:w-52"
+                            />
+                            <div className="relative z-10 space-y-3">
                                 <div className="flex items-center justify-between gap-2">
                                     <span className="grid h-12 w-12 shrink-0 place-items-center rounded-2xl bg-gradient-to-br from-[#c96a12] to-[#92400e] text-white shadow-md shadow-amber-900/20">
                                         <Landmark size={23} />
                                     </span>
-                                    <span className="rounded-full bg-amber-50 px-2.5 py-1 text-[11px] font-bold text-amber-800 ring-1 ring-amber-200/80">
+                                    <span className="rounded-full bg-amber-50/95 px-2.5 py-1 text-[11px] font-bold text-amber-800 ring-1 ring-amber-200/80">
                                         Chuyển khoản trực tiếp
                                     </span>
                                 </div>
@@ -365,7 +398,7 @@ export default function PublicPortalHomePage({ slug }: { slug: string }) {
                                     </p>
                                 </div>
                             </div>
-                            <div className="mt-4 inline-flex w-full items-center justify-center gap-2 rounded-xl bg-[#b45309] px-4 py-2.5 text-sm font-bold text-white shadow-xs transition group-hover:bg-[#92400e]">
+                            <div className="relative z-10 mt-4 inline-flex w-full items-center justify-center gap-2 rounded-xl bg-[#b45309] px-4 py-2.5 text-sm font-bold text-white shadow-xs transition group-hover:bg-[#92400e]">
                                 <span>Xem STK &amp; Mã QR</span>
                                 <ArrowRight size={16} className="transition group-hover:translate-x-0.5" />
                             </div>
