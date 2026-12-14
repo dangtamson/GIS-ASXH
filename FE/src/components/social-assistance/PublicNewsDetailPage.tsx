@@ -120,91 +120,97 @@ export default function PublicNewsDetailPage({
                             {/* Main Article */}
                             <article className="overflow-hidden rounded-2xl border border-slate-200/90 bg-white shadow-xs">
                                 <div className="h-1.5 w-full bg-gradient-to-r from-[#991b1b] via-[#c2410c] to-[#d97706]" aria-hidden="true" />
-                                <div className="space-y-5 p-5 sm:p-7">
-                                    <div className="flex flex-wrap items-center gap-2">
-                                        {news.isPinned ? (
-                                            <span className="inline-flex items-center gap-1 rounded-full bg-gradient-to-r from-[#b93815] to-[#d97706] px-3 py-0.5 text-xs font-bold text-white shadow-xs">
-                                                <Pin size={11} />
-                                                Tin nổi bật
+                                <div className="flex flex-col gap-6 p-5 sm:p-8">
+                                    {/* Article Header */}
+                                    <header className="flex flex-col gap-3.5 border-b border-slate-100 pb-5">
+                                        <div className="flex flex-wrap items-center gap-2">
+                                            {news.isPinned ? (
+                                                <span className="inline-flex items-center gap-1 rounded-full bg-gradient-to-r from-[#b93815] to-[#d97706] px-3 py-0.5 text-xs font-bold text-white shadow-xs">
+                                                    <Pin size={11} />
+                                                    Tin nổi bật
+                                                </span>
+                                            ) : null}
+                                            <span className="inline-flex items-center gap-1.5 rounded-lg bg-orange-50 px-2.5 py-1 text-xs font-semibold text-[#b93815] ring-1 ring-orange-200/80">
+                                                <Calendar size={13} />
+                                                {dayjs(news.publishedDate).format("DD/MM/YYYY")}
                                             </span>
+                                            {news.locationText ? (
+                                                <span className="inline-flex items-center gap-1 rounded-lg bg-slate-50 px-2.5 py-1 text-xs font-medium text-slate-600 ring-1 ring-slate-200/80">
+                                                    <MapPin size={13} className="text-red-600" />
+                                                    {news.locationText}
+                                                </span>
+                                            ) : null}
+                                            {validPhotos.length > 0 ? (
+                                                <span className="inline-flex items-center gap-1 rounded-lg bg-slate-50 px-2.5 py-1 text-xs font-medium text-slate-600 ring-1 ring-slate-200/80">
+                                                    <Camera size={12} />
+                                                    {validPhotos.length} hình ảnh
+                                                </span>
+                                            ) : null}
+                                        </div>
+
+                                        <h1 className="!m-0 text-2xl font-extrabold leading-snug tracking-tight text-slate-900 sm:text-3xl">
+                                            {news.title}
+                                        </h1>
+
+                                        {news.summary ? (
+                                            <div className="rounded-xl border-l-4 border-[#b93815] bg-orange-50/50 px-4 py-3 text-[15px] font-medium leading-7 text-slate-700">
+                                                {news.summary}
+                                            </div>
                                         ) : null}
-                                        <span className="inline-flex items-center gap-1.5 rounded-lg bg-orange-50 px-2.5 py-1 text-xs font-semibold text-[#b93815] ring-1 ring-orange-200/80">
-                                            <Calendar size={13} />
-                                            {dayjs(news.publishedDate).format("DD/MM/YYYY")}
-                                        </span>
-                                        {news.locationText ? (
-                                            <span className="inline-flex items-center gap-1 text-xs font-medium text-slate-600">
-                                                <MapPin size={13} className="text-red-600" />
-                                                {news.locationText}
-                                            </span>
-                                        ) : null}
-                                        {validPhotos.length > 0 ? (
-                                            <span className="inline-flex items-center gap-1 rounded-full bg-slate-100 px-2.5 py-0.5 text-xs font-semibold text-slate-600">
-                                                <Camera size={12} />
-                                                {validPhotos.length} hình ảnh
-                                            </span>
-                                        ) : null}
+                                    </header>
+
+                                    {/* Article Body */}
+                                    <div className="whitespace-pre-wrap text-[15px] leading-8 text-slate-800 sm:text-base sm:leading-8">
+                                        {news.content}
                                     </div>
 
-                                    <h1 className="m-0 text-xl font-extrabold leading-tight tracking-tight text-slate-900 sm:text-2xl lg:text-3xl">
-                                        {news.title}
-                                    </h1>
-
-                                    {news.summary ? (
-                                        <p className="m-0 rounded-xl border-l-4 border-[#b93815] bg-orange-50/50 px-4 py-3 text-sm font-semibold leading-6 text-slate-800 sm:text-[15px]">
-                                            {news.summary}
-                                        </p>
-                                    ) : null}
-
+                                    {/* Unified Photo Gallery */}
                                     {validPhotos.length > 0 ? (
-                                        <Image.PreviewGroup>
-                                            <div className="space-y-4">
-                                                <div className="overflow-hidden rounded-2xl border border-slate-200 bg-slate-50">
-                                                    <Image
-                                                        src={validPhotos[0].previewUrl!}
-                                                        alt={news.title}
-                                                        width="100%"
-                                                        className="!max-h-[460px] !w-full object-cover"
-                                                    />
+                                        <section className="flex flex-col gap-3.5 border-t border-slate-100 pt-5">
+                                            <div className="flex flex-wrap items-center justify-between gap-2">
+                                                <div className="flex items-center gap-2 text-sm font-bold text-slate-900 sm:text-base">
+                                                    <Camera size={17} className="text-[#b93815]" />
+                                                    <span>Hình ảnh triển khai ({validPhotos.length} ảnh)</span>
                                                 </div>
-
-                                                <div className="whitespace-pre-wrap text-sm leading-7 text-slate-700 sm:text-[15.5px] sm:leading-8">
-                                                    {news.content}
-                                                </div>
-
-                                                {validPhotos.length > 1 ? (
-                                                    <div className="space-y-3 border-t border-slate-200 pt-5">
-                                                        <div className="flex items-center gap-2 text-base font-bold text-slate-900">
-                                                            <Camera size={18} className="text-[#b93815]" />
-                                                            <span>
-                                                                Album hình ảnh triển khai ({validPhotos.length} ảnh — bấm vào ảnh để phóng to)
-                                                            </span>
-                                                        </div>
-                                                        <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
-                                                            {validPhotos.slice(1).map((photo) => (
-                                                                <div
-                                                                    key={photo.uuid}
-                                                                    className="overflow-hidden rounded-xl border border-slate-200 bg-slate-50"
-                                                                >
-                                                                    <Image
-                                                                        src={photo.previewUrl!}
-                                                                        alt={photo.fileName}
-                                                                        width="100%"
-                                                                        height={160}
-                                                                        className="!h-[160px] !w-full object-cover"
-                                                                    />
-                                                                </div>
-                                                            ))}
-                                                        </div>
-                                                    </div>
-                                                ) : null}
+                                                <span className="text-xs text-slate-500">
+                                                    Bấm vào từng ảnh để xem phóng to
+                                                </span>
                                             </div>
-                                        </Image.PreviewGroup>
-                                    ) : (
-                                        <div className="whitespace-pre-wrap text-sm leading-7 text-slate-700 sm:text-[15.5px] sm:leading-8">
-                                            {news.content}
-                                        </div>
-                                    )}
+
+                                            <Image.PreviewGroup>
+                                                {validPhotos.length === 1 ? (
+                                                    <div className="flex justify-center overflow-hidden rounded-2xl border border-slate-200/90 bg-slate-50/80 p-3">
+                                                        <Image
+                                                            src={validPhotos[0].previewUrl!}
+                                                            alt={news.title}
+                                                            className="!max-h-[420px] !w-auto max-w-full rounded-xl object-contain"
+                                                        />
+                                                    </div>
+                                                ) : (
+                                                    <div
+                                                        className={`grid gap-3.5 ${
+                                                            validPhotos.length === 2
+                                                                ? "grid-cols-1 sm:grid-cols-2"
+                                                                : "grid-cols-1 sm:grid-cols-2 lg:grid-cols-3"
+                                                        }`}
+                                                    >
+                                                        {validPhotos.map((photo, index) => (
+                                                            <div
+                                                                key={photo.uuid}
+                                                                className="flex h-[220px] items-center justify-center overflow-hidden rounded-xl border border-slate-200/90 bg-slate-50/80 p-2 sm:h-[240px]"
+                                                            >
+                                                                <Image
+                                                                    src={photo.previewUrl!}
+                                                                    alt={`${news.title} - ảnh ${index + 1}`}
+                                                                    className="!max-h-[204px] !w-auto max-w-full rounded-lg object-contain sm:!max-h-[224px]"
+                                                                />
+                                                            </div>
+                                                        ))}
+                                                    </div>
+                                                )}
+                                            </Image.PreviewGroup>
+                                        </section>
+                                    ) : null}
                                 </div>
                             </article>
 
