@@ -239,7 +239,11 @@ function FitMapContent({
             if (initialZoomOffset !== 0 && fittedMinZoom !== null) {
                 map.setView(cityBounds.getCenter(), fittedMinZoom, { animate: false });
             } else {
-                map.fitBounds(cityBounds, { padding: paddingTuple, animate: false });
+                map.fitBounds(cityBounds, {
+                    paddingTopLeft: [fitPadX, Math.round(fitPadY * 1.18)],
+                    paddingBottomRight: [fitPadX, Math.round(fitPadY * 0.82)],
+                    animate: false
+                });
             }
         }
     }, [cityBounds, data, fitPadX, fitPadY, fitTrigger, hasFocusedTarget, highlightedWardCode, initialZoomOffset, lockedCityBounds, map, targets]);

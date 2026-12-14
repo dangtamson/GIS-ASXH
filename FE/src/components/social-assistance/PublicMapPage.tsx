@@ -40,7 +40,7 @@ import { PublicAssistanceLayout } from "./SocialAssistanceLayout";
 const ResultsMap = dynamic(() => import("./PublicResultsLeafletMap"), { ssr: false });
 type WardProperties = { adcode?: number; name?: string; parent?: { adcode?: number } };
 const FULL_CANTHO_BOUNDARIES = canThoBoundaryGeoJson as FeatureCollection<Geometry, WardProperties>;
-const PUBLIC_MAP_FIT_PADDING: [number, number] = [40, 48];
+const PUBLIC_MAP_FIT_PADDING: [number, number] = [28, 44];
 const WARD_NAMES = new Map(
     FULL_CANTHO_BOUNDARIES.features.map((feature) => [
         String(feature.properties?.adcode ?? ""),
@@ -415,8 +415,8 @@ export default function PublicMapPage({ slug }: { slug: string }) {
                                     }}
                                     heightClassName="h-[calc(100dvh-310px)] min-h-[360px] lg:h-[calc(100vh-195px)] lg:min-h-[600px]"
                                     fitPadding={PUBLIC_MAP_FIT_PADDING}
-                                    boundsPadRatio={0.14}
-                                    initialZoomOffset={-0.5}
+                                    boundsPadRatio={0.12}
+                                    initialZoomOffset={0}
                                 />
 
                                 {/* Mobile Floating Button inside Map to open Bottom Sheet List */}
