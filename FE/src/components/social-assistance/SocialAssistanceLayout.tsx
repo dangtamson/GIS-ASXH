@@ -169,7 +169,7 @@ export function PublicAssistanceLayout({
                             <Link href={basePath} className="group flex min-w-0 flex-1 items-center gap-2.5 !text-slate-900 sm:gap-3 lg:flex-initial">
                                 <span className="relative grid h-9 w-9 shrink-0 place-items-center rounded-full bg-amber-50/80 p-0.5 shadow-xs ring-1 ring-amber-300/80 transition-transform duration-200 group-hover:scale-[1.04] sm:h-10 sm:w-10 lg:h-11 lg:w-11">
                                     <Image
-                                        src="/images/logo/mttq-logo.png"
+                                        src="/images/logo/mttq-logo.webp"
                                         alt="Biểu tượng Ủy ban MTTQ Việt Nam TP. Cần Thơ"
                                         width={40}
                                         height={40}
@@ -246,7 +246,7 @@ export function PublicAssistanceLayout({
                         title={
                             <div className="flex items-center gap-2.5 pr-2">
                                 <Image
-                                    src="/images/logo/mttq-logo.png"
+                                    src="/images/logo/mttq-logo.webp"
                                     alt="Ủy ban MTTQ Việt Nam TP. Cần Thơ"
                                     width={30}
                                     height={30}

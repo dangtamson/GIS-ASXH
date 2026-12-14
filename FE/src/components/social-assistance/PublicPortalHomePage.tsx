@@ -34,40 +34,61 @@ import {
     Paperclip,
     Star
 } from "lucide-react";
+import dynamic from "next/dynamic";
 import Link from "next/link";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { PublicAssistanceLayout } from "./SocialAssistanceLayout";
-import PoorFundTransferCard from "./PoorFundTransferCard";
-import PublicDispatchPdfPreviewModal, {
-    formatDispatchFileSize,
-    isPreviewableDispatchFile,
-    type PublicDispatchPreviewTarget
-} from "./PublicDispatchPdfPreviewModal";
-import PublicTargetDetailModal from "./PublicTargetDetailModal";
+import type { PublicDispatchPreviewTarget } from "./PublicDispatchPdfPreviewModal";
+import type { SocialAssistanceProgramDocument } from "@/types/social-assistance";
+
+const PoorFundTransferCard = dynamic(() => import("./PoorFundTransferCard"), { ssr: false });
+const PublicTargetDetailModal = dynamic(() => import("./PublicTargetDetailModal"), { ssr: false });
+const PublicDispatchPdfPreviewModal = dynamic(() => import("./PublicDispatchPdfPreviewModal"), { ssr: false });
+
+const isPreviewableDispatchFile = (file?: Pick<SocialAssistanceProgramDocument, "fileName" | "mimeType"> | null): boolean => {
+    if (!file) return false;
+    const mime = (file.mimeType ?? "").toLowerCase();
+    if (mime.includes("pdf") || mime.startsWith("image/")) return true;
+    return /\.(pdf|png|jpe?g|webp|gif)$/i.test(file.fileName);
+};
+
+const formatDispatchFileSize = (bytes?: number | null): string => {
+    if (!bytes || bytes <= 0) return "";
+    if (bytes >= 1024 * 1024) return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
+    return `${Math.max(1, Math.round(bytes / 1024))} KB`;
+};
 
 type ListResponse<T> = { items: T[] };
 
 const HERO_BANNER_SLIDES = [
     {
-        src: "/images/cantho/cantho-banner.jpg?v=8",
+        id: "cantho-bridge",
+        srcMobile: "/images/cantho/cantho-banner-800.webp",
+        srcDesktop: "/images/cantho/cantho-banner-1600.webp",
         alt: "Hoàng hôn Cầu Cần Thơ bắc qua Sông Hậu",
         caption: "Cầu Cần Thơ · Sông Hậu",
         objectPosition: "object-[50%_42%]"
     },
     {
-        src: "/images/cantho/cantho-banner-2.jpg?v=7",
+        id: "tran-hoang-na",
+        srcMobile: "/images/cantho/cantho-banner-2-800.webp",
+        srcDesktop: "/images/cantho/cantho-banner-2-1600.webp",
         alt: "Cầu Trần Hoàng Na bắc qua Sông Cần Thơ",
         caption: "Cầu Trần Hoàng Na · Sông Cần Thơ",
         objectPosition: "object-[50%_55%]"
     },
     {
-        src: "/images/cantho/cantho-banner-3.jpg?v=7",
+        id: "ben-ninh-kieu",
+        srcMobile: "/images/cantho/cantho-banner-3-800.webp",
+        srcDesktop: "/images/cantho/cantho-banner-3-1600.webp",
         alt: "Toàn cảnh Bến Ninh Kiều và Du thuyền Cần Thơ bên Sông Cần Thơ",
         caption: "Bến Ninh Kiều · Du thuyền Cần Thơ",
         objectPosition: "object-[50%_58%]"
     },
     {
-        src: "/images/cantho/cantho-banner-4.jpg?v=7",
+        id: "cho-noi-cai-rang",
+        srcMobile: "/images/cantho/cantho-banner-4-800.webp",
+        srcDesktop: "/images/cantho/cantho-banner-4-1600.webp",
         alt: "Toàn cảnh Chợ nổi Cái Răng trên Sông Cần Thơ",
         caption: "Chợ nổi Cái Răng · TP. Cần Thơ",
         objectPosition: "object-[50%_58%]"
@@ -374,6 +395,10 @@ export default function PublicPortalHomePage({ slug }: { slug: string }) {
                         src="/images/cantho/cantho-map-outline.svg"
                         alt=""
                         aria-hidden="true"
+                        width={320}
+                        height={320}
+                        loading="lazy"
+                        decoding="async"
                         className="pointer-events-none absolute -right-6 top-1/2 h-[270px] w-[270px] -translate-y-1/2 select-none object-contain opacity-85 sm:right-2 sm:h-[320px] sm:w-[320px] lg:right-10"
                     />
                     <div
@@ -480,7 +505,7 @@ export default function PublicPortalHomePage({ slug }: { slug: string }) {
                                                                         Nổi bật
                                                                     </span>
                                                                 ) : null}
-                                                                <Tag color="volcano" className="!m-0 !rounded-full !font-semibold">
+                                                                <Tag color="volcano" className="!m-0 !rounded-full !font-semibold !text-[#9a280a]">
                                                                     {getSocialAssistanceCategoryLabel(program.category)}
                                                                 </Tag>
                                                             </div>
@@ -569,12 +594,17 @@ export default function PublicPortalHomePage({ slug }: { slug: string }) {
                                                 <img
                                                     src={resolveTargetCoverImage(target)}
                                                     alt={target.name}
+                                                    loading="lazy"
+                                                    decoding="async"
                                                     className="h-40 w-full object-cover"
                                                 />
                                                 <div className="flex flex-1 flex-col p-4">
                                                     <div className="flex flex-wrap gap-1.5">
-                                                        <Tag color="volcano" className="!m-0 text-[11px]">{target.targetType}</Tag>
-                                                        <Tag color={TARGET_STATUS_COLORS[target.status]} className="!m-0 text-[11px]">
+                                                        <Tag color="volcano" className="!m-0 text-[11px] !text-[#9a280a]">{target.targetType}</Tag>
+                                                        <Tag
+                                                            color={TARGET_STATUS_COLORS[target.status]}
+                                                            className={`!m-0 text-[11px] ${TARGET_STATUS_COLORS[target.status] === "green" ? "!text-[#166534]" : ""}`}
+                                                        >
                                                             {statusText}
                                                         </Tag>
                                                     </div>
@@ -666,7 +696,7 @@ export default function PublicPortalHomePage({ slug }: { slug: string }) {
                                                                     {file.fileName}
                                                                 </span>
                                                                 {sizeLabel ? (
-                                                                    <span className="text-[11px] text-slate-400">
+                                                                    <span className="text-[11px] text-slate-600">
                                                                         ({sizeLabel})
                                                                     </span>
                                                                 ) : null}
@@ -700,7 +730,7 @@ export default function PublicPortalHomePage({ slug }: { slug: string }) {
                                                         );
                                                     })
                                                 ) : (
-                                                    <span className="inline-flex items-center gap-1 text-xs text-slate-400">
+                                                    <span className="inline-flex items-center gap-1 text-xs text-slate-600">
                                                         <Paperclip size={12} />
                                                         Xem chi tiết tại mục Công văn hỗ trợ
                                                     </span>
@@ -747,24 +777,30 @@ export default function PublicPortalHomePage({ slug }: { slug: string }) {
                     footer: { marginTop: 12 }
                 }}
             >
-                <PoorFundTransferCard fundAccount={overview?.fundAccount} variant="modal" />
+                {fundModalOpen ? (
+                    <PoorFundTransferCard fundAccount={overview?.fundAccount} variant="modal" />
+                ) : null}
             </Modal>
 
-            <PublicTargetDetailModal
-                slug={slug}
-                target={detailTarget}
-                open={Boolean(detailTarget)}
-                onClose={() => setDetailTarget(null)}
-            />
+            {detailTarget ? (
+                <PublicTargetDetailModal
+                    slug={slug}
+                    target={detailTarget}
+                    open={Boolean(detailTarget)}
+                    onClose={() => setDetailTarget(null)}
+                />
+            ) : null}
 
-            <PublicDispatchPdfPreviewModal
-                slug={slug}
-                target={previewDispatchFile}
-                onClose={() => setPreviewDispatchFile(null)}
-                onSelectFile={(file) =>
-                    setPreviewDispatchFile((prev) => (prev ? { ...prev, file } : null))
-                }
-            />
+            {previewDispatchFile ? (
+                <PublicDispatchPdfPreviewModal
+                    slug={slug}
+                    target={previewDispatchFile}
+                    onClose={() => setPreviewDispatchFile(null)}
+                    onSelectFile={(file) =>
+                        setPreviewDispatchFile((prev) => (prev ? { ...prev, file } : null))
+                    }
+                />
+            ) : null}
         </PublicAssistanceLayout>
     );
 }
@@ -775,16 +811,26 @@ function CanThoHeroBanner({ basePath }: { basePath: string }) {
         previous: null
     });
     const [heroPaused, setHeroPaused] = useState(false);
+    const [secondarySlidesReady, setSecondarySlidesReady] = useState(false);
 
     const activeSlideIndex = slideState.active;
     const previousSlideIndex = slideState.previous;
 
     const goToSlide = useCallback((nextIndex: number) => {
+        setSecondarySlidesReady(true);
         setSlideState((current) =>
             nextIndex === current.active
                 ? current
                 : { active: nextIndex, previous: current.active }
         );
+    }, []);
+
+    // Defer secondary banner image downloads until after initial LCP paint
+    useEffect(() => {
+        const timer = window.setTimeout(() => {
+            setSecondarySlidesReady(true);
+        }, 3000);
+        return () => window.clearTimeout(timer);
     }, []);
 
     useEffect(() => {
@@ -801,6 +847,7 @@ function CanThoHeroBanner({ basePath }: { basePath: string }) {
             return;
         }
         const timer = window.setInterval(() => {
+            setSecondarySlidesReady(true);
             setSlideState((current) => ({
                 active: (current.active + 1) % HERO_BANNER_SLIDES.length,
                 previous: current.active
@@ -818,16 +865,22 @@ function CanThoHeroBanner({ basePath }: { basePath: string }) {
             {HERO_BANNER_SLIDES.map((slide, index) => {
                 const isActive = index === activeSlideIndex;
                 const isPrevious = index === previousSlideIndex && !isActive;
+                if (index > 0 && !secondarySlidesReady && !isActive && !isPrevious) {
+                    return null;
+                }
                 return (
                     /* eslint-disable-next-line @next/next/no-img-element */
                     <img
-                        key={slide.src}
-                        src={slide.src}
+                        key={slide.id}
+                        src={slide.srcDesktop}
+                        srcSet={`${slide.srcMobile} 800w, ${slide.srcDesktop} 1600w`}
+                        sizes="(max-width: 640px) 100vw, (max-width: 1280px) 95vw, 1280px"
                         alt={slide.alt}
-                        width={2240}
-                        height={1260}
+                        width={1600}
+                        height={900}
                         loading="eager"
-                        decoding="async"
+                        decoding={index === 0 ? "sync" : "async"}
+                        fetchPriority={index === 0 ? "high" : "low"}
                         aria-hidden={!isActive}
                         className={`pointer-events-none absolute inset-0 h-full w-full select-none object-cover ${slide.objectPosition} [transform:translateZ(0)] ${
                             isActive
@@ -857,7 +910,7 @@ function CanThoHeroBanner({ basePath }: { basePath: string }) {
                     <div className="inline-flex max-w-full items-center gap-1.5 rounded-full bg-[#36110b]/60 py-1 pl-1 pr-2.5 text-[9.5px] font-semibold tracking-normal text-amber-100 ring-1 ring-amber-300/45 backdrop-blur-md sm:gap-2.5 sm:py-1.5 sm:pl-1.5 sm:pr-4 sm:text-xs sm:tracking-wide">
                         {/* eslint-disable-next-line @next/next/no-img-element */}
                         <img
-                            src="/images/logo/mttq-logo.png"
+                            src="/images/logo/mttq-logo.webp"
                             alt="Ủy ban MTTQ Việt Nam TP. Cần Thơ"
                             width={28}
                             height={28}
@@ -902,24 +955,28 @@ function CanThoHeroBanner({ basePath }: { basePath: string }) {
                         <div
                             role="tablist"
                             aria-label="Chọn hình nền TP. Cần Thơ"
-                            className="inline-flex items-center gap-1.5 rounded-full bg-[#36110b]/60 px-2.5 py-1.5 ring-1 ring-white/20 backdrop-blur-md"
+                            className="inline-flex items-center gap-0.5 rounded-full bg-[#36110b]/60 px-1.5 py-0.5 ring-1 ring-white/20 backdrop-blur-md"
                         >
                             {HERO_BANNER_SLIDES.map((slide, index) => {
                                 const isActive = index === activeSlideIndex;
                                 return (
                                     <button
-                                        key={slide.src}
+                                        key={slide.id}
                                         type="button"
                                         role="tab"
                                         aria-selected={isActive}
                                         aria-label={slide.caption}
                                         onClick={() => goToSlide(index)}
-                                        className={`h-2 rounded-full transition-all duration-500 ${
-                                            isActive
-                                                ? "w-6 bg-amber-300 shadow-xs"
-                                                : "w-2 bg-white/45 hover:bg-white/80"
-                                        }`}
-                                    />
+                                        className="flex h-6 min-w-6 items-center justify-center rounded-full px-1"
+                                    >
+                                        <span
+                                            className={`block h-2 rounded-full transition-all duration-500 ${
+                                                isActive
+                                                    ? "w-6 bg-amber-300 shadow-xs"
+                                                    : "w-2 bg-white/55 hover:bg-white/85"
+                                            }`}
+                                        />
+                                    </button>
                                 );
                             })}
                         </div>

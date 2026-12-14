@@ -6,6 +6,7 @@ import { COLLECTION_MAP_LAYER_Z_INDEX } from "@/components/poverty/collection/po
 import { getValidGeoPosition } from "@/components/poverty/poverty-utils";
 import { App, Button, Tooltip } from "antd";
 import L from "leaflet";
+import "leaflet/dist/leaflet.css";
 import { LocateFixed } from "lucide-react";
 import { useCallback, useEffect, useState } from "react";
 import { MapContainer, Marker, TileLayer, useMap, useMapEvents } from "react-leaflet";

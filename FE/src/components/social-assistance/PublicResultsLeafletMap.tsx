@@ -1,6 +1,7 @@
 "use client";
 
 import L from "leaflet";
+import "leaflet/dist/leaflet.css";
 import { GeoJSON, MapContainer, Marker, Popup, TileLayer, ZoomControl, useMap } from "react-leaflet";
 import type { FeatureCollection, Geometry } from "geojson";
 import { getPublicSocialAssistanceMapMeasureValue } from "@/lib/social-assistance-utils";

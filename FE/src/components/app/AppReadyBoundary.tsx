@@ -1,45 +1,15 @@
 'use client';
 
-import type {ReactNode} from 'react';
-import {useEffect, useState} from 'react';
-import AppLoadingScreen from './AppLoadingScreen';
+import type { ReactNode } from 'react';
 
 type AppReadyBoundaryProps = {
     children: ReactNode;
 };
 
-export default function AppReadyBoundary({
-    children,
-}: AppReadyBoundaryProps) {
-    const [isReady, setIsReady] = useState(false);
-
-    useEffect(() => {
-        let isMounted = true;
-
-        const waitForAppReady = async () => {
-            if (typeof document !== 'undefined' && 'fonts' in document) {
-                try {
-                    await document.fonts.ready;
-                } catch {
-                    // Ignore font readiness errors and continue rendering the app.
-                }
-            }
-
-            if (isMounted) {
-                setIsReady(true);
-            }
-        };
-
-        void waitForAppReady();
-
-        return () => {
-            isMounted = false;
-        };
-    }, []);
-
-    if (!isReady) {
-        return <AppLoadingScreen />;
-    }
-
+/**
+ * Renders children immediately so SSR HTML, FCP, and LCP discovery are never
+ * blocked behind a full-screen loading gate while self-hosted swap fonts load.
+ */
+export default function AppReadyBoundary({ children }: AppReadyBoundaryProps) {
     return <>{children}</>;
 }
