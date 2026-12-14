@@ -42,22 +42,28 @@ type ListResponse<T> = { items: T[] };
 
 const HERO_BANNER_SLIDES = [
     {
-        src: "/images/cantho/cantho-banner.jpg?v=5",
+        src: "/images/cantho/cantho-banner.jpg?v=6",
         alt: "Thành phố Cần Thơ - Cầu Cần Thơ, Sông Hậu và Bến Ninh Kiều",
-        caption: "Cầu Cần Thơ · Bến Ninh Kiều · Sông Hậu",
+        caption: "Cầu Cần Thơ · Sông Hậu",
         objectPosition: "object-[62%_48%]"
     },
     {
-        src: "/images/cantho/cantho-banner-2.jpg?v=5",
+        src: "/images/cantho/cantho-banner-2.jpg?v=6",
         alt: "Cầu Trần Hoàng Na bắc qua Sông Cần Thơ",
         caption: "Cầu Trần Hoàng Na · Sông Cần Thơ",
         objectPosition: "object-[50%_55%]"
     },
     {
-        src: "/images/cantho/cantho-banner-3.jpg?v=5",
-        alt: "Toàn cảnh Bến Ninh Kiều về đêm lung linh bên Sông Hậu và Cầu Cần Thơ",
-        caption: "Bến Ninh Kiều về đêm · Du thuyền & Cầu Cần Thơ",
-        objectPosition: "object-[50%_26%]"
+        src: "/images/cantho/cantho-banner-3.jpg?v=6",
+        alt: "Toàn cảnh Bến Ninh Kiều và Du thuyền Cần Thơ bên Sông Cần Thơ",
+        caption: "Bến Ninh Kiều · Du thuyền Cần Thơ",
+        objectPosition: "object-[50%_58%]"
+    },
+    {
+        src: "/images/cantho/cantho-banner-4.jpg?v=6",
+        alt: "Toàn cảnh Chợ nổi Cái Răng trên Sông Cần Thơ",
+        caption: "Chợ nổi Cái Răng · TP. Cần Thơ",
+        objectPosition: "object-[50%_55%]"
     }
 ] as const;
 
