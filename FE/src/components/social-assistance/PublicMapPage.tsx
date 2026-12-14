@@ -412,14 +412,14 @@ export default function PublicMapPage({ slug }: { slug: string }) {
                                             setPanelOpen(true);
                                         }
                                     }}
-                                    heightClassName="h-[calc(100dvh-235px)] min-h-[450px] lg:h-[calc(100vh-195px)] lg:min-h-[600px]"
+                                    heightClassName="h-[calc(100dvh-310px)] min-h-[360px] lg:h-[calc(100vh-195px)] lg:min-h-[600px]"
                                 />
 
                                 {/* Mobile Floating Button inside Map to open Bottom Sheet List */}
                                 <button
                                     type="button"
                                     onClick={() => setMobileSheetOpen(true)}
-                                    className="absolute bottom-4 left-1/2 z-[450] inline-flex -translate-x-1/2 items-center gap-2 rounded-full border border-orange-200/90 !bg-white/95 px-4 py-2.5 text-xs font-bold text-[#7c1d12] shadow-lg shadow-slate-900/15 backdrop-blur-md transition active:scale-95 lg:hidden"
+                                    className="absolute bottom-3.5 left-3 z-[450] inline-flex items-center gap-2 rounded-full border border-orange-200/90 !bg-white/95 px-4 py-2 text-xs font-bold text-[#7c1d12] shadow-lg shadow-slate-900/15 backdrop-blur-md transition active:scale-95 lg:hidden"
                                     aria-label="Mở danh sách đối tượng hỗ trợ và tổng hợp địa bàn"
                                 >
                                     <List size={15} className="text-[#b93815]" />
