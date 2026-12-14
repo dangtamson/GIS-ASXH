@@ -144,7 +144,7 @@ function VietQrAccountCard({
                     </p>
 
                     <div className="flex flex-wrap items-center justify-center gap-2 pt-0.5">
-                        <span className="break-all font-mono text-base font-extrabold tracking-wider text-slate-900">
+                        <span className="break-words font-mono text-base font-extrabold tracking-wider text-slate-900">
                             {account.accountNumber}
                         </span>
                         <CopyChip value={account.accountNumber} compact />
@@ -286,7 +286,7 @@ export default function PoorFundTransferCard({ fundAccount, fundAccounts, varian
                             <div
                                 className={
                                     !hasMultiple
-                                        ? "mx-auto max-w-sm"
+                                        ? "mx-auto max-w-lg"
                                         : `hidden max-h-[70vh] gap-4 overflow-y-auto pr-0.5 md:grid ${
                                               accounts.length === 2
                                                   ? "md:grid-cols-2"

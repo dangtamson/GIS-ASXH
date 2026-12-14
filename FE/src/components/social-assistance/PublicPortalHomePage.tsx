@@ -915,10 +915,10 @@ export default function PublicPortalHomePage({ slug }: { slug: string }) {
                 }
                 width={
                     (overview?.fundAccounts?.length ?? 1) >= 3
-                        ? 980
+                        ? 1080
                         : (overview?.fundAccounts?.length ?? 1) === 2
-                            ? 760
-                            : 460
+                            ? 880
+                            : 640
                 }
                 styles={{
                     header: { marginBottom: 10 },
