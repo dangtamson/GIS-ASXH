@@ -42,24 +42,26 @@ type ListResponse<T> = { items: T[] };
 
 const HERO_BANNER_SLIDES = [
     {
-        src: "/images/cantho/cantho-banner.jpg?v=4",
+        src: "/images/cantho/cantho-banner.jpg?v=5",
         alt: "Thành phố Cần Thơ - Cầu Cần Thơ, Sông Hậu và Bến Ninh Kiều",
         caption: "Cầu Cần Thơ · Bến Ninh Kiều · Sông Hậu",
         objectPosition: "object-[62%_48%]"
     },
     {
-        src: "/images/cantho/cantho-banner-2.jpg?v=4",
+        src: "/images/cantho/cantho-banner-2.jpg?v=5",
         alt: "Cầu Trần Hoàng Na bắc qua Sông Cần Thơ",
         caption: "Cầu Trần Hoàng Na · Sông Cần Thơ",
         objectPosition: "object-[50%_55%]"
     },
     {
-        src: "/images/cantho/cantho-banner-3.jpg?v=4",
+        src: "/images/cantho/cantho-banner-3.jpg?v=5",
         alt: "Toàn cảnh Bến Ninh Kiều về đêm lung linh bên Sông Hậu và Cầu Cần Thơ",
         caption: "Bến Ninh Kiều về đêm · Du thuyền & Cầu Cần Thơ",
         objectPosition: "object-[50%_26%]"
     }
 ] as const;
+
+const HERO_TRANSITION_MS = 1200;
 
 export default function PublicPortalHomePage({ slug }: { slug: string }) {
     const [programs, setPrograms] = useState<SocialAssistanceProgram[]>([]);
@@ -71,8 +73,30 @@ export default function PublicPortalHomePage({ slug }: { slug: string }) {
     const [openingFileId, setOpeningFileId] = useState<string | null>(null);
     const [detailTarget, setDetailTarget] = useState<SocialAssistanceProgramTarget | null>(null);
     const [fundModalOpen, setFundModalOpen] = useState(false);
-    const [activeSlideIndex, setActiveSlideIndex] = useState(0);
+    const [slideState, setSlideState] = useState<{ active: number; previous: number | null }>({
+        active: 0,
+        previous: null
+    });
     const [heroPaused, setHeroPaused] = useState(false);
+
+    const activeSlideIndex = slideState.active;
+    const previousSlideIndex = slideState.previous;
+
+    const goToSlide = useCallback((nextIndex: number) => {
+        setSlideState((current) =>
+            nextIndex === current.active
+                ? current
+                : { active: nextIndex, previous: current.active }
+        );
+    }, []);
+
+    useEffect(() => {
+        if (slideState.previous === null) return;
+        const cleanupTimer = window.setTimeout(() => {
+            setSlideState((current) => ({ active: current.active, previous: null }));
+        }, HERO_TRANSITION_MS + 80);
+        return () => window.clearTimeout(cleanupTimer);
+    }, [slideState.active, slideState.previous]);
 
     useEffect(() => {
         if (heroPaused) return;
@@ -80,7 +104,10 @@ export default function PublicPortalHomePage({ slug }: { slug: string }) {
             return;
         }
         const timer = window.setInterval(() => {
-            setActiveSlideIndex((prev) => (prev + 1) % HERO_BANNER_SLIDES.length);
+            setSlideState((current) => ({
+                active: (current.active + 1) % HERO_BANNER_SLIDES.length,
+                previous: current.active
+            }));
         }, 6500);
         return () => window.clearInterval(timer);
     }, [heroPaused]);
@@ -183,21 +210,30 @@ export default function PublicPortalHomePage({ slug }: { slug: string }) {
                     >
                         {HERO_BANNER_SLIDES.map((slide, index) => {
                             const isActive = index === activeSlideIndex;
+                            const isPrevious = index === previousSlideIndex && !isActive;
                             return (
                                 /* eslint-disable-next-line @next/next/no-img-element */
                                 <img
                                     key={slide.src}
                                     src={slide.src}
                                     alt={slide.alt}
+                                    width={2240}
+                                    height={1260}
+                                    loading="eager"
+                                    decoding="async"
                                     aria-hidden={!isActive}
-                                    className={`absolute inset-0 h-full w-full object-cover ${slide.objectPosition} transition-[opacity,transform] duration-[1400ms] ease-in-out will-change-[opacity,transform] ${
-                                        isActive ? "opacity-100 scale-100" : "opacity-0 scale-[1.02]"
+                                    className={`pointer-events-none absolute inset-0 h-full w-full select-none object-cover ${slide.objectPosition} will-change-[opacity] ${
+                                        isActive
+                                            ? "z-[2] opacity-100 transition-opacity duration-[1200ms] ease-in-out"
+                                            : isPrevious
+                                                ? "z-[1] opacity-100 transition-none"
+                                                : "z-0 opacity-0 transition-none"
                                     }`}
                                 />
                             );
                         })}
                         <div
-                            className="pointer-events-none absolute inset-0"
+                            className="pointer-events-none absolute inset-0 z-[3]"
                             style={{
                                 background:
                                     "linear-gradient(96deg, rgba(10, 35, 52, 0.80) 0%, rgba(13, 49, 68, 0.54) 32%, rgba(16, 68, 84, 0.14) 55%, rgba(16, 68, 84, 0.0) 78%)"
@@ -205,7 +241,7 @@ export default function PublicPortalHomePage({ slug }: { slug: string }) {
                             aria-hidden="true"
                         />
                         <div
-                            className="pointer-events-none absolute inset-x-0 bottom-0 h-24 bg-gradient-to-t from-[#081f2e]/45 via-[#081f2e]/10 to-transparent"
+                            className="pointer-events-none absolute inset-x-0 bottom-0 z-[3] h-24 bg-gradient-to-t from-[#081f2e]/45 via-[#081f2e]/10 to-transparent"
                             aria-hidden="true"
                         />
 
@@ -250,9 +286,9 @@ export default function PublicPortalHomePage({ slug }: { slug: string }) {
                                 </div>
 
                                 <div className="flex flex-wrap items-center gap-2.5">
-                                    <span className="inline-flex items-center gap-1.5 rounded-full bg-[#081f2e]/55 px-3.5 py-1.5 text-xs font-medium text-amber-50/95 ring-1 ring-white/20 backdrop-blur-md transition-all duration-500">
-                                        <MapPinned size={13} className="text-amber-300" />
-                                        <span>{HERO_BANNER_SLIDES[activeSlideIndex]?.caption}</span>
+                                    <span className="inline-flex max-w-full items-center gap-1.5 rounded-full bg-[#081f2e]/55 px-3.5 py-1.5 text-xs font-medium text-amber-50/95 ring-1 ring-white/20 backdrop-blur-md">
+                                        <MapPinned size={13} className="shrink-0 text-amber-300" />
+                                        <span className="truncate">{HERO_BANNER_SLIDES[activeSlideIndex]?.caption}</span>
                                     </span>
                                     <div
                                         role="tablist"
@@ -268,7 +304,7 @@ export default function PublicPortalHomePage({ slug }: { slug: string }) {
                                                     role="tab"
                                                     aria-selected={isActive}
                                                     aria-label={slide.caption}
-                                                    onClick={() => setActiveSlideIndex(index)}
+                                                    onClick={() => goToSlide(index)}
                                                     className={`h-2 rounded-full transition-all duration-500 ${
                                                         isActive
                                                             ? "w-6 bg-amber-300 shadow-xs"
