@@ -262,6 +262,7 @@ export default function ProgramManagementPage() {
                 return {
                     value: d.id,
                     label: `Số ${d.documentNumber} — ${d.title}`,
+                    shortLabel: `Số ${d.documentNumber}`,
                     searchText: `${d.documentNumber} ${d.title} ${dateLabel} ${d.programTitle ?? ""}`.toLocaleLowerCase("vi"),
                     documentNumber: d.documentNumber,
                     documentDate: dateLabel,
@@ -580,8 +581,15 @@ export default function ProgramManagementPage() {
             width: "26%",
             render: (value: string, row) => (
                 <div className="min-w-0 space-y-1">
-                    <div className="flex flex-wrap items-center gap-1.5 font-semibold text-slate-900">
-                        <span>{value}</span>
+                    <div className="flex flex-wrap items-center gap-1.5">
+                        <button
+                            type="button"
+                            onClick={() => openEdit(row)}
+                            title="Bấm để chỉnh sửa chương trình"
+                            className="cursor-pointer bg-transparent p-0 text-left font-semibold text-slate-900 transition-colors hover:text-[#b93815] hover:underline focus:outline-none focus-visible:underline"
+                        >
+                            {value}
+                        </button>
                     </div>
                     <div className="flex flex-wrap items-center gap-1.5 text-[11px] text-slate-500">
                         {row.isFeatured ? (
@@ -1096,15 +1104,18 @@ export default function ProgramManagementPage() {
                     </div>
                 </Form>
 
-                <div className="mt-4 space-y-4 border-t border-slate-200 pt-4">
-                    <div className="space-y-2.5">
-                        <div className="flex items-center gap-2 text-sm font-semibold text-slate-800">
-                            <Link2 size={16} className="text-[#b93815]" />
-                            <span>Liên kết Công văn hỗ trợ đã ban hành</span>
+                <div className="mt-5 flex flex-col gap-5 border-t border-slate-200 pt-5">
+                    <div className="flex flex-col gap-3">
+                        <div className="space-y-1">
+                            <div className="flex items-center gap-2 text-sm font-semibold text-slate-800">
+                                <Link2 size={16} className="text-[#b93815]" />
+                                <span>Liên kết Công văn hỗ trợ đã ban hành</span>
+                            </div>
+                            <p className="m-0 text-xs leading-5 text-slate-500">
+                                Chọn một hoặc nhiều công văn từ mục <strong>Công văn hỗ trợ</strong> để liên kết 2 chiều với chương trình này. Tệp PDF/văn bản của công văn sẽ tự động hiển thị tại trang chi tiết chương trình công khai.
+                            </p>
                         </div>
-                        <p className="!m-0 text-xs text-slate-500">
-                            Chọn một hoặc nhiều công văn từ mục <strong>Công văn hỗ trợ</strong> để liên kết 2 chiều với chương trình này. Tệp PDF/văn bản của công văn sẽ tự động hiển thị tại trang chi tiết chương trình công khai.
-                        </p>
+
                         <Select
                             mode="multiple"
                             allowClear
@@ -1114,11 +1125,12 @@ export default function ProgramManagementPage() {
                             value={selectedDispatchIds}
                             onChange={(ids) => setSelectedDispatchIds(ids)}
                             optionFilterProp="searchText"
+                            optionLabelProp="shortLabel"
                             options={dispatchSelectOptions}
                             optionRender={(option) => {
                                 const data = option.data;
                                 return (
-                                    <div className="space-y-0.5 py-0.5">
+                                    <div className="space-y-0.5 py-1">
                                         <div className="flex flex-wrap items-center gap-1.5">
                                             <span className="font-semibold text-[#b93815]">Số {data.documentNumber}</span>
                                             {data.documentDate ? (
@@ -1146,67 +1158,69 @@ export default function ProgramManagementPage() {
                         />
 
                         {selectedLinkedDispatches.length > 0 ? (
-                            <div className="space-y-2 rounded-lg border border-orange-200/80 bg-orange-50/40 p-3">
+                            <div className="flex flex-col gap-3 rounded-xl border border-orange-200/80 bg-orange-50/40 p-3.5">
                                 <div className="text-xs font-semibold text-[#9a2810]">
                                     Công văn đang liên kết ({selectedLinkedDispatches.length})
                                 </div>
-                                {selectedLinkedDispatches.map((dispatch) => (
-                                    <div
-                                        key={dispatch.id}
-                                        className="rounded-lg border border-orange-100 bg-white p-2.5 shadow-2xs"
-                                    >
-                                        <div className="flex items-start justify-between gap-2">
-                                            <div className="min-w-0 flex-1 space-y-1">
-                                                <div className="flex flex-wrap items-center gap-1.5">
-                                                    <Tag color="volcano" className="!m-0 !text-[11px] font-semibold">
-                                                        Số: {dispatch.documentNumber}
-                                                    </Tag>
-                                                    <span className="text-[11px] text-slate-500">
-                                                        {dayjs(dispatch.documentDate).format("DD/MM/YYYY")}
-                                                    </span>
-                                                    <Tag color={dispatch.status === "PUBLISHED" ? "green" : "default"} className="!m-0 !text-[10px]">
-                                                        {dispatch.status === "PUBLISHED" ? "Đang công khai" : "Bản nháp"}
-                                                    </Tag>
+                                <div className="flex flex-col gap-2.5">
+                                    {selectedLinkedDispatches.map((dispatch) => (
+                                        <div
+                                            key={dispatch.id}
+                                            className="rounded-xl border border-orange-100 bg-white p-3.5 shadow-2xs"
+                                        >
+                                            <div className="flex items-start justify-between gap-3">
+                                                <div className="min-w-0 flex-1 space-y-1.5">
+                                                    <div className="flex flex-wrap items-center gap-2">
+                                                        <Tag color="volcano" className="!m-0 !text-[11px] font-semibold">
+                                                            Số: {dispatch.documentNumber}
+                                                        </Tag>
+                                                        <span className="text-[11px] text-slate-500">
+                                                            {dayjs(dispatch.documentDate).format("DD/MM/YYYY")}
+                                                        </span>
+                                                        <Tag color={dispatch.status === "PUBLISHED" ? "green" : "default"} className="!m-0 !text-[10px]">
+                                                            {dispatch.status === "PUBLISHED" ? "Đang công khai" : "Bản nháp"}
+                                                        </Tag>
+                                                    </div>
+                                                    <div className="text-xs font-semibold leading-5 text-slate-800">{dispatch.title}</div>
                                                 </div>
-                                                <div className="text-xs font-semibold text-slate-800">{dispatch.title}</div>
+                                                <Button
+                                                    size="small"
+                                                    type="text"
+                                                    danger
+                                                    icon={<X size={14} />}
+                                                    onClick={() =>
+                                                        setSelectedDispatchIds((prev) => prev.filter((id) => id !== dispatch.id))
+                                                    }
+                                                    title="Bỏ liên kết công văn"
+                                                />
                                             </div>
-                                            <Button
-                                                size="small"
-                                                type="text"
-                                                danger
-                                                icon={<X size={13} />}
-                                                onClick={() =>
-                                                    setSelectedDispatchIds((prev) => prev.filter((id) => id !== dispatch.id))
-                                                }
-                                                title="Bỏ liên kết công văn"
-                                            />
+                                            {(dispatch.files?.length ?? 0) > 0 ? (
+                                                <div className="mt-3 flex flex-wrap gap-2 border-t border-slate-100 pt-2.5">
+                                                    {dispatch.files.map((file) => (
+                                                        <Button
+                                                            key={file.uuid}
+                                                            size="small"
+                                                            icon={<Download size={12} />}
+                                                            onClick={() => void downloadDoc(file)}
+                                                            className="!max-w-full"
+                                                        >
+                                                            <span className="max-w-[260px] truncate">{file.fileName}</span>
+                                                        </Button>
+                                                    ))}
+                                                </div>
+                                            ) : (
+                                                <div className="mt-2 text-[11px] text-slate-400">
+                                                    Công văn này chưa có tệp đính kèm.
+                                                </div>
+                                            )}
                                         </div>
-                                        {(dispatch.files?.length ?? 0) > 0 ? (
-                                            <div className="mt-2 flex flex-wrap gap-1.5 border-t border-slate-100 pt-2">
-                                                {dispatch.files.map((file) => (
-                                                    <Button
-                                                        key={file.uuid}
-                                                        size="small"
-                                                        icon={<Download size={12} />}
-                                                        onClick={() => void downloadDoc(file)}
-                                                        className="!max-w-full"
-                                                    >
-                                                        <span className="max-w-[220px] truncate">{file.fileName}</span>
-                                                    </Button>
-                                                ))}
-                                            </div>
-                                        ) : (
-                                            <div className="mt-1.5 text-[11px] text-slate-400">
-                                                Công văn này chưa có tệp đính kèm.
-                                            </div>
-                                        )}
-                                    </div>
-                                ))}
+                                    ))}
+                                </div>
                             </div>
                         ) : null}
                     </div>
 
-                    <div className="border-t border-slate-100 pt-3">
+                    <div className="border-t border-slate-200/80 pt-4">
                         <div className="mb-1.5 flex items-center gap-2 text-sm font-semibold text-slate-800">
                             <FileText size={16} className="text-red-700" />
                             <span>Văn bản đính kèm bổ sung riêng cho chương trình (tùy chọn)</span>
