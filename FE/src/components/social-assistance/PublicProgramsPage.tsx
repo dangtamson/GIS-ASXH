@@ -217,17 +217,24 @@ export default function PublicProgramsPage({ slug }: Props) {
                         </div>
 
                         {/* Mobile compact inline stats inside the card */}
-                        <div className="flex flex-wrap items-center gap-x-3 gap-y-1 border-t border-white/15 pt-2 text-[11px] text-amber-100/95 sm:hidden">
-                            <span>
+                        <div className="grid grid-cols-2 gap-x-3 gap-y-1 border-t border-white/15 pt-2 text-[11px] text-amber-100/95 sm:hidden">
+                            <span className="truncate">
                                 <strong className="font-bold text-white">{liveFundraising.programCount}</strong> chương trình
                             </span>
-                            <span className="text-white/40">·</span>
-                            <span>
+                            <span className="truncate text-right">
                                 <strong className="font-bold text-white">{liveFundraising.targetCount}</strong> đối tượng
                             </span>
-                            <span className="text-white/40">·</span>
-                            <span>
-                                Đã vận động <strong className="font-bold text-amber-200">{formatCurrency(liveFundraising.totalRaisedAmount)}</strong>
+                            <span className="truncate">
+                                Tổng nhu cầu:{" "}
+                                <strong className="font-bold text-white">
+                                    {formatCurrency(liveFundraising.totalEstimatedBudget)}
+                                </strong>
+                            </span>
+                            <span className="truncate text-right">
+                                Đã vận động:{" "}
+                                <strong className="font-bold text-amber-200">
+                                    {formatCurrency(liveFundraising.totalRaisedAmount)}
+                                </strong>
                             </span>
                         </div>
 
