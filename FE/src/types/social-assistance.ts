@@ -282,6 +282,7 @@ export type SocialAssistanceProgram = {
     startDate: string;
     endDate: string;
     status: SocialAssistanceProgramStatus;
+    isFeatured?: boolean;
     targetCount?: number;
     targetEstimatedBudget?: number;
     targetRaisedAmount?: number;

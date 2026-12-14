@@ -61,6 +61,7 @@ import {
     Radio,
     RotateCcw,
     Search,
+    Star,
     Trash2,
     X
 } from "lucide-react";
@@ -146,6 +147,7 @@ export default function ProgramManagementPage() {
     const [error, setError] = useState<string | null>(null);
     const [search, setSearch] = useState("");
     const [statusFilter, setStatusFilter] = useState<SocialAssistanceProgramStatus>();
+    const [featuredFilter, setFeaturedFilter] = useState<"FEATURED" | "NORMAL">();
     const [docAttachments, setDocAttachments] = useState<AttachmentType[]>([]);
     const [existingDocs, setExistingDocs] = useState<SocialAssistanceProgramDocument[]>([]);
     const [loadingDocs, setLoadingDocs] = useState(false);
@@ -176,8 +178,16 @@ export default function ProgramManagementPage() {
     const [qrRemoved, setQrRemoved] = useState(false);
     const [externalQrUrl, setExternalQrUrl] = useState("");
 
-    const visibleItems = items.filter((item) => (!statusFilter || item.status === statusFilter)
-        && `${item.title} ${getSocialAssistanceCategoryLabel(item.category)}`.toLocaleLowerCase("vi").includes(search.trim().toLocaleLowerCase("vi")));
+    const visibleItems = items
+        .filter((item) => {
+            if (statusFilter && item.status !== statusFilter) return false;
+            if (featuredFilter === "FEATURED" && !item.isFeatured) return false;
+            if (featuredFilter === "NORMAL" && item.isFeatured) return false;
+            return `${item.title} ${getSocialAssistanceCategoryLabel(item.category)}`
+                .toLocaleLowerCase("vi")
+                .includes(search.trim().toLocaleLowerCase("vi"));
+        })
+        .sort((a, b) => Number(Boolean(b.isFeatured)) - Number(Boolean(a.isFeatured)));
 
     const targetCountByProgram = useMemo(() => {
         const counts = new Map<string, number>();
@@ -356,6 +366,7 @@ export default function ProgramManagementPage() {
         form.resetFields();
         form.setFieldsValue({
             publishNow: true,
+            isFeatured: false,
             startDate: dayjs(),
             endDate: dayjs().add(3, "month")
         });
@@ -372,6 +383,7 @@ export default function ProgramManagementPage() {
             eligibilitySummary: program.eligibilitySummary,
             startDate: dayjs(program.startDate),
             endDate: dayjs(program.endDate),
+            isFeatured: Boolean(program.isFeatured),
             publishNow: program.status === "PUBLISHED"
         });
         setModalOpen(true);
@@ -403,9 +415,10 @@ export default function ProgramManagementPage() {
         try {
             const values = await form.validateFields();
             setSaving(true);
-            const { publishNow, startDate, endDate, ...rest } = values;
+            const { publishNow, startDate, endDate, isFeatured, ...rest } = values;
             const payload = {
                 ...rest,
+                isFeatured: Boolean(isFeatured),
                 startDate: startDate.format("YYYY-MM-DD"),
                 endDate: endDate.format("YYYY-MM-DD"),
                 ...(editing
@@ -467,6 +480,36 @@ export default function ProgramManagementPage() {
             message.error(saveError instanceof Error ? saveError.message : "Không thể lưu chương trình.");
         } finally {
             setSaving(false);
+        }
+    };
+
+    const toggleProgramFeatured = async (program: SocialAssistanceProgram) => {
+        const nextFeatured = !program.isFeatured;
+        try {
+            const response = await api.patch<ProgramItemResponse>(endpoints.socialAssistance.program(program.id), {
+                isFeatured: nextFeatured
+            });
+            setItems((current) =>
+                current.map((item) =>
+                    item.id === response.item.id
+                        ? {
+                            ...response.item,
+                            targetCount: response.item.targetCount ?? item.targetCount,
+                            targetEstimatedBudget: response.item.targetEstimatedBudget ?? item.targetEstimatedBudget,
+                            linkedPledges: response.item.linkedPledges ?? item.linkedPledges,
+                            confirmedPledgeCount: response.item.confirmedPledgeCount ?? item.confirmedPledgeCount,
+                            confirmedPledgeAmount: response.item.confirmedPledgeAmount ?? item.confirmedPledgeAmount
+                        }
+                        : item
+                )
+            );
+            message.success(
+                nextFeatured
+                    ? "Đã đánh dấu chương trình nổi bật (ưu tiên đầu danh sách công khai)."
+                    : "Đã bỏ đánh dấu nổi bật của chương trình."
+            );
+        } catch (featuredError) {
+            message.error(featuredError instanceof Error ? featuredError.message : "Không thể cập nhật trạng thái nổi bật.");
         }
     };
 
@@ -544,8 +587,16 @@ export default function ProgramManagementPage() {
             width: "26%",
             render: (value: string, row) => (
                 <div className="min-w-0 space-y-1">
-                    <div className="font-semibold text-slate-900">{value}</div>
+                    <div className="flex flex-wrap items-center gap-1.5 font-semibold text-slate-900">
+                        <span>{value}</span>
+                    </div>
                     <div className="flex flex-wrap items-center gap-1.5 text-[11px] text-slate-500">
+                        {row.isFeatured ? (
+                            <span className="inline-flex items-center gap-1 rounded-full bg-amber-50 px-2 py-0.5 text-[11px] font-bold text-amber-800 ring-1 ring-amber-300/80">
+                                <Star size={11} className="fill-amber-500 text-amber-500" />
+                                Nổi bật
+                            </span>
+                        ) : null}
                         <Tag color="blue" className="!m-0 !text-[11px]">
                             {getSocialAssistanceCategoryLabel(row.category)}
                         </Tag>
@@ -665,6 +716,20 @@ export default function ProgramManagementPage() {
             align: "right",
             render: (_, row) => (
                 <Space size={6} wrap={false}>
+                    <Tooltip title={row.isFeatured ? "Bỏ đánh dấu nổi bật" : "Đánh dấu chương trình nổi bật"}>
+                        <Button
+                            size="small"
+                            aria-label={row.isFeatured ? "Bỏ nổi bật" : "Đánh dấu nổi bật"}
+                            icon={
+                                <Star
+                                    size={13}
+                                    className={row.isFeatured ? "fill-amber-500 text-amber-500" : "text-slate-400"}
+                                />
+                            }
+                            onClick={() => void toggleProgramFeatured(row)}
+                            className={row.isFeatured ? "!border-amber-300 !bg-amber-50" : undefined}
+                        />
+                    </Tooltip>
                     <Button
                         size="small"
                         type="primary"
@@ -753,6 +818,17 @@ export default function ProgramManagementPage() {
                     <SocialAssistanceToolbar title="Tìm kiếm chương trình vận động">
                         <Input aria-label="Tìm chương trình" prefix={<Search size={16} className="text-gray-400" />} allowClear placeholder="Tên chương trình, nhóm hỗ trợ" value={search} onChange={(event) => setSearch(event.target.value)} />
                         <Select aria-label="Trạng thái chương trình" allowClear placeholder="Tất cả trạng thái" value={statusFilter} options={Object.entries(STATUS_LABELS).map(([value, label]) => ({ value, label }))} onChange={setStatusFilter} />
+                        <Select
+                            aria-label="Loại nổi bật"
+                            allowClear
+                            placeholder="Loại hiển thị"
+                            value={featuredFilter}
+                            options={[
+                                { value: "FEATURED", label: "Chương trình nổi bật" },
+                                { value: "NORMAL", label: "Chương trình thường" }
+                            ]}
+                            onChange={setFeaturedFilter}
+                        />
                         <span className="self-center text-sm text-gray-500">{visibleItems.length} chương trình</span>
                     </SocialAssistanceToolbar>
                     <Table
@@ -993,11 +1069,21 @@ export default function ProgramManagementPage() {
                             <DatePicker className="w-full" format="DD/MM/YYYY" />
                         </Form.Item>
                     </div>
-                    {!editing ? (
-                        <Form.Item label="Công khai ngay trên cổng thông tin" name="publishNow" valuePropName="checked">
-                            <Switch checkedChildren="Công khai ngay" unCheckedChildren="Lưu nháp" />
+                    <div className="grid gap-3 sm:grid-cols-2">
+                        <Form.Item
+                            label="Loại chương trình nổi bật"
+                            name="isFeatured"
+                            valuePropName="checked"
+                            extra="Ưu tiên hiển thị đầu danh sách ngoài cổng công khai kèm nhãn Nổi bật."
+                        >
+                            <Switch checkedChildren="Nổi bật" unCheckedChildren="Thường" />
                         </Form.Item>
-                    ) : null}
+                        {!editing ? (
+                            <Form.Item label="Công khai ngay trên cổng thông tin" name="publishNow" valuePropName="checked">
+                                <Switch checkedChildren="Công khai ngay" unCheckedChildren="Lưu nháp" />
+                            </Form.Item>
+                        ) : null}
+                    </div>
                 </Form>
 
                 <div className="mt-4 border-t border-slate-200 pt-4">

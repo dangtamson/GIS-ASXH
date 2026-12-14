@@ -433,6 +433,7 @@ export const socialAssistancePrograms = applicationSchema.table(
     startDate: date("start_date").notNull(),
     endDate: date("end_date").notNull(),
     status: varchar("status", { length: 32 }).notNull().default("DRAFT"),
+    isFeatured: boolean("is_featured").notNull().default(false),
     createdBy: uuid("created_by").references(() => accounts.uuid, { onDelete: "set null" }),
     updatedBy: uuid("updated_by").references(() => accounts.uuid, { onDelete: "set null" }),
     createdAt: timestamp("created_at", { precision: 6, withTimezone: true }).defaultNow(),
@@ -442,6 +443,11 @@ export const socialAssistancePrograms = applicationSchema.table(
     uniqueProgramIdWorkspace: unique("sa_programs_id_workspace_key").on(table.id, table.workspaceId),
     idxSocialAssistanceProgramsWorkspaceStatus: index("idx_social_assistance_programs_workspace_status").on(
       table.workspaceId,
+      table.status
+    ),
+    idxSocialAssistanceProgramsWorkspaceFeatured: index("idx_social_assistance_programs_workspace_featured").on(
+      table.workspaceId,
+      table.isFeatured,
       table.status
     ),
     idxSocialAssistanceProgramsWorkspaceDates: index("idx_social_assistance_programs_workspace_dates").on(

@@ -23,7 +23,8 @@ const programBaseSchema = z.object({
     eligibilitySummary: z.string().trim().min(1).max(2000),
     startDate: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
     endDate: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
-    status: z.enum(SOCIAL_ASSISTANCE_PROGRAM_STATUSES).default("DRAFT")
+    status: z.enum(SOCIAL_ASSISTANCE_PROGRAM_STATUSES).default("DRAFT"),
+    isFeatured: z.boolean().default(false)
 });
 
 export const socialAssistanceProgramCreateSchema = programBaseSchema

@@ -33,7 +33,7 @@ export const listSocialAssistancePrograms = async (workspaceId: string, status?:
                 ? and(eq(socialAssistancePrograms.workspaceId, workspaceId), eq(socialAssistancePrograms.status, status))
                 : eq(socialAssistancePrograms.workspaceId, workspaceId)
         )
-        .orderBy(asc(socialAssistancePrograms.startDate));
+        .orderBy(desc(socialAssistancePrograms.isFeatured), asc(socialAssistancePrograms.startDate));
 
     if (programs.length === 0) return [];
 
@@ -168,11 +168,12 @@ export const listPublicSocialAssistancePrograms = async (slug: string) => {
             eligibilitySummary: socialAssistancePrograms.eligibilitySummary,
             startDate: socialAssistancePrograms.startDate,
             endDate: socialAssistancePrograms.endDate,
-            status: socialAssistancePrograms.status
+            status: socialAssistancePrograms.status,
+            isFeatured: socialAssistancePrograms.isFeatured
         })
         .from(socialAssistancePrograms)
         .where(and(eq(socialAssistancePrograms.workspaceId, portal.workspaceId), eq(socialAssistancePrograms.status, "PUBLISHED")))
-        .orderBy(asc(socialAssistancePrograms.startDate));
+        .orderBy(desc(socialAssistancePrograms.isFeatured), asc(socialAssistancePrograms.startDate));
 
     if (programs.length === 0) return [];
 

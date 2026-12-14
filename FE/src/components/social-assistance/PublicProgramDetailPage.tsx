@@ -29,6 +29,7 @@ import {
     FileText,
     HandHeart,
     MapPin,
+    Star,
     Target,
     User,
     UsersRound
@@ -183,6 +184,12 @@ export default function PublicProgramDetailPage({
                                     <div className="flex flex-wrap items-start justify-between gap-4">
                                         <div className="max-w-3xl space-y-3">
                                             <div className="flex flex-wrap items-center gap-2">
+                                                {program.isFeatured ? (
+                                                    <span className="inline-flex items-center gap-1 rounded-full bg-gradient-to-r from-[#b93815] to-[#d97706] px-3 py-0.5 text-xs font-bold text-white shadow-xs">
+                                                        <Star size={12} className="fill-amber-200 text-amber-200" />
+                                                        Chương trình nổi bật
+                                                    </span>
+                                                ) : null}
                                                 <Tag color="cyan" className="!m-0 !rounded-full !px-3 !py-0.5 !font-semibold">
                                                     {getSocialAssistanceCategoryLabel(program.category)}
                                                 </Tag>

@@ -1,5 +1,9 @@
 import { describe, expect, it } from "vitest";
-import { socialAssistanceProgramCreateSchema, socialAssistanceProgramListQuerySchema } from "./programs.schemas.ts";
+import {
+    socialAssistanceProgramCreateSchema,
+    socialAssistanceProgramListQuerySchema,
+    socialAssistanceProgramUpdateSchema
+} from "./programs.schemas.ts";
 
 describe("social assistance program schema", () => {
     it("accepts a program with public description and lifecycle dates", () => {
@@ -14,6 +18,29 @@ describe("social assistance program schema", () => {
         });
 
         expect(result.success).toBe(true);
+        if (result.success) {
+            expect(result.data.isFeatured).toBe(false);
+        }
+    });
+
+    it("accepts isFeatured flag on create and partial update", () => {
+        const created = socialAssistanceProgramCreateSchema.safeParse({
+            title: "Chuong trinh noi bat",
+            publicDescription: "Mo ta cong khai",
+            category: "HOUSING",
+            eligibilitySummary: "Ho ngheo",
+            startDate: "2026-11-01",
+            endDate: "2026-12-31",
+            status: "PUBLISHED",
+            isFeatured: true
+        });
+        expect(created.success).toBe(true);
+        if (created.success) {
+            expect(created.data.isFeatured).toBe(true);
+        }
+
+        const updated = socialAssistanceProgramUpdateSchema.safeParse({ isFeatured: true });
+        expect(updated.success).toBe(true);
     });
 
     it("rejects an end date before the start date", () => {

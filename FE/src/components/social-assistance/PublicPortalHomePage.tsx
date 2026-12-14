@@ -31,7 +31,8 @@ import {
     Layers,
     MapPin,
     MapPinned,
-    Paperclip
+    Paperclip,
+    Star
 } from "lucide-react";
 import Link from "next/link";
 import { useCallback, useEffect, useMemo, useState } from "react";
@@ -603,24 +604,45 @@ export default function PublicPortalHomePage({ slug }: { slug: string }) {
                             </div>
                             {programs.length > 0 ? (
                                 <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
-                                    {programs.slice(0, 6).map((program) => {
-                                        const count = targets.filter((t) => t.programId === program.id).length;
-                                        return (
-                                            <article
-                                                key={program.id}
-                                                className="group flex flex-col overflow-hidden rounded-2xl border border-slate-200/85 bg-white shadow-xs transition hover:-translate-y-0.5 hover:border-orange-200 hover:shadow-md"
-                                            >
-                                                <div className="h-1 w-full bg-gradient-to-r from-[#991b1b] via-[#c2410c] to-[#d97706]" aria-hidden="true" />
-                                                <div className="flex flex-1 flex-col p-5">
-                                                    <div className="flex flex-wrap items-center justify-between gap-2">
-                                                        <Tag color="volcano" className="!m-0 !rounded-full !font-semibold">
-                                                            {getSocialAssistanceCategoryLabel(program.category)}
-                                                        </Tag>
-                                                        <span className="inline-flex items-center gap-1 text-xs font-medium text-slate-500">
-                                                            <Calendar size={13} />
-                                                            {dayjs(program.startDate).format("DD/MM/YYYY")} – {dayjs(program.endDate).format("DD/MM/YYYY")}
-                                                        </span>
-                                                    </div>
+                                    {[...programs]
+                                        .sort((a, b) => Number(Boolean(b.isFeatured)) - Number(Boolean(a.isFeatured)))
+                                        .slice(0, 6)
+                                        .map((program) => {
+                                            const count = targets.filter((t) => t.programId === program.id).length;
+                                            const featured = Boolean(program.isFeatured);
+                                            return (
+                                                <article
+                                                    key={program.id}
+                                                    className={`group flex flex-col overflow-hidden rounded-2xl border shadow-xs transition hover:-translate-y-0.5 hover:shadow-md ${
+                                                        featured
+                                                            ? "border-amber-300/90 bg-gradient-to-b from-amber-50/40 via-white to-white ring-1 ring-amber-200/60 hover:border-amber-400"
+                                                            : "border-slate-200/85 bg-white hover:border-orange-200"
+                                                    }`}
+                                                >
+                                                    <div
+                                                        className={`w-full bg-gradient-to-r from-[#991b1b] via-[#c2410c] to-[#d97706] ${
+                                                            featured ? "h-1.5" : "h-1"
+                                                        }`}
+                                                        aria-hidden="true"
+                                                    />
+                                                    <div className="flex flex-1 flex-col p-5">
+                                                        <div className="flex flex-wrap items-center justify-between gap-2">
+                                                            <div className="flex flex-wrap items-center gap-1.5">
+                                                                {featured ? (
+                                                                    <span className="inline-flex items-center gap-1 rounded-full bg-gradient-to-r from-[#b93815] to-[#d97706] px-2.5 py-0.5 text-[11px] font-bold text-white shadow-xs">
+                                                                        <Star size={11} className="fill-amber-200 text-amber-200" />
+                                                                        Nổi bật
+                                                                    </span>
+                                                                ) : null}
+                                                                <Tag color="volcano" className="!m-0 !rounded-full !font-semibold">
+                                                                    {getSocialAssistanceCategoryLabel(program.category)}
+                                                                </Tag>
+                                                            </div>
+                                                            <span className="inline-flex items-center gap-1 text-xs font-medium text-slate-500">
+                                                                <Calendar size={13} />
+                                                                {dayjs(program.startDate).format("DD/MM/YYYY")} – {dayjs(program.endDate).format("DD/MM/YYYY")}
+                                                            </span>
+                                                        </div>
                                                     <h3 className="mt-3 line-clamp-2 text-base font-bold text-slate-900 group-hover:text-[#b93815]">
                                                         {program.title}
                                                     </h3>
