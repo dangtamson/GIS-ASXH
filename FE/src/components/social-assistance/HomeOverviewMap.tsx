@@ -49,7 +49,7 @@ export default function HomeOverviewMap({
             publicSlug={slug}
             heightClassName={heightClassName}
             showLayerControls={false}
-            scrollWheelZoom={false}
+            scrollWheelZoom={true}
         />
     );
 }
