@@ -15,6 +15,12 @@ import {
     updateProgramTargetAdmin
 } from "@/handlers/social-assistance/program-targets.handlers.ts";
 import {
+    createProgramNewsAdmin,
+    deleteProgramNewsAdmin,
+    listProgramNewsAdmin,
+    updateProgramNewsAdmin
+} from "@/handlers/social-assistance/program-news.handlers.ts";
+import {
     listSocialAssistancePledgesAdmin,
     updateSocialAssistancePledgeAdmin
 } from "@/handlers/social-assistance/pledgeReconciliation.handlers.ts";
@@ -80,6 +86,10 @@ export const registerSocialAssistanceAdminRoutes = (
     app.post(API_ROUTES.socialAssistanceProgramTargetsImport, ...guards, importProgramTargetsAdmin);
     app.patch(API_ROUTES.socialAssistanceProgramTargetById, ...guards, updateProgramTargetAdmin);
     app.delete(API_ROUTES.socialAssistanceProgramTargetById, ...guards, deleteProgramTargetAdmin);
+    app.get(API_ROUTES.socialAssistanceProgramNews, ...guards, listProgramNewsAdmin);
+    app.post(API_ROUTES.socialAssistanceProgramNews, ...guards, createProgramNewsAdmin);
+    app.patch(API_ROUTES.socialAssistanceProgramNewsById, ...guards, updateProgramNewsAdmin);
+    app.delete(API_ROUTES.socialAssistanceProgramNewsById, ...guards, deleteProgramNewsAdmin);
     app.get(API_ROUTES.socialAssistancePledges, ...guards, listSocialAssistancePledgesAdmin);
     app.patch(API_ROUTES.socialAssistancePledgeReconcile, ...guards, updateSocialAssistancePledgeAdmin);
     app.get(API_ROUTES.socialAssistanceAllocations, ...guards, listSocialAssistanceAllocationsAdmin);

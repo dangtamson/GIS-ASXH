@@ -13,6 +13,7 @@ import type {
     PublicPortalOverviewResponse,
     SocialAssistanceDispatch,
     SocialAssistanceProgram,
+    SocialAssistanceProgramNews,
     SocialAssistanceProgramTarget
 } from "@/types/social-assistance";
 import { Alert, Button, Empty, Modal, Spin, Tag } from "antd";
@@ -20,6 +21,7 @@ import dayjs from "dayjs";
 import {
     ArrowRight,
     Calendar,
+    Camera,
     Download,
     Eye,
     FileText,
@@ -29,7 +31,9 @@ import {
     MapPin,
     MapPinned,
     Maximize2,
+    Newspaper,
     Paperclip,
+    Pin,
     Star
 } from "lucide-react";
 import dynamic from "next/dynamic";
@@ -43,6 +47,7 @@ const HomeOverviewMap = dynamic(() => import("./HomeOverviewMap"), { ssr: false 
 const PoorFundTransferCard = dynamic(() => import("./PoorFundTransferCard"), { ssr: false });
 const PublicTargetDetailModal = dynamic(() => import("./PublicTargetDetailModal"), { ssr: false });
 const PublicDispatchPdfPreviewModal = dynamic(() => import("./PublicDispatchPdfPreviewModal"), { ssr: false });
+const PublicProgramNewsDetailModal = dynamic(() => import("./PublicProgramNewsDetailModal"), { ssr: false });
 
 const isPreviewableDispatchFile = (file?: Pick<SocialAssistanceProgramDocument, "fileName" | "mimeType"> | null): boolean => {
     if (!file) return false;
@@ -99,6 +104,7 @@ const HERO_TRANSITION_MS = 1200;
 export default function PublicPortalHomePage({ slug }: { slug: string }) {
     const [programs, setPrograms] = useState<SocialAssistanceProgram[]>([]);
     const [dispatches, setDispatches] = useState<SocialAssistanceDispatch[]>([]);
+    const [programNews, setProgramNews] = useState<SocialAssistanceProgramNews[]>([]);
     const [targets, setTargets] = useState<SocialAssistanceProgramTarget[]>([]);
     const [overview, setOverview] = useState<PublicPortalOverviewResponse | null>(null);
     const [loading, setLoading] = useState(true);
@@ -106,6 +112,7 @@ export default function PublicPortalHomePage({ slug }: { slug: string }) {
     const [openingFileId, setOpeningFileId] = useState<string | null>(null);
     const [previewDispatchFile, setPreviewDispatchFile] = useState<PublicDispatchPreviewTarget | null>(null);
     const [detailTarget, setDetailTarget] = useState<SocialAssistanceProgramTarget | null>(null);
+    const [selectedNews, setSelectedNews] = useState<SocialAssistanceProgramNews | null>(null);
     const [fundModalOpen, setFundModalOpen] = useState(false);
 
     const basePath = `/an-sinh/${encodeURIComponent(slug)}`;
@@ -114,18 +121,22 @@ export default function PublicPortalHomePage({ slug }: { slug: string }) {
         setLoading(true);
         setLoadError(null);
         try {
-            const [programsRes, overviewRes, dispatchesRes, targetsRes] = await Promise.allSettled([
+            const [programsRes, overviewRes, dispatchesRes, targetsRes, newsRes] = await Promise.allSettled([
                 publicApiGet<ListResponse<SocialAssistanceProgram>>(endpoints.socialAssistance.publicPrograms(slug)),
                 publicApiGet<PublicPortalOverviewResponse>(endpoints.socialAssistance.publicOverview(slug)),
                 publicApiGet<ListResponse<SocialAssistanceDispatch>>(endpoints.socialAssistance.publicDispatches(slug)),
                 publicApiGet<{ items: SocialAssistanceProgramTarget[] }>(
                     endpoints.socialAssistance.publicTargets(slug)
+                ),
+                publicApiGet<ListResponse<SocialAssistanceProgramNews>>(
+                    endpoints.socialAssistance.publicProgramNews(slug)
                 )
             ]);
             if (programsRes.status === "fulfilled") setPrograms(programsRes.value.items ?? []);
             if (overviewRes.status === "fulfilled") setOverview(overviewRes.value);
             if (dispatchesRes.status === "fulfilled") setDispatches(dispatchesRes.value.items ?? []);
             if (targetsRes.status === "fulfilled") setTargets(targetsRes.value.items ?? []);
+            if (newsRes.status === "fulfilled") setProgramNews(newsRes.value.items ?? []);
             if (programsRes.status === "rejected" && overviewRes.status === "rejected") {
                 setLoadError("Cổng thông tin hiện chưa mở hoặc không kết nối được. Vui lòng thử lại sau.");
             }
@@ -593,6 +604,121 @@ export default function PublicPortalHomePage({ slug }: { slug: string }) {
                             </section>
                         ) : null}
 
+                        {/* Tin tức & Hình ảnh triển khai chương trình */}
+                        <section aria-label="Tin tức và hình ảnh triển khai chương trình" className="space-y-4">
+                            <div className="flex flex-wrap items-center justify-between gap-3">
+                                <div>
+                                    <h2 className="text-lg font-bold text-slate-900 sm:text-xl">
+                                        Tin tức &amp; Hình ảnh triển khai
+                                    </h2>
+                                    <p className="text-sm text-slate-500">
+                                        Cập nhật hoạt động thực tế, tiến độ thi công, lễ khởi công và trao tặng hỗ trợ từ các chương trình vận động.
+                                    </p>
+                                </div>
+                                {programNews.length > 0 ? (
+                                    <span className="inline-flex items-center gap-1.5 rounded-xl bg-orange-50 px-3.5 py-2 text-xs font-semibold text-[#b93815] ring-1 ring-orange-200/80">
+                                        <Newspaper size={14} />
+                                        {programNews.length} bài tin cập nhật
+                                    </span>
+                                ) : null}
+                            </div>
+
+                            {programNews.length > 0 ? (
+                                <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+                                    {programNews.slice(0, 6).map((news) => {
+                                        const photoCount = (news.photos ?? []).filter((p) => Boolean(p.previewUrl)).length;
+                                        return (
+                                            <article
+                                                key={news.id}
+                                                onClick={() => setSelectedNews(news)}
+                                                className="group flex cursor-pointer flex-col overflow-hidden rounded-2xl border border-slate-200/90 bg-white shadow-xs transition hover:-translate-y-0.5 hover:border-orange-200 hover:shadow-md"
+                                            >
+                                                <div className="relative h-44 w-full overflow-hidden bg-gradient-to-br from-orange-50 via-amber-50 to-rose-50">
+                                                    {news.coverImageUrl ? (
+                                                        // eslint-disable-next-line @next/next/no-img-element
+                                                        <img
+                                                            src={news.coverImageUrl}
+                                                            alt={news.title}
+                                                            loading="lazy"
+                                                            decoding="async"
+                                                            className="h-full w-full object-cover transition duration-300 group-hover:scale-[1.03]"
+                                                        />
+                                                    ) : (
+                                                        <div className="flex h-full w-full flex-col items-center justify-center gap-1.5 text-orange-300">
+                                                            <Newspaper size={34} />
+                                                            <span className="text-xs font-medium text-orange-700/70">
+                                                                Tin triển khai chương trình
+                                                            </span>
+                                                        </div>
+                                                    )}
+                                                    <div className="absolute left-3 top-3 flex flex-wrap items-center gap-1.5">
+                                                        {news.isPinned ? (
+                                                            <span className="inline-flex items-center gap-1 rounded-full bg-gradient-to-r from-[#b93815] to-[#d97706] px-2.5 py-0.5 text-[11px] font-bold text-white shadow-xs">
+                                                                <Pin size={10} />
+                                                                Nổi bật
+                                                            </span>
+                                                        ) : null}
+                                                    </div>
+                                                    {photoCount > 0 ? (
+                                                        <span className="absolute bottom-2.5 right-2.5 inline-flex items-center gap-1 rounded-full bg-slate-900/75 px-2.5 py-1 text-[11px] font-semibold text-white backdrop-blur-xs">
+                                                            <Camera size={12} />
+                                                            {photoCount} ảnh
+                                                        </span>
+                                                    ) : null}
+                                                </div>
+
+                                                <div className="flex flex-1 flex-col p-4">
+                                                    <div className="flex flex-wrap items-center gap-2 text-xs text-slate-500">
+                                                        <span className="inline-flex items-center gap-1 font-semibold text-[#b93815]">
+                                                            <Calendar size={12} />
+                                                            {dayjs(news.publishedDate).format("DD/MM/YYYY")}
+                                                        </span>
+                                                        {news.locationText ? (
+                                                            <span className="line-clamp-1 inline-flex items-center gap-1">
+                                                                <MapPin size={12} className="shrink-0 text-red-600" />
+                                                                {news.locationText}
+                                                            </span>
+                                                        ) : null}
+                                                    </div>
+
+                                                    <h3 className="mt-2 line-clamp-2 text-base font-bold leading-snug text-slate-900 transition-colors group-hover:text-[#b93815]">
+                                                        {news.title}
+                                                    </h3>
+
+                                                    <p className="mt-1.5 line-clamp-2 flex-1 text-sm text-slate-600">
+                                                        {news.summary || news.content}
+                                                    </p>
+
+                                                    <div className="mt-3 flex items-center justify-between gap-2 border-t border-slate-100 pt-3">
+                                                        {news.programTitle ? (
+                                                            <Link
+                                                                href={`${basePath}/chuong-trinh/${encodeURIComponent(news.programId)}`}
+                                                                onClick={(e) => e.stopPropagation()}
+                                                                className="max-w-[70%] truncate rounded-md bg-cyan-50 px-2 py-0.5 text-[11px] font-semibold !text-cyan-800 ring-1 ring-cyan-200/80 hover:bg-cyan-100"
+                                                                title={news.programTitle}
+                                                            >
+                                                                {news.programTitle}
+                                                            </Link>
+                                                        ) : (
+                                                            <span />
+                                                        )}
+                                                        <span className="inline-flex shrink-0 items-center gap-1 text-xs font-bold text-[#b93815]">
+                                                            <span>Xem chi tiết</span>
+                                                            <ArrowRight size={13} />
+                                                        </span>
+                                                    </div>
+                                                </div>
+                                            </article>
+                                        );
+                                    })}
+                                </div>
+                            ) : (
+                                <div className="rounded-2xl border border-slate-200 bg-white py-8">
+                                    <Empty description="Chưa có tin tức & hình ảnh triển khai nào được công khai" />
+                                </div>
+                            )}
+                        </section>
+
                         {/* Công văn hỗ trợ công khai mới nhất */}
                         <section aria-label="Công văn hỗ trợ công khai" className="space-y-4">
                             <div className="flex flex-wrap items-center justify-between gap-3">
@@ -771,6 +897,14 @@ export default function PublicPortalHomePage({ slug }: { slug: string }) {
                     onSelectFile={(file) =>
                         setPreviewDispatchFile((prev) => (prev ? { ...prev, file } : null))
                     }
+                />
+            ) : null}
+
+            {selectedNews ? (
+                <PublicProgramNewsDetailModal
+                    slug={slug}
+                    news={selectedNews}
+                    onClose={() => setSelectedNews(null)}
                 />
             ) : null}
         </PublicAssistanceLayout>

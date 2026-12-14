@@ -101,6 +101,15 @@ export const endpoints = {
         programTargetTypes: "/social-assistance/program-targets/types",
         programTargetsImport: "/social-assistance/program-targets/import",
         programTarget: (id: string) => `/social-assistance/program-targets/${encodeURIComponent(id)}`,
+        programNews: (filters?: { programId?: string; status?: string; search?: string }) => {
+            const query = new URLSearchParams();
+            if (filters?.programId) query.set("programId", filters.programId);
+            if (filters?.status) query.set("status", filters.status);
+            if (filters?.search) query.set("search", filters.search);
+            const suffix = query.toString();
+            return `/social-assistance/program-news${suffix ? `?${suffix}` : ""}`;
+        },
+        programNewsItem: (id: string) => `/social-assistance/program-news/${encodeURIComponent(id)}`,
         publicPrograms: (slug: string) => `/public/social-assistance/${encodeURIComponent(slug)}/programs`,
         publicTargets: (slug: string, filters?: { programId?: string; targetType?: string; wardCode?: string; status?: string; search?: string }) => {
             const query = new URLSearchParams();
@@ -111,6 +120,13 @@ export const endpoints = {
             if (filters?.search) query.set("search", filters.search);
             const suffix = query.toString();
             return `/public/social-assistance/${encodeURIComponent(slug)}/targets${suffix ? `?${suffix}` : ""}`;
+        },
+        publicProgramNews: (slug: string, filters?: { programId?: string; search?: string }) => {
+            const query = new URLSearchParams();
+            if (filters?.programId) query.set("programId", filters.programId);
+            if (filters?.search) query.set("search", filters.search);
+            const suffix = query.toString();
+            return `/public/social-assistance/${encodeURIComponent(slug)}/program-news${suffix ? `?${suffix}` : ""}`;
         },
         publicOverview: (slug: string, filters?: { year?: number; wardCode?: string; programId?: string; search?: string }) => {
             const query = new URLSearchParams();

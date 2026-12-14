@@ -293,6 +293,7 @@ export type SocialAssistanceProgram = {
     linkedPledges?: LinkedReceivedPledge[];
     linkedDispatchIds?: string[];
     linkedDispatches?: SocialAssistanceDispatch[];
+    newsCount?: number;
 };
 
 export type SocialAssistanceProgramDocument = {
@@ -304,6 +305,37 @@ export type SocialAssistanceProgramDocument = {
 };
 
 export type SocialAssistanceDispatchStatus = "DRAFT" | "PUBLISHED";
+
+export type SocialAssistanceProgramNewsStatus = "DRAFT" | "PUBLISHED";
+
+export type SocialAssistanceProgramNewsPhoto = {
+    uuid: string;
+    fileName: string;
+    fileSize?: number | null;
+    mimeType?: string | null;
+    previewUrl?: string | null;
+    createdAt?: string | null;
+};
+
+export type SocialAssistanceProgramNews = {
+    id: string;
+    workspaceId?: string;
+    programId: string;
+    programTitle: string | null;
+    programCategory?: string | null;
+    programStatus?: string | null;
+    title: string;
+    summary: string | null;
+    content: string;
+    publishedDate: string;
+    locationText: string | null;
+    status: SocialAssistanceProgramNewsStatus;
+    isPinned: boolean;
+    coverImageUrl: string | null;
+    photos: SocialAssistanceProgramNewsPhoto[];
+    createdAt: string | null;
+    updatedAt: string | null;
+};
 
 export type SocialAssistanceTargetStatus = "NEEDING_SUPPORT" | "IN_PROGRESS" | "COMPLETED";
 

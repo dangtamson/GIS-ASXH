@@ -9,11 +9,14 @@ import { UploadAttachmentsField } from "@/components/controller";
 import type { AttachmentType } from "@/components/controller/input/UploadAttachmentField";
 import { SocialAssistancePage, SocialAssistanceToolbar } from "./SocialAssistanceLayout";
 import { LinkedReceivedPledgesList, LinkedReceivedPledgesSummaryCell } from "./LinkedReceivedPledgesPanel";
+import ProgramNewsManagerDrawer, { ProgramNewsEditorModal } from "./ProgramNewsManagerDrawer";
 import ProgramTargetManagerDrawer from "./ProgramTargetManagerDrawer";
 import type {
     SocialAssistanceDispatch,
     SocialAssistanceProgram,
     SocialAssistanceProgramDocument,
+    SocialAssistanceProgramNews,
+    SocialAssistanceProgramNewsStatus,
     SocialAssistanceProgramStatus,
     SocialAssistanceProgramTarget,
     SocialAssistancePublicPortal,
@@ -28,6 +31,7 @@ import {
     Drawer,
     Empty,
     Form,
+    Image,
     Input,
     Modal,
     Popconfirm,
@@ -46,6 +50,7 @@ import type { FeatureCollection, Geometry } from "geojson";
 import dayjs, { type Dayjs } from "dayjs";
 import {
     CalendarDays,
+    Camera,
     Copy,
     Download,
     ExternalLink,
@@ -58,8 +63,10 @@ import {
     Link2,
     MapPin,
     MapPinned,
+    Newspaper,
     Paperclip,
     Pencil,
+    Pin,
     Plus,
     Radio,
     RotateCcw,
@@ -136,10 +143,11 @@ export default function ProgramManagementPage() {
     const [form] = Form.useForm<ProgramFormValues>();
     const { message } = App.useApp();
 
-    const [activeTab, setActiveTab] = useState<"programs" | "map">("programs");
+    const [activeTab, setActiveTab] = useState<"programs" | "news" | "map">("programs");
     const [items, setItems] = useState<SocialAssistanceProgram[]>([]);
     const [allTargets, setAllTargets] = useState<SocialAssistanceProgramTarget[]>([]);
     const [allDispatches, setAllDispatches] = useState<SocialAssistanceDispatch[]>([]);
+    const [allNews, setAllNews] = useState<SocialAssistanceProgramNews[]>([]);
     const [editing, setEditing] = useState<SocialAssistanceProgram | null>(null);
     const [modalOpen, setModalOpen] = useState(false);
     const [loading, setLoading] = useState(true);
@@ -153,9 +161,15 @@ export default function ProgramManagementPage() {
     const [existingDocs, setExistingDocs] = useState<SocialAssistanceProgramDocument[]>([]);
     const [loadingDocs, setLoadingDocs] = useState(false);
 
-    // Target manager drawer state
+    // Target & News manager drawer state
     const [targetDrawerProgram, setTargetDrawerProgram] = useState<SocialAssistanceProgram | null>(null);
     const [initialEditTarget, setInitialEditTarget] = useState<SocialAssistanceProgramTarget | null>(null);
+    const [newsDrawerProgram, setNewsDrawerProgram] = useState<SocialAssistanceProgram | null>(null);
+    const [globalNewsEditorOpen, setGlobalNewsEditorOpen] = useState(false);
+    const [editingGlobalNews, setEditingGlobalNews] = useState<SocialAssistanceProgramNews | null>(null);
+    const [newsSearch, setNewsSearch] = useState("");
+    const [newsProgramFilter, setNewsProgramFilter] = useState<string>();
+    const [newsStatusFilter, setNewsStatusFilter] = useState<SocialAssistanceProgramNewsStatus>();
     const [pledgeModalProgram, setPledgeModalProgram] = useState<SocialAssistanceProgram | null>(null);
 
     // Admin map filter state
@@ -275,18 +289,40 @@ export default function ProgramManagementPage() {
         [allDispatches, editing?.id]
     );
 
+    const newsCountByProgram = useMemo(() => {
+        const counts = new Map<string, number>();
+        for (const n of allNews) {
+            counts.set(n.programId, (counts.get(n.programId) ?? 0) + 1);
+        }
+        return counts;
+    }, [allNews]);
+
+    const visibleNews = useMemo(() => {
+        const keyword = newsSearch.trim().toLocaleLowerCase("vi");
+        return allNews.filter((news) => {
+            if (newsProgramFilter && news.programId !== newsProgramFilter) return false;
+            if (newsStatusFilter && news.status !== newsStatusFilter) return false;
+            if (!keyword) return true;
+            return `${news.title} ${news.summary ?? ""} ${news.content} ${news.locationText ?? ""} ${news.programTitle ?? ""}`
+                .toLocaleLowerCase("vi")
+                .includes(keyword);
+        });
+    }, [allNews, newsProgramFilter, newsSearch, newsStatusFilter]);
+
     const loadProgramsAndTargets = useCallback(async () => {
         setLoading(true);
         setError(null);
         try {
-            const [programRes, targetRes, dispatchRes] = await Promise.all([
+            const [programRes, targetRes, dispatchRes, newsRes] = await Promise.all([
                 api.get<ProgramResponse>(endpoints.socialAssistance.programs),
                 api.get<{ items: SocialAssistanceProgramTarget[] }>(endpoints.socialAssistance.programTargets()),
-                api.get<{ items: SocialAssistanceDispatch[] }>(endpoints.socialAssistance.dispatches())
+                api.get<{ items: SocialAssistanceDispatch[] }>(endpoints.socialAssistance.dispatches()),
+                api.get<{ items: SocialAssistanceProgramNews[] }>(endpoints.socialAssistance.programNews())
             ]);
             setItems(programRes.items ?? []);
             setAllTargets(targetRes.items ?? []);
             setAllDispatches(dispatchRes.items ?? []);
+            setAllNews(newsRes.items ?? []);
         } catch (loadError) {
             setError(loadError instanceof Error ? loadError.message : "Không thể tải chương trình vận động.");
         } finally {
@@ -630,23 +666,34 @@ export default function ProgramManagementPage() {
             )
         },
         {
-            title: "Đối tượng",
+            title: "Đối tượng & Tin tức",
             key: "targets",
-            width: "13%",
+            width: "14%",
             render: (_, row) => {
                 const count = targetCountByProgram.get(row.id) ?? row.targetCount ?? 0;
+                const newsCount = newsCountByProgram.get(row.id) ?? row.newsCount ?? 0;
                 return (
-                    <Button
-                        size="small"
-                        icon={<MapPin size={13} />}
-                        onClick={() => {
-                            setInitialEditTarget(null);
-                            setTargetDrawerProgram(row);
-                        }}
-                    >
-                        <span>Đối tượng</span>
-                        <Badge count={count} showZero color={count > 0 ? "#0f766e" : "#94a3b8"} className="ml-1.5" />
-                    </Button>
+                    <div className="flex flex-col items-start gap-1.5">
+                        <Button
+                            size="small"
+                            icon={<MapPin size={13} />}
+                            onClick={() => {
+                                setInitialEditTarget(null);
+                                setTargetDrawerProgram(row);
+                            }}
+                        >
+                            <span>Đối tượng</span>
+                            <Badge count={count} showZero color={count > 0 ? "#0f766e" : "#94a3b8"} className="ml-1.5" />
+                        </Button>
+                        <Button
+                            size="small"
+                            icon={<Newspaper size={13} />}
+                            onClick={() => setNewsDrawerProgram(row)}
+                        >
+                            <span>Tin tức</span>
+                            <Badge count={newsCount} showZero color={newsCount > 0 ? "#b93815" : "#94a3b8"} className="ml-1.5" />
+                        </Button>
+                    </div>
                 );
             }
         },
@@ -808,7 +855,7 @@ export default function ProgramManagementPage() {
 
             <Tabs
                 activeKey={activeTab}
-                onChange={(key) => setActiveTab(key as "programs" | "map")}
+                onChange={(key) => setActiveTab(key as "programs" | "news" | "map")}
                 items={[
                     {
                         key: "programs",
@@ -816,6 +863,15 @@ export default function ProgramManagementPage() {
                             <span className="inline-flex items-center gap-1.5">
                                 <FolderHeart size={15} />
                                 Danh sách chương trình ({items.length})
+                            </span>
+                        )
+                    },
+                    {
+                        key: "news",
+                        label: (
+                            <span className="inline-flex items-center gap-1.5">
+                                <Newspaper size={15} />
+                                Tin tức &amp; Hình ảnh triển khai ({allNews.length})
                             </span>
                         )
                     },
@@ -865,6 +921,213 @@ export default function ProgramManagementPage() {
                         }}
                         scroll={{ x: 1040 }}
                         locale={{ emptyText: "Chưa có chương trình vận động nào" }}
+                    />
+                </section>
+            ) : activeTab === "news" ? (
+                <section className="overflow-hidden rounded-lg border border-slate-200 bg-white">
+                    <SocialAssistanceToolbar title="Quản lý tin tức & hình ảnh quá trình triển khai">
+                        <Input
+                            aria-label="Tìm tin tức"
+                            prefix={<Search size={16} className="text-gray-400" />}
+                            allowClear
+                            placeholder="Tiêu đề, nội dung, địa điểm..."
+                            value={newsSearch}
+                            onChange={(event) => setNewsSearch(event.target.value)}
+                        />
+                        <Select
+                            aria-label="Lọc theo chương trình"
+                            allowClear
+                            showSearch
+                            optionFilterProp="label"
+                            placeholder="Tất cả chương trình"
+                            value={newsProgramFilter}
+                            options={items.map((p) => ({ value: p.id, label: p.title }))}
+                            onChange={setNewsProgramFilter}
+                        />
+                        <Select
+                            aria-label="Trạng thái tin tức"
+                            allowClear
+                            placeholder="Tất cả trạng thái"
+                            value={newsStatusFilter}
+                            options={[
+                                { value: "PUBLISHED", label: "Đang công khai" },
+                                { value: "DRAFT", label: "Bản nháp" }
+                            ]}
+                            onChange={setNewsStatusFilter}
+                        />
+                        <Button
+                            type="primary"
+                            icon={<Plus size={15} />}
+                            disabled={items.length === 0}
+                            onClick={() => {
+                                setEditingGlobalNews(null);
+                                setGlobalNewsEditorOpen(true);
+                            }}
+                        >
+                            Đăng tin tức mới
+                        </Button>
+                    </SocialAssistanceToolbar>
+                    <Table
+                        rowKey="id"
+                        loading={loading}
+                        dataSource={visibleNews}
+                        size="middle"
+                        className="[&_.ant-table-tbody>tr>td]:!align-top"
+                        pagination={{
+                            defaultPageSize: 10,
+                            showSizeChanger: true,
+                            pageSizeOptions: ["5", "10", "20", "50"],
+                            showTotal: (total, range) => `${range[0]}–${range[1]} / ${total} bài tin`
+                        }}
+                        scroll={{ x: 960 }}
+                        locale={{ emptyText: "Chưa có tin tức & hình ảnh triển khai nào" }}
+                        columns={[
+                            {
+                                title: "Ảnh bìa",
+                                key: "cover",
+                                width: 92,
+                                render: (_, row: SocialAssistanceProgramNews) =>
+                                    row.coverImageUrl ? (
+                                        <Image
+                                            src={row.coverImageUrl}
+                                            alt={row.title}
+                                            width={72}
+                                            height={54}
+                                            className="rounded-lg border border-slate-200 object-cover"
+                                        />
+                                    ) : (
+                                        <span className="grid h-[54px] w-[72px] place-items-center rounded-lg bg-slate-100 text-slate-400">
+                                            <ImageIcon size={16} />
+                                        </span>
+                                    )
+                            },
+                            {
+                                title: "Tin tức triển khai",
+                                dataIndex: "title",
+                                key: "title",
+                                render: (title: string, row: SocialAssistanceProgramNews) => (
+                                    <div className="min-w-0 space-y-1">
+                                        <button
+                                            type="button"
+                                            onClick={() => {
+                                                setEditingGlobalNews(row);
+                                                setGlobalNewsEditorOpen(true);
+                                            }}
+                                            className="cursor-pointer bg-transparent p-0 text-left font-semibold text-slate-900 transition-colors hover:text-[#b93815] hover:underline"
+                                        >
+                                            {title}
+                                        </button>
+                                        <div className="flex flex-wrap items-center gap-1.5 text-[11px] text-slate-500">
+                                            {row.isPinned ? (
+                                                <Tag color="volcano" className="!m-0 inline-flex items-center gap-1 !text-[10px] font-semibold">
+                                                    <Pin size={10} />
+                                                    Ghim nổi bật
+                                                </Tag>
+                                            ) : null}
+                                            {row.programTitle ? (
+                                                <Tag color="cyan" className="!m-0 !text-[11px]">{row.programTitle}</Tag>
+                                            ) : null}
+                                            {row.locationText ? (
+                                                <span className="inline-flex items-center gap-1">
+                                                    <MapPin size={11} className="text-slate-400" />
+                                                    {row.locationText}
+                                                </span>
+                                            ) : null}
+                                        </div>
+                                        <p className="!m-0 line-clamp-2 text-xs text-slate-500">
+                                            {row.summary || row.content}
+                                        </p>
+                                    </div>
+                                )
+                            },
+                            {
+                                title: "Ngày đăng",
+                                dataIndex: "publishedDate",
+                                key: "publishedDate",
+                                width: 120,
+                                render: (val: string) => (
+                                    <span className="text-xs font-medium text-slate-700">
+                                        {dayjs(val).format("DD/MM/YYYY")}
+                                    </span>
+                                )
+                            },
+                            {
+                                title: "Hình ảnh",
+                                key: "photos",
+                                width: 100,
+                                render: (_, row: SocialAssistanceProgramNews) => (
+                                    <span className="inline-flex items-center gap-1 rounded-full bg-orange-50 px-2.5 py-0.5 text-xs font-semibold text-[#b93815] ring-1 ring-orange-200/70">
+                                        <Camera size={12} />
+                                        {row.photos.length} ảnh
+                                    </span>
+                                )
+                            },
+                            {
+                                title: "Trạng thái",
+                                dataIndex: "status",
+                                key: "status",
+                                width: 125,
+                                render: (status: SocialAssistanceProgramNewsStatus) => (
+                                    <Tag color={status === "PUBLISHED" ? "green" : "default"} className="!m-0">
+                                        {status === "PUBLISHED" ? "Đang công khai" : "Bản nháp"}
+                                    </Tag>
+                                )
+                            },
+                            {
+                                title: "Thao tác",
+                                key: "actions",
+                                width: 155,
+                                align: "right",
+                                render: (_, row: SocialAssistanceProgramNews) => (
+                                    <Space size={6} wrap={false}>
+                                        <Tooltip title={row.isPinned ? "Bỏ ghim nổi bật" : "Ghim nổi bật"}>
+                                            <Button
+                                                size="small"
+                                                icon={<Pin size={13} className={row.isPinned ? "text-[#b93815]" : "text-slate-400"} />}
+                                                onClick={async () => {
+                                                    try {
+                                                        await api.patch(endpoints.socialAssistance.programNewsItem(row.id), {
+                                                            isPinned: !row.isPinned
+                                                        });
+                                                        message.success(!row.isPinned ? "Đã ghim tin nổi bật." : "Đã bỏ ghim tin.");
+                                                        await loadProgramsAndTargets();
+                                                    } catch (err) {
+                                                        message.error(err instanceof Error ? err.message : "Không thể cập nhật.");
+                                                    }
+                                                }}
+                                            />
+                                        </Tooltip>
+                                        <Button
+                                            size="small"
+                                            type="primary"
+                                            icon={<Pencil size={13} />}
+                                            onClick={() => {
+                                                setEditingGlobalNews(row);
+                                                setGlobalNewsEditorOpen(true);
+                                            }}
+                                        >
+                                            Sửa
+                                        </Button>
+                                        <Popconfirm
+                                            title="Xóa bài tin tức này?"
+                                            okText="Xóa"
+                                            cancelText="Hủy"
+                                            onConfirm={async () => {
+                                                try {
+                                                    await api.delete(endpoints.socialAssistance.programNewsItem(row.id));
+                                                    message.success("Đã xóa bài tin tức.");
+                                                    await loadProgramsAndTargets();
+                                                } catch (err) {
+                                                    message.error(err instanceof Error ? err.message : "Không thể xóa bài tin.");
+                                                }
+                                            }}
+                                        >
+                                            <Button size="small" danger icon={<Trash2 size={13} />} />
+                                        </Popconfirm>
+                                    </Space>
+                                )
+                            }
+                        ]}
                     />
                 </section>
             ) : (
@@ -1031,6 +1294,24 @@ export default function ProgramManagementPage() {
                     setInitialEditTarget(null);
                 }}
                 onChanged={loadProgramsAndTargets}
+            />
+
+            <ProgramNewsManagerDrawer
+                program={newsDrawerProgram}
+                open={Boolean(newsDrawerProgram)}
+                onClose={() => setNewsDrawerProgram(null)}
+                onChanged={loadProgramsAndTargets}
+            />
+
+            <ProgramNewsEditorModal
+                open={globalNewsEditorOpen}
+                programs={items}
+                editingNews={editingGlobalNews}
+                onClose={() => {
+                    setGlobalNewsEditorOpen(false);
+                    setEditingGlobalNews(null);
+                }}
+                onSaved={loadProgramsAndTargets}
             />
 
             <Modal

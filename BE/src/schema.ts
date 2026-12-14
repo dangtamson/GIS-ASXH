@@ -508,6 +508,41 @@ export const socialAssistanceProgramTargets = applicationSchema.table(
   })
 );
 
+export const socialAssistanceProgramNews = applicationSchema.table(
+  "social_assistance_program_news",
+  {
+    id: uuid("id").defaultRandom().primaryKey(),
+    workspaceId: uuid("workspace_id")
+      .notNull()
+      .references(() => workspaces.uuid, { onDelete: "cascade" }),
+    programId: uuid("program_id")
+      .notNull()
+      .references(() => socialAssistancePrograms.id, { onDelete: "cascade" }),
+    title: varchar("title", { length: 255 }).notNull(),
+    summary: text("summary"),
+    content: text("content").notNull(),
+    publishedDate: date("published_date").notNull(),
+    locationText: varchar("location_text", { length: 255 }),
+    status: varchar("status", { length: 24 }).notNull().default("PUBLISHED"),
+    isPinned: boolean("is_pinned").notNull().default(false),
+    createdBy: uuid("created_by").references(() => accounts.uuid, { onDelete: "set null" }),
+    updatedBy: uuid("updated_by").references(() => accounts.uuid, { onDelete: "set null" }),
+    createdAt: timestamp("created_at", { precision: 6, withTimezone: true }).defaultNow(),
+    updatedAt: timestamp("updated_at", { precision: 6, withTimezone: true }).defaultNow()
+  },
+  (table) => ({
+    idxSaProgramNewsWorkspaceProgram: index("idx_sa_program_news_workspace_program").on(
+      table.workspaceId,
+      table.programId
+    ),
+    idxSaProgramNewsWorkspaceStatusDate: index("idx_sa_program_news_workspace_status_date").on(
+      table.workspaceId,
+      table.status,
+      table.publishedDate
+    )
+  })
+);
+
 export const socialAssistanceDispatches = applicationSchema.table(
   "social_assistance_dispatches",
   {

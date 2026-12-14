@@ -21,6 +21,7 @@ import {
     HandCoins,
     MapPin,
     MapPinned,
+    Newspaper,
     RotateCcw,
     Search,
     Star,
@@ -408,7 +409,7 @@ export default function PublicProgramsPage({ slug }: Props) {
                                                 </h3>
                                             </Link>
 
-                                            {programTargets.length > 0 || (program.linkedDispatches?.length ?? 0) > 0 ? (
+                                            {programTargets.length > 0 || (program.linkedDispatches?.length ?? 0) > 0 || (program.newsCount ?? 0) > 0 ? (
                                                 <div className="mt-2 flex flex-wrap items-center gap-1.5">
                                                     {programTargets.length > 0 ? (
                                                         <span className="inline-flex items-center gap-1 rounded-lg bg-rose-50 px-2.5 py-1 text-xs font-semibold text-[#b91c1c]">
@@ -420,6 +421,12 @@ export default function PublicProgramsPage({ slug }: Props) {
                                                         <span className="inline-flex items-center gap-1 rounded-lg bg-orange-50 px-2.5 py-1 text-xs font-semibold text-[#b93815] ring-1 ring-orange-200/70">
                                                             <FileText size={12} />
                                                             {program.linkedDispatches!.length} công văn đính kèm
+                                                        </span>
+                                                    ) : null}
+                                                    {(program.newsCount ?? 0) > 0 ? (
+                                                        <span className="inline-flex items-center gap-1 rounded-lg bg-amber-50 px-2.5 py-1 text-xs font-semibold text-amber-800 ring-1 ring-amber-200/70">
+                                                            <Newspaper size={12} />
+                                                            {program.newsCount} tin triển khai
                                                         </span>
                                                     ) : null}
                                                 </div>

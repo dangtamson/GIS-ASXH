@@ -4,6 +4,7 @@ import {
     files,
     socialAssistanceDispatches,
     socialAssistancePledges,
+    socialAssistanceProgramNews,
     socialAssistancePrograms,
     socialAssistanceProgramTargets
 } from "@/schema.ts";
@@ -205,7 +206,7 @@ export const listSocialAssistancePrograms = async (workspaceId: string, status?:
     if (programs.length === 0) return [];
 
     const programIds = programs.map((p) => p.id);
-    const [targetRows, pledgeRows, linkedDispatchesByProgram] = await Promise.all([
+    const [targetRows, pledgeRows, linkedDispatchesByProgram, newsRows] = await Promise.all([
         db
             .select({
                 programId: socialAssistanceProgramTargets.programId,
@@ -244,8 +245,22 @@ export const listSocialAssistancePrograms = async (workspaceId: string, status?:
                 )
             )
             .orderBy(desc(socialAssistancePledges.reviewedAt), desc(socialAssistancePledges.createdAt)),
-        loadLinkedDispatchesByProgram(workspaceId, programIds, false)
+        loadLinkedDispatchesByProgram(workspaceId, programIds, false),
+        db
+            .select({ programId: socialAssistanceProgramNews.programId })
+            .from(socialAssistanceProgramNews)
+            .where(
+                and(
+                    eq(socialAssistanceProgramNews.workspaceId, workspaceId),
+                    inArray(socialAssistanceProgramNews.programId, programIds)
+                )
+            )
     ]);
+
+    const newsCountByProgram = new Map<string, number>();
+    for (const row of newsRows) {
+        newsCountByProgram.set(row.programId, (newsCountByProgram.get(row.programId) ?? 0) + 1);
+    }
 
     const targetsByProgram = new Map<string, { count: number; estimatedBudget: number }>();
     for (const row of targetRows) {
@@ -302,7 +317,8 @@ export const listSocialAssistancePrograms = async (workspaceId: string, status?:
             totalRaisedAmount: confirmedPledgeAmount,
             linkedPledges,
             linkedDispatchIds: linkedDispatches.map((d) => d.id),
-            linkedDispatches
+            linkedDispatches,
+            newsCount: newsCountByProgram.get(program.id) ?? 0
         };
     });
 };
@@ -372,7 +388,7 @@ export const listPublicSocialAssistancePrograms = async (slug: string) => {
 
     const programIds = programs.map((p) => p.id);
 
-    const [targetRows, pledgeRows, linkedDispatchesByProgram] = await Promise.all([
+    const [targetRows, pledgeRows, linkedDispatchesByProgram, newsRows] = await Promise.all([
         db
             .select({
                 programId: socialAssistanceProgramTargets.programId,
@@ -409,8 +425,23 @@ export const listPublicSocialAssistancePrograms = async (slug: string) => {
                 )
             )
             .orderBy(desc(socialAssistancePledges.reviewedAt), desc(socialAssistancePledges.createdAt)),
-        loadLinkedDispatchesByProgram(portal.workspaceId, programIds, true)
+        loadLinkedDispatchesByProgram(portal.workspaceId, programIds, true),
+        db
+            .select({ programId: socialAssistanceProgramNews.programId })
+            .from(socialAssistanceProgramNews)
+            .where(
+                and(
+                    eq(socialAssistanceProgramNews.workspaceId, portal.workspaceId),
+                    inArray(socialAssistanceProgramNews.programId, programIds),
+                    eq(socialAssistanceProgramNews.status, "PUBLISHED")
+                )
+            )
     ]);
+
+    const newsCountByProgram = new Map<string, number>();
+    for (const row of newsRows) {
+        newsCountByProgram.set(row.programId, (newsCountByProgram.get(row.programId) ?? 0) + 1);
+    }
 
     const targetsByProgram = new Map<string, { count: number; estimatedBudget: number }>();
     for (const row of targetRows) {
@@ -470,7 +501,8 @@ export const listPublicSocialAssistancePrograms = async (slug: string) => {
             totalRaisedAmount: pledgeAgg.amount,
             confirmedPledges: pledgeAgg.items,
             linkedDispatchIds: linkedDispatches.map((d) => d.id),
-            linkedDispatches
+            linkedDispatches,
+            newsCount: newsCountByProgram.get(program.id) ?? 0
         };
     });
 };

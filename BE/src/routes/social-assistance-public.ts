@@ -16,6 +16,7 @@ import {
     listPublicSocialAssistanceDispatchesHandler
 } from "@/handlers/social-assistance/dispatches.handlers.ts";
 import { listPublicProgramTargetsHandler } from "@/handlers/social-assistance/program-targets.handlers.ts";
+import { listPublicProgramNewsHandler } from "@/handlers/social-assistance/program-news.handlers.ts";
 import { listPublicDistributionBatchesHandler } from "@/handlers/social-assistance/distribution-batches.handlers.ts";
 import { listPublicDistributionOrdersHandler } from "@/handlers/social-assistance/distribution-orders.handlers.ts";
 import {
@@ -102,5 +103,10 @@ export const registerSocialAssistancePublicRoutes = (app: Application): void => 
         API_ROUTES.publicSocialAssistanceTargets,
         socialAssistanceLocationRateLimit,
         listPublicProgramTargetsHandler
+    );
+    app.get(
+        API_ROUTES.publicSocialAssistanceProgramNews,
+        socialAssistanceLocationRateLimit,
+        listPublicProgramNewsHandler
     );
 };

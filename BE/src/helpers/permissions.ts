@@ -108,6 +108,8 @@ export const API_ROUTES = {
   socialAssistanceProgramTargetTypes: "/social-assistance/program-targets/types",
   socialAssistanceProgramTargetsImport: "/social-assistance/program-targets/import",
   socialAssistanceProgramTargetById: "/social-assistance/program-targets/:id",
+  socialAssistanceProgramNews: "/social-assistance/program-news",
+  socialAssistanceProgramNewsById: "/social-assistance/program-news/:id",
   socialAssistancePledges: "/social-assistance/pledges",
   socialAssistancePledgeReconcile: "/social-assistance/pledges/:id/reconcile",
   socialAssistanceAllocations: "/social-assistance/allocations",
@@ -136,6 +138,7 @@ export const API_ROUTES = {
   publicSocialAssistanceRequests: "/public/social-assistance/:slug/requests",
   publicSocialAssistancePrograms: "/public/social-assistance/:slug/programs",
   publicSocialAssistanceTargets: "/public/social-assistance/:slug/targets",
+  publicSocialAssistanceProgramNews: "/public/social-assistance/:slug/program-news",
   publicSocialAssistanceOverview: "/public/social-assistance/:slug/overview",
   publicSocialAssistanceProgramDocuments: "/public/social-assistance/:slug/programs/:id/documents",
   publicSocialAssistanceProgramDocumentDownload: "/public/social-assistance/:slug/programs/:id/documents/:fileId/download",
@@ -1057,6 +1060,24 @@ permissions.set(API_ROUTES.socialAssistanceProgramTargetById, {
   workspaceScoped: true
 });
 
+permissions.set(API_ROUTES.socialAssistanceProgramNews, {
+  permissions: {
+    GET: PERMISSION_CODES.SocialAssistanceProgramView,
+    POST: PERMISSION_CODES.SocialAssistanceProgramManage
+  },
+  authenticated: true,
+  workspaceScoped: true
+});
+
+permissions.set(API_ROUTES.socialAssistanceProgramNewsById, {
+  permissions: {
+    PATCH: PERMISSION_CODES.SocialAssistanceProgramManage,
+    DELETE: PERMISSION_CODES.SocialAssistanceProgramManage
+  },
+  authenticated: true,
+  workspaceScoped: true
+});
+
 permissions.set(API_ROUTES.socialAssistancePledges, {
   permissions: { GET: PERMISSION_CODES.SocialAssistancePledgeView },
   authenticated: true,
@@ -1221,6 +1242,11 @@ permissions.set(API_ROUTES.publicSocialAssistanceDispatchFileDownload, {
 });
 
 permissions.set(API_ROUTES.publicSocialAssistanceTargets, {
+  permissions: {},
+  authenticated: false
+});
+
+permissions.set(API_ROUTES.publicSocialAssistanceProgramNews, {
   permissions: {},
   authenticated: false
 });

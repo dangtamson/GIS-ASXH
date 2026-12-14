@@ -15,10 +15,11 @@ import type {
     SocialAssistanceDispatch,
     SocialAssistanceProgram,
     SocialAssistanceProgramDocument,
+    SocialAssistanceProgramNews,
     SocialAssistanceProgramTarget,
     SocialAssistancePublicMapItem
 } from "@/types/social-assistance";
-import { Alert, Breadcrumb, Button, Empty, Progress, Result, Spin, Table, Tabs, Tag } from "antd";
+import { Alert, Breadcrumb, Button, Empty, Image, Progress, Result, Spin, Table, Tabs, Tag } from "antd";
 import type { FeatureCollection, Geometry } from "geojson";
 import dayjs from "dayjs";
 import {
@@ -27,12 +28,15 @@ import {
     Banknote,
     Building2,
     Calendar,
+    Camera,
     Download,
     Eye,
     FileText,
     HandHeart,
     MapPin,
+    Newspaper,
     Paperclip,
+    Pin,
     Star,
     Target,
     User,
@@ -46,6 +50,7 @@ import { PublicAssistanceLayout } from "./SocialAssistanceLayout";
 
 const PublicResultsMap = dynamic(() => import("./PublicResultsLeafletMap"), { ssr: false });
 const PublicDispatchPdfPreviewModal = dynamic(() => import("./PublicDispatchPdfPreviewModal"), { ssr: false });
+const PublicProgramNewsDetailModal = dynamic(() => import("./PublicProgramNewsDetailModal"), { ssr: false });
 
 const isPreviewableDispatchFile = (file?: Pick<SocialAssistanceProgramDocument, "fileName" | "mimeType"> | null): boolean => {
     if (!file) return false;
@@ -72,6 +77,8 @@ export default function PublicProgramDetailPage({
     const [program, setProgram] = useState<SocialAssistanceProgram | null>(null);
     const [documents, setDocuments] = useState<SocialAssistanceProgramDocument[]>([]);
     const [linkedDispatches, setLinkedDispatches] = useState<SocialAssistanceDispatch[]>([]);
+    const [programNews, setProgramNews] = useState<SocialAssistanceProgramNews[]>([]);
+    const [selectedNews, setSelectedNews] = useState<SocialAssistanceProgramNews | null>(null);
     const [beneficiaries, setBeneficiaries] = useState<PublicMaskedBeneficiary[]>([]);
     const [targets, setTargets] = useState<SocialAssistanceProgramTarget[]>([]);
     const [mapItems, setMapItems] = useState<SocialAssistancePublicMapItem[]>([]);
@@ -95,6 +102,9 @@ export default function PublicProgramDetailPage({
             publicApiGet<{ items?: SocialAssistanceDispatch[] }>(
                 endpoints.socialAssistance.publicDispatches(slug, { programId })
             ),
+            publicApiGet<{ items?: SocialAssistanceProgramNews[] }>(
+                endpoints.socialAssistance.publicProgramNews(slug, { programId })
+            ),
             publicApiGet<{ items?: PublicMaskedBeneficiary[] }>(
                 endpoints.socialAssistance.publicProgramBeneficiaries(slug, programId)
             ),
@@ -102,7 +112,7 @@ export default function PublicProgramDetailPage({
                 endpoints.socialAssistance.publicTargets(slug, { programId })
             ),
             publicApiGet<{ items?: SocialAssistancePublicMapItem[] }>(endpoints.socialAssistance.publicMap(slug))
-        ]).then(([programsRes, docsRes, dispatchesRes, benefRes, targetsRes, mapRes]) => {
+        ]).then(([programsRes, docsRes, dispatchesRes, newsRes, benefRes, targetsRes, mapRes]) => {
             if (!active) return;
             let matchedProgram: SocialAssistanceProgram | null = null;
             if (programsRes.status === "fulfilled") {
@@ -119,6 +129,7 @@ export default function PublicProgramDetailPage({
             } else {
                 setLinkedDispatches(matchedProgram?.linkedDispatches ?? []);
             }
+            setProgramNews(newsRes.status === "fulfilled" ? (newsRes.value.items ?? []) : []);
             setBeneficiaries(benefRes.status === "fulfilled" ? (benefRes.value.items ?? []) : []);
             setTargets(targetsRes.status === "fulfilled" ? (targetsRes.value.items ?? []) : []);
             setMapItems(
@@ -365,6 +376,115 @@ export default function PublicProgramDetailPage({
                                                         </>
                                                     ) : (
                                                         <Empty description="Chương trình này chưa có danh sách đối tượng chi tiết" />
+                                                    )}
+                                                </div>
+                                            )
+                                        },
+                                        {
+                                            key: "news",
+                                            label: `Tin tức & Hình ảnh triển khai (${programNews.length})`,
+                                            children: (
+                                                <div className="space-y-4 py-2">
+                                                    {programNews.length > 0 ? (
+                                                        <div className="space-y-4">
+                                                            {programNews.map((news) => {
+                                                                const validPhotos = (news.photos ?? []).filter((p) => Boolean(p.previewUrl));
+                                                                return (
+                                                                    <article
+                                                                        key={news.id}
+                                                                        className="rounded-2xl border border-slate-200/90 bg-white p-5 shadow-2xs transition hover:border-orange-200 hover:shadow-sm"
+                                                                    >
+                                                                        <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
+                                                                            <div className="min-w-0 flex-1 space-y-2">
+                                                                                <div className="flex flex-wrap items-center gap-2">
+                                                                                    {news.isPinned ? (
+                                                                                        <span className="inline-flex items-center gap-1 rounded-full bg-gradient-to-r from-[#b93815] to-[#d97706] px-2.5 py-0.5 text-[11px] font-bold text-white">
+                                                                                            <Pin size={10} />
+                                                                                            Nổi bật
+                                                                                        </span>
+                                                                                    ) : null}
+                                                                                    <span className="inline-flex items-center gap-1 rounded-md bg-orange-50 px-2.5 py-0.5 text-xs font-semibold text-[#b93815] ring-1 ring-orange-200/70">
+                                                                                        <Calendar size={12} />
+                                                                                        {dayjs(news.publishedDate).format("DD/MM/YYYY")}
+                                                                                    </span>
+                                                                                    {news.locationText ? (
+                                                                                        <span className="inline-flex items-center gap-1 text-xs text-slate-500">
+                                                                                            <MapPin size={12} className="text-red-600" />
+                                                                                            {news.locationText}
+                                                                                        </span>
+                                                                                    ) : null}
+                                                                                    {validPhotos.length > 0 ? (
+                                                                                        <span className="inline-flex items-center gap-1 rounded-full bg-slate-100 px-2.5 py-0.5 text-[11px] font-semibold text-slate-600">
+                                                                                            <Camera size={11} />
+                                                                                            {validPhotos.length} hình ảnh
+                                                                                        </span>
+                                                                                    ) : null}
+                                                                                </div>
+                                                                                <h3 className="m-0 text-base font-bold text-slate-900 sm:text-lg">
+                                                                                    <button
+                                                                                        type="button"
+                                                                                        onClick={() => setSelectedNews(news)}
+                                                                                        className="cursor-pointer bg-transparent p-0 text-left transition-colors hover:text-[#b93815]"
+                                                                                    >
+                                                                                        {news.title}
+                                                                                    </button>
+                                                                                </h3>
+                                                                                {news.summary ? (
+                                                                                    <p className="m-0 text-sm font-medium text-slate-700">
+                                                                                        {news.summary}
+                                                                                    </p>
+                                                                                ) : null}
+                                                                                <p className="m-0 line-clamp-3 whitespace-pre-wrap text-sm leading-6 text-slate-600">
+                                                                                    {news.content}
+                                                                                </p>
+                                                                            </div>
+                                                                            <Button
+                                                                                size="small"
+                                                                                icon={<Newspaper size={13} />}
+                                                                                onClick={() => setSelectedNews(news)}
+                                                                                className="shrink-0 self-start !rounded-lg !border-orange-200 !text-[#b93815] hover:!border-[#b93815]"
+                                                                            >
+                                                                                Đọc chi tiết
+                                                                            </Button>
+                                                                        </div>
+
+                                                                        {validPhotos.length > 0 ? (
+                                                                            <div className="mt-4 border-t border-slate-100 pt-3.5">
+                                                                                <Image.PreviewGroup>
+                                                                                    <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-4 lg:grid-cols-5">
+                                                                                        {validPhotos.slice(0, 5).map((photo) => (
+                                                                                            <div
+                                                                                                key={photo.uuid}
+                                                                                                className="overflow-hidden rounded-xl border border-slate-200 bg-slate-50"
+                                                                                            >
+                                                                                                <Image
+                                                                                                    src={photo.previewUrl!}
+                                                                                                    alt={photo.fileName}
+                                                                                                    width="100%"
+                                                                                                    height={112}
+                                                                                                    className="!h-[112px] !w-full object-cover"
+                                                                                                />
+                                                                                            </div>
+                                                                                        ))}
+                                                                                    </div>
+                                                                                </Image.PreviewGroup>
+                                                                                {validPhotos.length > 5 ? (
+                                                                                    <button
+                                                                                        type="button"
+                                                                                        onClick={() => setSelectedNews(news)}
+                                                                                        className="mt-2 cursor-pointer bg-transparent p-0 text-xs font-semibold text-[#b93815] hover:underline"
+                                                                                    >
+                                                                                        Xem toàn bộ {validPhotos.length} hình ảnh →
+                                                                                    </button>
+                                                                                ) : null}
+                                                                            </div>
+                                                                        ) : null}
+                                                                    </article>
+                                                                );
+                                                            })}
+                                                        </div>
+                                                    ) : (
+                                                        <Empty description="Chương trình này chưa có tin tức & hình ảnh triển khai nào được đăng tải" />
                                                     )}
                                                 </div>
                                             )
@@ -729,6 +849,15 @@ export default function PublicProgramDetailPage({
                     onSelectFile={(file) =>
                         setPreviewDispatchFile((prev) => (prev ? { ...prev, file } : null))
                     }
+                />
+            ) : null}
+
+            {selectedNews ? (
+                <PublicProgramNewsDetailModal
+                    slug={slug}
+                    news={selectedNews}
+                    onClose={() => setSelectedNews(null)}
+                    hideProgramLink
                 />
             ) : null}
         </PublicAssistanceLayout>

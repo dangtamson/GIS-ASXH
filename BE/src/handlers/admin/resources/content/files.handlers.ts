@@ -303,10 +303,20 @@ export const createFileAdmin = asyncHandler(async (req: Request, res: Response):
       storagePath || `${entityType}/${entityId}/${Date.now()}-${Math.random().toString(36).slice(2, 8)}-${safeFileName}`;
 
     const supabaseAdmin = getSupabaseAdmin();
-    const { data, error } = await supabaseAdmin.storage.from(bucket).upload(uploadPath, fileBuffer, {
+    let { data, error } = await supabaseAdmin.storage.from(bucket).upload(uploadPath, fileBuffer, {
       contentType: mimeType || "application/octet-stream",
       upsert: false
     });
+
+    if (error && /bucket not found/i.test(error.message || "")) {
+      await supabaseAdmin.storage.createBucket(bucket, { public: false });
+      const retry = await supabaseAdmin.storage.from(bucket).upload(uploadPath, fileBuffer, {
+        contentType: mimeType || "application/octet-stream",
+        upsert: false
+      });
+      data = retry.data;
+      error = retry.error;
+    }
 
     if (error || !data?.path) {
       const response = apiResponse.error(
