@@ -22,6 +22,7 @@ import {
     Calendar,
     CheckCircle2,
     Download,
+    Eye,
     FileText,
     FolderHeart,
     HandHeart,
@@ -36,6 +37,11 @@ import Link from "next/link";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { PublicAssistanceLayout } from "./SocialAssistanceLayout";
 import PoorFundTransferCard from "./PoorFundTransferCard";
+import PublicDispatchPdfPreviewModal, {
+    formatDispatchFileSize,
+    isPreviewableDispatchFile,
+    type PublicDispatchPreviewTarget
+} from "./PublicDispatchPdfPreviewModal";
 import PublicTargetDetailModal from "./PublicTargetDetailModal";
 
 type ListResponse<T> = { items: T[] };
@@ -77,6 +83,7 @@ export default function PublicPortalHomePage({ slug }: { slug: string }) {
     const [loading, setLoading] = useState(true);
     const [loadError, setLoadError] = useState<string | null>(null);
     const [openingFileId, setOpeningFileId] = useState<string | null>(null);
+    const [previewDispatchFile, setPreviewDispatchFile] = useState<PublicDispatchPreviewTarget | null>(null);
     const [detailTarget, setDetailTarget] = useState<SocialAssistanceProgramTarget | null>(null);
     const [fundModalOpen, setFundModalOpen] = useState(false);
     const [slideState, setSlideState] = useState<{ active: number; previous: number | null }>({
@@ -776,19 +783,54 @@ export default function PublicPortalHomePage({ slug }: { slug: string }) {
                                             <p className="mt-1.5 line-clamp-2 flex-1 text-sm text-slate-600">{dispatch.content}</p>
                                             <div className="mt-3.5 flex flex-wrap items-center gap-2 border-t border-slate-100 pt-3">
                                                 {dispatch.files?.length ? (
-                                                    dispatch.files.slice(0, 2).map((file) => (
-                                                        <Button
-                                                            key={file.uuid}
-                                                            size="small"
-                                                            type="primary"
-                                                            ghost
-                                                            loading={openingFileId === file.uuid}
-                                                            icon={<Download size={13} />}
-                                                            onClick={() => void openDispatchFile(dispatch.id, file.uuid)}
-                                                        >
-                                                            <span className="max-w-[180px] truncate">{file.fileName}</span>
-                                                        </Button>
-                                                    ))
+                                                    dispatch.files.slice(0, 2).map((file) => {
+                                                        const canPreview = isPreviewableDispatchFile(file);
+                                                        const sizeLabel = formatDispatchFileSize(file.fileSize);
+                                                        return (
+                                                            <div
+                                                                key={file.uuid}
+                                                                className="flex min-w-0 max-w-full flex-wrap items-center gap-1.5 rounded-xl border border-orange-100 bg-orange-50/50 px-2.5 py-1.5"
+                                                            >
+                                                                <span
+                                                                    className="max-w-[170px] truncate text-xs font-medium text-slate-700 sm:max-w-[200px]"
+                                                                    title={file.fileName}
+                                                                >
+                                                                    {file.fileName}
+                                                                </span>
+                                                                {sizeLabel ? (
+                                                                    <span className="text-[11px] text-slate-400">
+                                                                        ({sizeLabel})
+                                                                    </span>
+                                                                ) : null}
+                                                                <div className="flex items-center gap-1">
+                                                                    {canPreview ? (
+                                                                        <Button
+                                                                            size="small"
+                                                                            type="primary"
+                                                                            icon={<Eye size={13} />}
+                                                                            onClick={() =>
+                                                                                setPreviewDispatchFile({ dispatch, file })
+                                                                            }
+                                                                            className="!h-7 !rounded-lg !border-[#b93815] !bg-[#b93815] !px-2.5 !text-xs hover:!bg-[#93290e]"
+                                                                        >
+                                                                            Xem trước
+                                                                        </Button>
+                                                                    ) : null}
+                                                                    <Button
+                                                                        size="small"
+                                                                        loading={openingFileId === file.uuid}
+                                                                        icon={<Download size={13} />}
+                                                                        onClick={() => void openDispatchFile(dispatch.id, file.uuid)}
+                                                                        aria-label={`Tải ${file.fileName}`}
+                                                                        title="Tải xuống"
+                                                                        className="!h-7 !rounded-lg !border-orange-200 !text-[#93290e] hover:!border-[#b93815] hover:!text-[#b93815]"
+                                                                    >
+                                                                        {canPreview ? "" : "Tải về"}
+                                                                    </Button>
+                                                                </div>
+                                                            </div>
+                                                        );
+                                                    })
                                                 ) : (
                                                     <span className="inline-flex items-center gap-1 text-xs text-slate-400">
                                                         <Paperclip size={12} />
@@ -845,6 +887,15 @@ export default function PublicPortalHomePage({ slug }: { slug: string }) {
                 target={detailTarget}
                 open={Boolean(detailTarget)}
                 onClose={() => setDetailTarget(null)}
+            />
+
+            <PublicDispatchPdfPreviewModal
+                slug={slug}
+                target={previewDispatchFile}
+                onClose={() => setPreviewDispatchFile(null)}
+                onSelectFile={(file) =>
+                    setPreviewDispatchFile((prev) => (prev ? { ...prev, file } : null))
+                }
             />
         </PublicAssistanceLayout>
     );

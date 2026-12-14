@@ -5,8 +5,13 @@ import { publicApiGet } from "@/lib/public-api";
 import type { SocialAssistanceDispatch, SocialAssistanceProgram } from "@/types/social-assistance";
 import { Alert, Button, Empty, Input, Select, Spin, Tag } from "antd";
 import dayjs from "dayjs";
-import { Calendar, Download, FileText, Paperclip, RotateCcw, Search } from "lucide-react";
+import { Calendar, Download, Eye, FileText, Paperclip, RotateCcw, Search } from "lucide-react";
 import { useCallback, useEffect, useMemo, useState } from "react";
+import PublicDispatchPdfPreviewModal, {
+    formatDispatchFileSize,
+    isPreviewableDispatchFile,
+    type PublicDispatchPreviewTarget
+} from "./PublicDispatchPdfPreviewModal";
 import { PublicAssistanceLayout, PublicAssistanceToolbar } from "./SocialAssistanceLayout";
 
 type DispatchListResponse = { items: SocialAssistanceDispatch[] };
@@ -20,6 +25,7 @@ export default function PublicAllocationPage({ slug }: { slug: string }) {
     const [search, setSearch] = useState("");
     const [programFilter, setProgramFilter] = useState<string>();
     const [openingFileId, setOpeningFileId] = useState<string | null>(null);
+    const [previewTarget, setPreviewTarget] = useState<PublicDispatchPreviewTarget | null>(null);
 
     const loadData = useCallback(async () => {
         setLoading(true);
@@ -124,65 +130,114 @@ export default function PublicAllocationPage({ slug }: { slug: string }) {
                 <Spin spinning={loading}>
                     {visibleDispatches.length > 0 ? (
                         <div className="grid gap-4">
-                            {visibleDispatches.map((dispatch) => (
-                                <article
-                                    key={dispatch.id}
-                                    className="rounded-2xl border border-stone-200/90 bg-white p-5 shadow-xs transition hover:border-red-200 hover:shadow-md sm:p-6"
-                                >
-                                    <div className="flex flex-wrap items-start justify-between gap-3">
-                                        <div className="min-w-0 space-y-2">
-                                            <div className="flex flex-wrap items-center gap-2">
-                                                <span className="inline-flex items-center gap-1.5 rounded-lg bg-red-50 px-2.5 py-1 text-xs font-bold text-[#b91c1c] ring-1 ring-red-200/70">
-                                                    <FileText size={13} />
-                                                    Số: {dispatch.documentNumber}
-                                                </span>
-                                                <span className="inline-flex items-center gap-1 text-xs font-medium text-slate-500">
-                                                    <Calendar size={13} />
-                                                    Ban hành: {dayjs(dispatch.documentDate).format("DD/MM/YYYY")}
-                                                </span>
-                                                {dispatch.programTitle ? (
-                                                    <Tag color="cyan" className="!m-0">
-                                                        {dispatch.programTitle}
-                                                    </Tag>
-                                                ) : null}
+                            {visibleDispatches.map((dispatch) => {
+                                const firstPreviewableFile = dispatch.files?.find((file) => isPreviewableDispatchFile(file)) ?? null;
+                                return (
+                                    <article
+                                        key={dispatch.id}
+                                        className="rounded-2xl border border-stone-200/90 bg-white p-5 shadow-xs transition hover:border-orange-200 hover:shadow-md sm:p-6"
+                                    >
+                                        <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
+                                            <div className="min-w-0 flex-1 space-y-2">
+                                                <div className="flex flex-wrap items-center gap-2">
+                                                    <span className="inline-flex items-center gap-1.5 rounded-lg bg-orange-50 px-2.5 py-1 text-xs font-bold text-[#b93815] ring-1 ring-orange-200/80">
+                                                        <FileText size={13} />
+                                                        Số: {dispatch.documentNumber}
+                                                    </span>
+                                                    <span className="inline-flex items-center gap-1 text-xs font-medium text-slate-500">
+                                                        <Calendar size={13} />
+                                                        Ban hành: {dayjs(dispatch.documentDate).format("DD/MM/YYYY")}
+                                                    </span>
+                                                    {dispatch.programTitle ? (
+                                                        <Tag color="cyan" className="!m-0">
+                                                            {dispatch.programTitle}
+                                                        </Tag>
+                                                    ) : null}
+                                                </div>
+                                                <h2 className="text-base font-bold text-slate-900 sm:text-lg">
+                                                    {dispatch.title}
+                                                </h2>
                                             </div>
-                                            <h2 className="text-base font-bold text-slate-900 sm:text-lg">
-                                                {dispatch.title}
-                                            </h2>
+                                            {firstPreviewableFile ? (
+                                                <Button
+                                                    type="primary"
+                                                    icon={<Eye size={15} />}
+                                                    onClick={() =>
+                                                        setPreviewTarget({ dispatch, file: firstPreviewableFile })
+                                                    }
+                                                    className="shrink-0 self-start !rounded-xl !border-[#b93815] !bg-[#b93815] font-semibold hover:!bg-[#93290e]"
+                                                >
+                                                    Xem trước PDF
+                                                </Button>
+                                            ) : null}
                                         </div>
-                                    </div>
 
-                                    <p className="mt-3 whitespace-pre-wrap text-sm leading-6 text-slate-700">
-                                        {dispatch.content}
-                                    </p>
+                                        <p className="mt-3 whitespace-pre-wrap text-sm leading-6 text-slate-700">
+                                            {dispatch.content}
+                                        </p>
 
-                                    <div className="mt-4 border-t border-stone-100 pt-4">
-                                        {dispatch.files?.length ? (
-                                            <div className="flex flex-wrap items-center gap-2">
-                                                <span className="inline-flex items-center gap-1 text-xs font-semibold text-slate-500">
-                                                    <Paperclip size={13} />
-                                                    Tệp đính kèm:
-                                                </span>
-                                                {dispatch.files.map((file) => (
-                                                    <Button
-                                                        key={file.uuid}
-                                                        type="primary"
-                                                        ghost
-                                                        size="small"
-                                                        loading={openingFileId === file.uuid}
-                                                        icon={<Download size={14} />}
-                                                        onClick={() => void openFile(dispatch.id, file.uuid)}
-                                                    >
-                                                        {file.fileName}
-                                                    </Button>
-                                                ))}
-                                            </div>
-                                        ) : (
-                                            <span className="text-xs text-slate-400">Công văn dạng thông báo trực tuyến (không có tệp đính kèm).</span>
-                                        )}
-                                    </div>
-                                </article>
-                            ))}
+                                        <div className="mt-4 border-t border-stone-100 pt-4">
+                                            {dispatch.files?.length ? (
+                                                <div className="flex flex-wrap items-center gap-2">
+                                                    <span className="inline-flex items-center gap-1 text-xs font-semibold text-slate-500">
+                                                        <Paperclip size={13} />
+                                                        Tệp đính kèm:
+                                                    </span>
+                                                    {dispatch.files.map((file) => {
+                                                        const canPreview = isPreviewableDispatchFile(file);
+                                                        const sizeLabel = formatDispatchFileSize(file.fileSize);
+                                                        return (
+                                                            <div
+                                                                key={file.uuid}
+                                                                className="flex min-w-0 max-w-full flex-wrap items-center gap-2 rounded-xl border border-orange-100 bg-orange-50/50 px-3 py-1.5"
+                                                            >
+                                                                <span
+                                                                    className="max-w-[200px] truncate text-xs font-semibold text-slate-700 sm:max-w-[300px]"
+                                                                    title={file.fileName}
+                                                                >
+                                                                    {file.fileName}
+                                                                </span>
+                                                                {sizeLabel ? (
+                                                                    <span className="text-[11px] font-medium text-slate-400">
+                                                                        {sizeLabel}
+                                                                    </span>
+                                                                ) : null}
+                                                                <div className="flex items-center gap-1.5">
+                                                                    {canPreview ? (
+                                                                        <Button
+                                                                            size="small"
+                                                                            type="primary"
+                                                                            ghost
+                                                                            icon={<Eye size={13} />}
+                                                                            onClick={() =>
+                                                                                setPreviewTarget({ dispatch, file })
+                                                                            }
+                                                                            className="!h-7 !rounded-lg !border-[#b93815] !text-[#b93815] hover:!bg-orange-100/70"
+                                                                        >
+                                                                            Xem trước
+                                                                        </Button>
+                                                                    ) : null}
+                                                                    <Button
+                                                                        size="small"
+                                                                        loading={openingFileId === file.uuid}
+                                                                        icon={<Download size={13} />}
+                                                                        onClick={() => void openFile(dispatch.id, file.uuid)}
+                                                                        className="!h-7 !rounded-lg !border-stone-200 !text-slate-700 hover:!border-[#b93815] hover:!text-[#b93815]"
+                                                                    >
+                                                                        Tải về
+                                                                    </Button>
+                                                                </div>
+                                                            </div>
+                                                        );
+                                                    })}
+                                                </div>
+                                            ) : (
+                                                <span className="text-xs text-slate-400">Công văn dạng thông báo trực tuyến (không có tệp đính kèm).</span>
+                                            )}
+                                        </div>
+                                    </article>
+                                );
+                            })}
                         </div>
                     ) : (
                         <div className="rounded-2xl border border-stone-200 bg-white py-14">
@@ -191,6 +246,15 @@ export default function PublicAllocationPage({ slug }: { slug: string }) {
                     )}
                 </Spin>
             </div>
+
+            <PublicDispatchPdfPreviewModal
+                slug={slug}
+                target={previewTarget}
+                onClose={() => setPreviewTarget(null)}
+                onSelectFile={(file) =>
+                    setPreviewTarget((prev) => (prev ? { ...prev, file } : null))
+                }
+            />
         </PublicAssistanceLayout>
     );
 }
