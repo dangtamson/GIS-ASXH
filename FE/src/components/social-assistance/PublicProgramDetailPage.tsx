@@ -11,7 +11,6 @@ import {
 import { getSocialAssistanceCategoryLabel } from "@/lib/social-assistance-utils";
 import type {
     PublicConfirmedPledge,
-    PublicMaskedBeneficiary,
     SocialAssistanceDispatch,
     SocialAssistanceProgram,
     SocialAssistanceProgramDocument,
@@ -77,7 +76,6 @@ export default function PublicProgramDetailPage({
     const [documents, setDocuments] = useState<SocialAssistanceProgramDocument[]>([]);
     const [linkedDispatches, setLinkedDispatches] = useState<SocialAssistanceDispatch[]>([]);
     const [programNews, setProgramNews] = useState<SocialAssistanceProgramNews[]>([]);
-    const [beneficiaries, setBeneficiaries] = useState<PublicMaskedBeneficiary[]>([]);
     const [targets, setTargets] = useState<SocialAssistanceProgramTarget[]>([]);
     const [mapItems, setMapItems] = useState<SocialAssistancePublicMapItem[]>([]);
     const [loadedKey, setLoadedKey] = useState<string | null>(null);
@@ -103,14 +101,11 @@ export default function PublicProgramDetailPage({
             publicApiGet<{ items?: SocialAssistanceProgramNews[] }>(
                 endpoints.socialAssistance.publicProgramNews(slug, { programId })
             ),
-            publicApiGet<{ items?: PublicMaskedBeneficiary[] }>(
-                endpoints.socialAssistance.publicProgramBeneficiaries(slug, programId)
-            ),
             publicApiGet<{ items?: SocialAssistanceProgramTarget[] }>(
                 endpoints.socialAssistance.publicTargets(slug, { programId })
             ),
             publicApiGet<{ items?: SocialAssistancePublicMapItem[] }>(endpoints.socialAssistance.publicMap(slug))
-        ]).then(([programsRes, docsRes, dispatchesRes, newsRes, benefRes, targetsRes, mapRes]) => {
+        ]).then(([programsRes, docsRes, dispatchesRes, newsRes, targetsRes, mapRes]) => {
             if (!active) return;
             let matchedProgram: SocialAssistanceProgram | null = null;
             if (programsRes.status === "fulfilled") {
@@ -128,7 +123,6 @@ export default function PublicProgramDetailPage({
                 setLinkedDispatches(matchedProgram?.linkedDispatches ?? []);
             }
             setProgramNews(newsRes.status === "fulfilled" ? (newsRes.value.items ?? []) : []);
-            setBeneficiaries(benefRes.status === "fulfilled" ? (benefRes.value.items ?? []) : []);
             setTargets(targetsRes.status === "fulfilled" ? (targetsRes.value.items ?? []) : []);
             setMapItems(
                 mapRes.status === "fulfilled"
@@ -379,108 +373,143 @@ export default function PublicProgramDetailPage({
                                             )
                                         },
                                         {
-                                            key: "news",
-                                            label: `Tin tức & Hình ảnh triển khai (${programNews.length})`,
+                                            key: "results",
+                                            label: `Tiến độ vận động & Công khai ủng hộ (${confirmedPledges.length})`,
                                             children: (
-                                                <div className="space-y-4 py-2">
-                                                    {programNews.length > 0 ? (
-                                                        <div className="space-y-4">
-                                                            {programNews.map((news) => {
-                                                                const validPhotos = (news.photos ?? []).filter((p) => Boolean(p.previewUrl));
-                                                                return (
-                                                                    <article
-                                                                        key={news.id}
-                                                                        className="rounded-2xl border border-slate-200/90 bg-white p-5 shadow-2xs transition hover:border-orange-200 hover:shadow-sm"
-                                                                    >
-                                                                        <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
-                                                                            <div className="min-w-0 flex-1 space-y-2">
-                                                                                <div className="flex flex-wrap items-center gap-2">
-                                                                                    {news.isPinned ? (
-                                                                                        <span className="inline-flex items-center gap-1 rounded-full bg-gradient-to-r from-[#b93815] to-[#d97706] px-2.5 py-0.5 text-[11px] font-bold text-white">
-                                                                                            <Pin size={10} />
-                                                                                            Nổi bật
-                                                                                        </span>
-                                                                                    ) : null}
-                                                                                    <span className="inline-flex items-center gap-1 rounded-md bg-orange-50 px-2.5 py-0.5 text-xs font-semibold text-[#b93815] ring-1 ring-orange-200/70">
-                                                                                        <Calendar size={12} />
-                                                                                        {dayjs(news.publishedDate).format("DD/MM/YYYY")}
-                                                                                    </span>
-                                                                                    {news.locationText ? (
-                                                                                        <span className="inline-flex items-center gap-1 text-xs text-slate-500">
-                                                                                            <MapPin size={12} className="text-red-600" />
-                                                                                            {news.locationText}
-                                                                                        </span>
-                                                                                    ) : null}
-                                                                                    {validPhotos.length > 0 ? (
-                                                                                        <span className="inline-flex items-center gap-1 rounded-full bg-slate-100 px-2.5 py-0.5 text-[11px] font-semibold text-slate-600">
-                                                                                            <Camera size={11} />
-                                                                                            {validPhotos.length} hình ảnh
-                                                                                        </span>
-                                                                                    ) : null}
-                                                                                </div>
-                                                                                <h3 className="m-0 text-base font-bold text-slate-900 sm:text-lg">
-                                                                                    <Link
-                                                                                        href={`${basePath}/tin-tuc/${encodeURIComponent(news.id)}`}
-                                                                                        className="!text-slate-900 transition-colors hover:!text-[#b93815]"
-                                                                                    >
-                                                                                        {news.title}
-                                                                                    </Link>
-                                                                                </h3>
-                                                                                {news.summary ? (
-                                                                                    <p className="m-0 text-sm font-medium text-slate-700">
-                                                                                        {news.summary}
-                                                                                    </p>
-                                                                                ) : null}
-                                                                                <p className="m-0 line-clamp-3 whitespace-pre-wrap text-sm leading-6 text-slate-600">
-                                                                                    {news.content}
-                                                                                </p>
-                                                                            </div>
-                                                                            <Link
-                                                                                href={`${basePath}/tin-tuc/${encodeURIComponent(news.id)}`}
-                                                                                className="inline-flex shrink-0 items-center gap-1.5 self-start rounded-lg border border-orange-200 !bg-white px-3 py-1.5 text-xs font-semibold !text-[#b93815] transition hover:border-[#b93815] hover:!bg-orange-50"
-                                                                            >
-                                                                                <Newspaper size={13} />
-                                                                                <span>Đọc chi tiết</span>
-                                                                            </Link>
-                                                                        </div>
-
-                                                                        {validPhotos.length > 0 ? (
-                                                                            <div className="mt-4 border-t border-slate-100 pt-3.5">
-                                                                                <Image.PreviewGroup>
-                                                                                    <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-4 lg:grid-cols-5">
-                                                                                        {validPhotos.slice(0, 5).map((photo) => (
-                                                                                            <div
-                                                                                                key={photo.uuid}
-                                                                                                className="overflow-hidden rounded-xl border border-slate-200 bg-slate-50"
-                                                                                            >
-                                                                                                <Image
-                                                                                                    src={photo.previewUrl!}
-                                                                                                    alt={photo.fileName}
-                                                                                                    width="100%"
-                                                                                                    height={112}
-                                                                                                    className="!h-[112px] !w-full object-cover"
-                                                                                                />
-                                                                                            </div>
-                                                                                        ))}
-                                                                                    </div>
-                                                                                </Image.PreviewGroup>
-                                                                                {validPhotos.length > 5 ? (
-                                                                                    <Link
-                                                                                        href={`${basePath}/tin-tuc/${encodeURIComponent(news.id)}`}
-                                                                                        className="mt-2 inline-block text-xs font-semibold !text-[#b93815] hover:underline"
-                                                                                    >
-                                                                                        Xem toàn bộ {validPhotos.length} hình ảnh →
-                                                                                    </Link>
-                                                                                ) : null}
-                                                                            </div>
-                                                                        ) : null}
-                                                                    </article>
-                                                                );
-                                                            })}
+                                                <div className="space-y-5 py-3">
+                                                    <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
+                                                        <div className="rounded-xl border border-slate-200 bg-slate-50/70 p-4">
+                                                            <div className="flex items-center justify-between text-xs font-semibold text-slate-500">
+                                                                <span>Tổng nhu cầu kinh phí</span>
+                                                                <Target size={16} className="text-[#b91c1c]" />
+                                                            </div>
+                                                            <p className="mt-2 text-2xl font-bold text-[#b91c1c]">
+                                                                {totalEstimatedBudget > 0
+                                                                    ? `${totalEstimatedBudget.toLocaleString("vi-VN")} đ`
+                                                                    : "Theo thực tế"}
+                                                            </p>
                                                         </div>
-                                                    ) : (
-                                                        <Empty description="Chương trình này chưa có tin tức & hình ảnh triển khai nào được đăng tải" />
-                                                    )}
+                                                        <div className="rounded-xl border border-slate-200 bg-slate-50/70 p-4">
+                                                            <div className="flex items-center justify-between text-xs font-semibold text-slate-500">
+                                                                <span>Ủng hộ đã tiếp nhận</span>
+                                                                <Banknote size={16} className="text-emerald-700" />
+                                                            </div>
+                                                            <p className="mt-2 text-2xl font-bold text-emerald-700">
+                                                                {totalRaisedAmount.toLocaleString("vi-VN")} đ
+                                                            </p>
+                                                            {fundraisingPercent !== null ? (
+                                                                <Progress
+                                                                    percent={fundraisingPercent}
+                                                                    strokeColor={
+                                                                        fundraisingPercent >= 100
+                                                                            ? "#10b981"
+                                                                            : fundraisingPercent >= 60
+                                                                                ? "#0f766e"
+                                                                                : fundraisingPercent >= 25
+                                                                                    ? "#f59e0b"
+                                                                                    : fundraisingPercent > 0
+                                                                                        ? "#f97316"
+                                                                                        : "#cbd5e1"
+                                                                    }
+                                                                    size="small"
+                                                                    className="!mb-0 !mt-1.5"
+                                                                />
+                                                            ) : null}
+                                                        </div>
+                                                        <div className="rounded-xl border border-slate-200 bg-slate-50/70 p-4">
+                                                            <div className="flex items-center justify-between text-xs font-semibold text-slate-500">
+                                                                <span>Đơn vị / Cá nhân đã ủng hộ</span>
+                                                                <UsersRound size={16} className="text-[#b93815]" />
+                                                            </div>
+                                                            <p className="mt-2 text-2xl font-bold text-[#b93815]">
+                                                                {confirmedPledges.length.toLocaleString("vi-VN")} lượt
+                                                            </p>
+                                                        </div>
+                                                    </div>
+
+                                                    <div className="space-y-2.5">
+                                                        <div>
+                                                            <h3 className="text-sm font-bold text-slate-900">
+                                                                Danh sách công khai tổ chức, cá nhân đã tiếp nhận ủng hộ
+                                                            </h3>
+                                                            <p className="text-xs text-slate-500">
+                                                                Chỉ công khai các khoản ủng hộ đã được Ủy ban MTTQ Việt Nam TP. Cần Thơ xác nhận tiếp nhận / đối soát (đã ẩn SĐT, email, địa chỉ cá nhân).
+                                                            </p>
+                                                        </div>
+                                                        <Table
+                                                            rowKey="id"
+                                                            size="small"
+                                                            dataSource={confirmedPledges}
+                                                            pagination={{ pageSize: 10, hideOnSinglePage: true }}
+                                                            locale={{
+                                                                emptyText: (
+                                                                    <Empty description="Chưa có lượt ủng hộ nào được xác nhận tiếp nhận cho chương trình này" />
+                                                                )
+                                                            }}
+                                                            columns={[
+                                                                { title: "STT", width: 60, align: "center", render: (_v, _r, idx) => idx + 1 },
+                                                                {
+                                                                    title: "Nhà tài trợ / Đơn vị ủng hộ",
+                                                                    dataIndex: "donorName",
+                                                                    key: "donorName",
+                                                                    render: (name: string, row: PublicConfirmedPledge) => (
+                                                                        <div className="flex items-center gap-2">
+                                                                            <span className="font-semibold text-slate-900">{name}</span>
+                                                                            <Tag
+                                                                                color={row.donorType === "ORGANIZATION" ? "geekblue" : "purple"}
+                                                                                className="!m-0 inline-flex items-center gap-1 !text-[11px]"
+                                                                            >
+                                                                                {row.donorType === "ORGANIZATION" ? <Building2 size={11} /> : <User size={11} />}
+                                                                                <span>{row.donorType === "ORGANIZATION" ? "Tổ chức" : "Cá nhân"}</span>
+                                                                            </Tag>
+                                                                        </div>
+                                                                    )
+                                                                },
+                                                                {
+                                                                    title: "Hình thức",
+                                                                    dataIndex: "pledgeType",
+                                                                    key: "pledgeType",
+                                                                    width: 120,
+                                                                    render: (type: string) => (
+                                                                        <Tag color={type === "CASH" ? "green" : "gold"}>
+                                                                            {type === "CASH" ? "Tiền mặt" : "Hiện vật"}
+                                                                        </Tag>
+                                                                    )
+                                                                },
+                                                                {
+                                                                    title: "Số tiền / Hiện vật tiếp nhận",
+                                                                    key: "value",
+                                                                    render: (_v, row: PublicConfirmedPledge) =>
+                                                                        row.pledgeType === "CASH" && row.amount != null ? (
+                                                                            <span className="font-mono font-bold text-emerald-700">
+                                                                                {row.amount.toLocaleString("vi-VN")} đ
+                                                                            </span>
+                                                                        ) : (
+                                                                            <span className="text-slate-700">{row.itemDescription || "—"}</span>
+                                                                        )
+                                                                },
+                                                                {
+                                                                    title: "Ngày tiếp nhận",
+                                                                    dataIndex: "receivedAt",
+                                                                    key: "receivedAt",
+                                                                    width: 140,
+                                                                    render: (value: string | null) =>
+                                                                        value ? dayjs(value).format("DD/MM/YYYY") : "—"
+                                                                },
+                                                                {
+                                                                    title: "Trạng thái",
+                                                                    dataIndex: "status",
+                                                                    key: "status",
+                                                                    width: 130,
+                                                                    render: (status: string) => (
+                                                                        <Tag color={status === "RECONCILED" ? "cyan" : "green"}>
+                                                                            {status === "RECONCILED" ? "Đã đối soát" : "Đã tiếp nhận"}
+                                                                        </Tag>
+                                                                    )
+                                                                }
+                                                            ]}
+                                                        />
+                                                    </div>
                                                 </div>
                                             )
                                         },
@@ -663,168 +692,108 @@ export default function PublicProgramDetailPage({
                                             )
                                         },
                                         {
-                                            key: "beneficiaries",
-                                            label: `Danh sách thụ hưởng (${beneficiaries.length})`,
+                                            key: "news",
+                                            label: `Tin tức & Hình ảnh triển khai (${programNews.length})`,
                                             children: (
-                                                <div className="space-y-3 py-2">
-                                                    <p className="text-xs text-slate-500">
-                                                        Danh sách công khai đã ẩn thông tin định danh cá nhân (CCCD, số điện thoại, địa chỉ chi tiết) theo chính sách bảo mật.
-                                                    </p>
-                                                    <Table
-                                                        rowKey="id"
-                                                        size="small"
-                                                        dataSource={beneficiaries}
-                                                        pagination={{ pageSize: 10, hideOnSinglePage: true }}
-                                                        locale={{ emptyText: <Empty description="Chưa có danh sách thụ hưởng công khai" /> }}
-                                                        columns={[
-                                                            { title: "STT", width: 64, align: "center", render: (_v, _r, idx) => idx + 1 },
-                                                            { title: "Họ và tên", dataIndex: "fullName", key: "fullName" },
-                                                            { title: "Xã / Phường", dataIndex: "wardName", key: "wardName", render: (v?: string | null) => v || "—" },
-                                                            { title: "Ấp / Khu vực", dataIndex: "areaName", key: "areaName", render: (v?: string | null) => v || "—" },
-                                                            { title: "Nội dung hỗ trợ", dataIndex: "supportItemName", key: "supportItemName", render: (v?: string | null) => v || "—" }
-                                                        ]}
-                                                    />
-                                                </div>
-                                            )
-                                        },
-                                        {
-                                            key: "results",
-                                            label: `Tiến độ vận động & Công khai ủng hộ (${confirmedPledges.length})`,
-                                            children: (
-                                                <div className="space-y-5 py-3">
-                                                    <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
-                                                        <div className="rounded-xl border border-slate-200 bg-slate-50/70 p-4">
-                                                            <div className="flex items-center justify-between text-xs font-semibold text-slate-500">
-                                                                <span>Tổng nhu cầu kinh phí</span>
-                                                                <Target size={16} className="text-[#b91c1c]" />
-                                                            </div>
-                                                            <p className="mt-2 text-2xl font-bold text-[#b91c1c]">
-                                                                {totalEstimatedBudget > 0
-                                                                    ? `${totalEstimatedBudget.toLocaleString("vi-VN")} đ`
-                                                                    : "Theo thực tế"}
-                                                            </p>
-                                                        </div>
-                                                        <div className="rounded-xl border border-slate-200 bg-slate-50/70 p-4">
-                                                            <div className="flex items-center justify-between text-xs font-semibold text-slate-500">
-                                                                <span>Ủng hộ đã tiếp nhận</span>
-                                                                <Banknote size={16} className="text-emerald-700" />
-                                                            </div>
-                                                            <p className="mt-2 text-2xl font-bold text-emerald-700">
-                                                                {totalRaisedAmount.toLocaleString("vi-VN")} đ
-                                                            </p>
-                                                            {fundraisingPercent !== null ? (
-                                                                <Progress
-                                                                    percent={fundraisingPercent}
-                                                                    strokeColor={
-                                                                        fundraisingPercent >= 100
-                                                                            ? "#10b981"
-                                                                            : fundraisingPercent >= 60
-                                                                                ? "#0f766e"
-                                                                                : fundraisingPercent >= 25
-                                                                                    ? "#f59e0b"
-                                                                                    : fundraisingPercent > 0
-                                                                                        ? "#f97316"
-                                                                                        : "#cbd5e1"
-                                                                    }
-                                                                    size="small"
-                                                                    className="!mb-0 !mt-1.5"
-                                                                />
-                                                            ) : null}
-                                                        </div>
-                                                        <div className="rounded-xl border border-slate-200 bg-slate-50/70 p-4">
-                                                            <div className="flex items-center justify-between text-xs font-semibold text-slate-500">
-                                                                <span>Đơn vị / Cá nhân đã ủng hộ</span>
-                                                                <UsersRound size={16} className="text-[#b93815]" />
-                                                            </div>
-                                                            <p className="mt-2 text-2xl font-bold text-[#b93815]">
-                                                                {confirmedPledges.length.toLocaleString("vi-VN")} lượt
-                                                            </p>
-                                                        </div>
-                                                    </div>
-
-                                                    <div className="space-y-2.5">
-                                                        <div>
-                                                            <h3 className="text-sm font-bold text-slate-900">
-                                                                Danh sách công khai tổ chức, cá nhân đã tiếp nhận ủng hộ
-                                                            </h3>
-                                                            <p className="text-xs text-slate-500">
-                                                                Chỉ công khai các khoản ủng hộ đã được Ủy ban MTTQ Việt Nam TP. Cần Thơ xác nhận tiếp nhận / đối soát (đã ẩn SĐT, email, địa chỉ cá nhân).
-                                                            </p>
-                                                        </div>
-                                                        <Table
-                                                            rowKey="id"
-                                                            size="small"
-                                                            dataSource={confirmedPledges}
-                                                            pagination={{ pageSize: 10, hideOnSinglePage: true }}
-                                                            locale={{
-                                                                emptyText: (
-                                                                    <Empty description="Chưa có lượt ủng hộ nào được xác nhận tiếp nhận cho chương trình này" />
-                                                                )
-                                                            }}
-                                                            columns={[
-                                                                { title: "STT", width: 60, align: "center", render: (_v, _r, idx) => idx + 1 },
-                                                                {
-                                                                    title: "Nhà tài trợ / Đơn vị ủng hộ",
-                                                                    dataIndex: "donorName",
-                                                                    key: "donorName",
-                                                                    render: (name: string, row: PublicConfirmedPledge) => (
-                                                                        <div className="flex items-center gap-2">
-                                                                            <span className="font-semibold text-slate-900">{name}</span>
-                                                                            <Tag
-                                                                                color={row.donorType === "ORGANIZATION" ? "geekblue" : "purple"}
-                                                                                className="!m-0 inline-flex items-center gap-1 !text-[11px]"
+                                                <div className="space-y-4 py-2">
+                                                    {programNews.length > 0 ? (
+                                                        <div className="space-y-4">
+                                                            {programNews.map((news) => {
+                                                                const validPhotos = (news.photos ?? []).filter((p) => Boolean(p.previewUrl));
+                                                                return (
+                                                                    <article
+                                                                        key={news.id}
+                                                                        className="rounded-2xl border border-slate-200/90 bg-white p-5 shadow-2xs transition hover:border-orange-200 hover:shadow-sm"
+                                                                    >
+                                                                        <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
+                                                                            <div className="min-w-0 flex-1 space-y-2">
+                                                                                <div className="flex flex-wrap items-center gap-2">
+                                                                                    {news.isPinned ? (
+                                                                                        <span className="inline-flex items-center gap-1 rounded-full bg-gradient-to-r from-[#b93815] to-[#d97706] px-2.5 py-0.5 text-[11px] font-bold text-white">
+                                                                                            <Pin size={10} />
+                                                                                            Nổi bật
+                                                                                        </span>
+                                                                                    ) : null}
+                                                                                    <span className="inline-flex items-center gap-1 rounded-md bg-orange-50 px-2.5 py-0.5 text-xs font-semibold text-[#b93815] ring-1 ring-orange-200/70">
+                                                                                        <Calendar size={12} />
+                                                                                        {dayjs(news.publishedDate).format("DD/MM/YYYY")}
+                                                                                    </span>
+                                                                                    {news.locationText ? (
+                                                                                        <span className="inline-flex items-center gap-1 text-xs text-slate-500">
+                                                                                            <MapPin size={12} className="text-red-600" />
+                                                                                            {news.locationText}
+                                                                                        </span>
+                                                                                    ) : null}
+                                                                                    {validPhotos.length > 0 ? (
+                                                                                        <span className="inline-flex items-center gap-1 rounded-full bg-slate-100 px-2.5 py-0.5 text-[11px] font-semibold text-slate-600">
+                                                                                            <Camera size={11} />
+                                                                                            {validPhotos.length} hình ảnh
+                                                                                        </span>
+                                                                                    ) : null}
+                                                                                </div>
+                                                                                <h3 className="m-0 text-base font-bold text-slate-900 sm:text-lg">
+                                                                                    <Link
+                                                                                        href={`${basePath}/tin-tuc/${encodeURIComponent(news.id)}`}
+                                                                                        className="!text-slate-900 transition-colors hover:!text-[#b93815]"
+                                                                                    >
+                                                                                        {news.title}
+                                                                                    </Link>
+                                                                                </h3>
+                                                                                {news.summary ? (
+                                                                                    <p className="m-0 text-sm font-medium text-slate-700">
+                                                                                        {news.summary}
+                                                                                    </p>
+                                                                                ) : null}
+                                                                                <p className="m-0 line-clamp-3 whitespace-pre-wrap text-sm leading-6 text-slate-600">
+                                                                                    {news.content}
+                                                                                </p>
+                                                                            </div>
+                                                                            <Link
+                                                                                href={`${basePath}/tin-tuc/${encodeURIComponent(news.id)}`}
+                                                                                className="inline-flex shrink-0 items-center gap-1.5 self-start rounded-lg border border-orange-200 !bg-white px-3 py-1.5 text-xs font-semibold !text-[#b93815] transition hover:border-[#b93815] hover:!bg-orange-50"
                                                                             >
-                                                                                {row.donorType === "ORGANIZATION" ? <Building2 size={11} /> : <User size={11} />}
-                                                                                <span>{row.donorType === "ORGANIZATION" ? "Tổ chức" : "Cá nhân"}</span>
-                                                                            </Tag>
+                                                                                <Newspaper size={13} />
+                                                                                <span>Đọc chi tiết</span>
+                                                                            </Link>
                                                                         </div>
-                                                                    )
-                                                                },
-                                                                {
-                                                                    title: "Hình thức",
-                                                                    dataIndex: "pledgeType",
-                                                                    key: "pledgeType",
-                                                                    width: 120,
-                                                                    render: (type: string) => (
-                                                                        <Tag color={type === "CASH" ? "green" : "gold"}>
-                                                                            {type === "CASH" ? "Tiền mặt" : "Hiện vật"}
-                                                                        </Tag>
-                                                                    )
-                                                                },
-                                                                {
-                                                                    title: "Số tiền / Hiện vật tiếp nhận",
-                                                                    key: "value",
-                                                                    render: (_v, row: PublicConfirmedPledge) =>
-                                                                        row.pledgeType === "CASH" && row.amount != null ? (
-                                                                            <span className="font-mono font-bold text-emerald-700">
-                                                                                {row.amount.toLocaleString("vi-VN")} đ
-                                                                            </span>
-                                                                        ) : (
-                                                                            <span className="text-slate-700">{row.itemDescription || "—"}</span>
-                                                                        )
-                                                                },
-                                                                {
-                                                                    title: "Ngày tiếp nhận",
-                                                                    dataIndex: "receivedAt",
-                                                                    key: "receivedAt",
-                                                                    width: 140,
-                                                                    render: (value: string | null) =>
-                                                                        value ? dayjs(value).format("DD/MM/YYYY") : "—"
-                                                                },
-                                                                {
-                                                                    title: "Trạng thái",
-                                                                    dataIndex: "status",
-                                                                    key: "status",
-                                                                    width: 130,
-                                                                    render: (status: string) => (
-                                                                        <Tag color={status === "RECONCILED" ? "cyan" : "green"}>
-                                                                            {status === "RECONCILED" ? "Đã đối soát" : "Đã tiếp nhận"}
-                                                                        </Tag>
-                                                                    )
-                                                                }
-                                                            ]}
-                                                        />
-                                                    </div>
+
+                                                                        {validPhotos.length > 0 ? (
+                                                                            <div className="mt-4 border-t border-slate-100 pt-3.5">
+                                                                                <Image.PreviewGroup>
+                                                                                    <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-4 lg:grid-cols-5">
+                                                                                        {validPhotos.slice(0, 5).map((photo) => (
+                                                                                            <div
+                                                                                                key={photo.uuid}
+                                                                                                className="overflow-hidden rounded-xl border border-slate-200 bg-slate-50"
+                                                                                            >
+                                                                                                <Image
+                                                                                                    src={photo.previewUrl!}
+                                                                                                    alt={photo.fileName}
+                                                                                                    width="100%"
+                                                                                                    height={112}
+                                                                                                    className="!h-[112px] !w-full object-cover"
+                                                                                                />
+                                                                                            </div>
+                                                                                        ))}
+                                                                                    </div>
+                                                                                </Image.PreviewGroup>
+                                                                                {validPhotos.length > 5 ? (
+                                                                                    <Link
+                                                                                        href={`${basePath}/tin-tuc/${encodeURIComponent(news.id)}`}
+                                                                                        className="mt-2 inline-block text-xs font-semibold !text-[#b93815] hover:underline"
+                                                                                    >
+                                                                                        Xem toàn bộ {validPhotos.length} hình ảnh →
+                                                                                    </Link>
+                                                                                ) : null}
+                                                                            </div>
+                                                                        ) : null}
+                                                                    </article>
+                                                                );
+                                                            })}
+                                                        </div>
+                                                    ) : (
+                                                        <Empty description="Chương trình này chưa có tin tức & hình ảnh triển khai nào được đăng tải" />
+                                                    )}
                                                 </div>
                                             )
                                         }
