@@ -1,7 +1,7 @@
 "use client";
 
 import type { PublicPoorFundAccount, PublicPortalOverviewResponse } from "@/types/social-assistance";
-import { Building2, Check, Copy, QrCode, ShieldCheck, X, ZoomIn } from "lucide-react";
+import { Check, Copy, QrCode, ShieldCheck, X, ZoomIn } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
 
 type Props = {
@@ -37,7 +37,15 @@ const normalizeAccount = (raw: PublicPoorFundAccount, index: number): Normalized
     qrImageUrl: raw.qrImageUrl?.trim() || ""
 });
 
-function CopyChip({ value, label = "Sao chép" }: { value: string; label?: string }) {
+function CopyChip({
+    value,
+    label = "Sao chép",
+    compact = false
+}: {
+    value: string;
+    label?: string;
+    compact?: boolean;
+}) {
     const [copied, setCopied] = useState(false);
 
     const handleCopy = async () => {
@@ -64,7 +72,10 @@ function CopyChip({ value, label = "Sao chép" }: { value: string; label?: strin
         <button
             type="button"
             onClick={() => void handleCopy()}
-            className={`inline-flex shrink-0 items-center gap-1 rounded-lg border px-2 py-1 text-[11px] font-semibold transition ${
+            title={`Sao chép ${value}`}
+            className={`inline-flex shrink-0 items-center gap-1 rounded-lg border font-semibold transition ${
+                compact ? "px-2 py-0.5 text-[11px]" : "px-2.5 py-1 text-xs"
+            } ${
                 copied
                     ? "border-emerald-200 bg-emerald-50 text-emerald-700"
                     : "border-orange-200/90 bg-white text-[#b93815] hover:border-[#b93815] hover:bg-orange-50"
@@ -76,7 +87,7 @@ function CopyChip({ value, label = "Sao chép" }: { value: string; label?: strin
     );
 }
 
-function UnifiedAccountQrCard({
+function VietQrAccountCard({
     account,
     index,
     showIndexBadge,
@@ -88,44 +99,29 @@ function UnifiedAccountQrCard({
     onZoomQr: (account: NormalizedAccount) => void;
 }) {
     return (
-        <div className="flex h-full flex-col overflow-hidden rounded-xl border border-orange-200/80 bg-gradient-to-b from-orange-50/45 via-white to-white shadow-2xs">
-            {/* Bank Header inside QR Card */}
-            <div className="flex items-start justify-between gap-2 border-b border-orange-100 bg-orange-50/70 px-3.5 py-2.5">
-                <div className="flex min-w-0 items-start gap-2">
-                    <span className="mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-lg bg-white text-[#b93815] shadow-2xs ring-1 ring-orange-200/70">
-                        <Building2 size={13} />
+        <div className="flex h-full flex-col overflow-hidden rounded-2xl border border-slate-200/90 bg-white shadow-xs">
+            {/* Clean centered VietQR body matching official bank QR layout */}
+            <div className="flex flex-1 flex-col items-center px-5 pb-4 pt-5 text-center">
+                {showIndexBadge ? (
+                    <span className="mb-2.5 inline-flex items-center rounded-full bg-orange-50 px-2.5 py-0.5 text-[11px] font-bold text-[#b93815] ring-1 ring-orange-200/70">
+                        Tài khoản #{index + 1}
                     </span>
-                    <div className="min-w-0">
-                        <p className="!m-0 text-[10px] font-bold uppercase tracking-wide text-[#b93815]">
-                            {showIndexBadge ? `Tài khoản #${index + 1}` : "Ngân hàng / Kho bạc"}
-                        </p>
-                        <p className="!m-0 line-clamp-2 text-xs font-extrabold leading-snug text-slate-900">
-                            {account.bankName}
-                        </p>
-                    </div>
-                </div>
-            </div>
+                ) : null}
 
-            {/* QR Area */}
-            <div className="flex flex-col items-center px-3.5 pb-3 pt-3.5 text-center">
                 {account.qrImageUrl ? (
                     <button
                         type="button"
                         title="Bấm để phóng to mã QR"
                         onClick={() => onZoomQr(account)}
-                        className="group relative flex h-44 w-44 items-center justify-center overflow-hidden rounded-xl border-2 border-[#b93815]/20 bg-white p-2 shadow-xs transition hover:border-[#b93815]"
+                        className="group relative flex h-52 w-52 items-center justify-center overflow-hidden rounded-2xl border border-slate-200/90 bg-white p-2.5 shadow-2xs transition hover:border-[#b93815]/60 hover:shadow-md"
                     >
-                        <span className="pointer-events-none absolute left-1.5 top-1.5 h-3 w-3 rounded-tl border-l-2 border-t-2 border-[#b93815]" />
-                        <span className="pointer-events-none absolute right-1.5 top-1.5 h-3 w-3 rounded-tr border-r-2 border-t-2 border-[#b93815]" />
-                        <span className="pointer-events-none absolute bottom-1.5 left-1.5 h-3 w-3 rounded-bl border-b-2 border-l-2 border-[#b93815]" />
-                        <span className="pointer-events-none absolute bottom-1.5 right-1.5 h-3 w-3 rounded-br border-b-2 border-r-2 border-[#b93815]" />
                         {/* eslint-disable-next-line @next/next/no-img-element */}
                         <img
                             src={account.qrImageUrl}
                             alt={`Mã QR ${account.bankName}`}
                             className="h-full w-full object-contain"
                         />
-                        <span className="absolute inset-0 flex items-center justify-center bg-black/0 transition group-hover:bg-black/25">
+                        <span className="absolute inset-0 flex items-center justify-center bg-black/0 transition group-hover:bg-black/20">
                             <span className="inline-flex items-center gap-1 rounded-full bg-black/75 px-2.5 py-1 text-[11px] font-semibold text-white opacity-0 transition group-hover:opacity-100">
                                 <ZoomIn size={12} />
                                 Phóng to
@@ -133,51 +129,45 @@ function UnifiedAccountQrCard({
                         </span>
                     </button>
                 ) : (
-                    <div className="flex h-36 w-36 flex-col items-center justify-center gap-1.5 rounded-xl border border-dashed border-slate-300 bg-white/90 p-3 text-slate-400">
-                        <QrCode size={36} strokeWidth={1.5} className="text-slate-300" />
+                    <div className="flex h-44 w-44 flex-col items-center justify-center gap-2 rounded-2xl border border-dashed border-slate-300 bg-slate-50/70 p-4 text-slate-400">
+                        <QrCode size={40} strokeWidth={1.4} className="text-slate-300" />
                         <p className="!m-0 text-[11px] leading-snug text-slate-500">
-                            Chưa có ảnh QR
+                            Chưa tải ảnh mã QR
                         </p>
                     </div>
                 )}
-                <p className="!mb-0 !mt-1.5 text-[11px] text-slate-500">
-                    {account.qrImageUrl ? "Mở app ngân hàng quét mã · Bấm ảnh để phóng to" : "Chuyển khoản theo thông tin bên dưới"}
-                </p>
-            </div>
 
-            {/* Integrated Beneficiary Name, Account Number & Transfer Note right inside QR Card */}
-            <div className="mt-auto space-y-2 border-t border-dashed border-orange-200/90 bg-white px-3.5 py-3 text-left">
-                <div>
-                    <p className="!m-0 text-[10px] font-semibold uppercase tracking-wide text-slate-500">
-                        Tên tài khoản
-                    </p>
-                    <p className="!mb-0 !mt-0.5 text-xs font-bold leading-snug text-slate-900">
+                {/* Centered Account Name, Account Number (+ Copy), and Bank Name */}
+                <div className="mt-4 w-full space-y-1.5">
+                    <p className="!m-0 text-[15px] font-extrabold uppercase tracking-wide text-[#7c1d12] leading-snug">
                         {account.accountName}
                     </p>
-                </div>
 
-                <div className="flex items-center justify-between gap-2 rounded-lg border border-orange-200/80 bg-orange-50/55 px-2.5 py-2">
-                    <div className="min-w-0">
-                        <p className="!m-0 text-[10px] font-semibold uppercase tracking-wide text-[#b93815]">
-                            Số tài khoản
-                        </p>
-                        <p className="!mb-0 !mt-0.5 break-all font-mono text-sm font-extrabold tracking-wide text-[#7c1d12]">
+                    <div className="flex flex-wrap items-center justify-center gap-2 pt-0.5">
+                        <span className="break-all font-mono text-base font-extrabold tracking-wider text-slate-900">
                             {account.accountNumber}
-                        </p>
+                        </span>
+                        <CopyChip value={account.accountNumber} compact />
                     </div>
-                    <CopyChip value={account.accountNumber} />
-                </div>
 
-                <div className="flex items-center justify-between gap-2 rounded-lg border border-amber-200/80 bg-amber-50/55 px-2.5 py-2">
-                    <div className="min-w-0">
-                        <p className="!m-0 text-[10px] font-semibold uppercase tracking-wide text-amber-800">
+                    <p className="!m-0 text-xs font-medium leading-relaxed text-slate-500">
+                        {account.bankName}
+                    </p>
+                </div>
+            </div>
+
+            {/* Separate bottom section for Transfer Note with 1-click Copy */}
+            <div className="border-t border-slate-100 bg-orange-50/45 px-4 py-3">
+                <div className="flex items-center justify-between gap-2.5">
+                    <div className="min-w-0 text-left">
+                        <p className="!m-0 text-[10px] font-bold uppercase tracking-wider text-[#b93815]">
                             Nội dung chuyển khoản
                         </p>
                         <p className="!mb-0 !mt-0.5 break-words font-mono text-xs font-semibold text-slate-800">
                             {account.transferNote}
                         </p>
                     </div>
-                    <CopyChip value={account.transferNote} />
+                    <CopyChip value={account.transferNote} compact />
                 </div>
             </div>
         </div>
@@ -220,7 +210,7 @@ export default function PoorFundTransferCard({ fundAccount, fundAccounts, varian
 
     return (
         <>
-            <div className="overflow-hidden rounded-2xl border border-slate-200/90 bg-white shadow-sm">
+            <div className="overflow-hidden rounded-2xl border border-slate-200/90 bg-slate-50/50 shadow-sm">
                 {/* Official MTTQ Top Header */}
                 <div className="relative bg-gradient-to-r from-[#6e1c11] via-[#9e2b15] to-[#c84b18] px-4 py-3 text-white sm:px-5 sm:py-3.5">
                     <div className="flex items-center justify-between gap-3">
@@ -257,14 +247,14 @@ export default function PoorFundTransferCard({ fundAccount, fundAccounts, varian
                     <div className="absolute inset-x-0 bottom-0 h-[3px] bg-gradient-to-r from-amber-400 via-yellow-300 to-amber-500" />
                 </div>
 
-                {/* Body: Responsive multi-account presentation */}
+                {/* Body: Clean VietQR layout */}
                 <div className="p-4 sm:p-5">
                     {isModal ? (
                         <>
-                            {/* Mobile (<md) account switcher when multiple accounts so modal stays compact */}
+                            {/* Mobile (<md) account switcher when multiple accounts */}
                             {hasMultiple ? (
-                                <div className="mb-3 md:hidden">
-                                    <div className="flex gap-1.5 overflow-x-auto pb-1">
+                                <div className="md:hidden">
+                                    <div className="mb-3 flex gap-1.5 overflow-x-auto pb-1">
                                         {accounts.map((acc, idx) => {
                                             const active = idx === safeSelectedIndex;
                                             return (
@@ -275,7 +265,7 @@ export default function PoorFundTransferCard({ fundAccount, fundAccounts, varian
                                                     className={`shrink-0 rounded-xl px-3 py-1.5 text-xs font-bold transition ${
                                                         active
                                                             ? "bg-[#b93815] text-white shadow-xs"
-                                                            : "border border-orange-200/80 bg-orange-50/50 text-slate-700 hover:bg-orange-50"
+                                                            : "border border-orange-200/80 bg-white text-slate-700 hover:bg-orange-50"
                                                     }`}
                                                 >
                                                     #{idx + 1} · {shortBankLabel(acc.bankName, idx)}
@@ -283,23 +273,21 @@ export default function PoorFundTransferCard({ fundAccount, fundAccounts, varian
                                             );
                                         })}
                                     </div>
-                                    <div className="mt-2">
-                                        <UnifiedAccountQrCard
-                                            account={activeAccount}
-                                            index={safeSelectedIndex}
-                                            showIndexBadge={hasMultiple}
-                                            onZoomQr={setZoomedAccount}
-                                        />
-                                    </div>
+                                    <VietQrAccountCard
+                                        account={activeAccount}
+                                        index={safeSelectedIndex}
+                                        showIndexBadge={hasMultiple}
+                                        onZoomQr={setZoomedAccount}
+                                    />
                                 </div>
                             ) : null}
 
-                            {/* Desktop (md+) side-by-side grid (or centered single card on all screens when 1 account) */}
+                            {/* Desktop (md+) side-by-side grid or single centered card */}
                             <div
                                 className={
                                     !hasMultiple
                                         ? "mx-auto max-w-sm"
-                                        : `hidden max-h-[68vh] gap-4 overflow-y-auto pr-0.5 md:grid ${
+                                        : `hidden max-h-[70vh] gap-4 overflow-y-auto pr-0.5 md:grid ${
                                               accounts.length === 2
                                                   ? "md:grid-cols-2"
                                                   : "md:grid-cols-2 lg:grid-cols-3"
@@ -307,7 +295,7 @@ export default function PoorFundTransferCard({ fundAccount, fundAccounts, varian
                                 }
                             >
                                 {accounts.map((acc, idx) => (
-                                    <UnifiedAccountQrCard
+                                    <VietQrAccountCard
                                         key={acc.id}
                                         account={acc}
                                         index={idx}
@@ -318,7 +306,7 @@ export default function PoorFundTransferCard({ fundAccount, fundAccounts, varian
                             </div>
                         </>
                     ) : (
-                        /* Sidebar variant: clean bank selector pills + single unified QR & Info card */
+                        /* Sidebar variant: bank selector pills + clean VietQR card */
                         <div className="space-y-3">
                             {hasMultiple ? (
                                 <div className="flex flex-wrap gap-1.5">
@@ -332,7 +320,7 @@ export default function PoorFundTransferCard({ fundAccount, fundAccounts, varian
                                                 className={`max-w-full truncate rounded-xl px-3 py-1.5 text-xs font-bold transition ${
                                                     active
                                                         ? "bg-[#b93815] text-white shadow-xs"
-                                                        : "border border-orange-200/80 bg-orange-50/50 text-slate-700 hover:border-[#b93815]/50 hover:text-[#b93815]"
+                                                        : "border border-orange-200/80 bg-white text-slate-700 hover:border-[#b93815]/50 hover:text-[#b93815]"
                                                 }`}
                                                 title={acc.bankName}
                                             >
@@ -342,7 +330,7 @@ export default function PoorFundTransferCard({ fundAccount, fundAccounts, varian
                                     })}
                                 </div>
                             ) : null}
-                            <UnifiedAccountQrCard
+                            <VietQrAccountCard
                                 account={activeAccount}
                                 index={safeSelectedIndex}
                                 showIndexBadge={hasMultiple}
@@ -353,7 +341,7 @@ export default function PoorFundTransferCard({ fundAccount, fundAccounts, varian
                 </div>
 
                 {/* Subtle Bottom Assurance Bar */}
-                <div className="flex items-center justify-between gap-2 border-t border-slate-100 bg-slate-50/80 px-4 py-2 text-[11px] text-slate-500 sm:px-5">
+                <div className="flex items-center justify-between gap-2 border-t border-slate-200/70 bg-white px-4 py-2 text-[11px] text-slate-500 sm:px-5">
                     <span>Mọi đóng góp được tiếp nhận công khai, minh bạch theo quy định.</span>
                     <span className="hidden font-semibold text-[#b93815] sm:inline">An sinh số TP. Cần Thơ</span>
                 </div>
@@ -369,39 +357,44 @@ export default function PoorFundTransferCard({ fundAccount, fundAccounts, varian
                 >
                     <div
                         onClick={(e) => e.stopPropagation()}
-                        className="relative flex w-full max-w-md flex-col items-center gap-3 rounded-2xl bg-white p-4 shadow-2xl"
+                        className="relative flex w-full max-w-sm flex-col items-center gap-3 rounded-2xl bg-white p-5 text-center shadow-2xl"
                     >
-                        <div className="flex w-full items-center justify-between gap-3">
-                            <div className="min-w-0">
-                                <p className="!m-0 truncate text-sm font-bold text-slate-900">
-                                    {zoomedAccount.bankName}
-                                </p>
-                                <p className="!m-0 truncate text-xs text-slate-500">
-                                    {zoomedAccount.accountName}
-                                </p>
-                            </div>
-                            <button
-                                type="button"
-                                aria-label="Đóng"
-                                onClick={() => setZoomedAccount(null)}
-                                className="shrink-0 rounded-full bg-slate-100 p-1.5 text-slate-600 hover:bg-slate-200"
-                            >
-                                <X size={16} />
-                            </button>
-                        </div>
+                        <button
+                            type="button"
+                            aria-label="Đóng"
+                            onClick={() => setZoomedAccount(null)}
+                            className="absolute right-3 top-3 rounded-full bg-slate-100 p-1.5 text-slate-600 hover:bg-slate-200"
+                        >
+                            <X size={16} />
+                        </button>
                         {/* eslint-disable-next-line @next/next/no-img-element */}
                         <img
                             src={zoomedAccount.qrImageUrl}
                             alt={`Mã QR ${zoomedAccount.bankName}`}
-                            className="max-h-[60vh] w-auto rounded-xl border border-slate-200 object-contain"
+                            className="mt-2 max-h-[55vh] w-auto rounded-2xl border border-slate-200 p-2 object-contain"
                         />
-                        <div className="w-full space-y-1.5 rounded-xl border border-orange-100 bg-orange-50/60 p-3 text-center">
-                            <p className="!m-0 font-mono text-sm font-extrabold text-[#7c1d12]">
-                                STK: {zoomedAccount.accountNumber}
+                        <div className="w-full space-y-1">
+                            <p className="!m-0 text-sm font-extrabold uppercase tracking-wide text-[#7c1d12]">
+                                {zoomedAccount.accountName}
                             </p>
-                            <p className="!m-0 font-mono text-xs font-medium text-slate-700">
-                                ND: {zoomedAccount.transferNote}
-                            </p>
+                            <div className="flex items-center justify-center gap-2">
+                                <span className="font-mono text-base font-extrabold text-slate-900">
+                                    {zoomedAccount.accountNumber}
+                                </span>
+                                <CopyChip value={zoomedAccount.accountNumber} compact />
+                            </div>
+                            <p className="!m-0 text-xs text-slate-500">{zoomedAccount.bankName}</p>
+                        </div>
+                        <div className="flex w-full items-center justify-between gap-2 rounded-xl border border-orange-100 bg-orange-50/60 px-3 py-2 text-left">
+                            <div className="min-w-0">
+                                <p className="!m-0 text-[10px] font-bold uppercase tracking-wide text-[#b93815]">
+                                    Nội dung chuyển khoản
+                                </p>
+                                <p className="!m-0 break-words font-mono text-xs font-semibold text-slate-800">
+                                    {zoomedAccount.transferNote}
+                                </p>
+                            </div>
+                            <CopyChip value={zoomedAccount.transferNote} compact />
                         </div>
                     </div>
                 </div>
