@@ -253,16 +253,18 @@ export default function PublicPortalHomePage({ slug }: { slug: string }) {
 
                         <div className="relative z-10 flex min-h-[380px] flex-col justify-between p-6 pb-16 sm:min-h-[440px] sm:p-9 sm:pb-20 lg:min-h-[500px] lg:p-11 lg:pb-22">
                             <div className="max-w-xl space-y-4">
-                                <div className="inline-flex items-center gap-2.5 rounded-full bg-[#36110b]/60 py-1.5 pl-1.5 pr-4 text-xs font-semibold tracking-wide text-amber-100 ring-1 ring-amber-300/45 backdrop-blur-md">
+                                <div className="inline-flex max-w-full items-center gap-1.5 rounded-full bg-[#36110b]/60 py-1 pl-1 pr-2.5 text-[9.5px] font-semibold tracking-normal text-amber-100 ring-1 ring-amber-300/45 backdrop-blur-md sm:gap-2.5 sm:py-1.5 sm:pl-1.5 sm:pr-4 sm:text-xs sm:tracking-wide">
                                     {/* eslint-disable-next-line @next/next/no-img-element */}
                                     <img
                                         src="/images/logo/mttq-logo.png"
                                         alt="Ủy ban MTTQ Việt Nam TP. Cần Thơ"
                                         width={28}
                                         height={28}
-                                        className="h-7 w-7 rounded-full object-contain"
+                                        className="h-5 w-5 shrink-0 rounded-full object-contain sm:h-7 sm:w-7"
                                     />
-                                    <span>ỦY BAN MẶT TRẬN TỔ QUỐC VIỆT NAM TP. CẦN THƠ</span>
+                                    <span className="truncate whitespace-nowrap">
+                                        ỦY BAN MẶT TRẬN TỔ QUỐC VIỆT NAM TP. CẦN THƠ
+                                    </span>
                                 </div>
                                 <h1 className="text-2xl font-extrabold leading-tight tracking-tight text-white drop-shadow-sm sm:text-3xl lg:text-[2.35rem]">
                                     <span className="block">Bản đồ An sinh Xã hội số</span>

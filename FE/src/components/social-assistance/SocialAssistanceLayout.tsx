@@ -111,6 +111,13 @@ export function PublicAssistanceLayout({
         { href: `${basePath}/chuong-trinh`, label: "Chương trình vận động", icon: FolderHeart },
         { href: `${basePath}/phan-bo`, label: "Công văn hỗ trợ", icon: FileText }
     ];
+    const mobileBottomItems: Array<{ href: string; label: string; icon: LucideIcon; isCenter?: boolean }> = [
+        { href: basePath, label: "Trang chủ", icon: Home },
+        { href: `${basePath}/chuong-trinh`, label: "Vận động", icon: FolderHeart },
+        { href: `${basePath}/ban-do`, label: "Bản đồ", icon: MapPinned, isCenter: true },
+        { href: `${basePath}/phan-bo`, label: "Công văn", icon: FileText },
+        { href: `${basePath}/ung-ho`, label: "Ủng hộ", icon: HandHeart }
+    ];
 
     const isRouteActive = (href: string) =>
         href === basePath ? pathname === basePath : pathname === href || pathname.startsWith(`${href}/`);
@@ -325,7 +332,7 @@ export function PublicAssistanceLayout({
                         </div>
                     </Drawer>
 
-                    <main className="mx-auto w-full min-w-0 max-w-[1600px] flex-1 px-3 py-4 sm:px-6 sm:py-6 lg:px-8 lg:py-8">
+                    <main className="mx-auto w-full min-w-0 max-w-[1600px] flex-1 px-3 pb-24 pt-4 sm:px-6 sm:pb-24 sm:pt-6 lg:px-8 lg:py-8">
                         {!hidePageHeader ? (
                             <div className="mb-4 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-orange-200/60 bg-white/95 px-4 py-3 shadow-xs backdrop-blur-sm sm:mb-6 sm:rounded-2xl sm:px-6 sm:py-4">
                                 <div className="min-w-0 space-y-1">
@@ -359,6 +366,70 @@ export function PublicAssistanceLayout({
                         ) : null}
                         {children}
                     </main>
+
+                    {/* App-Style Mobile / Tablet Bottom Navigation Bar (Map Centered) */}
+                    <nav
+                        aria-label="Thanh điều hướng nhanh di động"
+                        className="fixed inset-x-0 bottom-0 z-[1040] border-t border-orange-200/80 bg-white/95 shadow-[0_-4px_20px_rgba(124,29,18,0.08)] backdrop-blur-xl lg:hidden"
+                        style={{ paddingBottom: "env(safe-area-inset-bottom, 0px)" }}
+                    >
+                        <div className="mx-auto grid h-16 max-w-lg grid-cols-5 items-end px-1 pb-1.5">
+                            {mobileBottomItems.map(({ href, label, icon: ItemIcon, isCenter }) => {
+                                const isActive = isRouteActive(href);
+                                if (isCenter) {
+                                    return (
+                                        <Link
+                                            key={href}
+                                            href={href}
+                                            aria-current={isActive ? "page" : undefined}
+                                            className="group flex flex-col items-center justify-end gap-0.5"
+                                        >
+                                            <span
+                                                className={`-mt-6 grid h-13 w-13 place-items-center rounded-full border-4 border-white shadow-lg transition-transform duration-150 group-active:scale-95 ${
+                                                    isActive
+                                                        ? "bg-gradient-to-br from-[#9a2810] to-[#d94e18] text-white shadow-orange-900/35 ring-2 ring-amber-300/80"
+                                                        : "bg-gradient-to-br from-[#b93815] to-[#dc5820] text-white shadow-orange-900/25"
+                                                }`}
+                                            >
+                                                <ItemIcon size={22} strokeWidth={2.2} />
+                                            </span>
+                                            <span
+                                                className={`text-[10.5px] font-bold leading-tight ${
+                                                    isActive ? "text-[#b93815]" : "text-slate-700"
+                                                }`}
+                                            >
+                                                {label}
+                                            </span>
+                                        </Link>
+                                    );
+                                }
+
+                                return (
+                                    <Link
+                                        key={href}
+                                        href={href}
+                                        aria-current={isActive ? "page" : undefined}
+                                        className={`flex flex-col items-center justify-center gap-1 rounded-xl py-1 transition-colors ${
+                                            isActive
+                                                ? "!text-[#b93815]"
+                                                : "!text-slate-500 hover:!text-[#b93815]"
+                                        }`}
+                                    >
+                                        <span
+                                            className={`grid h-7 w-10 place-items-center rounded-full transition-colors ${
+                                                isActive ? "bg-orange-50 text-[#b93815]" : ""
+                                            }`}
+                                        >
+                                            <ItemIcon size={19} strokeWidth={isActive ? 2.3 : 1.9} />
+                                        </span>
+                                        <span className={`text-[10.5px] leading-tight ${isActive ? "font-bold" : "font-medium"}`}>
+                                            {label}
+                                        </span>
+                                    </Link>
+                                );
+                            })}
+                        </div>
+                    </nav>
                 </div>
             </App>
         </ConfigProvider>
