@@ -419,7 +419,7 @@ export default function PublicMapPage({ slug }: { slug: string }) {
                                 <button
                                     type="button"
                                     onClick={() => setMobileSheetOpen(true)}
-                                    className="absolute bottom-3.5 left-3 z-[450] inline-flex items-center gap-2 rounded-full border border-orange-200/90 !bg-white/95 px-4 py-2 text-xs font-bold text-[#7c1d12] shadow-lg shadow-slate-900/15 backdrop-blur-md transition active:scale-95 lg:hidden"
+                                    className="absolute bottom-3.5 left-3 z-[450] inline-flex items-center gap-2 rounded-full border border-orange-200/90 !bg-white/95 px-4 py-2 text-xs font-bold text-[#7c1d12] shadow-lg shadow-slate-900/15 backdrop-blur-md transition focus:outline-none focus-visible:ring-2 focus-visible:ring-[#b93815] active:scale-95 lg:hidden"
                                     aria-label="Mở danh sách đối tượng hỗ trợ và tổng hợp địa bàn"
                                 >
                                     <List size={15} className="text-[#b93815]" />

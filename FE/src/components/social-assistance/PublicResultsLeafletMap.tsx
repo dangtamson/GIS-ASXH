@@ -919,14 +919,32 @@ export default function PublicResultsLeafletMap({
                                     <span>Ranh giới toàn TP. Cần Thơ</span>
                                 </label>
                             </div>
+
+                            <div className="space-y-1.5 border-t border-slate-100 pt-2.5 lg:hidden">
+                                <p className="font-semibold text-slate-700">Chú giải chấm trạng thái</p>
+                                <div className="flex flex-wrap gap-2 px-1 text-[11px] text-slate-600">
+                                    <span className="inline-flex items-center gap-1">
+                                        <span className="h-2.5 w-2.5 rounded-full bg-[#ef4444]" />
+                                        Đang kêu gọi
+                                    </span>
+                                    <span className="inline-flex items-center gap-1">
+                                        <span className="h-2.5 w-2.5 rounded-full bg-[#0284c7]" />
+                                        Đang triển khai
+                                    </span>
+                                    <span className="inline-flex items-center gap-1">
+                                        <span className="h-2.5 w-2.5 rounded-full bg-[#10b981]" />
+                                        Đã hoàn thành
+                                    </span>
+                                </div>
+                            </div>
                         </div>
                     ) : null}
                 </div>
             ) : null}
 
-            {/* Bottom-Left Compact Status Dot Legend */}
+            {/* Bottom-Left Compact Status Dot Legend (desktop only to keep mobile map uncluttered) */}
             {showLayerControls ? (
-                <div className="pointer-events-none absolute bottom-3 left-3 z-[400] flex flex-wrap items-center gap-2.5 rounded-xl border border-slate-200/90 bg-white/95 px-3 py-1.5 text-[11px] font-medium text-slate-700 shadow-md backdrop-blur-md">
+                <div className="pointer-events-none absolute bottom-3 left-3 z-[400] hidden flex-wrap items-center gap-2.5 rounded-xl border border-slate-200/90 bg-white/95 px-3 py-1.5 text-[11px] font-medium text-slate-700 shadow-md backdrop-blur-md lg:flex">
                     <span className="font-semibold text-slate-500">Chấm trạng thái:</span>
                     <span className="inline-flex items-center gap-1">
                         <span className="h-2.5 w-2.5 rounded-full bg-[#ef4444]" />
