@@ -346,44 +346,19 @@ export default function PublicPortalHomePage({ slug }: { slug: string }) {
                     aria-label="Bản đồ tổng quan An sinh TP. Cần Thơ"
                     className="overflow-hidden rounded-2xl border border-orange-200/80 bg-white shadow-sm"
                 >
-                    <div className="flex flex-wrap items-center justify-between gap-3 border-b border-orange-100 bg-gradient-to-r from-[#fff8f4] via-white to-[#fffbeb] px-4 py-3.5 sm:px-6">
-                        <div className="min-w-0 space-y-1">
-                            <div className="flex flex-wrap items-center gap-2">
-                                <span className="grid h-8 w-8 shrink-0 place-items-center rounded-xl bg-orange-50 text-[#b93815] ring-1 ring-orange-200/80">
-                                    <MapPinned size={17} />
-                                </span>
-                                <h2 className="!m-0 text-base font-extrabold tracking-tight text-slate-900 sm:text-lg">
-                                    Bản đồ tổng quan An sinh TP. Cần Thơ
-                                </h2>
-                            </div>
-                            <div className="flex flex-wrap items-center gap-1.5 text-xs font-semibold">
-                                <span className="inline-flex items-center gap-1.5 rounded-full bg-sky-50 px-2.5 py-0.5 text-sky-800 ring-1 ring-sky-200/80">
-                                    <span className="h-2 w-2 rounded-full bg-sky-500" />
-                                    Cầu: {layerCounts.bridges}
-                                </span>
-                                <span className="inline-flex items-center gap-1.5 rounded-full bg-amber-50 px-2.5 py-0.5 text-amber-800 ring-1 ring-amber-200/80">
-                                    <span className="h-2 w-2 rounded-full bg-amber-500" />
-                                    Nhà ở: {layerCounts.houses}
-                                </span>
-                                <span className="inline-flex items-center gap-1.5 rounded-full bg-rose-50 px-2.5 py-0.5 text-rose-800 ring-1 ring-rose-200/80">
-                                    <span className="h-2 w-2 rounded-full bg-rose-500" />
-                                    Yêu cầu hỗ trợ: {layerCounts.requests}
-                                </span>
-                                {layerCounts.others > 0 ? (
-                                    <span className="inline-flex items-center gap-1.5 rounded-full bg-orange-50 px-2.5 py-0.5 text-orange-800 ring-1 ring-orange-200/80">
-                                        <span className="h-2 w-2 rounded-full bg-orange-500" />
-                                        Khác: {layerCounts.others}
-                                    </span>
-                                ) : null}
-                                <span className="inline-flex items-center rounded-full bg-slate-100 px-2.5 py-0.5 text-slate-600">
-                                    103 xã, phường
-                                </span>
-                            </div>
+                    <div className="flex flex-wrap items-center justify-between gap-3 border-b border-orange-100 bg-gradient-to-r from-[#fff8f4] via-white to-[#fffbeb] px-4 py-3 sm:px-6">
+                        <div className="flex min-w-0 items-center gap-2.5">
+                            <span className="grid h-8 w-8 shrink-0 place-items-center rounded-xl bg-orange-50 text-[#b93815] ring-1 ring-orange-200/80">
+                                <MapPinned size={17} />
+                            </span>
+                            <h2 className="!m-0 truncate text-base font-extrabold tracking-tight text-slate-900 sm:text-lg">
+                                Bản đồ tổng quan An sinh TP. Cần Thơ
+                            </h2>
                         </div>
 
                         <Link
                             href={`${basePath}/ban-do`}
-                            className="inline-flex shrink-0 items-center gap-2 rounded-xl !bg-[#b93815] px-4 py-2.5 text-sm font-bold !text-white shadow-xs transition hover:!bg-[#93290e]"
+                            className="inline-flex shrink-0 items-center gap-2 rounded-xl !bg-[#b93815] px-4 py-2 text-sm font-bold !text-white shadow-xs transition hover:!bg-[#93290e]"
                         >
                             <Maximize2 size={15} />
                             <span>Xem chi tiết bản đồ</span>
@@ -397,14 +372,40 @@ export default function PublicPortalHomePage({ slug }: { slug: string }) {
                                 slug={slug}
                                 targets={targets}
                                 wardSummaries={overview?.wardSummaries}
-                                heightClassName="h-[340px] sm:h-[400px] lg:h-[440px]"
+                                heightClassName="h-[360px] sm:h-[420px] lg:h-[460px]"
                             />
                         ) : (
-                            <div className="flex h-[340px] w-full flex-col items-center justify-center gap-2 bg-slate-50 text-slate-500 sm:h-[400px] lg:h-[440px]">
+                            <div className="flex h-[360px] w-full flex-col items-center justify-center gap-2 bg-slate-50 text-slate-500 sm:h-[420px] lg:h-[460px]">
                                 <Spin />
                                 <span className="text-xs font-medium">Đang tải bản đồ tổng quan TP. Cần Thơ...</span>
                             </div>
                         )}
+
+                        {/* Compact summary pills floated inside top-left of the map */}
+                        <div className="pointer-events-none absolute left-3 top-3 z-[450] flex max-w-[calc(100%-24px)] flex-wrap items-center gap-1.5 text-[11px] font-semibold sm:text-xs">
+                            <span className="inline-flex items-center gap-1.5 rounded-full bg-white/92 px-2.5 py-1 text-sky-900 shadow-sm ring-1 ring-sky-200/90 backdrop-blur-md">
+                                <span className="h-2 w-2 rounded-full bg-sky-500" />
+                                Cầu: {layerCounts.bridges}
+                            </span>
+                            <span className="inline-flex items-center gap-1.5 rounded-full bg-white/92 px-2.5 py-1 text-amber-900 shadow-sm ring-1 ring-amber-200/90 backdrop-blur-md">
+                                <span className="h-2 w-2 rounded-full bg-amber-500" />
+                                Nhà ở: {layerCounts.houses}
+                            </span>
+                            <span className="inline-flex items-center gap-1.5 rounded-full bg-white/92 px-2.5 py-1 text-rose-900 shadow-sm ring-1 ring-rose-200/90 backdrop-blur-md">
+                                <span className="h-2 w-2 rounded-full bg-rose-500" />
+                                Yêu cầu hỗ trợ: {layerCounts.requests}
+                            </span>
+                            {layerCounts.others > 0 ? (
+                                <span className="inline-flex items-center gap-1.5 rounded-full bg-white/92 px-2.5 py-1 text-orange-900 shadow-sm ring-1 ring-orange-200/90 backdrop-blur-md">
+                                    <span className="h-2 w-2 rounded-full bg-orange-500" />
+                                    Khác: {layerCounts.others}
+                                </span>
+                            ) : null}
+                            <span className="inline-flex items-center rounded-full bg-white/92 px-2.5 py-1 text-slate-700 shadow-sm ring-1 ring-slate-200/90 backdrop-blur-md">
+                                103 xã, phường
+                            </span>
+                        </div>
+
                         <Link
                             href={`${basePath}/ban-do`}
                             className="absolute bottom-3 left-3 z-[450] inline-flex items-center gap-1.5 rounded-xl border border-orange-200 !bg-white/95 px-3.5 py-2 text-xs font-bold !text-[#93290e] shadow-md backdrop-blur-xs transition hover:!bg-orange-50 hover:!text-[#b93815]"

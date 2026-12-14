@@ -149,14 +149,29 @@ function LayerBadgeIcon({ iconKind, color }: { iconKind: LayerVisualMeta["iconKi
     );
 }
 
+const CITY_FIT_PADDING: [number, number] = [10, 10];
+
+const computeLockedCityBounds = (bounds: L.LatLngBounds): L.LatLngBounds => bounds.pad(0.05);
+
+const computeCityMinZoom = (map: L.Map, bounds: L.LatLngBounds): number => {
+    const rawZoom = map.getBoundsZoom(bounds, false, L.point(CITY_FIT_PADDING[0] * 2, CITY_FIT_PADDING[1] * 2));
+    if (!Number.isFinite(rawZoom)) return 9;
+    // Snap cleanly to 0.25 zoom steps so the entire Can Tho boundary fits snugly without zooming out too far
+    return Math.max(8, Math.floor(rawZoom * 4) / 4);
+};
+
 function FitMapContent({
     data,
+    cityBounds,
+    lockedCityBounds,
     targets,
     highlightedWardCode,
     hasFocusedTarget,
     fitTrigger
 }: {
     data: FeatureCollection<Geometry, WardProperties>;
+    cityBounds: L.LatLngBounds | null;
+    lockedCityBounds: L.LatLngBounds | null;
     targets: SocialAssistanceProgramTarget[];
     highlightedWardCode?: string | null;
     hasFocusedTarget?: boolean;
@@ -165,6 +180,12 @@ function FitMapContent({
     const map = useMap();
 
     useEffect(() => {
+        if (cityBounds && cityBounds.isValid() && lockedCityBounds && lockedCityBounds.isValid()) {
+            const fittedMinZoom = computeCityMinZoom(map, cityBounds);
+            map.setMaxBounds(lockedCityBounds);
+            map.setMinZoom(fittedMinZoom);
+        }
+
         if (fitTrigger > 0) {
             const coords = targets
                 .filter((t) => typeof t.latitude === "number" && typeof t.longitude === "number")
@@ -195,17 +216,21 @@ function FitMapContent({
             }
         }
 
-        const layer = L.geoJSON(data);
-        const bounds = layer.getBounds();
-        if (bounds.isValid()) {
-            map.fitBounds(bounds, { padding: [24, 24], maxZoom: 11, animate: false });
+        if (cityBounds && cityBounds.isValid()) {
+            map.fitBounds(cityBounds, { padding: CITY_FIT_PADDING, animate: false });
         }
-    }, [data, fitTrigger, hasFocusedTarget, highlightedWardCode, map, targets]);
+    }, [cityBounds, data, fitTrigger, hasFocusedTarget, highlightedWardCode, lockedCityBounds, map, targets]);
 
     return null;
 }
 
-function MapResizeObserver() {
+function MapResizeObserver({
+    cityBounds,
+    lockedCityBounds
+}: {
+    cityBounds: L.LatLngBounds | null;
+    lockedCityBounds: L.LatLngBounds | null;
+}) {
     const map = useMap();
     useEffect(() => {
         const container = map.getContainer();
@@ -215,6 +240,14 @@ function MapResizeObserver() {
             if (rafId !== null) window.cancelAnimationFrame(rafId);
             rafId = window.requestAnimationFrame(() => {
                 map.invalidateSize({ animate: false });
+                if (cityBounds && cityBounds.isValid() && lockedCityBounds && lockedCityBounds.isValid()) {
+                    const fittedMinZoom = computeCityMinZoom(map, cityBounds);
+                    map.setMaxBounds(lockedCityBounds);
+                    map.setMinZoom(fittedMinZoom);
+                    if (map.getZoom() < fittedMinZoom) {
+                        map.fitBounds(cityBounds, { padding: CITY_FIT_PADDING, animate: false });
+                    }
+                }
             });
         };
         const observer = new ResizeObserver(invalidate);
@@ -223,7 +256,7 @@ function MapResizeObserver() {
             observer.disconnect();
             if (rafId !== null) window.cancelAnimationFrame(rafId);
         };
-    }, [map]);
+    }, [cityBounds, lockedCityBounds, map]);
     return null;
 }
 
@@ -660,6 +693,16 @@ export default function PublicResultsLeafletMap({
         return totals;
     }, [items]);
 
+    const cityBounds = useMemo(() => {
+        const bounds = L.geoJSON(features).getBounds();
+        return bounds.isValid() ? bounds : null;
+    }, [features]);
+
+    const lockedCityBounds = useMemo(
+        () => (cityBounds ? computeLockedCityBounds(cityBounds) : null),
+        [cityBounds]
+    );
+
     const maxMeasureValue = Math.max(
         1,
         ...[...wardTotals.values()].map((value) => getPublicSocialAssistanceMapMeasureValue(value, measure))
@@ -668,10 +711,14 @@ export default function PublicResultsLeafletMap({
     return (
         <div className="relative w-full">
             <MapContainer
-                center={[10.0452, 105.7469]}
+                center={cityBounds ? cityBounds.getCenter() : [9.82, 105.75]}
                 zoom={10}
-                minZoom={3}
+                minZoom={8.5}
                 maxZoom={21}
+                zoomSnap={0.25}
+                zoomDelta={0.5}
+                maxBounds={lockedCityBounds ?? undefined}
+                maxBoundsViscosity={1.0}
                 zoomControl={false}
                 attributionControl={false}
                 scrollWheelZoom={scrollWheelZoom}
@@ -685,9 +732,11 @@ export default function PublicResultsLeafletMap({
                     attribution="Map data &copy; Google"
                 />
                 <ZoomControl position="bottomright" />
-                <MapResizeObserver />
+                <MapResizeObserver cityBounds={cityBounds} lockedCityBounds={lockedCityBounds} />
                 <FitMapContent
                     data={features}
+                    cityBounds={cityBounds}
+                    lockedCityBounds={lockedCityBounds}
                     targets={visibleGeoTargets}
                     highlightedWardCode={highlightedWardCode}
                     hasFocusedTarget={Boolean(
