@@ -69,7 +69,13 @@ type PdfDocumentLike = {
             viewport: { width: number; height: number };
         }) => { promise: Promise<void>; cancel: () => void };
     }>;
-    destroy: () => Promise<void>;
+    cleanup?: (keepLoadedFonts?: boolean) => Promise<void>;
+    destroy?: () => Promise<void>;
+};
+
+type PdfLoadingTaskLike = {
+    promise: Promise<unknown>;
+    destroy?: () => Promise<void>;
 };
 
 export default function PublicDispatchPdfPreviewModal({
@@ -491,8 +497,28 @@ function PdfCanvasViewer({
     // Parse PDF document using legacy PDF.js (compatible with iOS/iPadOS Safari & Android Chrome)
     useEffect(() => {
         let cancelled = false;
+        let loadingTask: PdfLoadingTaskLike | null = null;
         let loadedDoc: PdfDocumentLike | null = null;
         setRendering(true);
+
+        const disposePdf = async (task: PdfLoadingTaskLike | null, doc: PdfDocumentLike | null) => {
+            try {
+                if (doc && typeof doc.cleanup === "function") {
+                    await doc.cleanup();
+                }
+            } catch {
+                // ignore cleanup errors
+            }
+            try {
+                if (task && typeof task.destroy === "function") {
+                    await task.destroy();
+                } else if (doc && typeof doc.destroy === "function") {
+                    await doc.destroy();
+                }
+            } catch {
+                // ignore destroy errors
+            }
+        };
 
         const loadDocument = async () => {
             try {
@@ -500,12 +526,14 @@ function PdfCanvasViewer({
                 if (!pdfjs.GlobalWorkerOptions.workerSrc) {
                     pdfjs.GlobalWorkerOptions.workerSrc = "/pdf.worker.min.mjs";
                 }
+                if (cancelled) return;
                 // Copy bytes because PDF.js transfers the underlying buffer to the worker
                 const copiedBytes = new Uint8Array(data.slice(0));
-                const loadingTask = pdfjs.getDocument({ data: copiedBytes });
-                const doc = (await loadingTask.promise) as unknown as PdfDocumentLike;
+                const task = pdfjs.getDocument({ data: copiedBytes }) as unknown as PdfLoadingTaskLike;
+                loadingTask = task;
+                const doc = (await task.promise) as unknown as PdfDocumentLike;
                 if (cancelled) {
-                    await doc.destroy();
+                    await disposePdf(task, doc);
                     return;
                 }
                 loadedDoc = doc;
@@ -524,9 +552,11 @@ function PdfCanvasViewer({
         return () => {
             cancelled = true;
             setPdfDoc(null);
-            if (loadedDoc) {
-                void loadedDoc.destroy();
-            }
+            const taskToDispose = loadingTask;
+            const docToDispose = loadedDoc;
+            loadingTask = null;
+            loadedDoc = null;
+            void disposePdf(taskToDispose, docToDispose);
         };
         // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [data]);
