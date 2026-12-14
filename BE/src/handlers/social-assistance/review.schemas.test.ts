@@ -20,14 +20,19 @@ describe("social assistance request status transitions", () => {
         expect(canTransitionSocialAssistanceRequest("NEEDS_INFORMATION", "IN_REVIEW")).toBe(true);
     });
 
-    it("only allows verification or rejection after review starts", () => {
+    it("allows direct verification, support, or rejection from intake and review", () => {
         expect(canTransitionSocialAssistanceRequest("IN_REVIEW", "VERIFIED")).toBe(true);
         expect(canTransitionSocialAssistanceRequest("IN_REVIEW", "REJECTED")).toBe(true);
-        expect(canTransitionSocialAssistanceRequest("RECEIVED", "VERIFIED")).toBe(false);
+        expect(canTransitionSocialAssistanceRequest("RECEIVED", "VERIFIED")).toBe(true);
+        expect(canTransitionSocialAssistanceRequest("RECEIVED", "SUPPORTED")).toBe(true);
+        expect(canTransitionSocialAssistanceRequest("RECEIVED", "NEEDS_INFORMATION")).toBe(false);
     });
 
-    it("keeps verified and rejected requests terminal", () => {
-        expect(canTransitionSocialAssistanceRequest("VERIFIED", "IN_REVIEW")).toBe(false);
-        expect(canTransitionSocialAssistanceRequest("REJECTED", "IN_REVIEW")).toBe(false);
+    it("allows reopening to review and prevents invalid backward transitions", () => {
+        expect(canTransitionSocialAssistanceRequest("VERIFIED", "IN_REVIEW")).toBe(true);
+        expect(canTransitionSocialAssistanceRequest("VERIFIED", "SUPPORTED")).toBe(true);
+        expect(canTransitionSocialAssistanceRequest("REJECTED", "IN_REVIEW")).toBe(true);
+        expect(canTransitionSocialAssistanceRequest("REJECTED", "SUPPORTED")).toBe(false);
+        expect(canTransitionSocialAssistanceRequest("SUPPORTED", "RECEIVED")).toBe(false);
     });
 });

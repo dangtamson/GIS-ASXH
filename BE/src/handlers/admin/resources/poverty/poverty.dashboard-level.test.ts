@@ -27,6 +27,12 @@ describe("resolveDashboardTopGroupLevel", () => {
         makeScope({ provinceCodes: ["92"], wardCodes: [], areaIds: [] })
       )
     ).toBe("ward");
+    expect(
+      resolveDashboardTopGroupLevel(
+        { provinceCode: "92" },
+        makeScope({ provinceCodes: ["92"], wardCodes: ["31510", "31639"], areaIds: [] })
+      )
+    ).toBe("ward");
   });
 
   it("groups by area when a specific ward filter is selected", () => {

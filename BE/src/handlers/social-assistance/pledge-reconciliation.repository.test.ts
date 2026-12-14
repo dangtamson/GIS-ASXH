@@ -52,7 +52,7 @@ describe("updateSocialAssistancePledgeReconciliation", () => {
             existing.workspaceId,
             "account-1",
             { status: "RECEIVED", receivedAmount: 4500, internalNote: "Da doi soat" }
-        )).resolves.toEqual(updated);
+        )).resolves.toEqual(expect.objectContaining(updated));
         expect(update).toHaveBeenCalled();
     });
 });

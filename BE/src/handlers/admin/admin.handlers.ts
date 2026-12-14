@@ -25,6 +25,7 @@ import {
 } from "@/schema.ts";
 import { AUDIT_ACTIONS, ENTITY_TYPES, auditHelpers, createAuditLog } from "@/services/auditLog.ts";
 import { db } from "@/services/db/drizzle.ts";
+import { expandOrganizationDescendants } from "@/services/organizationScope.ts";
 import { getSecurityPolicy } from "@/services/securityPolicy.ts";
 import type { SQL } from "drizzle-orm";
 import { getSupabaseAdmin } from "@/services/supabase.ts";
@@ -178,6 +179,48 @@ async function getActorActiveMembership(accountId: string, workspaceId: string):
     organizationId: membership.organizationId ?? null,
     isAdmin: Boolean(membership.isAdmin)
   };
+}
+
+const CITY_ONLY_ROLE_CODES = new Set(["SUPER_ADMIN", "CITY_ADMIN", "CITY_ASXH_OFFICER", "ADMIN"]);
+
+async function resolveActorManagedOrgScope(
+  workspaceId: string,
+  actorMembership: { organizationId: string | null } | null
+): Promise<{ orgIds: string[]; isWardScoped: boolean }> {
+  if (!actorMembership?.organizationId) {
+    return { orgIds: [], isWardScoped: false };
+  }
+  const [orgIds, actorOrgRows] = await Promise.all([
+    expandOrganizationDescendants(workspaceId, [actorMembership.organizationId]),
+    db
+      .select({ wardCode: organizations.wardCode, areaId: organizations.areaId })
+      .from(organizations)
+      .where(and(eq(organizations.uuid, actorMembership.organizationId), eq(organizations.workspaceId, workspaceId)))
+      .limit(1)
+  ]);
+  const actorOrg = actorOrgRows[0];
+  const isWardScoped = Boolean(actorOrg?.wardCode || actorOrg?.areaId);
+  return { orgIds, isWardScoped };
+}
+
+async function assertRoleAssignableByActor(params: {
+  actorIsSuperAdmin: boolean;
+  isWardScoped: boolean;
+  roleId: number;
+}): Promise<void> {
+  if (params.actorIsSuperAdmin) return;
+  const [targetRole] = await db
+    .select({ code: roles.code })
+    .from(roles)
+    .where(eq(roles.id, params.roleId))
+    .limit(1);
+  const code = String(targetRole?.code ?? "").trim().toUpperCase();
+  if (code === "SUPER_ADMIN") {
+    throw HttpErrors.Forbidden("Không thể gán nhóm quyền Quản trị hệ thống");
+  }
+  if (params.isWardScoped && CITY_ONLY_ROLE_CODES.has(code)) {
+    throw HttpErrors.Forbidden("Tài khoản cấp xã/phường không thể gán nhóm quyền cấp thành phố");
+  }
 }
 
 async function resolveWorkspaceForAccountMutation(params: {
@@ -337,6 +380,22 @@ export const listAllAccounts = asyncHandler(async (req: Request, res: Response):
     }
   }
 
+  const actorManagedOrgScope = !actor.isSuperAdmin
+    ? await resolveActorManagedOrgScope(scopedWorkspaceId, actorMembership)
+    : null;
+  const managedOrgIds = actorManagedOrgScope?.orgIds ?? [];
+
+  if (!actor.isSuperAdmin && actorMembership?.organizationId && managedOrgIds.length === 0) {
+    res.status(200).send(
+      apiResponse.success(
+        HttpStatusCode.OK,
+        { accounts: [], pagination: { page, limit, total: 0, pages: 0 } },
+        "Accounts retrieved successfully"
+      )
+    );
+    return;
+  }
+
   const accountConditions: SQL[] = [];
 
   if (search) {
@@ -366,8 +425,8 @@ export const listAllAccounts = asyncHandler(async (req: Request, res: Response):
       and(
         eq(workspaceMemberships.workspaceId, scopedWorkspaceId),
         eq(workspaceMemberships.status, true),
-        ...(!actor.isSuperAdmin && actorMembership?.organizationId
-          ? [eq(workspaceMemberships.organizationId, actorMembership.organizationId)]
+        ...(!actor.isSuperAdmin && managedOrgIds.length > 0
+          ? [inArray(workspaceMemberships.organizationId, managedOrgIds)]
           : []),
         ...(!actor.isSuperAdmin ? [eq(accounts.isSuperAdmin, false)] : []),
         ...(accountConditions.length ? accountConditions : [])
@@ -401,8 +460,8 @@ export const listAllAccounts = asyncHandler(async (req: Request, res: Response):
       membershipConditions.push(eq(workspaceMemberships.workspaceId, scopedWorkspaceId));
     }
 
-    if (!actor.isSuperAdmin && actorMembership?.organizationId) {
-      membershipConditions.push(eq(workspaceMemberships.organizationId, actorMembership.organizationId));
+    if (!actor.isSuperAdmin && managedOrgIds.length > 0) {
+      membershipConditions.push(inArray(workspaceMemberships.organizationId, managedOrgIds));
     }
 
     const memberships = await db
@@ -513,6 +572,42 @@ export const createAccountForUser = asyncHandler(async (req: Request, res: Respo
 
   await validateWorkspaceAndOrganization(resolvedWorkspaceId, organizationId);
 
+  const actorMembership = !actor.isSuperAdmin
+    ? await getActorActiveMembership(actor.accountId, resolvedWorkspaceId)
+    : null;
+  let actorIsWardScoped = false;
+
+  if (!actor.isSuperAdmin) {
+    if (!actorMembership?.isAdmin) {
+      const response = apiResponse.error(
+        HttpErrors.Forbidden("Only super admin or workspace admin can create account")
+      );
+      res.status(response.code).send(response);
+      return;
+    }
+    const managedScope = await resolveActorManagedOrgScope(resolvedWorkspaceId, actorMembership);
+    actorIsWardScoped = managedScope.isWardScoped;
+    if (managedScope.orgIds.length > 0 && (!organizationId || !managedScope.orgIds.includes(organizationId))) {
+      const response = apiResponse.error(
+        HttpErrors.Forbidden("Bạn chỉ có thể tạo tài khoản trong đơn vị thuộc phạm vi quản lý")
+      );
+      res.status(response.code).send(response);
+      return;
+    }
+  }
+
+  const resolvedRoleIdPrecheck = role ? (await resolveRoleByInput(role)).id : await resolveDefaultRoleId();
+  if (!resolvedRoleIdPrecheck) {
+    const response = apiResponse.error(HttpErrors.ValidationFailed("Role not found for membership assignment"));
+    res.status(response.code).send(response);
+    return;
+  }
+  await assertRoleAssignableByActor({
+    actorIsSuperAdmin: actor.isSuperAdmin,
+    isWardScoped: actorIsWardScoped,
+    roleId: resolvedRoleIdPrecheck
+  });
+
   const passwordPolicy = await getSecurityPolicy(resolvedWorkspaceId);
   const passwordValidationErrors = validatePasswordAgainstPolicy(password, passwordPolicy);
 
@@ -585,14 +680,14 @@ export const createAccountForUser = asyncHandler(async (req: Request, res: Respo
           workspaceId: resolvedWorkspaceId,
           organizationId,
           roleId: resolvedRoleId,
-          isAdmin: actor.isSuperAdmin ? Boolean(isAdmin) : false
+          isAdmin: actor.isSuperAdmin || Boolean(actorMembership?.isAdmin) ? Boolean(isAdmin) : false
         })
         .onConflictDoUpdate({
           target: [workspaceMemberships.workspaceId, workspaceMemberships.accountId],
           set: {
             organizationId,
             roleId: resolvedRoleId,
-            isAdmin: actor.isSuperAdmin ? Boolean(isAdmin) : false,
+            isAdmin: actor.isSuperAdmin || Boolean(actorMembership?.isAdmin) ? Boolean(isAdmin) : false,
             status: true
           }
         });
@@ -708,6 +803,7 @@ export const updateAccountForUser = asyncHandler(async (req: Request, res: Respo
   const actorMembership = !actor.isSuperAdmin
     ? await getActorActiveMembership(actor.accountId, resolvedWorkspaceId)
     : null;
+  let actorIsWardScoped = false;
 
   if (!actor.isSuperAdmin) {
     if (!actorMembership?.isAdmin) {
@@ -724,14 +820,29 @@ export const updateAccountForUser = asyncHandler(async (req: Request, res: Respo
       return;
     }
 
+    const managedScope = await resolveActorManagedOrgScope(resolvedWorkspaceId, actorMembership);
+    actorIsWardScoped = managedScope.isWardScoped;
+
+    if (
+      organizationId &&
+      managedScope.orgIds.length > 0 &&
+      !managedScope.orgIds.includes(organizationId)
+    ) {
+      const response = apiResponse.error(
+        HttpErrors.Forbidden("Không thể chuyển tài khoản sang đơn vị ngoài phạm vi quản lý")
+      );
+      res.status(response.code).send(response);
+      return;
+    }
+
     const targetScopeConditions: SQL[] = [
       eq(workspaceMemberships.accountId, targetAccountId),
       eq(workspaceMemberships.workspaceId, resolvedWorkspaceId),
       eq(workspaceMemberships.status, true)
     ];
 
-    if (actorMembership.organizationId) {
-      targetScopeConditions.push(eq(workspaceMemberships.organizationId, actorMembership.organizationId));
+    if (managedScope.orgIds.length > 0) {
+      targetScopeConditions.push(inArray(workspaceMemberships.organizationId, managedScope.orgIds));
     }
 
     const [targetMembership] = await db
@@ -745,6 +856,15 @@ export const updateAccountForUser = asyncHandler(async (req: Request, res: Respo
       res.status(response.code).send(response);
       return;
     }
+  }
+
+  if (role !== undefined) {
+    const precheckedRoleId = (await resolveRoleByInput(role)).id;
+    await assertRoleAssignableByActor({
+      actorIsSuperAdmin: actor.isSuperAdmin,
+      isWardScoped: actorIsWardScoped,
+      roleId: precheckedRoleId
+    });
   }
 
   if (email && email !== targetAccount.email) {
@@ -803,14 +923,14 @@ export const updateAccountForUser = asyncHandler(async (req: Request, res: Respo
         workspaceId: resolvedWorkspaceId,
         organizationId: organizationId ?? null,
         roleId: resolvedRoleId,
-        isAdmin: actor.isSuperAdmin ? Boolean(isAdmin) : false
+        isAdmin: actor.isSuperAdmin || Boolean(actorMembership?.isAdmin) ? Boolean(isAdmin) : false
       })
       .onConflictDoUpdate({
         target: [workspaceMemberships.workspaceId, workspaceMemberships.accountId],
         set: {
           organizationId: organizationId ?? null,
           roleId: resolvedRoleId,
-          isAdmin: actor.isSuperAdmin ? Boolean(isAdmin) : false,
+          isAdmin: actor.isSuperAdmin || Boolean(actorMembership?.isAdmin) ? Boolean(isAdmin) : false,
           status: true
         }
       });
@@ -943,7 +1063,7 @@ export const updateAccountStatus = asyncHandler(async (req: Request, res: Respon
 
   // Get current account to track the change (outside transaction)
   const [currentAccount] = await db
-    .select({ status: accounts.status })
+    .select({ status: accounts.status, isSuperAdmin: accounts.isSuperAdmin })
     .from(accounts)
     .where(eq(accounts.uuid, targetAccountId))
     .limit(1);
@@ -952,6 +1072,49 @@ export const updateAccountStatus = asyncHandler(async (req: Request, res: Respon
     const response = apiResponse.error(HttpErrors.NotFound("Account"));
     res.status(response.code).send(response);
     return;
+  }
+
+  const actor = await getActorContext(accountId);
+  if (!actor.isSuperAdmin) {
+    const scopedWorkspaceId = await resolveActorWorkspaceId(actor.accountId, req.workspaceId);
+    const actorMembership = scopedWorkspaceId
+      ? await getActorActiveMembership(actor.accountId, scopedWorkspaceId)
+      : null;
+
+    if (!scopedWorkspaceId || !actorMembership?.isAdmin) {
+      const response = apiResponse.error(
+        HttpErrors.Forbidden("Only super admin or workspace admin can update account status")
+      );
+      res.status(response.code).send(response);
+      return;
+    }
+
+    if (currentAccount.isSuperAdmin) {
+      const response = apiResponse.error(HttpErrors.Forbidden("Workspace admin cannot update super admin status"));
+      res.status(response.code).send(response);
+      return;
+    }
+
+    const managedScope = await resolveActorManagedOrgScope(scopedWorkspaceId, actorMembership);
+    const targetConditions: SQL[] = [
+      eq(workspaceMemberships.accountId, targetAccountId),
+      eq(workspaceMemberships.workspaceId, scopedWorkspaceId),
+      eq(workspaceMemberships.status, true)
+    ];
+    if (managedScope.orgIds.length > 0) {
+      targetConditions.push(inArray(workspaceMemberships.organizationId, managedScope.orgIds));
+    }
+    const [targetMembership] = await db
+      .select({ id: workspaceMemberships.uuid })
+      .from(workspaceMemberships)
+      .where(and(...targetConditions))
+      .limit(1);
+
+    if (!targetMembership) {
+      const response = apiResponse.error(HttpErrors.Forbidden("Account is outside your management scope"));
+      res.status(response.code).send(response);
+      return;
+    }
   }
 
   // Update account status and audit log in transaction
@@ -1288,7 +1451,10 @@ export const listAllMemberships = asyncHandler(async (req: Request, res: Respons
   }
 
   if (!actor.isSuperAdmin && actorMembership?.organizationId) {
-    conditions.push(eq(workspaceMemberships.organizationId, actorMembership.organizationId));
+    const managedScope = await resolveActorManagedOrgScope(scopedWorkspaceId, actorMembership);
+    if (managedScope.orgIds.length > 0) {
+      conditions.push(inArray(workspaceMemberships.organizationId, managedScope.orgIds));
+    }
   }
 
   // Build base query

@@ -123,6 +123,7 @@ describe("organizations handlers", () => {
   });
 
   it("creates organizations with province ward and area identifiers", async () => {
+    prepareSelectLimitMock([{ isSuperAdmin: true }]);
     const { values } = prepareInsertMock([
       {
         uuid: VALID_ID,
@@ -236,6 +237,7 @@ describe("organizations handlers", () => {
   });
 
   it("rejects child organizations outside the parent location scope", async () => {
+    prepareSelectLimitMock([{ isSuperAdmin: true }]);
     prepareSelectLimitMock([
       {
         uuid: VALID_PARENT_ID,

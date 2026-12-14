@@ -16,6 +16,7 @@ vi.mock("./poverty.repository.ts", async () => {
     ...actual,
     listLocationProvinces: vi.fn(),
     createHousehold: vi.fn(),
+    getLatestChangeLog: vi.fn().mockResolvedValue(null),
     getWardPublicLink: vi.fn(),
     getPublicAreaDetailBySlugAndAreaSlug: vi.fn(),
     getPublicWardMapBySlug: vi.fn(),

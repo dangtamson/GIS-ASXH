@@ -2390,7 +2390,12 @@ export const resolveDashboardTopGroupLevel = (
     return "area";
   }
 
-  if (scope && !scope.isSuperAdmin && (scope.wardCodes.length > 0 || scope.areaIds.length > 0)) {
+  if (
+    scope &&
+    !scope.isSuperAdmin &&
+    scope.provinceCodes.length === 0 &&
+    (scope.wardCodes.length > 0 || scope.areaIds.length > 0)
+  ) {
     return "area";
   }
 

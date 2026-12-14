@@ -319,6 +319,17 @@ export const createOrganizationAdmin = asyncHandler(async (req: Request, res: Re
     return;
   }
 
+  const accessScope = await resolveOrganizationAccessScope(req.accountId?.trim(), workspaceId);
+  if (!accessScope.hasFullAccess) {
+    if (!parsed.data.parentId || !accessScope.scopedOrganizationIds.includes(parsed.data.parentId)) {
+      const response = apiResponse.error(
+        HttpErrors.Forbidden("Bạn chỉ có thể tạo đơn vị trực thuộc đơn vị trong phạm vi quản lý")
+      );
+      res.status(response.code).send(response);
+      return;
+    }
+  }
+
   if (parsed.data.parentId) {
     const [parentOrganization] = await db
       .select()

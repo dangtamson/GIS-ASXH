@@ -34,12 +34,28 @@ const publicProgram = {
     status: "PUBLISHED"
 };
 
+const makeThenableChain = (rows: unknown[]) => {
+    const promise = Promise.resolve(rows);
+    const chain: Record<string, unknown> = {
+        then: promise.then.bind(promise),
+        catch: promise.catch.bind(promise),
+        finally: promise.finally.bind(promise)
+    };
+    chain.where = vi.fn().mockReturnValue(chain);
+    chain.leftJoin = vi.fn().mockReturnValue(chain);
+    chain.orderBy = vi.fn().mockReturnValue(chain);
+    chain.from = vi.fn().mockReturnValue(chain);
+    return chain;
+};
+
 const setSelectRows = (rows: unknown[]) => {
-    const query = Promise.resolve(rows);
-    const orderBy = vi.fn().mockReturnValue(query);
-    const where = vi.fn().mockReturnValue({ orderBy });
-    const from = vi.fn().mockReturnValue({ where, orderBy });
-    select.mockReturnValue({ from });
+    select
+        .mockReturnValueOnce(makeThenableChain(rows))
+        .mockReturnValue(makeThenableChain([]));
+};
+
+const mockEmptyLinkedDispatchesSelect = () => {
+    select.mockReturnValue(makeThenableChain([]));
 };
 
 const setUpdateRows = (rows: unknown[]) => {
@@ -57,6 +73,7 @@ describe("social assistance programs repository", () => {
         const returning = vi.fn().mockResolvedValue([program]);
         insertValues.mockReturnValue({ returning });
         insert.mockReturnValue({ values: insertValues });
+        mockEmptyLinkedDispatchesSelect();
 
         await expect(createSocialAssistanceProgram(portal.workspaceId, "account-1", {
             title: publicProgram.title,
@@ -66,7 +83,7 @@ describe("social assistance programs repository", () => {
             startDate: "2026-11-01",
             endDate: "2026-12-31",
             status: "DRAFT"
-        })).resolves.toEqual(program);
+        })).resolves.toEqual({ ...program, linkedDispatchIds: [], linkedDispatches: [] });
         expect(insertValues).toHaveBeenCalledWith(expect.objectContaining({ workspaceId: portal.workspaceId, createdBy: "account-1" }));
     });
 
@@ -74,7 +91,13 @@ describe("social assistance programs repository", () => {
         getPublicPortalBySlug.mockResolvedValue(portal);
         setSelectRows([publicProgram]);
 
-        await expect(listPublicSocialAssistancePrograms("sa-slug")).resolves.toEqual([publicProgram]);
+        await expect(listPublicSocialAssistancePrograms("sa-slug")).resolves.toEqual([
+            expect.objectContaining({
+                ...publicProgram,
+                linkedDispatchIds: [],
+                linkedDispatches: []
+            })
+        ]);
         expect(getPublicPortalBySlug).toHaveBeenCalledWith("sa-slug", "programsEnabled");
     });
 
@@ -88,13 +111,14 @@ describe("social assistance programs repository", () => {
     it("updates a program only in its workspace and records the actor", async () => {
         const updated = { ...publicProgram, workspaceId: portal.workspaceId, updatedBy: "account-1" };
         setUpdateRows([updated]);
+        mockEmptyLinkedDispatchesSelect();
 
         await expect(updateSocialAssistanceProgram(
             publicProgram.id,
             portal.workspaceId,
             "account-1",
             { status: "PUBLISHED" }
-        )).resolves.toEqual(updated);
+        )).resolves.toEqual({ ...updated, linkedDispatchIds: [], linkedDispatches: [] });
         expect(update).toHaveBeenCalled();
     });
 });

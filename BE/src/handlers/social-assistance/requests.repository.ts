@@ -643,6 +643,24 @@ export const assignSocialAssistanceRequest = async (
     const existing = await getSocialAssistanceRequestById(id, workspaceId, scope);
     if (!existing) return null;
 
+    if (
+        !scope.isSuperAdmin &&
+        !isLocationWithinScope(scope, {
+            provinceCode: existing.provinceCode,
+            wardCode: payload.assignedWardCode
+        })
+    ) {
+        return null;
+    }
+
+    if (
+        !scope.isSuperAdmin &&
+        payload.assignedOrganizationId &&
+        !scope.organizationIds.includes(payload.assignedOrganizationId)
+    ) {
+        return null;
+    }
+
     const now = new Date();
     const [updated] = await db
         .update(socialAssistanceRequests)
