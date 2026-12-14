@@ -278,39 +278,12 @@ export function PublicAssistanceLayout({
                             </Link>
                         }
                     >
-                        <div className="space-y-5">
+                        <div className="space-y-4">
                             <div>
-                                <p className="!mb-2 px-1 text-[11px] font-bold uppercase tracking-wider text-slate-400">
-                                    Điều hướng cổng thông tin
-                                </p>
-                                <nav aria-label="Điều hướng di động" className="space-y-1">
-                                    {links.map(({ href, label, icon: NavIcon }) => {
-                                        const isActive = isRouteActive(href);
-                                        return (
-                                            <Link
-                                                key={href}
-                                                href={href}
-                                                aria-current={isActive ? "page" : undefined}
-                                                onClick={() => setMobileMenuOpen(false)}
-                                                className={`flex min-h-11 items-center gap-3 rounded-xl px-3.5 py-2.5 text-sm font-semibold transition-colors ${
-                                                    isActive
-                                                        ? "!bg-orange-50 !text-[#b93815] ring-1 ring-orange-200/80"
-                                                        : "!text-slate-700 hover:!bg-orange-50/60 hover:!text-[#b93815]"
-                                                }`}
-                                            >
-                                                <NavIcon size={17} className={isActive ? "text-[#c2410c]" : "text-slate-400"} />
-                                                <span>{label}</span>
-                                            </Link>
-                                        );
-                                    })}
-                                </nav>
-                            </div>
-
-                            <div className="border-t border-slate-100 pt-4">
-                                <p className="!mb-2 px-1 text-[11px] font-bold uppercase tracking-wider text-slate-400">
+                                <p className="!mb-2.5 px-1 text-[11px] font-bold uppercase tracking-wider text-slate-400">
                                     Kết nối nhanh
                                 </p>
-                                <div className="space-y-2">
+                                <div className="space-y-2.5">
                                     <Link
                                         href={`${basePath}/dang-ky?source=WEBSITE`}
                                         onClick={() => setMobileMenuOpen(false)}
