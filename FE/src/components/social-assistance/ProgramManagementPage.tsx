@@ -762,6 +762,7 @@ export default function ProgramManagementPage() {
                         loading={loading}
                         size="middle"
                         tableLayout="fixed"
+                        className="[&_.ant-table-tbody>tr>td]:!align-top"
                         pagination={{ pageSize: 20, hideOnSinglePage: true }}
                         scroll={{ x: 1040 }}
                         locale={{ emptyText: "Chưa có chương trình vận động nào" }}

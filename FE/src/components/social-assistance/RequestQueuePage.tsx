@@ -286,18 +286,21 @@ export default function RequestQueuePage() {
         {
             title: "Người yêu cầu / Thời gian",
             key: "contact",
-            width: "20%",
+            width: "19%",
             render: (_, row) => (
-                <div className="min-w-0">
+                <div className="min-w-0 space-y-1">
                     <button
                         type="button"
-                        className="text-left text-sm font-semibold text-[#0f5c6e] hover:underline"
+                        className="block truncate text-left text-sm font-semibold text-[#0f5c6e] hover:underline"
                         onClick={() => void openRequest(row.id)}
                     >
                         {row.contactName}
                     </button>
-                    <div className="mt-0.5 text-xs font-mono text-slate-600">{row.phone}</div>
-                    <div className="mt-0.5 flex flex-wrap items-center gap-1.5 text-[11px] text-slate-400">
+                    <div className="flex items-center gap-1 text-xs font-mono text-slate-600">
+                        <Phone size={11} className="shrink-0 text-slate-400" />
+                        <span>{row.phone}</span>
+                    </div>
+                    <div className="flex flex-wrap items-center gap-x-1.5 gap-y-0.5 text-[11px] text-slate-400">
                         <Tooltip title={row.receiptCode}>
                             <span className="font-mono">{shortReceiptCode(row.receiptCode)}</span>
                         </Tooltip>
@@ -310,18 +313,27 @@ export default function RequestQueuePage() {
         {
             title: "Địa bàn & Phân công",
             key: "location",
-            width: "19%",
+            width: "20%",
             render: (_, row) => {
                 const assignedWard = resolveWardLabel(row.assignedWardCode || row.wardCode, row.assignedWardName || row.wardName);
                 return (
-                    <div className="min-w-0 space-y-1">
-                        <div className="flex flex-wrap items-center gap-1.5">
-                            <span className="text-xs font-semibold text-slate-800">{assignedWard}</span>
+                    <div className="min-w-0 space-y-1.5">
+                        <div className="space-y-0.5">
+                            <div className="flex items-start gap-1.5">
+                                <MapPin size={13} className="mt-0.5 shrink-0 text-slate-400" />
+                                <span className="text-[13px] font-semibold leading-snug text-slate-800">
+                                    {assignedWard}
+                                </span>
+                            </div>
+                            <div className="line-clamp-1 pl-[19px] text-xs text-slate-500">
+                                {row.address || "—"}
+                            </div>
+                        </div>
+                        <div className="pl-[19px]">
                             <Tag color={row.assignmentType === "SUPPORT" ? "green" : "geekblue"} className="!m-0 !text-[11px]">
-                                {ASSIGNMENT_TYPE_LABELS[row.assignmentType ?? "SURVEY"] ?? "Khảo sát"}
+                                {ASSIGNMENT_TYPE_LABELS[row.assignmentType ?? "SURVEY"] ?? "Khảo sát xác minh"}
                             </Tag>
                         </div>
-                        <div className="line-clamp-1 text-xs text-slate-500">{row.address || "—"}</div>
                     </div>
                 );
             }
@@ -329,15 +341,25 @@ export default function RequestQueuePage() {
         {
             title: "Nhu cầu & Kết quả",
             key: "need",
-            width: "21%",
+            width: "23%",
             render: (_, row) => (
-                <div className="min-w-0 space-y-1">
-                    <Tag color="blue" className="!m-0">{getSocialAssistanceCategoryLabel(row.needCategory)}</Tag>
-                    <p className="!m-0 line-clamp-2 text-xs text-slate-600">{row.needDescription}</p>
+                <div className="min-w-0 space-y-1.5">
+                    <div>
+                        <Tag color="blue" className="!m-0">{getSocialAssistanceCategoryLabel(row.needCategory)}</Tag>
+                    </div>
+                    <p className="!m-0 line-clamp-2 text-[13px] leading-5 text-slate-700">
+                        {row.needDescription}
+                    </p>
                     {row.status === "SUPPORTED" && row.supportDetails ? (
-                        <p className="!m-0 line-clamp-1 rounded bg-emerald-50 px-1.5 py-0.5 text-[11px] font-medium text-emerald-700">
-                            Đã hỗ trợ: {row.supportDetails}
-                        </p>
+                        <div className="flex items-start gap-1.5 rounded-lg border border-emerald-200/80 bg-emerald-50/75 px-2 py-1 text-[11px] text-emerald-800">
+                            <CheckCircle2 size={12} className="mt-0.5 shrink-0 text-emerald-600" />
+                            <span className="line-clamp-2 font-medium leading-4">
+                                Đã hỗ trợ: {row.supportDetails}
+                                {row.supportAmount && row.supportAmount > 0
+                                    ? ` (${row.supportAmount.toLocaleString("vi-VN")} đ)`
+                                    : ""}
+                            </span>
+                        </div>
                     ) : null}
                 </div>
             )
@@ -345,7 +367,7 @@ export default function RequestQueuePage() {
         {
             title: "Ủng hộ đã tiếp nhận",
             key: "linkedPledges",
-            width: "15%",
+            width: "14%",
             render: (_, row) => (
                 <LinkedReceivedPledgesSummaryCell
                     pledges={row.linkedPledges}
@@ -359,15 +381,15 @@ export default function RequestQueuePage() {
             key: "status",
             width: "12%",
             render: (status: SocialAssistanceRequestStatus) => (
-                <div className="space-y-1">
+                <div className="flex flex-col items-start gap-1.5">
                     <Tag color={STATUS_COLORS[status]} className="!m-0">
                         {getSocialAssistanceRequestStatusLabel(status)}
                     </Tag>
                     {isVisibleOnPublicMap(status) ? (
-                        <div className="flex items-center gap-1 text-[11px] font-medium text-[#0f766e]">
-                            <MapPin size={11} />
+                        <span className="inline-flex items-center gap-1 rounded-md bg-teal-50/90 px-2 py-0.5 text-[11px] font-medium text-[#0f766e] ring-1 ring-teal-200/70">
+                            <MapPin size={11} className="shrink-0" />
                             <span>Hiện bản đồ</span>
-                        </div>
+                        </span>
                     ) : null}
                 </div>
             )
@@ -375,7 +397,7 @@ export default function RequestQueuePage() {
         {
             title: "Thao tác",
             key: "actions",
-            width: "13%",
+            width: "12%",
             align: "right",
             render: (_, row) => (
                 <Space size={6} wrap={false}>
@@ -437,7 +459,8 @@ export default function RequestQueuePage() {
                         pagination={false}
                         size="middle"
                         tableLayout="fixed"
-                        scroll={{ x: 960 }}
+                        className="[&_.ant-table-tbody>tr>td]:!align-top"
+                        scroll={{ x: 980 }}
                         locale={{ emptyText: <Empty description="Chưa có hồ sơ trong phạm vi này" /> }}
                     />
                 </Spin>

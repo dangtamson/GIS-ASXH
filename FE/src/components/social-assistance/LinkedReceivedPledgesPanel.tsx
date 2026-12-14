@@ -64,7 +64,11 @@ export function LinkedReceivedPledgesSummaryCell({
     const inKindCount = summary.inKindCount;
 
     if (count <= 0) {
-        return <span className="text-xs text-slate-400">Chưa có</span>;
+        return (
+            <span className="inline-flex items-center rounded-md bg-slate-50 px-2 py-0.5 text-xs text-slate-400 ring-1 ring-slate-200/70">
+                Chưa có
+            </span>
+        );
     }
 
     const content = (
