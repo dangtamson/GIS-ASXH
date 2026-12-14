@@ -1009,11 +1009,11 @@ function HeroKpiCard({
                 src="/images/cantho/trong-dong.webp"
                 alt=""
                 aria-hidden="true"
-                width={144}
-                height={144}
+                width={224}
+                height={224}
                 loading="lazy"
                 decoding="async"
-                className="pointer-events-none absolute -bottom-10 -right-10 h-32 w-32 select-none object-contain opacity-[0.18] sm:-bottom-11 sm:-right-11 sm:h-36 sm:w-36"
+                className="pointer-events-none absolute -bottom-14 -right-14 h-48 w-48 select-none object-contain opacity-[0.30] sm:-bottom-16 sm:-right-16 sm:h-56 sm:w-56"
             />
             <div className="relative z-10 flex items-center justify-between gap-2">
                 <span className="text-xs font-semibold text-slate-600">{label}</span>

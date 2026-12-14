@@ -177,11 +177,11 @@ export default function PublicProgramsPage({ slug }: Props) {
                         src="/images/cantho/trong-dong.webp"
                         alt=""
                         aria-hidden="true"
-                        width={256}
-                        height={256}
+                        width={352}
+                        height={352}
                         loading="lazy"
                         decoding="async"
-                        className="pointer-events-none absolute -right-12 top-1/2 h-56 w-56 -translate-y-1/2 select-none object-contain opacity-[0.24] brightness-150 sm:-right-8 sm:h-64 sm:w-64"
+                        className="pointer-events-none absolute -right-16 top-1/2 h-72 w-72 -translate-y-1/2 select-none object-contain opacity-[0.30] brightness-150 sm:-right-12 sm:h-88 sm:w-88"
                     />
                     <div className="relative z-10 space-y-1">
                         <p className="text-xs font-semibold uppercase tracking-wider text-amber-200">
