@@ -416,62 +416,9 @@ export default function PublicPortalHomePage({ slug }: { slug: string }) {
                     </div>
                 </section>
 
-                {/* Quick Section Navigator + 4 Visually Distinct Homepage Sections */}
+                {/* 4 Visually Distinct Homepage Sections */}
                 <Spin spinning={loading}>
                     <div className="space-y-6 sm:space-y-7">
-                        {/* Quick Jump Strip: helps visitors scan & jump between the 4 distinct modules immediately */}
-                        <nav
-                            aria-label="Điều hướng nhanh các mục nội dung"
-                            className="flex items-center gap-2 overflow-x-auto pb-0.5 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
-                        >
-                            <a
-                                href="#muc-chuong-trinh"
-                                className="inline-flex shrink-0 items-center gap-2 rounded-xl border border-orange-200/90 !bg-white px-3.5 py-2 text-xs font-bold !text-[#9a2810] shadow-2xs transition hover:border-[#b93815] hover:!bg-orange-50 sm:text-sm"
-                            >
-                                <span className="h-2.5 w-2.5 rounded-full bg-[#b93815]" />
-                                <FolderHeart size={15} className="text-[#b93815]" />
-                                <span>Chương trình</span>
-                                <span className="rounded-full bg-orange-100 px-2 py-0.5 text-[11px] font-extrabold text-[#9a2810]">
-                                    {programs.length}
-                                </span>
-                            </a>
-                            {targets.length > 0 ? (
-                                <a
-                                    href="#muc-doi-tuong"
-                                    className="inline-flex shrink-0 items-center gap-2 rounded-xl border border-rose-200/90 !bg-white px-3.5 py-2 text-xs font-bold !text-[#9f1239] shadow-2xs transition hover:border-[#be123c] hover:!bg-rose-50 sm:text-sm"
-                                >
-                                    <span className="h-2.5 w-2.5 rounded-full bg-[#be123c]" />
-                                    <MapPin size={15} className="text-[#be123c]" />
-                                    <span>Đối tượng hỗ trợ</span>
-                                    <span className="rounded-full bg-rose-100 px-2 py-0.5 text-[11px] font-extrabold text-[#9f1239]">
-                                        {targets.length}
-                                    </span>
-                                </a>
-                            ) : null}
-                            <a
-                                href="#muc-tin-tuc"
-                                className="inline-flex shrink-0 items-center gap-2 rounded-xl border border-amber-200/90 !bg-white px-3.5 py-2 text-xs font-bold !text-[#92400e] shadow-2xs transition hover:border-[#b45309] hover:!bg-amber-50 sm:text-sm"
-                            >
-                                <span className="h-2.5 w-2.5 rounded-full bg-[#b45309]" />
-                                <Newspaper size={15} className="text-[#b45309]" />
-                                <span>Tin tức</span>
-                                <span className="rounded-full bg-amber-100 px-2 py-0.5 text-[11px] font-extrabold text-[#92400e]">
-                                    {programNews.length}
-                                </span>
-                            </a>
-                            <a
-                                href="#muc-cong-van"
-                                className="inline-flex shrink-0 items-center gap-2 rounded-xl border border-teal-200/90 !bg-white px-3.5 py-2 text-xs font-bold !text-[#115e59] shadow-2xs transition hover:border-[#0f766e] hover:!bg-teal-50 sm:text-sm"
-                            >
-                                <span className="h-2.5 w-2.5 rounded-full bg-[#0f766e]" />
-                                <FileText size={15} className="text-[#0f766e]" />
-                                <span>Công văn hỗ trợ</span>
-                                <span className="rounded-full bg-teal-100 px-2 py-0.5 text-[11px] font-extrabold text-[#115e59]">
-                                    {dispatches.length}
-                                </span>
-                            </a>
-                        </nav>
-
                         {/* 1. Chương trình vận động đang triển khai — Identity: MTTQ Red-Orange */}
                         <section
                             id="muc-chuong-trinh"
@@ -484,9 +431,6 @@ export default function PublicPortalHomePage({ slug }: { slug: string }) {
                                         <FolderHeart size={20} />
                                     </span>
                                     <div>
-                                        <span className="inline-block text-[10.5px] font-bold uppercase tracking-wider text-[#b93815]">
-                                            01 · Chiến dịch &amp; Chương trình vận động
-                                        </span>
                                         <h2 className="!m-0 text-lg font-extrabold text-slate-900 sm:text-xl">
                                             Chương trình vận động đang triển khai
                                         </h2>
@@ -594,17 +538,14 @@ export default function PublicPortalHomePage({ slug }: { slug: string }) {
                                         <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-gradient-to-br from-[#be123c] to-[#e11d48] text-white shadow-sm shadow-rose-900/15 sm:h-11 sm:w-11">
                                             <MapPin size={20} />
                                         </span>
-                                        <div>
-                                            <span className="inline-block text-[10.5px] font-bold uppercase tracking-wider text-[#be123c]">
-                                                02 · Điểm &amp; Hoàn cảnh cần trợ giúp trực tiếp
-                                            </span>
-                                            <h2 className="!m-0 text-lg font-extrabold text-slate-900 sm:text-xl">
-                                                Đối tượng cần hỗ trợ nổi bật
-                                            </h2>
-                                            <p className="!m-0 mt-0.5 text-xs text-slate-600 sm:text-sm">
-                                                Các công trình cầu dân sinh, nhà ở, điểm cần trợ giúp cụ thể kèm hình ảnh và tọa độ trên bản đồ.
-                                            </p>
-                                        </div>
+                                    <div>
+                                        <h2 className="!m-0 text-lg font-extrabold text-slate-900 sm:text-xl">
+                                            Đối tượng cần hỗ trợ nổi bật
+                                        </h2>
+                                        <p className="!m-0 mt-0.5 text-xs text-slate-600 sm:text-sm">
+                                            Các công trình cầu dân sinh, nhà ở, điểm cần trợ giúp cụ thể kèm hình ảnh và tọa độ trên bản đồ.
+                                        </p>
+                                    </div>
                                     </div>
                                     <Link
                                         href={`${basePath}/ban-do`}
@@ -702,9 +643,6 @@ export default function PublicPortalHomePage({ slug }: { slug: string }) {
                                         <Newspaper size={20} />
                                     </span>
                                     <div>
-                                        <span className="inline-block text-[10.5px] font-bold uppercase tracking-wider text-[#b45309]">
-                                            03 · Hoạt động &amp; Hình ảnh thực tế
-                                        </span>
                                         <h2 className="!m-0 text-lg font-extrabold text-slate-900 sm:text-xl">
                                             Tin tức &amp; Hình ảnh triển khai
                                         </h2>
@@ -837,9 +775,6 @@ export default function PublicPortalHomePage({ slug }: { slug: string }) {
                                         <FileText size={20} />
                                     </span>
                                     <div>
-                                        <span className="inline-block text-[10.5px] font-bold uppercase tracking-wider text-[#0f766e]">
-                                            04 · Văn bản chính thức &amp; Minh bạch
-                                        </span>
                                         <h2 className="!m-0 text-lg font-extrabold text-slate-900 sm:text-xl">
                                             Công văn hỗ trợ công khai
                                         </h2>
