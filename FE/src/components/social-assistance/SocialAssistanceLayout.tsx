@@ -4,7 +4,6 @@ import { App, Breadcrumb, ConfigProvider, Drawer } from "antd";
 import viVN from "antd/locale/vi_VN";
 import {
     ArrowLeft,
-    FileText,
     FolderHeart,
     HandHeart,
     HeartHandshake,
@@ -12,6 +11,7 @@ import {
     LogIn,
     MapPinned,
     Menu,
+    Newspaper,
     ShieldCheck,
     SlidersHorizontal,
     Sparkles,
@@ -109,13 +109,13 @@ export function PublicAssistanceLayout({
         { href: basePath, label: "Trang chủ", icon: Home },
         { href: `${basePath}/ban-do`, label: "Bản đồ số", icon: MapPinned },
         { href: `${basePath}/chuong-trinh`, label: "Chương trình vận động", icon: FolderHeart },
-        { href: `${basePath}/phan-bo`, label: "Công văn hỗ trợ", icon: FileText }
+        { href: `${basePath}/tin-tuc`, label: "Tin tức", icon: Newspaper }
     ];
     const mobileBottomItems: Array<{ href: string; label: string; icon: LucideIcon; isCenter?: boolean }> = [
         { href: basePath, label: "Trang chủ", icon: Home },
         { href: `${basePath}/chuong-trinh`, label: "Vận động", icon: FolderHeart },
         { href: `${basePath}/ban-do`, label: "Bản đồ", icon: MapPinned, isCenter: true },
-        { href: `${basePath}/phan-bo`, label: "Công văn", icon: FileText },
+        { href: `${basePath}/tin-tuc`, label: "Tin tức", icon: Newspaper },
         { href: `${basePath}/ung-ho`, label: "Ủng hộ", icon: HandHeart }
     ];
 

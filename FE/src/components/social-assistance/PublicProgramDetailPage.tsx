@@ -50,7 +50,6 @@ import { PublicAssistanceLayout } from "./SocialAssistanceLayout";
 
 const PublicResultsMap = dynamic(() => import("./PublicResultsLeafletMap"), { ssr: false });
 const PublicDispatchPdfPreviewModal = dynamic(() => import("./PublicDispatchPdfPreviewModal"), { ssr: false });
-const PublicProgramNewsDetailModal = dynamic(() => import("./PublicProgramNewsDetailModal"), { ssr: false });
 
 const isPreviewableDispatchFile = (file?: Pick<SocialAssistanceProgramDocument, "fileName" | "mimeType"> | null): boolean => {
     if (!file) return false;
@@ -78,7 +77,6 @@ export default function PublicProgramDetailPage({
     const [documents, setDocuments] = useState<SocialAssistanceProgramDocument[]>([]);
     const [linkedDispatches, setLinkedDispatches] = useState<SocialAssistanceDispatch[]>([]);
     const [programNews, setProgramNews] = useState<SocialAssistanceProgramNews[]>([]);
-    const [selectedNews, setSelectedNews] = useState<SocialAssistanceProgramNews | null>(null);
     const [beneficiaries, setBeneficiaries] = useState<PublicMaskedBeneficiary[]>([]);
     const [targets, setTargets] = useState<SocialAssistanceProgramTarget[]>([]);
     const [mapItems, setMapItems] = useState<SocialAssistancePublicMapItem[]>([]);
@@ -421,13 +419,12 @@ export default function PublicProgramDetailPage({
                                                                                     ) : null}
                                                                                 </div>
                                                                                 <h3 className="m-0 text-base font-bold text-slate-900 sm:text-lg">
-                                                                                    <button
-                                                                                        type="button"
-                                                                                        onClick={() => setSelectedNews(news)}
-                                                                                        className="cursor-pointer bg-transparent p-0 text-left transition-colors hover:text-[#b93815]"
+                                                                                    <Link
+                                                                                        href={`${basePath}/tin-tuc/${encodeURIComponent(news.id)}`}
+                                                                                        className="!text-slate-900 transition-colors hover:!text-[#b93815]"
                                                                                     >
                                                                                         {news.title}
-                                                                                    </button>
+                                                                                    </Link>
                                                                                 </h3>
                                                                                 {news.summary ? (
                                                                                     <p className="m-0 text-sm font-medium text-slate-700">
@@ -438,14 +435,13 @@ export default function PublicProgramDetailPage({
                                                                                     {news.content}
                                                                                 </p>
                                                                             </div>
-                                                                            <Button
-                                                                                size="small"
-                                                                                icon={<Newspaper size={13} />}
-                                                                                onClick={() => setSelectedNews(news)}
-                                                                                className="shrink-0 self-start !rounded-lg !border-orange-200 !text-[#b93815] hover:!border-[#b93815]"
+                                                                            <Link
+                                                                                href={`${basePath}/tin-tuc/${encodeURIComponent(news.id)}`}
+                                                                                className="inline-flex shrink-0 items-center gap-1.5 self-start rounded-lg border border-orange-200 !bg-white px-3 py-1.5 text-xs font-semibold !text-[#b93815] transition hover:border-[#b93815] hover:!bg-orange-50"
                                                                             >
-                                                                                Đọc chi tiết
-                                                                            </Button>
+                                                                                <Newspaper size={13} />
+                                                                                <span>Đọc chi tiết</span>
+                                                                            </Link>
                                                                         </div>
 
                                                                         {validPhotos.length > 0 ? (
@@ -469,13 +465,12 @@ export default function PublicProgramDetailPage({
                                                                                     </div>
                                                                                 </Image.PreviewGroup>
                                                                                 {validPhotos.length > 5 ? (
-                                                                                    <button
-                                                                                        type="button"
-                                                                                        onClick={() => setSelectedNews(news)}
-                                                                                        className="mt-2 cursor-pointer bg-transparent p-0 text-xs font-semibold text-[#b93815] hover:underline"
+                                                                                    <Link
+                                                                                        href={`${basePath}/tin-tuc/${encodeURIComponent(news.id)}`}
+                                                                                        className="mt-2 inline-block text-xs font-semibold !text-[#b93815] hover:underline"
                                                                                     >
                                                                                         Xem toàn bộ {validPhotos.length} hình ảnh →
-                                                                                    </button>
+                                                                                    </Link>
                                                                                 ) : null}
                                                                             </div>
                                                                         ) : null}
@@ -849,15 +844,6 @@ export default function PublicProgramDetailPage({
                     onSelectFile={(file) =>
                         setPreviewDispatchFile((prev) => (prev ? { ...prev, file } : null))
                     }
-                />
-            ) : null}
-
-            {selectedNews ? (
-                <PublicProgramNewsDetailModal
-                    slug={slug}
-                    news={selectedNews}
-                    onClose={() => setSelectedNews(null)}
-                    hideProgramLink
                 />
             ) : null}
         </PublicAssistanceLayout>

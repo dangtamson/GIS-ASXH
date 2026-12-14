@@ -47,7 +47,6 @@ const HomeOverviewMap = dynamic(() => import("./HomeOverviewMap"), { ssr: false 
 const PoorFundTransferCard = dynamic(() => import("./PoorFundTransferCard"), { ssr: false });
 const PublicTargetDetailModal = dynamic(() => import("./PublicTargetDetailModal"), { ssr: false });
 const PublicDispatchPdfPreviewModal = dynamic(() => import("./PublicDispatchPdfPreviewModal"), { ssr: false });
-const PublicProgramNewsDetailModal = dynamic(() => import("./PublicProgramNewsDetailModal"), { ssr: false });
 
 const isPreviewableDispatchFile = (file?: Pick<SocialAssistanceProgramDocument, "fileName" | "mimeType"> | null): boolean => {
     if (!file) return false;
@@ -112,7 +111,6 @@ export default function PublicPortalHomePage({ slug }: { slug: string }) {
     const [openingFileId, setOpeningFileId] = useState<string | null>(null);
     const [previewDispatchFile, setPreviewDispatchFile] = useState<PublicDispatchPreviewTarget | null>(null);
     const [detailTarget, setDetailTarget] = useState<SocialAssistanceProgramTarget | null>(null);
-    const [selectedNews, setSelectedNews] = useState<SocialAssistanceProgramNews | null>(null);
     const [fundModalOpen, setFundModalOpen] = useState(false);
 
     const basePath = `/an-sinh/${encodeURIComponent(slug)}`;
@@ -615,25 +613,29 @@ export default function PublicPortalHomePage({ slug }: { slug: string }) {
                                         Cập nhật hoạt động thực tế, tiến độ thi công, lễ khởi công và trao tặng hỗ trợ từ các chương trình vận động.
                                     </p>
                                 </div>
-                                {programNews.length > 0 ? (
-                                    <span className="inline-flex items-center gap-1.5 rounded-xl bg-orange-50 px-3.5 py-2 text-xs font-semibold text-[#b93815] ring-1 ring-orange-200/80">
-                                        <Newspaper size={14} />
-                                        {programNews.length} bài tin cập nhật
-                                    </span>
-                                ) : null}
+                                <Link
+                                    href={`${basePath}/tin-tuc`}
+                                    className="inline-flex items-center gap-1.5 rounded-xl bg-orange-50 px-3.5 py-2 text-sm font-semibold !text-[#b93815] ring-1 ring-orange-200/80 hover:bg-orange-100"
+                                >
+                                    <span>Xem tất cả tin tức ({programNews.length})</span>
+                                    <ArrowRight size={15} />
+                                </Link>
                             </div>
 
                             {programNews.length > 0 ? (
                                 <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
                                     {programNews.slice(0, 6).map((news) => {
+                                        const detailUrl = `${basePath}/tin-tuc/${encodeURIComponent(news.id)}`;
                                         const photoCount = (news.photos ?? []).filter((p) => Boolean(p.previewUrl)).length;
                                         return (
                                             <article
                                                 key={news.id}
-                                                onClick={() => setSelectedNews(news)}
-                                                className="group flex cursor-pointer flex-col overflow-hidden rounded-2xl border border-slate-200/90 bg-white shadow-xs transition hover:-translate-y-0.5 hover:border-orange-200 hover:shadow-md"
+                                                className="group flex flex-col overflow-hidden rounded-2xl border border-slate-200/90 bg-white shadow-xs transition hover:-translate-y-0.5 hover:border-orange-200 hover:shadow-md"
                                             >
-                                                <div className="relative h-44 w-full overflow-hidden bg-gradient-to-br from-orange-50 via-amber-50 to-rose-50">
+                                                <Link
+                                                    href={detailUrl}
+                                                    className="relative block h-44 w-full overflow-hidden bg-gradient-to-br from-orange-50 via-amber-50 to-rose-50"
+                                                >
                                                     {news.coverImageUrl ? (
                                                         // eslint-disable-next-line @next/next/no-img-element
                                                         <img
@@ -665,7 +667,7 @@ export default function PublicPortalHomePage({ slug }: { slug: string }) {
                                                             {photoCount} ảnh
                                                         </span>
                                                     ) : null}
-                                                </div>
+                                                </Link>
 
                                                 <div className="flex flex-1 flex-col p-4">
                                                     <div className="flex flex-wrap items-center gap-2 text-xs text-slate-500">
@@ -681,9 +683,11 @@ export default function PublicPortalHomePage({ slug }: { slug: string }) {
                                                         ) : null}
                                                     </div>
 
-                                                    <h3 className="mt-2 line-clamp-2 text-base font-bold leading-snug text-slate-900 transition-colors group-hover:text-[#b93815]">
-                                                        {news.title}
-                                                    </h3>
+                                                    <Link href={detailUrl} className="mt-2 block">
+                                                        <h3 className="m-0 line-clamp-2 text-base font-bold leading-snug text-slate-900 transition-colors group-hover:text-[#b93815]">
+                                                            {news.title}
+                                                        </h3>
+                                                    </Link>
 
                                                     <p className="mt-1.5 line-clamp-2 flex-1 text-sm text-slate-600">
                                                         {news.summary || news.content}
@@ -693,7 +697,6 @@ export default function PublicPortalHomePage({ slug }: { slug: string }) {
                                                         {news.programTitle ? (
                                                             <Link
                                                                 href={`${basePath}/chuong-trinh/${encodeURIComponent(news.programId)}`}
-                                                                onClick={(e) => e.stopPropagation()}
                                                                 className="max-w-[70%] truncate rounded-md bg-cyan-50 px-2 py-0.5 text-[11px] font-semibold !text-cyan-800 ring-1 ring-cyan-200/80 hover:bg-cyan-100"
                                                                 title={news.programTitle}
                                                             >
@@ -702,10 +705,13 @@ export default function PublicPortalHomePage({ slug }: { slug: string }) {
                                                         ) : (
                                                             <span />
                                                         )}
-                                                        <span className="inline-flex shrink-0 items-center gap-1 text-xs font-bold text-[#b93815]">
+                                                        <Link
+                                                            href={detailUrl}
+                                                            className="inline-flex shrink-0 items-center gap-1 text-xs font-bold !text-[#b93815] hover:!text-[#93290e]"
+                                                        >
                                                             <span>Xem chi tiết</span>
                                                             <ArrowRight size={13} />
-                                                        </span>
+                                                        </Link>
                                                     </div>
                                                 </div>
                                             </article>
@@ -897,14 +903,6 @@ export default function PublicPortalHomePage({ slug }: { slug: string }) {
                     onSelectFile={(file) =>
                         setPreviewDispatchFile((prev) => (prev ? { ...prev, file } : null))
                     }
-                />
-            ) : null}
-
-            {selectedNews ? (
-                <PublicProgramNewsDetailModal
-                    slug={slug}
-                    news={selectedNews}
-                    onClose={() => setSelectedNews(null)}
                 />
             ) : null}
         </PublicAssistanceLayout>
