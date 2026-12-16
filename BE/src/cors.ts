@@ -7,6 +7,8 @@ export const whitelist: RegExp[] = [
   /^https?:\/\/10\.92\.22\.85(?::\d+)?$/, // Allow specific IP frontend apps during development.
   /^https?:\/\/nhiemvu\.vnptcantho\.com\.vn(?::\d+)?$/,
   /^https?:\/\/([a-z0-9-]+\.)?vnptcantho\.com\.vn(?::\d+)?$/,
+  /^https?:\/\/([a-z0-9-]+\.)?vnptsoctrang\.vn(?::\d+)?$/,
+  /^(?:https?|zbrowser):\/\/([a-z0-9-]+\.)?zdn\.vn(?::\d+)?$/, // Allow Zalo Mini App runtime (iOS & Android)
   /^https?:\/\/example\.com$/,
   /^https?:\/\/subdomain\.example\.com$/
   // Add more patterns as needed

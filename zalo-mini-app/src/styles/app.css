@@ -1,0 +1,53 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --zmp-primary-color: #b93815;
+  --mttq-surface: #fdfaf7;
+}
+
+html,
+body,
+#app {
+  height: 100%;
+  margin: 0;
+  padding: 0;
+  background-color: var(--mttq-surface);
+  color: #141415;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  overscroll-behavior-y: none;
+}
+
+.zaui-page {
+  background-color: var(--mttq-surface);
+}
+
+/* Safe-area spacing helpers for Zalo Mini App (status bar + bottom nav) */
+.zma-safe-top {
+  padding-top: calc(env(safe-area-inset-top, 0px) + 10px);
+}
+
+.zma-safe-bottom-page {
+  padding-bottom: calc(env(safe-area-inset-bottom, 0px) + 84px);
+}
+
+.zma-bottom-nav {
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+}
+
+/* Custom Leaflet pin marker reset */
+.zma-map-pin {
+  background: transparent;
+  border: none;
+}
+
+/* Hide horizontal scrollbar on chip strips */
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}

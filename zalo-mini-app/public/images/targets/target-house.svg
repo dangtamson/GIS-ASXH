@@ -1,0 +1,63 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 360" role="img" aria-label="Minh họa Nhà Đại đoàn kết TP. Cần Thơ">
+  <defs>
+    <linearGradient id="sky-h" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#fef3c7"/>
+      <stop offset="55%" stop-color="#ffedd5"/>
+      <stop offset="100%" stop-color="#e0f2fe"/>
+    </linearGradient>
+    <linearGradient id="roof-h" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#dc2626"/>
+      <stop offset="100%" stop-color="#991b1b"/>
+    </linearGradient>
+    <linearGradient id="ground-h" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#16a34a"/>
+      <stop offset="100%" stop-color="#15803d"/>
+    </linearGradient>
+  </defs>
+  <rect width="640" height="360" fill="url(#sky-h)"/>
+  <circle cx="525" cy="76" r="36" fill="#fde047" opacity="0.9"/>
+  <circle cx="525" cy="76" r="54" fill="#fef08a" opacity="0.35"/>
+  <!-- Clouds -->
+  <g fill="#ffffff" opacity="0.8">
+    <ellipse cx="140" cy="72" rx="44" ry="15"/>
+    <ellipse cx="174" cy="67" rx="30" ry="12"/>
+    <ellipse cx="380" cy="60" rx="46" ry="13"/>
+  </g>
+  <!-- Garden & yard -->
+  <path d="M0 264 Q160 246 320 258 Q480 270 640 250 L640 360 L0 360 Z" fill="url(#ground-h)"/>
+  <!-- Pathway -->
+  <path d="M286 286 L354 286 L388 360 L252 360 Z" fill="#fed7aa"/>
+  <!-- Trees -->
+  <rect x="92" y="216" width="14" height="56" rx="4" fill="#92400e"/>
+  <circle cx="99" cy="196" r="38" fill="#15803d"/>
+  <circle cx="122" cy="208" r="26" fill="#22c55e"/>
+  <rect x="530" y="220" width="14" height="54" rx="4" fill="#92400e"/>
+  <circle cx="537" cy="198" r="36" fill="#15803d"/>
+  <circle cx="514" cy="210" r="24" fill="#22c55e"/>
+  <!-- House body -->
+  <rect x="188" y="168" width="264" height="118" rx="6" fill="#fffbeb" stroke="#e7e5e4" stroke-width="2"/>
+  <!-- Porch columns -->
+  <rect x="196" y="176" width="12" height="110" fill="#fde68a"/>
+  <rect x="432" y="176" width="12" height="110" fill="#fde68a"/>
+  <!-- Base foundation -->
+  <rect x="178" y="276" width="284" height="14" rx="4" fill="#cbd5e1"/>
+  <!-- Red Vietnamese tiled roof -->
+  <polygon points="156,174 320,84 484,174" fill="url(#roof-h)"/>
+  <polygon points="172,174 320,96 468,174" fill="#b91c1c" opacity="0.4"/>
+  <!-- Roof ridge gold trim -->
+  <path d="M156 174 L320 84 L484 174" fill="none" stroke="#facc15" stroke-width="4" stroke-linejoin="round"/>
+  <!-- Door -->
+  <rect x="292" y="212" width="56" height="66" rx="4" fill="#b45309"/>
+  <rect x="298" y="218" width="20" height="54" rx="2" fill="#d97706"/>
+  <rect x="322" y="218" width="20" height="54" rx="2" fill="#d97706"/>
+  <!-- Windows -->
+  <rect x="220" y="212" width="46" height="40" rx="4" fill="#bae6fd" stroke="#0f766e" stroke-width="3"/>
+  <line x1="243" y1="212" x2="243" y2="252" stroke="#0f766e" stroke-width="2.5"/>
+  <line x1="220" y1="232" x2="266" y2="232" stroke="#0f766e" stroke-width="2.5"/>
+  <rect x="374" y="212" width="46" height="40" rx="4" fill="#bae6fd" stroke="#0f766e" stroke-width="3"/>
+  <line x1="397" y1="212" x2="397" y2="252" stroke="#0f766e" stroke-width="2.5"/>
+  <line x1="374" y1="232" x2="420" y2="232" stroke="#0f766e" stroke-width="2.5"/>
+  <!-- Heart emblem above door -->
+  <circle cx="320" cy="142" r="16" fill="#fef3c7" stroke="#f59e0b" stroke-width="2"/>
+  <path d="M320 150 C320 150 310 144 310 138 C310 134.8 312.6 133 315.2 133 C317.3 133 319 134.3 320 136 C321 134.3 322.7 133 324.8 133 C327.4 133 330 134.8 330 138 C330 144 320 150 320 150 Z" fill="#dc2626"/>
+</svg>

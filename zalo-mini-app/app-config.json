@@ -1,0 +1,16 @@
+{
+  "app": {
+    "title": "An sinh số Cần Thơ",
+    "headerColor": "#b93815",
+    "headerTitle": "An sinh số TP. Cần Thơ",
+    "textColor": "white",
+    "leftButton": "back",
+    "statusBar": "transparent",
+    "actionBarHidden": true,
+    "hideAndroidBottomNavigationBar": false,
+    "hideIOSSafeAreaBottom": false
+  },
+  "listCSS": [],
+  "listSyncJS": [],
+  "listAsyncJS": []
+}
