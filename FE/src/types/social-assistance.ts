@@ -474,6 +474,122 @@ export type SocialAssistanceDashboard = {
         deliveredCashAmount: number;
     }>;
     programOptions: Array<{ id: string; title: string }>;
+    scopeMeta?: {
+        level: "CITY" | "WARD";
+        scopedWardCodes: string[];
+    };
+    executive?: {
+        programs: {
+            total: number;
+            published: number;
+            draft: number;
+            closed: number;
+            featured: number;
+        };
+        targets: {
+            total: number;
+            needingSupport: number;
+            inProgress: number;
+            completed: number;
+            estimatedBudget: number;
+            byType: Array<{
+                type: string;
+                count: number;
+                estimatedBudget: number;
+                completedCount: number;
+            }>;
+        };
+        pledges: {
+            totalCount: number;
+            pendingCount: number;
+            reviewedCount: number;
+            receivedCount: number;
+            reconciledCount: number;
+            rejectedCount: number;
+            cashCount: number;
+            inKindCount: number;
+            organizationCount: number;
+            individualCount: number;
+            pledgedCashAmount: number;
+            receivedCashAmount: number;
+            fundingRatePercent: number;
+            topDonors: Array<{
+                donorName: string;
+                donorType: string;
+                pledgeCount: number;
+                pledgedCashAmount: number;
+                receivedCashAmount: number;
+                inKindCount: number;
+            }>;
+        };
+        requests: {
+            total: number;
+            received: number;
+            inReview: number;
+            needsInformation: number;
+            verified: number;
+            supported: number;
+            rejected: number;
+            backlog: number;
+            directSupportAmount: number;
+            linkedPledgeCashAmount: number;
+            completionRatePercent: number;
+            byCategory: Array<{
+                category: string;
+                total: number;
+                verified: number;
+                supported: number;
+                backlog: number;
+            }>;
+        };
+        communications: {
+            dispatchesTotal: number;
+            dispatchesPublished: number;
+            newsTotal: number;
+            newsPublished: number;
+        };
+    };
+    programOverview?: Array<{
+        id: string;
+        title: string;
+        category: string;
+        status: SocialAssistanceProgramStatus;
+        isFeatured: boolean;
+        startDate: string;
+        endDate: string;
+        targetCount: number;
+        completedTargetCount: number;
+        estimatedBudget: number;
+        pledgeCount: number;
+        confirmedPledgeCount: number;
+        pledgedCashAmount: number;
+        receivedCashAmount: number;
+        inKindPledgeCount: number;
+        fundingProgressPercent: number;
+        dispatchCount: number;
+        newsCount: number;
+    }>;
+    wardBreakdown?: Array<{
+        wardCode: string;
+        wardName: string;
+        targetCount: number;
+        targetEstimatedBudget: number;
+        requestsTotal: number;
+        requestsBacklog: number;
+        requestsVerified: number;
+        requestsSupported: number;
+        directSupportAmount: number;
+        linkedPledgeAmount: number;
+    }>;
+    monthlyTrend?: Array<{
+        month: string;
+        label: string;
+        requestsCount: number;
+        supportedRequestsCount: number;
+        pledgedCashAmount: number;
+        receivedCashAmount: number;
+    }>;
+    wardOptions?: Array<{ code: string; name: string }>;
 };
 
 export type SocialAssistancePublicMapItem = {
