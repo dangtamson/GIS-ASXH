@@ -1,4 +1,3 @@
-import BottomNav from "@/components/BottomNav";
 import TopBar from "@/components/TopBar";
 import { publicApi } from "@/services/api";
 import { shareContentOnZalo } from "@/services/zalo";
@@ -50,7 +49,7 @@ export default function NewsDetailPage() {
   };
 
   return (
-    <Page className="zma-page-pad min-h-screen bg-[#fffaf5]">
+    <Page hideScrollbar className="zma-page-pad bg-[#fffaf5]">
       <TopBar title="Chi tiết tin triển khai" subtitle="An sinh xã hội TP. Cần Thơ" showBack />
 
       {loading ? (
@@ -176,8 +175,6 @@ export default function NewsDetailPage() {
         activeIndex={viewerIndex}
         images={photoUrls.map((src) => ({ src, alt: article?.title || "" }))}
       />
-
-      <BottomNav />
     </Page>
   );
 }

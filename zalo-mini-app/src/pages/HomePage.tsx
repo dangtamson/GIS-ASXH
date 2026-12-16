@@ -1,4 +1,3 @@
-import BottomNav from "@/components/BottomNav";
 import PoorFundSheet from "@/components/PoorFundSheet";
 import TargetDetailSheet from "@/components/TargetDetailSheet";
 import TopBar from "@/components/TopBar";
@@ -91,7 +90,7 @@ export default function HomePage() {
   const stats = overview?.communityStats;
 
   return (
-    <Page className="zma-safe-bottom-page bg-[#fdfaf7]">
+    <Page hideScrollbar className="zma-safe-bottom-page bg-[#fdfaf7]">
       <TopBar
         title="BẢN ĐỒ AN SINH XÃ HỘI SỐ"
         subtitle="Ủy ban MTTQ Việt Nam TP. Cần Thơ"
@@ -110,22 +109,22 @@ export default function HomePage() {
               }`}
             />
           ))}
-          <div className="absolute inset-0 bg-gradient-to-t from-[#5f160e]/92 via-[#7c1d12]/45 to-transparent" />
+          <div className="absolute inset-0 bg-gradient-to-t from-[#2a0904]/90 via-[#4a1208]/45 to-black/15" />
           <div className="relative z-10 flex h-full flex-col justify-between p-3.5 text-white">
             <div className="flex items-center justify-between gap-2">
-              <span className="inline-flex items-center gap-1 rounded-full bg-white/20 px-2.5 py-0.5 text-[10.5px] font-bold backdrop-blur-md">
+              <span className="inline-flex items-center gap-1 rounded-full bg-black/45 px-2.5 py-0.5 text-[10.5px] font-bold backdrop-blur-md">
                 <Sparkles size={11} className="text-amber-300" />
                 Kết nối an sinh số
               </span>
-              <span className="rounded-full bg-black/35 px-2 py-0.5 text-[10px] font-semibold backdrop-blur-xs">
+              <span className="rounded-full bg-black/45 px-2 py-0.5 text-[10px] font-semibold backdrop-blur-xs">
                 {HERO_SLIDES[slideIdx]?.caption}
               </span>
             </div>
             <div>
-              <h2 className="m-0 text-base font-extrabold leading-snug text-white">
+              <h2 className="m-0 text-base font-extrabold leading-snug text-white drop-shadow-sm">
                 Chung tay vì cộng đồng TP. Cần Thơ
               </h2>
-              <p className="m-0 mt-0.5 text-[11.5px] text-orange-100/95">
+              <p className="m-0 mt-0.5 text-[11.5px] leading-4 text-orange-50/95 drop-shadow-xs">
                 Công khai chương trình vận động, đối tượng cần trợ giúp và tiếp nhận ủng hộ minh bạch.
               </p>
             </div>
@@ -148,7 +147,7 @@ export default function HomePage() {
               <HeartHandshake size={18} />
             </span>
             <div className="mt-2.5">
-              <strong className="block text-xs font-extrabold leading-tight text-slate-900">
+              <strong className="block text-[11.5px] font-extrabold leading-snug text-slate-900">
                 Đề nghị hỗ trợ
               </strong>
               <span className="mt-0.5 block text-[10px] text-slate-500">Gửi hồ sơ &amp; ảnh</span>
@@ -157,7 +156,7 @@ export default function HomePage() {
 
           <button
             type="button"
-            onClick={() => navigate("/pledge")}
+            onClick={() => navigate("/pledge", { animate: false })}
             className="relative flex flex-col items-start justify-between overflow-hidden rounded-2xl border border-orange-200/90 bg-white p-3 text-left shadow-xs active:scale-[0.98]"
           >
             <img
@@ -169,7 +168,7 @@ export default function HomePage() {
               <HandHeart size={18} />
             </span>
             <div className="mt-2.5">
-              <strong className="block text-xs font-extrabold leading-tight text-slate-900">
+              <strong className="block text-[11.5px] font-extrabold leading-snug text-slate-900">
                 Đăng ký ủng hộ
               </strong>
               <span className="mt-0.5 block text-[10px] text-slate-500">Tiền mặt / Hiện vật</span>
@@ -190,7 +189,7 @@ export default function HomePage() {
               <Landmark size={18} />
             </span>
             <div className="mt-2.5">
-              <strong className="block text-xs font-extrabold leading-tight text-slate-900">
+              <strong className="block text-[11.5px] font-extrabold leading-snug text-slate-900">
                 Quỹ Vì người nghèo
               </strong>
               <span className="mt-0.5 block text-[10px] text-slate-500">STK &amp; Mã QR</span>
@@ -222,7 +221,7 @@ export default function HomePage() {
           </div>
           <button
             type="button"
-            onClick={() => navigate("/map")}
+            onClick={() => navigate("/map", { animate: false })}
             className="flex w-full items-center justify-between border-0 border-t border-orange-100 bg-gradient-to-r from-orange-50/90 to-amber-50/70 px-3.5 py-2.5 text-left active:bg-orange-100/70"
           >
             <span className="flex items-center gap-2 text-xs font-bold text-[#9a2810]">
@@ -250,7 +249,7 @@ export default function HomePage() {
                 </div>
                 <button
                   type="button"
-                  onClick={() => navigate("/programs")}
+                  onClick={() => navigate("/programs", { animate: false })}
                   className="inline-flex items-center gap-1 border-0 bg-transparent text-xs font-bold text-[#b93815]"
                 >
                   Xem tất cả <ArrowRight size={13} />
@@ -340,7 +339,7 @@ export default function HomePage() {
                   </div>
                   <button
                     type="button"
-                    onClick={() => navigate("/map")}
+                    onClick={() => navigate("/map", { animate: false })}
                     className="inline-flex items-center gap-1 border-0 bg-transparent text-xs font-bold text-rose-700"
                   >
                     Bản đồ ({targets.length}) <ArrowRight size={13} />
@@ -398,7 +397,7 @@ export default function HomePage() {
                   </div>
                   <button
                     type="button"
-                    onClick={() => navigate("/news")}
+                    onClick={() => navigate("/news", { animate: false })}
                     className="inline-flex items-center gap-1 border-0 bg-transparent text-xs font-bold text-amber-800"
                   >
                     Xem tất cả <ArrowRight size={13} />
@@ -455,7 +454,7 @@ export default function HomePage() {
                   </div>
                   <button
                     type="button"
-                    onClick={() => navigate("/news?tab=dispatches")}
+                    onClick={() => navigate("/news?tab=dispatches", { animate: false })}
                     className="inline-flex items-center gap-1 border-0 bg-transparent text-xs font-bold text-teal-800"
                   >
                     Xem tất cả ({dispatches.length}) <ArrowRight size={13} />
@@ -509,8 +508,6 @@ export default function HomePage() {
         target={selectedTarget}
         onClose={() => setSelectedTarget(null)}
       />
-
-      <BottomNav />
     </Page>
   );
 }

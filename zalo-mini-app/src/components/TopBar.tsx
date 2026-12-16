@@ -30,13 +30,13 @@ export default function TopBar({
 
   return (
     <header
-      className={`zma-safe-top sticky top-0 z-[800] border-b px-3 pb-2.5 pr-24 ${
+      className={`zma-safe-top sticky top-0 z-[800] shrink-0 border-b px-3.5 pb-2.5 pr-[108px] ${
         isBrand
           ? "border-[#9a2810]/30 bg-gradient-to-r from-[#8f2110] via-[#b93815] to-[#c94a18] text-white shadow-sm"
           : "border-orange-200/70 bg-white/95 text-slate-900 backdrop-blur-xl"
       }`}
     >
-      <div className="flex items-center gap-2.5">
+      <div className="flex min-h-[36px] items-center gap-2.5">
         {showBack ? (
           <button
             type="button"
@@ -59,7 +59,7 @@ export default function TopBar({
         )}
         <div className="min-w-0 flex-1">
           <h1
-            className={`m-0 truncate text-sm font-extrabold leading-tight ${
+            className={`m-0 truncate text-[13.5px] font-extrabold leading-tight tracking-tight ${
               isBrand ? "text-white" : "text-[#7c1d12]"
             }`}
           >
@@ -67,7 +67,7 @@ export default function TopBar({
           </h1>
           {subtitle ? (
             <p
-              className={`m-0 mt-0.5 truncate text-[11px] font-medium ${
+              className={`m-0 mt-0.5 truncate text-[11px] font-medium leading-tight ${
                 isBrand ? "text-amber-100/95" : "text-[#c2410c]"
               }`}
             >

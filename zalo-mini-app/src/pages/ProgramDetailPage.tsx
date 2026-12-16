@@ -65,7 +65,7 @@ export default function ProgramDetailPage() {
 
   if (loading) {
     return (
-      <Page className="bg-[#fdfaf7]">
+      <Page hideScrollbar className="bg-[#fdfaf7]">
         <TopBar title="Chi tiết chương trình" showBack />
         <div className="flex justify-center py-16">
           <Spinner />
@@ -76,7 +76,7 @@ export default function ProgramDetailPage() {
 
   if (!program) {
     return (
-      <Page className="bg-[#fdfaf7]">
+      <Page hideScrollbar className="bg-[#fdfaf7]">
         <TopBar title="Chi tiết chương trình" showBack />
         <div className="p-6 text-center text-sm text-slate-500">Không tìm thấy chương trình vận động.</div>
       </Page>
@@ -90,10 +90,10 @@ export default function ProgramDetailPage() {
   const confirmedPledges = program.confirmedPledges ?? [];
 
   return (
-    <Page className="bg-[#fdfaf7] pb-24">
+    <Page hideScrollbar className="flex h-full flex-col overflow-hidden bg-[#fdfaf7]">
       <TopBar title="Chi tiết chương trình" subtitle={getCategoryLabel(program.category)} showBack />
 
-      <main className="mx-auto max-w-lg space-y-3 px-3.5 pt-3">
+      <main className="no-scrollbar mx-auto w-full max-w-lg flex-1 space-y-3 overflow-y-auto px-3.5 pb-6 pt-3">
         {/* Program Header Card */}
         <section className="rounded-2xl border border-orange-200/80 bg-white p-4 shadow-xs">
           <div className="flex flex-wrap items-center justify-between gap-2">
@@ -321,8 +321,8 @@ export default function ProgramDetailPage() {
         </section>
       </main>
 
-      {/* Sticky Bottom Donate CTA */}
-      <div className="zma-bottom-nav fixed inset-x-0 bottom-0 z-[850] border-t border-orange-200 bg-white/95 px-4 py-3 backdrop-blur-xl">
+      {/* Bottom Donate CTA anchored cleanly at page footer */}
+      <div className="zma-bottom-nav shrink-0 border-t border-orange-200 bg-white px-4 py-2.5 shadow-[0_-4px_16px_rgba(124,29,18,0.06)]">
         <button
           type="button"
           onClick={() => navigate(`/pledge?programId=${encodeURIComponent(program.id)}`)}

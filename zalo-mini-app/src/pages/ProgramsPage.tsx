@@ -1,4 +1,3 @@
-import BottomNav from "@/components/BottomNav";
 import TopBar from "@/components/TopBar";
 import { publicApi } from "@/services/api";
 import type { PublicProgram } from "@/types/social-assistance";
@@ -61,7 +60,7 @@ export default function ProgramsPage() {
   }, [programs]);
 
   return (
-    <Page className="zma-safe-bottom-page bg-[#fdfaf7]">
+    <Page hideScrollbar className="zma-safe-bottom-page bg-[#fdfaf7]">
       <TopBar title="Chương trình vận động" subtitle="Ủy ban MTTQ Việt Nam TP. Cần Thơ" />
 
       <main className="mx-auto max-w-lg space-y-3 px-3.5 pt-3">
@@ -226,8 +225,6 @@ export default function ProgramsPage() {
           </div>
         )}
       </main>
-
-      <BottomNav />
     </Page>
   );
 }

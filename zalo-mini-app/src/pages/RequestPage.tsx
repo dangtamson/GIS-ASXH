@@ -1,4 +1,3 @@
-import BottomNav from "@/components/BottomNav";
 import TopBar from "@/components/TopBar";
 import { publicApi } from "@/services/api";
 import {
@@ -243,7 +242,7 @@ export default function RequestPage() {
   };
 
   return (
-    <Page className="zma-page-pad min-h-screen bg-[#fffaf5]">
+    <Page hideScrollbar className="zma-page-pad bg-[#fffaf5]">
       <TopBar
         title="Đề nghị hỗ trợ khó khăn"
         subtitle="Chuyển thẳng về Xã/Phường xác minh"
@@ -293,7 +292,7 @@ export default function RequestPage() {
               </button>
               <button
                 type="button"
-                onClick={() => navigate("/")}
+                onClick={() => navigate("/", { replace: true, animate: false })}
                 className="rounded-xl border-0 bg-[#b93815] py-2.5 text-xs font-bold text-white"
               >
                 Về trang chủ
@@ -529,8 +528,6 @@ export default function RequestPage() {
           </form>
         )}
       </div>
-
-      <BottomNav />
     </Page>
   );
 }

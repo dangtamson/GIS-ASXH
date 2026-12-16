@@ -1,4 +1,3 @@
-import BottomNav from "@/components/BottomNav";
 import TopBar from "@/components/TopBar";
 import { publicApi } from "@/services/api";
 import { openUrlInApp } from "@/services/zalo";
@@ -71,7 +70,7 @@ export default function NewsPage() {
   };
 
   return (
-    <Page className="zma-page-pad min-h-screen bg-[#fffaf5]">
+    <Page hideScrollbar className="zma-page-pad bg-[#fffaf5]">
       <TopBar title="Tin tức & Công văn" subtitle="Cập nhật triển khai & văn bản hỗ trợ" />
 
       <div className="space-y-3 px-3.5 pt-3">
@@ -250,8 +249,6 @@ export default function NewsPage() {
           </div>
         )}
       </div>
-
-      <BottomNav />
     </Page>
   );
 }

@@ -1,4 +1,3 @@
-import BottomNav from "@/components/BottomNav";
 import PoorFundSheet from "@/components/PoorFundSheet";
 import TopBar from "@/components/TopBar";
 import { publicApi } from "@/services/api";
@@ -192,7 +191,7 @@ export default function PledgePage() {
   };
 
   return (
-    <Page className="zma-page-pad min-h-screen bg-[#fffaf5]">
+    <Page hideScrollbar className="zma-page-pad bg-[#fffaf5]">
       <TopBar title="Đăng ký ủng hộ trực tuyến" subtitle="Ủy ban MTTQ Việt Nam TP. Cần Thơ" />
 
       <div className="space-y-3.5 px-3.5 pt-3">
@@ -271,7 +270,7 @@ export default function PledgePage() {
                 </button>
                 <button
                   type="button"
-                  onClick={() => navigate("/")}
+                  onClick={() => navigate("/", { replace: true, animate: false })}
                   className="rounded-xl border border-slate-200 bg-white py-2.5 text-xs font-bold text-slate-700"
                 >
                   Về trang chủ
@@ -558,8 +557,6 @@ export default function PledgePage() {
         onClose={() => setFundSheetOpen(false)}
         accounts={fundAccounts}
       />
-
-      <BottomNav />
     </Page>
   );
 }

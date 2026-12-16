@@ -1,4 +1,3 @@
-import BottomNav from "@/components/BottomNav";
 import TargetDetailSheet from "@/components/TargetDetailSheet";
 import TopBar from "@/components/TopBar";
 import { publicApi } from "@/services/api";
@@ -354,7 +353,7 @@ export default function MapPage() {
     Object.values(activeLayers).filter((v) => !v).length;
 
   return (
-    <Page className="flex h-[100dvh] flex-col overflow-hidden bg-[#fffaf5]">
+    <Page hideScrollbar className="flex h-full flex-col overflow-hidden bg-[#fffaf5]">
       <TopBar title="Bản đồ số TP. Cần Thơ" subtitle="103 xã, phường · Dữ liệu công khai" />
 
       {/* Compact mobile search bar + expandable filters */}
@@ -513,8 +512,8 @@ export default function MapPage() {
           </div>
         </div>
 
-        {/* Floating status legend + List button well above BottomNav */}
-        <div className="pointer-events-none absolute inset-x-3 bottom-[80px] z-[600] flex items-end justify-between gap-2">
+        {/* Floating status legend + List button cleanly positioned at map bottom */}
+        <div className="pointer-events-none absolute inset-x-3 bottom-3.5 z-[600] flex items-end justify-between gap-2">
           <button
             type="button"
             onClick={() => setListSheetOpen(true)}
@@ -663,8 +662,6 @@ export default function MapPage() {
         onClose={() => setSelectedTarget(null)}
         showMapButton={false}
       />
-
-      <BottomNav />
     </Page>
   );
 }

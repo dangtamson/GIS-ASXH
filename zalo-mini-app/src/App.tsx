@@ -1,3 +1,4 @@
+import BottomNav, { MAIN_TAB_PATHS } from "@/components/BottomNav";
 import ToastHost from "@/components/ToastHost";
 import HomePage from "@/pages/HomePage";
 import MapPage from "@/pages/MapPage";
@@ -9,16 +10,15 @@ import ProgramsPage from "@/pages/ProgramsPage";
 import RequestPage from "@/pages/RequestPage";
 import { initZaloAppView } from "@/services/zalo";
 import { useEffect } from "react";
-import { AnimationRoutes, App, Route, ZMPRouter } from "zmp-ui";
+import { AnimationRoutes, App, Route, useLocation, ZMPRouter } from "zmp-ui";
 
-export default function MiniApp() {
-  useEffect(() => {
-    void initZaloAppView();
-  }, []);
+function AppShell() {
+  const location = useLocation();
+  const showBottomNav = (MAIN_TAB_PATHS as readonly string[]).includes(location.pathname);
 
   return (
-    <App>
-      <ZMPRouter>
+    <div className="zma-app-shell">
+      <div className="zma-app-content">
         <AnimationRoutes>
           <Route path="/" element={<HomePage />} />
           <Route path="/programs" element={<ProgramsPage />} />
@@ -30,6 +30,21 @@ export default function MiniApp() {
           <Route path="/request" element={<RequestPage />} />
           <Route path="*" element={<HomePage />} />
         </AnimationRoutes>
+      </div>
+      {showBottomNav ? <BottomNav /> : null}
+    </div>
+  );
+}
+
+export default function MiniApp() {
+  useEffect(() => {
+    void initZaloAppView();
+  }, []);
+
+  return (
+    <App>
+      <ZMPRouter>
+        <AppShell />
       </ZMPRouter>
       <ToastHost />
     </App>
